@@ -54,7 +54,7 @@ export class PlantSound {
     }
     for (const s of w.sounders) {
       if (s.kind === 'horn') add('horn', s.of, s.at, 'fa_horn', LOUD, 1, 1, 'fa:b6:horn', s.out); else if (s.kind === 'panel') add('panel', s.of, s.at, 'fa_buzzer', NEAR, 0.35, 1, 'fa:b6:cabinet');
-      else if (s.kind === 'water') add('water', s.of, s.at, 'water_tap', NEAR, 0.4, 1, 'plumb:b6:hb');
+      else if (s.kind === 'water') add('water', s.of, s.at, s.of.endsWith('-FLUSH') ? 'water_flush' : 'water_tap', NEAR, s.of.endsWith('-FLUSH') ? 0.55 : 0.4, 1, 'plumb:b6:hb');
       else if (s.kind === 'intake') add('intake', s.of, s.at, 'air_intake', TAKE, Math.min(0.9, Math.max(0.25, Math.sqrt((s.size ?? 0) / 60000))), 0.94 + 0.12 * ((w.sounders.indexOf(s) * 0.618) % 1), 'mech:ald'); else if (s.kind === 'hum') add('hum', s.of, s.at, 'mcc_hum', HUM, 0.9, 1, 'elec:b6:mcc').own = 1; else add('blow', s.of, s.at, 'flow_steam', FAR, 0.85, 1.35, 'mech:pipe:3_vent');
     }
     for (const d of plant.items) if (d.plant!.kind === 'phone') add('phone', d.plant!.id, d.movers[0].at(0).p, 'phone_tone', CLOSE, 0.4, 1, d.leaf.tag);

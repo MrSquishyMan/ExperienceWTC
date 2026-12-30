@@ -71,6 +71,7 @@ FString AWTCDoor::Hint() const
 	const FString L = Label + (What.IsEmpty() ? FString() : TEXT("\n") + What);
 	const bool bValve = PlantKind.IsNone() || PlantKind == TEXT("valve") || PlantSystem == TEXT("AIR"), bOn = IsOpening();
 	if (PlantKind == TEXT("flow")) { const AWTCWater* W = AWTCWater::Of(GetWorld()); return Label + (W && W->Flows(PlantId.ToString().Right(1)) ? TEXT("\nwater flows: its switch has closed, its flag falls at the annunciator in the control room on B4") : TEXT("\nno flow")); }   // (v2.20.16)
+	if (const FString Id = PlantId.ToString(); Id.EndsWith(TEXT("-FLUSH"))) return bOn ? FString(TEXT("it flushes")) : FString(TEXT("E   flush: ")) + L; else if (Id.EndsWith(TEXT("-TAP"))) return FString(bOn ? TEXT("E   turn off: ") : TEXT("E   turn on: ")) + L;   // (v2.21.7)
 	if (PlantKind == TEXT("access")) return FString(bOn ? TEXT("E   shut the ") : TEXT("E   open the ")) + Label;
 	const FString Do = bValve ? (bOn ? TEXT("E   close the valve") : TEXT("E   open the valve")) : (bOn ? TEXT("E   switch off") : TEXT("E   switch on"));
 	if (PlantKind == TEXT("detector")) return (bOn ? FString(TEXT("in alarm until the panel is reset: ")) : FString(TEXT("E   test it with the magnet: "))) + L;

@@ -157,7 +157,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 ## 7. Queue (the user, 2026-12-15; v2.3's answers 2026-12-16)
 
-**v2.21, B3 (Sub-level 2, El 274'-0"): under way (21.0 - 21.6 done; next 21.7; the user, 2026-12-30), in this order:**
+**v2.21, B3 (Sub-level 2, El 274'-0"): under way (21.0 - 21.7 done; next 21.8; the user, 2026-12-30), in this order:**
    - 21.0 read up on B3, look over its structure again, understand the scope, cross-reference the disciplines and the other contracts (subgrade, Tower B ...).  21.1 architecture: walls, floors, doors, light fixtures (the core's drop ceiling, the stairs), finishes; **the facing tile is orange, "really looks more like a red-orange"**.
      21.2 architecture 2: signs, missing railings, gratings, curbs, steps.  21.3 mechanical, up from the shafts.  21.4 plumbing and sprinklers.  21.5 electrical.  21.6 elevators: finish B4's pits, the new pits, raise the shafts' rails and ropes, **the shuttles' counterweights**.
      21.7 the game's parts and the quality of everything on the floor.  21.8 every wall, string, material, light and leak checked.  21.9 build, check, photographs, package.  Word for word: `docs/history/list_2026-12-30.md`.
@@ -366,6 +366,12 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.15 – v2.19 `handoff_v2.15-v2.19.md`; v2.20 `handoff_v2.20.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.14.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12 and v2.13.0 – v2.13.8a whole) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.21.7 (2026-12-30): B3 looked at from 96 standing places, all round and overhead (the tour), and its shafts from 450; what was found is repaired; the toilets' taps and flush valves work.**
+  - *The toilets:* ten taps and eight flush valves turn and flush by hand, with their sounds and their water in the drains (`plant.ts`, `b3_sanitary.ts`, `WTCPlant`).
+  - *The corridor's walls:* no dark lines on their backs (a rounded corner is now cut at its own inch, `b6_walls.ts`); the glazed block runs over the grout beside steel and over the concrete of B2's pits in the corridor's east wall (the user's word of v2.20.3; over the pits: ASSUMED); parging behind the bracing at the plenums' east wall (`cut_prisms`, `level_paint.py`).
+  - *The stairs' conduits:* Stairway B's had ended a foot over B3's open floor: now cast in the slab; its three lights on B3 are fed; Stairway J-4's goes on up, under the hose rack, to the landing's light.  All ASSUMED (no sheet shows a stair's conduit).
+  - *Fireproofing:* column 704 above its splice at El 277 too, in the freight elevators' shafts; the outer wall's struts where a bay of B3 is open to them, and the corner bays' plates (`seen3` in `b6_spray.json`: some 1,000 pieces, most of them bolts and welds, found by a ray count, kept by the generator).  *Beside 704's web* B3's floor had been open from F.E. 49's pit down into F.E. 50's shaft: cast shut.
+  - *The tour's scripts* are throwaway; the way: standing places every 22 ft where a head fits, four views each and two overhead, nine to a sheet, and a ray count of the steel that can be seen from them with no coat on it.
 - **v2.21.6 (2026-12-30): the elevators at B3: ten new pits (PE 24 - 47, F.E. 48, 49), the shuttles' shafts carried up through B3, F.E. 50's entrance on B3, the second freight elevator by column 708 with its pit and machine room on B4.**  All of it: `docs/readings/b3_pits.md`.
   - *The files:* `src/building/b3_pits.ts` (`b3_pits.json`), `shuttle_pits.ts`, `fe50.ts` (the table `AT`: a landing a row), `fe2.ts`; section 10b of `b4_walls.py` and `b3_walls.py`; `tools/plans/fe2_data.py` (what had stood in the second freight elevator's place, moved: run once, may be run again).
   - *A fresh dump for the walls:* `b6_dump.ts` now leaves out the ceilings, the stairs' paint and the elevators' hardware: with B3's ceiling in it the walls were cut round its tiles.

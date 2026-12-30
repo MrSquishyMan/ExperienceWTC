@@ -328,7 +328,7 @@ namespace
 		if (N.StartsWith(TEXT("STM-"))) { const FString U = N.Mid(4); Rest = U.EndsWith(TEXT("-REHEAT")) ? TEXT("the reheat coil of ") + U.LeftChop(7) : TEXT("the preheat coil of ") + U; return TEXT("steam"); }
 		if (N.StartsWith(TEXT("CHW"))) { Rest = TEXT("the cooling coil of ") + N.Mid(7); return TEXT("chilled water"); }
 		if (N.StartsWith(TEXT("HB-"))) { Rest = TEXT("the hose bibb by column ") + N.Mid(3); return TEXT("water"); }
-		if (N.EndsWith(TEXT("-JAN"))) { Rest = TEXT("B4's mop basin"); return TEXT("water"); }
+		if (AWTCPlant::IsTap(FName(*N))) { Rest = N.Mid(3, 2) + (N.EndsWith(TEXT("-JAN")) ? TEXT("'s mop basin") : N.EndsWith(TEXT("-TAP")) ? TEXT("'s wash basins") : N.Contains(TEXT("-U")) ? TEXT("'s urinals") : TEXT("'s water closets")); return TEXT("water"); }
 		Rest = N.StartsWith(TEXT("=")) ? N.Mid(1) : N; return TEXT("its supply");
 	}
 }
@@ -656,7 +656,7 @@ void AWTCPlant::MakeVoices()
 	{
 		if (Q.Kind == TEXT("horn")) Add(Q.Kind, Q.Of, Q.At, TEXT("/Game/Audio/S_Fa_Horn.S_Fa_Horn"), Loud, 1.f, 1.f, Q.Layer, Q.Out);
 		else if (Q.Kind == TEXT("panel")) Add(Q.Kind, Q.Of, Q.At, TEXT("/Game/Audio/S_Fa_Buzzer.S_Fa_Buzzer"), Near, 0.35f, 1.f, Q.Layer);
-		else if (Q.Kind == TEXT("water")) Add(Q.Kind, Q.Of, Q.At, TEXT("/Game/Audio/S_Water_Tap.S_Water_Tap"), Near, 0.4f, 1.f, Q.Layer);
+		else if (Q.Kind == TEXT("water")) { const bool bFlush = Q.Of.ToString().EndsWith(TEXT("-FLUSH")); Add(Q.Kind, Q.Of, Q.At, bFlush ? TEXT("/Game/Audio/S_Water_Flush.S_Water_Flush") : TEXT("/Game/Audio/S_Water_Tap.S_Water_Tap"), Near, bFlush ? 0.55f : 0.4f, 1.f, Q.Layer); }
 		else if (Q.Kind == TEXT("blow")) Add(Q.Kind, Q.Of, Q.At, TEXT("/Game/Audio/S_Flow_Steam.S_Flow_Steam"), Far, 0.85f, 1.35f, Q.Layer);
 		else if (Q.Kind == TEXT("hum")) Add(Q.Kind, Q.Of, Q.At, TEXT("/Game/Audio/S_Mcc_Hum.S_Mcc_Hum"), Hum, 0.9f, 1.f, Q.Layer, FVector::ZeroVector, 30.f, 0.4f);
 		else if (Q.Kind == TEXT("intake")) { Add(Q.Kind, Q.Of, Q.At, TEXT("/Game/Audio/S_Air_Intake.S_Air_Intake"), Take, FMath::Clamp(FMath::Sqrt(Q.Size / 60000.f), 0.25f, 0.9f), 0.94f + 0.12f * FMath::Frac(Takes.Num() * 0.618f), Q.Layer, FVector::ZeroVector, 1.f); FTake T; T.Of = Q.Of; T.At = Q.At; T.Share = Q.Size; Takes.Add(T); }

@@ -49,9 +49,16 @@ export function buildWalls(w: World, D: WallData, T: string, name: string, P?: P
     for (const a of [22.5, 45, 67.5]) { const n: V3 = [q[2] * Math.cos(a * Math.PI / 180), 0, q[3] * Math.sin(a * Math.PI / 180)], c = Q.r + n[0] * (q[0] - q[2] * Q.r - cx) + n[2] * (q[1] - q[3] * Q.r - cz), reach = Math.abs(n[0]) * hx + Math.abs(n[2]) * hz; if (c <= -reach + 1e-4) out = true; if (c < reach - 1e-5) { cuts.push([n[0], 0, n[2], c]); dirs.push(n); } }
     return { out, cuts, paint: m && (e0 + e1) / 2 < (PAINT.top ?? 1e9) ? [{ mat: m[0], dirs }] : [] };
   };
-  for (const { b: [x0, e0, z0, x1, e1, z1, kind, s], k, M } of all) {
+  // (v2.21.7: only the corner's own inch is cut: a long piece with a cut at its end had all its lines drawn, though block runs on beside it)
+  const inch = all.flatMap(o => {
+    const b = o.b as unknown as number[], c = Q?.at.find(c => b[0] < Math.max(c[0], c[0] - c[2] * Q.r) - 1e-5 && b[3] > Math.min(c[0], c[0] - c[2] * Q.r) + 1e-5 && b[2] < Math.max(c[1], c[1] - c[3] * Q.r) - 1e-5 && b[5] > Math.min(c[1], c[1] - c[3] * Q.r) + 1e-5); if (!c || !Q) return [o];
+    const out: typeof all = [], cut = (p: number[], ax: 0 | 2, v: number): number[][] => (v > p[ax] + 1e-4 && v < p[ax + 3] - 1e-4 ? [p.map((q, i) => (i === ax + 3 ? v : q)), p.map((q, i) => (i === ax ? v : q))] : [p]);
+    for (const p of cut(b, 0, c[0] - c[2] * Q.r)) for (const r of cut(p, 2, c[1] - c[3] * Q.r)) out.push({ ...o, b: r as unknown as typeof o.b });
+    return out;
+  });
+  for (const { b: [x0, e0, z0, x1, e1, z1, kind, s], k, M } of inch) {
     const q = bend(x0, e0, z0, x1, e1, z1, M); if (q?.out) continue;
-    w.solid({ paint: [...coat(k, SIDES, own(x0, z0, x1, z1, M)), ...(q?.paint ?? [])], ...(q?.cuts.length ? { cuts: q.cuts } : {}), c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat: MAT[kind], src: D.srcs[s], tag: kind === 'edge' ? 'arch:b5:edge' : `${T}:${kind}`, ...(kind === 'grout' ? { seams: 63 } : {}) });   // (grout: no lines between its pieces; edge: the roofs' concrete out to the walls' faces)
+    w.solid({ paint: [...coat(k, SIDES, own(x0, z0, x1, z1, M)), ...(q?.paint ?? [])], ...(q?.cuts.length ? { cuts: q.cuts } : {}), c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat: MAT[kind], src: D.srcs[s], tag: kind === 'edge' ? 'arch:b5:edge' : `${T}:${kind}`, ...(kind === 'grout' || q?.cuts.length ? { seams: 63 } : {}) });   // (grout, a rounded corner's inch: no lines between its pieces; edge: the roofs' concrete out to the walls' faces)
   }
   // (block cut on a slant, round the bracing: a piece of the wall's own plane, as thick as its layer; v2.21.1: glazed ones cut at the band and at the glaze's top as the straight ones are)
   const part = (P: P2[], y: number, up: 1 | -1): P2[] => P.flatMap((a, i) => { const b = P[(i + 1) % P.length], da = up * (a[1] - y), db = up * (b[1] - y), t = da / (da - db); return [...(da >= 0 ? [a] : []), ...(da * db < 0 ? [[a[0] + (b[0] - a[0]) * t, y] as P2] : [])]; });

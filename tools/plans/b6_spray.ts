@@ -41,5 +41,6 @@ for (const s of w.solids) {
 console.log(`B${LV}'s bracing open to a room or a shaft: ${list.length} pieces: ${[...bays].map(([g, n]) => `${g} (${n})`).join(', ')}`);
 }
 if (new Set(w.solids.filter(s => hold[sprayKey(s)] !== undefined).map(sprayKey)).size !== Object.keys(hold).length) throw new Error('keys');
-fs.writeFileSync(process.argv[2], JSON.stringify({ src: 'tools/plans/b6_spray.ts: the faces of the sprayed steel that lie against a wall, a slab or a casing (bits); -1: built in all round', open4: open[4], open3: open[3], hold }).replace(/,"/g, ',\n"'));
+const seen3 = (JSON.parse(fs.readFileSync(process.argv[2], 'utf8')) as { seen3?: string[] }).seen3 ?? [], keys = new Set(w.solids.map(sprayKey)); for (const k of seen3) if (!keys.has(k)) throw new Error(`seen3: no such piece ${k}`);   // (v2.21.7: kept: found by a ray count)
+fs.writeFileSync(process.argv[2], JSON.stringify({ src: 'tools/plans/b6_spray.ts: the faces of the sprayed steel that lie against a wall, a slab or a casing (bits); -1: built in all round', open4: open[4], open3: open[3], seen3, hold }).replace(/,"/g, ',\n"'));
 console.log(`${n} pieces sprayed; ${none} built in all round, ${part} with a face against a wall or a slab; coat passing the edge of something on a part of a face:`); for (const [k, v] of [...left].sort((a, b) => b[1] - a[1]).slice(0, 25)) console.log(v, k, '|', eg.get(k));

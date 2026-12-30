@@ -195,5 +195,5 @@ class Level:
             for g in list(boxes):
                 if g[6] not in ('cmu', 'parge', 'insul', 'grout') or any(g[i] >= c[i + 3] - 1e-3 or g[i + 3] <= c[i] + 1e-3 for i in range(3)): continue
                 boxes.remove(g); boxes.extend(carve(g, [max(g[i], c[i]) for i in range(3)] + [min(g[i + 3], c[i + 3]) for i in range(3)]))
-        kit.write(ROOT + out, source)
+        kit.tile_over(tiled); kit.write(ROOT + out, source)
         print(len(boxes), 'boxes', len(kit.prisms), 'cut pieces', dict(collections.Counter(b[6] for b in boxes)), len(self.doors), 'doors')

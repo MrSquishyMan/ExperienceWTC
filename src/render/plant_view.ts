@@ -79,7 +79,7 @@ export class PlantView {
 
   step(dt: number, cam: THREE.Camera) {
     this.moving = false; const eye = cam.position, P = this.plant; this.view.setFromProjectionMatrix(this.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-    for (const d of P.items) if (d.open !== d.target) { d.open += Math.sign(d.target - d.open) * Math.min(Math.abs(d.target - d.open), dt * (Math.abs(d.valve?.turns ?? 0) < 1 ? HANDLE : WHEEL)); this.place(d); }
+    for (const d of P.items) if (d.closer && d.open === 1 && d.target === 1) { d.held = (d.held ?? 0) + dt; if (d.held >= 3) { d.held = 0; d.target = 0; } } else if (d.open !== d.target) { d.open += Math.sign(d.target - d.open) * Math.min(Math.abs(d.target - d.open), dt * (Math.abs(d.valve?.turns ?? 0) < 1 ? HANDLE : WHEEL)); this.place(d); }
     this.w.rotors.forEach((r, k) => {
       const v = P.speedOf(r.unit); if (v <= 0) return; this.angle[k] = (this.angle[k] + r.rpm * 6 * v * dt) % 360;
       if (eye.distanceTo(v3(r.at)) < SEEN && this.view.intersectsSphere(this.ball.set(v3(r.at), r.reach)) && !this.hidden(r.parts[0].tag)) this.put(this.built.dynamic.get(r.parts[0].id), r.at, new THREE.Quaternion().setFromAxisAngle(v3(r.axis).normalize(), this.angle[k] * Math.PI / 180));

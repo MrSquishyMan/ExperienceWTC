@@ -64,12 +64,16 @@ AWAY = {'16" CHWS-L to El 310 and this room': 'El 310', '16" CHWS-L to the North
 for n, k, e in lone:
     if n not in sources and name(k) in AWAY: loads.append([n, '=' + AWAY[name(k)]])
 loads += [[n, i] for n, l in list(loads) if l == "=the building's cold water" for i in ('CW-B4-JAN', 'HW-B4-JAN', 'CW-B3-JAN', 'HW-B3-JAN')]   # (v2.20.11: B4's mop basin, v2.21.4: B3's: their two pipes come down from above, off this main; the hot water is heated from it (ASSUMED))
+# v2.21.7: B3's toilets behind their two branch valves (b3_plumb.json): the closets', the urinals' and the basins' water
+T3 = load('b3_plumb.json')['toilets']; main = next(n for n, l in loads if l == "=the building's cold water")
+for i, L in (('CW-B3-WC', [f'CW-B3-C{k + 1}-FLUSH' for k in range(len(T3['women']) + len(T3['men']))] + [f'CW-B3-U{k + 1}-FLUSH' for k in range(len(T3['urinals']))]), ('HW-B3-WC', [])):
+    valves.append([main, seg, i]); loads += [[seg, x] for x in L + [f'{i[:2]}-B3-{a}{k + 1}-TAP' for a, q in (('W', 'basins_w'), ('M', 'basins_m')) for k in range(len(T3[q]))]]; seg += 1
 joins = sorted({tuple(j) for j in joins if j[0] != j[1]})
 # the walk, as the game does it; and that every valve that stands open has something hanging on it
 G = collections.defaultdict(list)
 for a, b in joins: G[a].append((b, None)); G[b].append((a, None))
 for a, b, i in valves: G[a].append((b, i)); G[b].append((a, i))
-normal = {v['id']: v['open'] for p in rows for v in p.get('valves') or []}
+normal = {v['id']: v['open'] for p in rows for v in p.get('valves') or []} | {'CW-B3-WC': True, 'HW-B3-WC': True}
 def live(shut=()):
     seen, todo = set(sources), list(sources)
     while todo:

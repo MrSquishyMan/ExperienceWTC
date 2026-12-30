@@ -160,6 +160,43 @@ class Walls:
                     new.append((a, b)); area += d[u] * d[1] * 144; self.boxes.append([round(float(q), 5) for q in (*a, *b)] + ['cmu' if fl else 'grout', s])
         for a, b in new: self.done.append(Body(a, b, 'here', False))
         print(f'closed in the faces: {len(new)} pieces, {area:.0f} sq in')
+    def cut_prisms(self, axis, v, where=lambda n: True):
+        """v2.21.7: the slant-cut pieces of walls along `axis` that run through the cross wall at v, cut in two there: each room's part has its own finish (level_paint.py takes the most of a whole piece)"""
+        out, n = [], 0
+        for p in self.prisms:
+            P = p['pts']; u = [q[0] for q in P]
+            if p['axis'] != axis or not where(sum(p['n']) / 2) or not min(u) + .02 < v < max(u) - .02: out.append(p); continue
+            for sg in (1, -1):
+                Q = []
+                for a, b in zip(P, P[1:] + P[:1]):
+                    da, db = sg * (v - a[0]), sg * (v - b[0])
+                    if da >= 0: Q.append(list(a))
+                    if da * db < 0: t = da / (da - db); Q.append([round(float(v), 5), round(a[1] + (b[1] - a[1]) * t, 5)])
+                Q = [q for i, q in enumerate(Q) if abs(q[0] - Q[i - 1][0]) + abs(q[1] - Q[i - 1][1]) > 1e-4]
+                if len(Q) > 2: out.append({**p, 'pts': Q})
+            n += 1
+        self.prisms[:] = out; print('slant-cut pieces parted at a cross wall:', n)
+    def tile_over(self, tiled, deep=2 * IN):
+        """v2.21.7: in a wall of glazed block the grout beside steel stops 2" behind the face and the block runs over it (the user, v2.20.3: "and then let the facing tile cover it"); where the steel comes nearer, right before it"""
+        STEEL = [b for b in self.B if b.tag.startswith(('str:', 'col:', 'brace', 'strut'))]; n = 0
+        for name, axis, n0, n1, u0, u1, bot, top, holes in self.walls:
+            if name.startswith('column ') or not tiled(name): continue
+            k, u = (2, 0) if axis == 'x' else (0, 2)
+            for g in [g for g in self.boxes if g[6] == 'grout' and g[k] > n0 - .02 and g[k + 3] < n1 + .02 and g[u] > u0 - .02 and g[u + 3] < u1 + .02 and g[1] > bot - .02 and g[4] < top + .02]:
+                for way in (-1, 1):
+                    f = n0 if way < 0 else n1; m = g[k] if way < 0 else g[k + 3]
+                    if abs(m - f) > .013: continue
+                    d = min([deep, g[k + 3] - g[k] - .02] + [abs(f - float(b.hi[k] if way > 0 else b.lo[k])) - .01 for b in STEEL if b.lo[u] < g[u + 3] - 1e-3 and b.hi[u] > g[u] + 1e-3 and b.lo[1] < g[4] - 1e-3 and b.hi[1] > g[1] + 1e-3 and b.lo[k] < g[k + 3] and b.hi[k] > g[k]])
+                    if d < .04: continue
+                    c = list(g); c[6] = 'cmu'
+                    if way < 0: c[k], c[k + 3] = round(float(f), 5), round(float(f + d), 5); g[k] = c[k + 3]
+                    else: c[k], c[k + 3] = round(float(f - d), 5), round(float(f), 5); g[k + 3] = c[k]
+                    self.boxes.append(c); n += 1
+                    for s in [s for s in self.boxes[:-1] if s[6] == 'cmu' and s[k + 3] - s[k] < .02 and s[k] > c[k] - .002 and s[k + 3] < c[k + 3] + .002 and all(s[i] < c[i + 3] - 1e-4 and s[i + 3] > c[i] + 1e-4 for i in (1, u))]:      # (the skin of block that had stood before the grout)
+                        self.boxes.remove(s); lo, hi = max(s[1], c[1]), min(s[4], c[4])
+                        for y0, y1, v0, v1 in ((s[1], lo, s[u], s[u + 3]), (hi, s[4], s[u], s[u + 3]), (lo, hi, s[u], c[u]), (lo, hi, c[u + 3], s[u + 3])):
+                            if y1 - y0 > 1e-3 and v1 - v0 > 1e-3: t = list(s); t[1], t[4], t[u], t[u + 3] = y0, y1, v0, v1; self.boxes.append(t)
+        print('facing tile over the grout:', n)
     def write(self, path, source):
         out = {'_source': source, 'srcs': self.srcs, 'boxes': self.boxes, 'prisms': self.prisms, 'polys': self.polys, 'doors': self.doors}
         if self.openings: out['openings'] = self.openings      # (along an axis at n from u to u: open to what is not built)

@@ -15,7 +15,7 @@ def paint(walls, out, FL, seeds, shut, src):
     W = json.load(open(ROOT + walls, encoding='utf-8')); H = FL + 2
     G = np.zeros((N, N), np.uint8)                         # [z, x]: 1 something stands
     ix = lambda v: int(round((v - O) * R))
-    def fill(x0, z0, x1, z1): G[max(0, ix(z0)):ix(z1), max(0, ix(x0)):ix(x1)] = 1
+    def fill(x0, z0, x1, z1, G=G): G[max(0, ix(z0)):ix(z1), max(0, ix(x0)):ix(x1)] = 1
     for b in W['boxes']:
         if b[1] < H < b[4] or b[6] == 'cmu' and b[4] < H and b[4] > FL + .3: fill(b[0], b[2], b[3], b[5])
     for ax, n, u0, u1 in W['openings']: fill(*((u0, n - .1, u1, n + .15) if ax == 'x' else (n - .1, u0, n + .15, u1)))      # (v2.20.3: open to the sub-grade: the room's air ends there)
@@ -44,9 +44,25 @@ def paint(walls, out, FL, seeds, shut, src):
         for d in (2, 1, 0):                                # (the nearest air within 3")
             j = i + sg * d; s, air = (K[a:b, j], AIR[a:b, j]) if ax == 0 else (K[j, a:b], AIR[j, a:b]); out = np.where(air, s.astype(int), out)
         return out
+    # (v2.21.7: behind the bracing's plates a wall stands in two depths: the deeper one has its room's air before it only higher up; the parged rooms are looked at again 6'-6" over the floor)
+    K2, AIR2 = np.zeros_like(K), np.zeros_like(AIR)
+    if any(k == PARGE for _, k, _ in seeds):
+        G2 = np.zeros((N, N), np.uint8); y = FL + 6.5
+        for b in W['boxes']:
+            if b[1] < y < b[4]: fill(b[0], b[2], b[3], b[5], G2)
+        for p in W['prisms']:
+            if min(q[1] for q in p['pts']) < y < max(q[1] for q in p['pts']) and p['axis'] in 'xz':
+                u0, u1 = min(q[0] for q in p['pts']), max(q[0] for q in p['pts']); fill(*((u0, p['n'][0], u1, p['n'][1]) if p['axis'] == 'x' else (p['n'][0], u0, p['n'][1], u1)), G2)
+        AIR2 = (G2 == 0) & (ndimage.binary_dilation(K == PARGE, iterations=30))      # (no farther than 2'-6" from what is that room's below)
+        K2[AIR2] = PARGE
+    def deep(ax, sg, f, u0, u1):
+        i = ix(f) + (0 if sg > 0 else -1); a, b = ix(u0), max(ix(u0) + 1, ix(u1)); s, air = (K2[a:b, i], AIR2[a:b, i]) if ax == 0 else (K2[i, a:b], AIR2[i, a:b]); return np.where(air, s.astype(int), -1)
     SIDES = [(0, 1), (0, -1), (2, 1), (2, -1)]; hexa = lambda c: f'{c:02x}'
     def most(v): v = v[v >= 0]; return int(np.bincount(v, minlength=4).argmax()) if len(v) else 0
-    def code(b): return sum(most(look(ax, sg, b[3 + ax] if sg > 0 else b[ax], b[2 - ax], b[5 - ax])) << (2 * i) for i, (ax, sg) in enumerate(SIDES))
+    def side(b, ax, sg):
+        f = b[3 + ax] if sg > 0 else b[ax]; v = look(ax, sg, f, b[2 - ax], b[5 - ax])
+        return most(v) if (v >= 0).any() or b[4] < FL + 5 else most(deep(ax, sg, f, b[2 - ax], b[5 - ax]))
+    def code(b): return sum(side(b, ax, sg) << (2 * i) for i, (ax, sg) in enumerate(SIDES))
     boxes, split, tally = [], {}, np.zeros(4)
     for n_, b in enumerate(W['boxes']):
         if b[6] not in ('cmu', 'grout', 'edge'): boxes.append('00'); continue

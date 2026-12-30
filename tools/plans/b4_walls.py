@@ -369,7 +369,8 @@ for c in sorted(SH):
         b = wraps[c][0]; x, z = (float(b.lo[0]), float(b.hi[0])), (float(b.lo[2]), float(b.hi[2]))
         for m0, m1, o in ((z[0], z[0] + T3, -1), (z[1] - T3, z[1], 1)): kit.walls.append([f'column {c} {o}', 'x', m0, m1, *x, FL, TOP, []])
         for m0, m1, o in ((x[0], x[0] + T3, -1), (x[1] - T3, x[1], 1)): kit.walls.append([f'column {c} {o}', 'z', m0, m1, *z, FL, TOP, []])
-kit.seal(lambda name: name.startswith(('Corridor', 'North lobby', 'South lobby', 'South pit, north')))      # (v2.20.3: the walls with the glazed block)
+TILED = lambda name: name.startswith(('Corridor', 'North lobby', 'South lobby', 'South pit, north'))
+kit.seal(TILED)      # (v2.20.3: the walls with the glazed block)
 # (v2.20.5, the user on Stair 3's east side at El 274: "missed an encasement": it stood there, 1/4" behind the wall's face, the strip before it part concrete, part grout and painted as block: one strip of concrete, flush)
 CASTS = [b for b in B if b6_skins.CAST.match(b.tag)]; made = 0
 for g in boxes:
@@ -419,5 +420,5 @@ for c in [b for b in boxes if b[6] == 'edge' and srcs[b[7]].startswith('B3\'s 18
         boxes.remove(g); boxes.extend(carve(g, [max(g[i], c[i]) for i in range(3)] + [min(g[i + 3], c[i + 3]) for i in range(3)]))
 # (v2.21.6: over the slab's strip that F.E. 50's sill on B3 lies in: the sill's own concrete, fe50.ts)
 for g in [g for g in boxes if g[1] > 273.8 and g[4] < 274.01 and g[0] > -13.2 and g[3] < -3.6 and 6.7 < (g[2] + g[5]) / 2 < 7.3]: boxes.remove(g)
-kit.write(ROOT + 'data/tower_a/b4_walls.json', 'tools/plans/b4_walls.py (docs/readings/b4_architecture.md)')
+kit.cut_prisms('x', E(168, 8), lambda n: abs(n) > 100); kit.tile_over(TILED); kit.write(ROOT + 'data/tower_a/b4_walls.json', 'tools/plans/b4_walls.py (docs/readings/b4_architecture.md)')
 print(len(boxes), 'boxes', len(prisms), 'cut pieces', dict(collections.Counter(b[6] for b in boxes)), len(doors), 'doors')

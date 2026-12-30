@@ -10,15 +10,15 @@ const SPRINGS = new Set(['reset', 'start', 'set', 'ack', 'silence', 'key']), DEP
 type Works = (system: 'mechanical' | 'electrical' | 'firealarm') => boolean;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t, clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
-/** an outlet that water runs out of: a hose bibb, a janitor's faucet (v2.20.11) */
-export const tap = (n: string) => n.startsWith('HB-') || n.endsWith('-JAN');
+/** an outlet that water runs out of: a hose bibb, a janitor's faucet (v2.20.11), a basin's tap, a flush valve (v2.21.7) */
+export const tap = (n: string) => n.startsWith('HB-') || /-(JAN|TAP|FLUSH)$/.test(n);
 /** a load's name for the eye, and what it is fed with */
 function loadOf(n: string): [string, string] {
   if (n.startsWith('STM-RCS')) return [`the reheat coil ${n.slice(4)}`, 'steam'];
   if (n.startsWith('STM-')) { const u = n.slice(4); return [u.endsWith('-REHEAT') ? `the reheat coil of ${u.slice(0, -7)}` : `the preheat coil of ${u}`, 'steam']; }
   if (n.startsWith('CHW')) return [`the cooling coil of ${n.slice(7)}`, 'chilled water'];
   if (n.startsWith('HB-')) return [`the hose bibb by column ${n.slice(3)}`, 'water'];
-  if (tap(n)) return ["B4's mop basin", 'water'];
+  if (tap(n)) return [`${n.slice(3, 5)}'s ${n.endsWith('-JAN') ? 'mop basin' : n.endsWith('-TAP') ? 'wash basins' : n.includes('-U') ? 'urinals' : 'water closets'}`, 'water'];
   return [n.startsWith('=') ? n.slice(1) : n, 'its supply'];
 }
 
@@ -189,6 +189,7 @@ export class Plant {
   /** the line under the middle of the view, and under it what hangs on it (`key`: what one presses) */
   hint(d: Door, key: string): string {
     if (!d.plant) return ''; const { id, kind, system } = d.plant, on = this.isOn(d), says = this.says(d), L = d.label + (says ? `\n${says}` : ''), E = `${key}   `;
+    if (id.endsWith('-FLUSH')) return on ? 'it flushes' : `${E}flush: ${L}`; if (id.endsWith('-TAP')) return `${E}turn ${on ? 'off' : 'on'}: ${L}`;   // (v2.21.7)
     switch (kind) {
       case 'detector': return (on ? 'in alarm until the panel is reset: ' : `${E}test it with the magnet: `) + L;
       case 'station': return E + (on ? 'set back: ' : id.includes('PULL') ? 'pull: ' : 'press: ') + L;

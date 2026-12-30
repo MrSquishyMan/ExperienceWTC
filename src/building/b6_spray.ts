@@ -13,13 +13,13 @@ export const sprayKey = (s: Solid) => `${s.tag}@${s.c.map(v => Math.round(v * 10
 /** v2.20.6 (the user: "cross bracing on b4 will be needing fireproofing- only those open to the room or shafts, if they are directly enclosed by CMU on both sides then they do not"): the bracing's pieces that B4's air reaches (tools/plans/b6_spray.ts) */
 const OPEN4 = new Set((HOLD as unknown as { open4?: string[] }).open4 ?? []);
 /** v2.21.7: the same for B3 */
-const OPEN3 = new Set((HOLD as unknown as { open3?: string[] }).open3 ?? []);
+const SEEN3 = new Set((HOLD as unknown as { seen3?: string[] }).seen3 ?? []), OPEN3 = new Set([...((HOLD as unknown as { open3?: string[] }).open3 ?? []), ...SEEN3]);   // (seen3: what else can be seen from B3's rooms, counted by rays: the outer wall's struts in the open bays, the corner bays' plates)
 /** what a piece would have, before the faces against walls are taken off; null: not sprayed */
 export function sprayOf(s: Solid, seek = false /* the generator's: any bracing at B4 and B3 */): { t: number; top?: number; foot?: number } | null {
   if (!/^steel/.test(s.mat) || !SPRAYED.test(s.tag) || NOT.test(s.tag) || Math.max(Math.abs(s.c[0]), Math.abs(s.c[2])) > 106) return null;
-  const b = solidAABB(s), br = /^brace/.test(s.tag), k = br ? sprayKey(s) : '', o4 = br && OPEN4.has(k), o3 = br && OPEN3.has(k), low = b.min[1] <= SOFFIT; if (b.max[1] < BOT || !low && !(br && (o4 || o3 || seek && b.min[1] < B2S - 1))) return null;   // (the webs between a brace's plates begin over B4's floor)
-  const t = (/^(brace|col)/.test(s.tag) ? 1.1875 : 0.5) / 12; if (/^col:core:704:/.test(s.tag)) return { t, ...(b.max[1] > FLOOR ? { top: B2S } : {}) };   // (704: bare to the freight shafts up to B2)
-  const top = o3 && (o4 || !low) ? B2S : o4 ? B3S : SOFFIT; return { t, ...(b.max[1] > (top === SOFFIT ? FLOOR : top) ? { top } : {}), ...(o3 && !o4 && !low && b.min[1] < F3 ? { foot: F3 } : {}) };
+  const b = solidAABB(s), br = /^(brace|strut)/.test(s.tag), k = br ? sprayKey(s) : '', o4 = br && OPEN4.has(k), o3 = br && OPEN3.has(k), low = b.min[1] <= SOFFIT, c704 = /^col:core:704:/.test(s.tag); if (b.max[1] < BOT || !low && !(c704 && b.min[1] < B2S - 1) && !(br && (o4 || o3 || seek && b.min[1] < B2S - 1))) return null;   // (the webs between a brace's plates begin over B4's floor)
+  const t = (/^(brace|col)/.test(s.tag) ? 1.1875 : 0.5) / 12; if (c704) return { t, ...(b.max[1] > FLOOR ? { top: B2S } : {}) };   // (704: bare to the freight shafts up to B2)
+  const top = o3 && (o4 || !low || SEEN3.has(k)) ? B2S : o4 ? B3S : SOFFIT; return { t, ...(b.max[1] > (top === SOFFIT ? FLOOR : top) ? { top } : {}), ...(o3 && !o4 && !low && b.min[1] < F3 ? { foot: F3 } : {}) };
 }
 export function sprayB6(w: World): { notes: string[] } {
   const H = HOLD.hold as Record<string, number>; let n = 0;
