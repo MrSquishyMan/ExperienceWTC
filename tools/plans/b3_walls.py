@@ -143,6 +143,10 @@ W('Pit of elevator 36, west wall', 'z', E(170, 6), E(170), U('701', 'S'), U('801
 W('Pit of elevator 24, east wall', 'z', E(37, 2), E(36, 8), U('708', 'S'), U('807', 'N'), 0, s=P8 + ' (E 37\'-4" / 36\'-10" by its string; 2" further east, flush with the block of 708 and 807 and in line with the bands\' walls: no step of 2", ASSUMED)')
 W('Pits of elevators 41 and 42, wall between', 'z', E(144, 2), E(143, 8), U('702', 'S'), U('802', 'N'), 0, s=P8 + ' (E 144\'-2" / 143\'-8", on the center line of 702 and 802)'); W('Pits of elevators 30 and 29, wall between', 'z', E(63, 8), E(63, 2), U('707', 'S'), U('806', 'N'), 0, s=P8 + ' (E 63\'-8" / 63\'-2")')
 
+# the pit beams' hung ends (30WF108, beam schedule) reach 2" - 3" past the bands' block: cased with the band's concrete over them, flush with the beams' casing (v2.21.2, ASSUMED: no small jut-outs of bare steel)
+for e, a_, b_ in [(v, N(127, 1.5), 103.583 - 126.71) for v in (148.125, 80.04, 59.04)] + [(v, 103.583 - 80.4583, N9) for v in (148.125, 129.375, 77.79, 56.79)]:
+    kit.put('x', a_, b_, 103.583 - e - .6, 103.583 - e + .6, 278.7, 282.07, 'edge', f'{A13}, SA-4: a pit beam\'s end (30WF108) in the band\'s wall, cased flush with the beam over it (ASSUMED)', extra=kit.INSIDE)
+
 # ------------------------------------------------------------------------------------------------ 6b. the toilets east of Stairway B (v2.21.2)
 # On no construction sheet: the lease exhibit (about 2001) and the REOA plan of September 16, 2002 have them.  No figure on either: every one here ASSUMED, read off the REOA plan fitted to fourteen core columns
 # (two inches at the median) and rounded to the block's sizes, what is within an inch or two of a wall that stands made flush with it.  docs/readings/b3_architecture.md
@@ -153,12 +157,12 @@ W('Women\'s toilet, east wall by the stalls', 'z', E(53, 1), E(52, 9), S6, N(120
 W('Men\'s toilet, west wall by the basins', 'z', E(49, 8), E(49, 4), N(118, 4), N(111, 2), 0, s=T4); W('Men\'s toilet, the chase\'s end', 'x', N(118, 8), N(118, 4), E(50, 8), E(49, 4), 0, s=T4)
 W('Men\'s toilet, east wall', 'z', XD, E(37, 11), S6, U('708', 'N'), 0, s=T6 + ', flush with 708\'s block'); W('Men\'s toilet, pipe chase by 608, west wall', 'z', E(40, 4), E(40), S6, N(118, 10), 0, s=T4 + ', round the lines that "drop tight to wall" (P-A-6 rev 7)')
 W('Men\'s toilet, pipe chase by 608, south wall', 'x', N(118, 10), N(118, 6), E(40, 4), XD, 0, s=T4 + ', round the lines that "drop tight to wall" (P-A-6 rev 7)')
-DWO, DME = E(57, 5), E(43, 1); V1, V2 = by(XB, -1), by(E(50, 6), 1)
-W('Women\'s toilet, south wall', 'x', N(115, 2), N(114, 8), XA, XB, 0, s=T6, holes=[dr(DWO, 2 + 8 * IN)]); W('Men\'s toilet, south wall', 'x', N(111, 2), N(110, 8), E(50, 8), XD, 0, s=T6, holes=[dr(DME)])
-W('Toilets\' vestibules, wall between', 'z', XB, E(50, 6), N(110, 8), N(103, 4), 0, s=T6)
-W('Women\'s vestibule, south wall', 'x', N(103, 10), N(103, 4), E(55, 5), XB, 0, s=T6, holes=[dr(V1)]); W('Men\'s vestibule, south wall', 'x', N(103, 10), N(103, 4), E(50, 6), E(45, 2), 0, s=T6, holes=[dr(V2)])
-door('Women\'s Toilet', 'x', N(115, 2), N(114, 8), DWO, 2 + 8 * IN, 7, -1, 1, 'A-2 / R, 11', TL + 'its doors as the storages\''); door('Men\'s Toilet', 'x', N(111, 2), N(110, 8), DME, 3, 7, 1, 1, 'A-2 / R, 11', TL + 'its doors as the storages\'')
-door('Women\'s Vestibule', 'x', N(103, 10), N(103, 4), V1, 3, 7, 1, -1, 'A-2 / R, 11', TL + 'its doors as the storages\''); door('Men\'s Vestibule', 'x', N(103, 10), N(103, 4), V2, 3, 7, -1, -1, 'A-2 / R, 11', TL + 'its doors as the storages\'')
+DWO, DME = E(57, 5), E(43, 1); H8 = 6 + 8 * IN; V1, V2 = by(XB, -1), by(E(50, 6), 1)
+W('Women\'s toilet, south wall', 'x', N(115, 2), N(114, 8), XA, XB, 0, s=T6, holes=[dr(DWO, 2 + 8 * IN, H8)]); W('Men\'s toilet, south wall', 'x', N(111, 2), N(110, 8), E(50, 8), XD, 0, s=T6, holes=[dr(DME, 3, H8)])
+W('Toilets\' vestibules, wall between', 'z', XB, E(50, 6), N(110, 8), N(103, 8), 0, s=T6)
+W('Women\'s vestibule, south wall', 'x', N(104, 2), N(103, 8), E(55, 5), XB, 0, s=T6, holes=[dr(V1)]); W('Men\'s vestibule, south wall', 'x', N(104, 2), N(103, 8), E(50, 6), E(45, 2), 0, s=T6, holes=[dr(V2)])
+door('Women\'s Toilet', 'x', N(115, 2), N(114, 8), DWO, 2 + 8 * IN, H8, -1, 1, 'A-2 / R, 11', TL + 'its doors as the storages\''); door('Men\'s Toilet', 'x', N(111, 2), N(110, 8), DME, 3, H8, 1, 1, 'A-2 / R, 11', TL + 'its doors as the storages\'')
+door('Women\'s Vestibule', 'x', N(104, 2), N(103, 8), V1, 3, 7, 1, -1, 'A-2 / R, 11', TL + 'its doors as the storages\''); door('Men\'s Vestibule', 'x', N(104, 2), N(103, 8), V2, 3, 7, -1, -1, 'A-2 / R, 11', TL + 'its doors as the storages\'')
 
 # ------------------------------------------------------------------------------------------------ 7. the core south of the wide corridor
 JC = f'{A13}: the janitor\'s closet, 6" block'

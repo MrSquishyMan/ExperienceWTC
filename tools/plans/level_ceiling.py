@@ -33,6 +33,14 @@ def ceiling(dump, walls, out_, FL, mid, z00, zones, fixtures, own, steps, floors
     R = [r for z in zones for r in z[2]]; X0, Z0, X1, Z1 = min(r[0] for r in R) - 6, min(r[1] for r in R) - 6, max(r[2] for r in R) + 6, max(r[3] for r in R) + 6
     A = [s for s in json.load(open(dump)) if s[0] < X1 and s[3] > X0 and s[2] < Z1 and s[5] > Z0 and not s[6].startswith((sheet_tag, 'arch:light'))]; FW = json.load(open(ROOT + walls))
     out = {'src': src, 'zones': [], 'fixtures': [], 'floor': [], 'ramps': [], 'steps': []}; doors = FW['doors']
+    # (v2.21.2: concrete of the walls' own that stands out of their faces, a beam's end cased: each lump as one body)
+    lumps = []
+    for b in FW['boxes']:
+        if b[6] == 'edge' and any(min(b[3], r[2]) - max(b[0], r[0]) > .03 and min(b[5], r[3]) - max(b[2], r[1]) > .03 for r in R):
+            q = next((l for l in lumps if all(l[i] < b[i + 3] + .1 and l[i + 3] > b[i] - .1 for i in range(3))), None)
+            if q: q[:6] = [min(q[i], b[i]) for i in range(3)] + [max(q[i], b[i]) for i in range(3, 6)]
+            else: lumps.append([*b[:6], 'wall:lump', 'concrete'])
+    A += lumps
     tees = []                                                # (a step's own T under the low ceiling's edge: no other tee there)
     for ax, n_, u0, u1, s_, lo, hi, t0, t1 in steps:
         a, b = sorted((n_ - s_ * .7 * IN, n_ + s_ * IN)); tees.append(((t0, a, t1, b) if ax == 'x' else (a, t0, b, t1), lo))

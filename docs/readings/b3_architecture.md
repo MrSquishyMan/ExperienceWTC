@@ -87,10 +87,10 @@ SCA-6's strings beside tiled walls run to the **block** (the tile stands 2" furt
 - **Exhibit K-A, B3:** hose racks F-SL-1 and F-SL-2 in the core, F-SL-3 in Stair J-4 (F-SL-4 is K-1's); break-glass alarms by Stair B and by Stair J-4 (one inside, one outside it).  Stairs as on B4.
 - **The toilets east of Stairway B** (on no construction sheet; P-A-6 rev 7 of 1974 has none): on the lease exhibit (`IMG_8468`) and, clearer, on the REOA plan of 2002 (`IMG_8664`).  The REOA plan was fitted to fourteen core columns
   (two inches at the median, five at the worst; the pits' walls, which are built from strings, come out within two), and read off.  **No figure is on either sheet: every one below is ASSUMED**, rounded to the block's sizes:
-  - west wall E 59'-11" - 59'-5", from the north band's wall to pit 29's; the wall between the two rooms' vestibules E 50'-6" - 50'-0", on to N 103'-4"; east wall on columns 608 and 708;
+  - west wall E 59'-11" - 59'-5", from the north band's wall to pit 29's; the wall between the two rooms' vestibules E 50'-6" - 50'-0", on to N 103'-8"; east wall on columns 608 and 708;
   - women: two stalls on the north wall (3'-2" wide, fronts at N 121'-9"), two basins on the east wall (N 118'-11", 116'-7"), south wall N 115'-2" - 114'-8", its door 2'-8" by the west wall;
   - men: three stalls on the west wall (2'-8" wide, 5'-10" deep, their partitions at N 123'-11", 121'-2", 118'-8"), three basins under them (N 117'-3", 114'-11", 112'-6"), three urinals on the east wall (N 117'-1", 114'-10", 112'-7"), a chase 2'-0" x 6'-10" in the
     northeast corner (E 40'-0", down to N 118'-10": where P-A-6's 4" and 3" lines "drop tight to wall"), south wall N 111'-3" - 110'-8", its door 3'-0";
-  - a plumbing chase between the two rooms; a vestibule south of each, its door in one line between pits 29 and 24 (N 103'-10" - 103'-4"), both hung on the wall between them.
+  - a plumbing chase between the two rooms; a vestibule south of each, its door in one line between pits 29 and 24 (N 104'-2" - 103'-8", clear of the pits' door frames), both hung on the wall between them.
 - **A second freight elevator (to be asked: the user):** both late plans have a hoistway about E 28'-4" and east, N 123'-2" - 116'-3", with its own lobby south of it and a pair of doors: on none of the construction sheets, and what floors it served is not on them.  Not built.
 - The rest of what they show (shops, offices, stock rooms, the telephone switch room) are tenants' rooms: later, as on B4 (the user).
