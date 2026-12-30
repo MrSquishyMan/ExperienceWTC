@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.20.17 (2026-12-30; its package is made right after this commit: `WTC1_v2.20.17.zip` in the Builds folder).  Tower A's structure stands to **Floor 9, El 414**; B6, B5 and **B4 are finished** (architecture, MEP, fire alarm, shafts' pits; B4 to be looked over by the user in the package).  The player is a person who holds, touches and crawls; water runs over the floors.  **Now: B3 (§7): its strings are being read (`docs/readings/b3_architecture.md`: the core closes and agrees with the slab's openings; the outer rooms are next), then its walls, doors, finishes, MEP, by B4's process.**
+**Last version:** v2.20.17 (2026-12-30; package `WTC1_v2.20.17.zip`, 1.7 GB, in the Builds folder; started once from the packaged folder: menu, walk, door, the figure with the mop before a running sprinkler, night, True-Color).  Tower A's structure stands to **Floor 9, El 414**; B6, B5 and **B4 are finished** (architecture, MEP, fire alarm, shafts' pits; B4 to be looked over by the user in the package).  The player is a person who holds, touches and crawls; water runs over the floors.  **Now: B3 (§7): its strings are being read (`docs/readings/b3_architecture.md`: the core closes and agrees with the slab's openings; the outer rooms are next), then its walls, doors, finishes, MEP, by B4's process.**
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---

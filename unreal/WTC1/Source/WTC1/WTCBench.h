@@ -70,6 +70,7 @@ private:
 	int32 I = -1;
 	float T = 0.f;
 	bool bStarted = false, bSmoke = false, bSound = false, bShots = true, bShot = false, bRead = false;
+	int32 Wetted = -1;   // v2.20.17: the sprinkler the start-up run set off
 	FString Out;
 	float Warm = 60.f;
 	double FirstFrame = -1.0;

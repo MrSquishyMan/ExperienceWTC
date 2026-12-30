@@ -1,4 +1,5 @@
 #include "WTCBench.h"
+#include "WTCWater.h"
 
 #include "WTCAudio.h"
 #include "WTCCharacter.h"
@@ -104,6 +105,7 @@ bool UWTCBench::Start()
 		Plan.Add({ TEXT("walk"), TEXT("a walk"), 3.f });
 		Plan.Add({ TEXT("door"), TEXT("Stair 3's door at B6 opened, by the lamps' light"), 6.f });   // v2.15.16
 		Plan.Add({ TEXT("shut"), TEXT("and shut by its closer"), 7.f });
+		Plan.Add({ TEXT("person"), TEXT("the figure from before, the mop in its hands, a sprinkler running behind it"), 9.f });   // v2.20.17
 		Plan.Add({ TEXT("night"), TEXT("the clock dragged to 11 at night"), 4.f });   // v2.8.9
 		Plan.Add({ TEXT("morning"), TEXT("and back to 8 in the morning"), 1.f });
 		Plan.Add({ TEXT("plain"), TEXT("the True-Color view"), 3.f });
@@ -224,10 +226,25 @@ void UWTCBench::Begin(FPhase& P)
 			Body->SetEyeAt(Eye, (To - Eye).Rotation());
 			if (Door.IsValid()) Door->Toggle();
 		}
+		else if (P.Kind == TEXT("person"))
+		{
+			// (whether what the code loads by name is in the package: the figure, its clothes and movements, the mop, the drops, the water on the floor)
+			AWTCWater* W = AWTCWater::Of(GetWorld()); if (!W || W->Heads.IsEmpty() || W->Items.IsEmpty()) { Notes.Add(TEXT("person: no water or items in the map")); return; }
+			const double FT = 30.48; int32 Head = -1, Way = 0; double Best = 0.0; FCollisionQueryParams Q(SCENE_QUERY_STAT(WTCBench), false, Body.Get());
+			for (int32 N = 0; N < W->Heads.Num() && Best < 20.0 * FT; ++N) for (int32 K = 0; K < 8; ++K)      // (where there is the most room to stand before it)
+			{
+				const FVector D = FRotator(0, 45.0 * K, 0).Vector(), A = W->Heads[N].Land + FVector(0, 0, 4.0 * FT); FHitResult H; const double Far = GetWorld()->SweepSingleByChannel(H, A, A + D * 22.0 * FT, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeSphere(35.f), Q) ? (H.bStartPenetrating ? 0.0 : H.Distance) : 22.0 * FT;
+				if (Far > Best) { Best = Far; Head = N; Way = K; }
+			}
+			if (Head < 0) { Notes.Add(TEXT("person: no room before any sprinkler")); return; }
+			const FVector D = FRotator(0, 45.0 * Way, 0).Vector(); Body->SetEyeAt(W->Heads[Head].Land + D * 8.0 * FT + FVector(0, 0, 5.4 * FT), FRotator(-6.0, 45.0 * Way, 0)); Body->SetGod(false);
+			W->Take(0, Body.Get()); W->Use(Head); Wetted = Head; Body->SetPerson(2);
+		}
 		else if (P.Kind == TEXT("plain")) Notes.Add(FString::Printf(TEXT("plain view asked: %d"), C->SetOption(TEXT("view"), 1.f) ? 1 : 0));
 		else if (P.Kind == TEXT("lit")) C->SetOption(TEXT("view"), 0.f);
 		else if (P.Kind == TEXT("night"))
 		{
+			if (AWTCWater* W = AWTCWater::Of(GetWorld()); W && Body.IsValid()) { W->PutDown(Body.Get()); if (Wetted >= 0) W->Use(Wetted); Wetted = -1; Body->SetPerson(0); }
 			const FString Was = C->GetClockText(), Held = C->PointAtClock(TEXT("press"), 0.f);
 			C->PointAtClock(TEXT("drag"), 15.f * 360.f);
 			const FString Let = C->PointAtClock(TEXT("release"), 0.f); C->PointAtClock(TEXT("leave"), 0.f);
@@ -251,6 +268,11 @@ void UWTCBench::During(FPhase& P)
 		{
 			Shot(TEXT("smoke_2b_door"), true);
 			Notes.Add(FString::Printf(TEXT("the door open: %.2f"), Door.IsValid() ? Door->GetOpen() : -1.f));
+		}
+		if (P.Kind == TEXT("person") && T >= 7.f && !bShot)
+		{
+			Shot(TEXT("smoke_2c_person"), true); AWTCWater* W = AWTCWater::Of(GetWorld());
+			Notes.Add(FString::Printf(TEXT("person: drawn %d, holds item %d, %.1f cu ft of water on the floor"), Body->IsFigureDrawn() ? 1 : 0, W ? W->HeldBy(Body.Get()) : -1, W ? W->GetVolume() : 0.f));
 		}
 		if (P.Kind == TEXT("plain") && T >= 2.5f && !bShot) Shot(TEXT("smoke_3_plain"), true);
 		if (P.Kind == TEXT("night") && T >= 3.f && !bShot)
