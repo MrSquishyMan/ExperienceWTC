@@ -10,7 +10,7 @@ struct FWTCFieldFall { FVector From, To, Way; double Q = 0.0; };
 class FWTCField
 {
 public:
-	static constexpr double CELL = 0.5, FILM = 0.0052, OVER = 0.3, GPM = 1.0 / 448.83;
+	static constexpr double CELL = 0.5, FILM = 0.0052, OVER = 0.3, UNDER = 0.02, GPM = 1.0 / 448.83;
 	/** the way from one place to beside it: 0 clear, 1 something stands there, 2 a shut door does; how far under a point the floor is (below 0: none) */
 	TFunction<int32(const FVector& O, const FVector& D, double Reach)> Way;
 	TFunction<double(const FVector& O, double Reach)> Down;

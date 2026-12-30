@@ -92,7 +92,7 @@ def engine():
 
 def alone():
     """v2.20.13: one Unreal at a time: two together hung the test game on 2026-12-29, and Windows could not end it"""
-    # (v2.20.16: one that has ended but that Windows does not let go (a run cut short from outside: never do that, let it end by itself) is not counted: another starts and ends beside it well; only a restart of the computer clears it away)
+    # (v2.20.16: one that has ended but that Windows does not let go (a run cut short from outside: never do that, let it end by itself) is not counted: another starts beside it; the user's End task in Task Manager clears it away)
     r = subprocess.run(['powershell', '-NoProfile', '-Command', "Get-Process -Name 'UnrealEditor*' -ErrorAction SilentlyContinue | Where-Object { -not $_.HasExited } | ForEach-Object { $_.Id }"], capture_output=True, text=True, errors='replace').stdout
     on = r.split()
     if on: sys.exit(f'Unreal is already running (process {", ".join(on)}): close it first')

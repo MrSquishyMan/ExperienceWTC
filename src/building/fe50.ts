@@ -162,6 +162,7 @@ function entrance(w: World, E: Entry): { controls: Control[]; pair: Door[]; lens
 const SHAFT_TOP = 273.25;
 
 function shaft(w: World) {
+  const SHIM = i(0.5);   // (v2.20.17: the tie-down channels are levelled on shims, as such steel is: ASSUMED; the pit's water runs under them to the sump)
   const PIT = yOf(227), TOP = yOf(SHAFT_TOP), cx = pit(112.5), carZ = CARZ, cwX = pit(112 + 1.75 / 12), N0 = pit(107), S0 = pit(97 + 1 / 12), cwZ = CWZ;
   const box = (a: V3, b: V3, mat: string, what: string, tag: string) => w.solid({ c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], h: [Math.abs(b[0] - a[0]) / 2, Math.abs(b[1] - a[1]) / 2, Math.abs(b[2] - a[2]) / 2], mat, src: what, tag: 'elev:fe50:' + tag, collide: false });
   // ---------------------------------------------------------------- the rails: a T each, its back to the wall (or to the counterweight's bracket), on brackets at each floor and at the pit's inserts
@@ -184,17 +185,18 @@ function shaft(w: World) {
   // (the counterweight's two rails face each other along the north wall; each stands on a bracket out from it)
   const CW = 'the counterweight\'s rail, about A-A-11\'s insert E 112\'-1 3/4" (L-A-14; their distance, 4\'-9", and a 3 1/2" T, 8 lb: ASSUMED), to B3 for now';
   for (const s of [-1, 1]) {
-    const x = cwX + s * i(28.5); rail([x, cwZ], [-s, 0], i(3.5), i(2.45), i(0.62), CW, s < 0 ? PIT + 1 : PIT /* (its foot on the tie-down channels there) */);
+    const x = cwX + s * i(28.5); rail([x, cwZ], [-s, 0], i(3.5), i(2.45), i(0.62), CW, s < 0 ? PIT + 1 + SHIM : PIT /* (its foot on the tie-down channels there) */);
     for (const e of LV) { const z0 = e < 242 ? N0 : wallX(107), y = yOf(e), T = i(0.375); box([x, y - i(2), z0], [x + s * T, y + i(2), cwZ + i(1.75)], 'black_paint', CB, 'bracket'); box([x + s * T, y - i(2), z0], [x + s * i(3), y + i(2), z0 + T], 'black_paint', CB, 'bracket'); }
   }
   // ---------------------------------------------------------------- the tie-down channels, north to south in the pockets, the buffers on them
-  const TD = 'the tie-down channels, in the pit\'s beam pockets about E 112\'-6" (A-A-11 section A "tie down beam", L-A-14 "tie-down channels"; two pairs of 12" channels, 20.7 lb, 3\'-4" apart: ASSUMED), across the 5\'-6" of the pockets', HALF = i(20), z0 = N0 - i(6.5), z1 = S0 + i(6.5), d = 1, tf = i(0.5), tw = i(0.282), bf = i(2.94);
+  const TD = 'the tie-down channels, in the pit\'s beam pockets about E 112\'-6" (A-A-11 section A "tie down beam", L-A-14 "tie-down channels"; two pairs of 12" channels, 20.7 lb, 3\'-4" apart, on 1/2" shims: ASSUMED), across the 5\'-6" of the pockets', HALF = i(20), z0 = N0 - i(6.5), z1 = S0 + i(6.5), d = 1 + SHIM, tf = i(0.5), tw = i(0.282), bf = i(2.94);
   for (const p of [-1, 1]) for (const s of [-1, 1]) {
-    const x = cx + p * HALF + s * i(5); box([x, PIT + tf, z0], [x + s * tw, PIT + d - tf, z1], 'black_paint', TD, 'tiedown');
-    for (const y of [PIT, PIT + d - tf]) box([x, y, z0], [x + s * bf, y + tf, z1], 'black_paint', TD, 'tiedown');
+    const x = cx + p * HALF + s * i(5); box([x, PIT + SHIM + tf, z0], [x + s * tw, PIT + d - tf, z1], 'black_paint', TD, 'tiedown');
+    for (const y of [PIT + SHIM, PIT + d - tf]) box([x, y, z0], [x + s * bf, y + tf, z1], 'black_paint', TD, 'tiedown');
+    const [e0, e1] = [Math.min(z0, z1), Math.max(z0, z1)]; for (const z of [e0 + i(3), cwZ, carZ, e1 - i(3)]) box([x - s * i(0.5), PIT, z - i(2)], [x + s * (bf + i(0.5)), PIT + SHIM, z + i(2)], 'black_paint', 'a shim plate under the tie-down channel (ASSUMED)', 'tiedown');
   }
   const BF = 'an oil buffer (L-A-14 section 19-19: on the tie-down channels; two under the car, two under the counterweight, as the shuttles\' of L-A-2; its size ASSUMED; the sheet\'s pit is 18\' deep, the pit as built 15\')', K0 = (x: number, z: number) => new Kit(w, { o: [x, PIT + d, z], z: [1, 0, 0], y: UP, d: [0, 0, 1] }, BF, 'elev:fe50');
-  for (const [x, z, h, name] of [-1, 1].flatMap(p => [[cx + p * HALF, carZ, 11.6, 'the car\'s'], [cx + p * i(14), cwZ, 11.6, 'the counterweight\'s']] as [number, number, number, string][])) {
+  for (const [x, z, h, name] of [-1, 1].flatMap(p => [[cx + p * HALF, carZ, 11.6 - SHIM, 'the car\'s'], [cx + p * i(14), cwZ, 11.6 - SHIM, 'the counterweight\'s']] as [number, number, number, string][])) {
     const K = K0(x, z), r = name[4] === 'c' && name.length < 11 ? i(5) : i(4); K.fine = true;
     const bh = r > i(4.5) ? i(8) : i(7.5); K.box(-bh, 0, -i(7), bh, i(0.75), i(7), 'black_paint', `${name}: its base plate`, 'buffer');
     K.turn([0, 0, 0], 'y', [[i(0.75), r + i(1.4)], [i(1.75), r + i(1.4)], [i(1.75), r], [h * 0.56, r], [h * 0.56, r + i(0.8)], [h * 0.56 + i(1.5), r + i(0.8)]], 'black_paint', `${name}: its cylinder`, 'buffer');

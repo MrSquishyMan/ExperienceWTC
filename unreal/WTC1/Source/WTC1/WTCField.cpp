@@ -6,7 +6,11 @@ double FWTCField::Uneven(double Px, double Py) { return 0.0021 * (FMath::Sin(Px 
 
 int32 FWTCField::At(int32 Ix, int32 Iy, double F)
 {
-	auto& L = By.FindOrAdd(Key(Ix, Iy)); for (const int32 N : L) if (FMath::Abs(Floor[N] - F) < 0.2) return N;
+	auto& L = By.FindOrAdd(Key(Ix, Iy)); for (const int32 N : L) if (FMath::Abs(Floor[N] - F) < 0.2)
+	{
+		if (F < Floor[N] - UNDER) { Floor[N] = F; Bed[N] = F + Uneven(X[N], Y[N]); for (int32 K = 0; K < 4; ++K) To[4 * N + K] = UNKNOWN; }      // (found from above on a flange or a plate: the floor under it is the floor)
+		return N;
+	}
 	const int32 N = X.Num(); const double Px = (Ix + 0.5) * CELL, Py = (Iy + 0.5) * CELL; L.Add(N);
 	auto Near = [&](const FVector& P, double R, double Up) { return FMath::Square(P.X - Px) + FMath::Square(P.Y - Py) < R * R && FMath::Abs(P.Z - F) < Up; };
 	X.Add(Px); Y.Add(Py); Floor.Add(F); Bed.Add(F + Uneven(Px, Py)); D.Add(0.0); Inflow.Add(0.0); Asked.Add(0.0); for (int32 K = 0; K < 4; ++K) To.Add(UNKNOWN);
@@ -33,9 +37,12 @@ double FWTCField::Mop(const FVector& P, double R, double MostOf)
 
 void FWTCField::Look(int32 N, int32 K)
 {
-	const FVector Dir(WAYS[K][0], WAYS[K][1], 0.0), O(X[N], Y[N], Floor[N] + OVER); const int32 Is = Way(O, Dir, CELL); ++Looks;
+	const FVector Dir(WAYS[K][0], WAYS[K][1], 0.0); FVector O(X[N], Y[N], Floor[N] + OVER); int32 Is = Way(O, Dir, CELL); ++Looks;
+	// (v2.20.17: what stands off the floor holds no water, as F.E. 50's tie-down channels on their shims: where the way is barred, or goes up a step, the way close over the floor is tried; a door's leaf, shut, bars it whatever is under it)
+	FVector Q = O + Dir * CELL; double F = Is ? -1.0 : Down(Q, DEEP);
+	if (Is == 1 || (F >= 0.0 && Q.Z - F > Floor[N] + UNDER)) { const bool bOver = !Is; FVector Lo = O; Lo.Z = Floor[N] + UNDER; Is = Way(Lo, Dir, CELL); if (!Is) { Q.Z = Lo.Z; F = Down(Q, DEEP); } else if (bOver) Is = 0; }
 	if (Is) { To[4 * N + K] = Is == 2 ? SHUT : WALL; return; }
-	const FVector Q = O + Dir * CELL; const double F = Down(Q, DEEP); const int32 M = F < 0.0 ? VOIDED : At(Cell(Q.X), Cell(Q.Y), Q.Z - F); To[4 * N + K] = M;
+	const int32 M = F < 0.0 ? VOIDED : At(Cell(Q.X), Cell(Q.Y), Q.Z - F); To[4 * N + K] = M;
 }
 
 int32 FWTCField::Beside(int32 N, int32 Dx, int32 Dy) const { if (const auto* L = By.Find(Key(Cell(X[N]) + Dx, Cell(Y[N]) + Dy))) for (const int32 M : *L) if (FMath::Abs(Floor[M] - Floor[N]) < 0.25) return M; return -1; }

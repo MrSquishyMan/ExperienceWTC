@@ -81,7 +81,11 @@ def steps():
     check('on inspection UP takes the car up, whoever rides stands on its floor', on('insp') and m1 > 1.2 and u and p1 > 2.0 and pos() == p1 and abs((f1 - f0) / FT - p1) < 0.12, f'{p1:.2f} ft up, the feet {(f1 - f0) / FT:.2f}; {m0:.2f}, {m1:.2f} ft/s'); shot('13_under_way'); yield 0.4
     def look2(i):   # (as look, the car standing elsewhere)
         p, q = before(C[i], 1.8); k = pos() * FT; p, q = [p[0], p[1], p[2] + k], [q[0], q[1], q[2] + k]; view(p, q, False); yield 0.3
-        for _ in range(2): e = pc.get_editor_property('player_camera_manager').get_camera_location(); view([e.x, e.y, e.z], q, False); yield 0.12
+        was = None
+        for n in range(12):      # (v2.20.17: until the body stands still: beside the panel the wall moves it a little, and a button is an inch and a half wide)
+            e = pc.get_editor_property('player_camera_manager').get_camera_location()
+            if n > 1 and was and (e - was).length() < 0.05: break
+            was = e; view([e.x, e.y, e.z], q, False); yield 0.12
     yield from look2('open'); yield 0.3; h = pawn.get_hint(); at = lambda: [V_(m) for m in door.get_editor_property('movers')]; V_ = lambda m: m.get_editor_property('pieces')[0].get_actor_location(); a0 = at(); pawn.use(); yield 1.6; lift.release(); a1 = at(); gone = [(q - p).length() / FT > 0.5 for p, q in zip(a0, a1)]
     check("on inspection the car's own door opens anywhere, the hoistway's stays (v2.19.13), its controls went with it", o() > 0.999 and 'open the door' in h and True in gone and False in gone and not lit('lantern'), f'{h!r}, {gone}')
     view([X0 + 2.0 * FT, piv[1] - 5.5 * FT, floor + 1.0 * FT], [X0 - 1 * FT, piv[1] - 3 * FT, floor + 4 * FT]); yield 1.2; shot('14_below_it'); yield 0.4; view([X0 + 1.6 * FT, piv[1] - 6.8 * FT, floor + 15.4 * FT], [X0 - 1 * FT, piv[1] - 4 * FT, floor + 13 * FT]); yield 1.2; shot('15_its_roof'); yield 0.4
@@ -102,7 +106,7 @@ def steps():
         z = lambda h: V([X0, piv[1] - 4 * FT, floor + 5.4 * FT + h * FT]); a, b, near = lift.get_heard_at(z(pos())), lift.get_heard_at(V([X0, piv[1] + 20 * FT, floor + 5.4 * FT])), lift.get_heard_at(z(pos() - 20)); check('its sounds are heard in the car, lower a floor or two off, not at all at B6', a > 0.7 and 0 < near < 0.6 * a and b == 0, f'{a:.2f} in the car, {near:.2f} 20 ft under it, {b:.4f} at B6')
         # v2.19.14 (the user: "the elevator is not interactable at all above b4"): up here every control answers to the eye, as at B6; no cable in the cab
         said = {}
-        for i in [q for q in ('f2', 'open', 'stop', 'light', 'call', 'close') if q in C]: yield from look2(i); yield 0.35; said[i] = pawn.get_hint()
+        for i in [q for q in ('f2', 'f12', 'f107', 'open', 'stop', 'light', 'call', 'close') if q in C]: yield from look2(i); yield 0.35; said[i] = pawn.get_hint() or f"none: looks at {pc.get_looked_at()}, from {[round(v / FT, 2) for v in (lambda e: (e.x, e.y, e.z))(pc.get_editor_property('player_camera_manager').get_camera_location())]}, the button at {[round(v / FT, 2) for v in C[i]['at']]}, the car at {pos():.2f}, the look misses it by {(lambda e, d, q: ((q - e) - d * (q - e).dot(d)).length() / FT)(pc.get_editor_property('player_camera_manager').get_camera_location(), pc.get_editor_property('player_camera_manager').get_camera_rotation().get_forward_vector(), V([C[i]['at'][0], C[i]['at'][1], C[i]['at'][2] + pos() * FT])):.3f} ft"
         check('at Floor 9 the controls still answer to the eye', len(said) >= 5 and all(h.startswith('E ') for h in said.values()), str(said)); yield from look2('light'); yield 0.3; w0 = on('light'); pawn.use(); yield 0.5; w1 = on('light'); pawn.use(); yield 0.5; check('and E works them', w0 != w1 and on('light') == w0)
         up = []   # (what ends at the car's underside ends there: not one of the travelling cables reaches the cab)
         for q in lift.get_editor_property('car'):

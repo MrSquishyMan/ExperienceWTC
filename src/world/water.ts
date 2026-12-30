@@ -11,7 +11,7 @@
 import type { V3 } from '../core/math';
 import type { World } from './world';
 
-export const CELL = 0.5, FILM = 0.0052, OVER = 0.3, GPM = 1 / 448.83;
+export const CELL = 0.5, FILM = 0.0052, OVER = 0.3, UNDER = 0.02, GPM = 1 / 448.83;
 const STEP = 1 / 30, WALL = -1, UNKNOWN = -2, VOID = -3, SHUT = -4, LEDGE = 0.9, DEEP = 70, DRY = 1200, REST = 3, SLOW = 15, ASK = 0.5, FLOAT_ON = 0.1, FLOAT_OFF = 0.03, DRAIN = 60 * GPM, WAYS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 const KEY = (ix: number, iz: number) => (ix + 32768) * 65536 + iz + 32768;
 /** how far the floor of a place lies over its true level */
@@ -38,7 +38,11 @@ export class WaterField {
   constructor(private readonly way: Way, private readonly down: Floor, private readonly drains: V3[] = [], private readonly sumps: SumpDef[] = [], private readonly doors: Gate[] = [], private readonly runs: (unit: string) => boolean = () => true, private readonly most = 60) {}
 
   private at(ix: number, iz: number, floor: number, make = true): number {
-    const key = KEY(ix, iz); let L = this.by.get(key); if (L) for (const n of L) if (Math.abs(this.floor[n] - floor) < 0.2) return n; if (!make) return -1;
+    const key = KEY(ix, iz); let L = this.by.get(key); if (L) for (const n of L) if (Math.abs(this.floor[n] - floor) < 0.2) {
+      if (make && floor < this.floor[n] - UNDER) { this.floor[n] = floor; this.bed[n] = floor + uneven(this.x[n], this.z[n]); for (let k = 0; k < 4; k++) this.to[4 * n + k] = UNKNOWN; }   // (found from above on a flange or a plate: the floor under it is the floor)
+      return n;
+    }
+    if (!make) return -1;
     if (!L) this.by.set(key, (L = [])); const n = this.x.length, x = (ix + 0.5) * CELL, z = (iz + 0.5) * CELL, near = (p: V3, r: number, up: number) => Math.hypot(p[0] - x, p[2] - z) < r && Math.abs(p[1] - floor) < up; L.push(n);
     this.x.push(x); this.z.push(z); this.floor.push(floor); this.bed.push(floor + uneven(x, z)); this.d.push(0); this.inflow.push(0); this.to.push(UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN); this.asked.push(0);
     this.drain.push(this.drains.some(p => near(p, 0.55, 0.5))); this.sump.push(this.sumps.findIndex(s => near(s.at, 2.2, 1.5))); this.doorway.push(this.doors.flatMap((p, k) => near(p.at, p.r, 1.5) ? [k] : [])); this.stood.push(this.stands(n)); return n;
@@ -53,9 +57,12 @@ export class WaterField {
   mop(p: V3, r: number, most = Infinity): number { let left = most / (CELL * CELL), got = 0; for (const n of this.wet) if (left > 0 && Math.hypot(this.x[n] - p[0], this.z[n] - p[2]) < r && Math.abs(this.floor[n] - p[1]) < 0.4) { const g = Math.min(left, this.d[n]); got += g; left -= g; this.d[n] -= g; if (this.d[n] <= 1e-6) { this.d[n] = 0; this.wet.delete(n); } this.stamp++; } if (got > 0) this.quiet = 0; return got * CELL * CELL; }
   /** what is beside a place, that way */
   private look(n: number, k: number) {
-    const [dx, dz] = WAYS[k], o: V3 = [this.x[n], this.floor[n] + OVER, this.z[n]], is = this.way(o, [dx, 0, dz], CELL); this.looks++;
+    const [dx, dz] = WAYS[k], o: V3 = [this.x[n], this.floor[n] + OVER, this.z[n]]; let is = this.way(o, [dx, 0, dz], CELL); this.looks++;
+    // (v2.20.17: what stands off the floor holds no water: where the way is barred, or goes up a step, the way close over the floor is tried; a door's leaf, shut, bars it whatever is under it)
+    const q: V3 = [o[0] + dx * CELL, o[1], o[2] + dz * CELL]; let f = is ? null : this.down(q, DEEP), y = o[1];
+    if (is === 1 || f !== null && y - f > this.floor[n] + UNDER) { const lo = this.floor[n] + UNDER, was = is; is = this.way([o[0], lo, o[2]], [dx, 0, dz], CELL); if (!is) { y = lo; f = this.down([q[0], lo, q[2]], DEEP); } else if (!was) is = 0; }
     if (is) { this.to[4 * n + k] = is === 2 ? SHUT : WALL; return; }
-    const q: V3 = [o[0] + dx * CELL, o[1], o[2] + dz * CELL], f = this.down(q, DEEP); this.to[4 * n + k] = f === null ? VOID : this.at(Math.floor(q[0] / CELL), Math.floor(q[2] / CELL), o[1] - f);
+    this.to[4 * n + k] = f === null ? VOID : this.at(Math.floor(q[0] / CELL), Math.floor(q[2] / CELL), y - f);
   }
   /** the place beside one, dx and dz places on, on the same floor (-1: none known) */
   beside(n: number, dx: number, dz: number): number { const L = this.by.get(KEY(Math.floor(this.x[n] / CELL) + dx, Math.floor(this.z[n] / CELL) + dz)); if (L) for (const m of L) if (Math.abs(this.floor[m] - this.floor[n]) < 0.25) return m; return -1; }
