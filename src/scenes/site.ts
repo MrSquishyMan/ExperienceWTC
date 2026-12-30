@@ -36,6 +36,7 @@ import { buildShaftFill } from '../building/shaft_fill';
 import { buildB4Ceiling } from '../building/b4_ceiling';
 import { buildB4Fittings } from '../building/b4_fittings';
 import { buildB3Fittings } from '../building/b3_fittings';
+import { buildB3Sanitary } from '../building/b3_sanitary';
 import { buildB6Lights } from '../building/b6_lights';
 import { buildDampers } from '../building/dampers';
 import { buildFe50 } from '../building/fe50';
@@ -133,7 +134,7 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   report.notes.push(...buildShaftFill(w).notes);   // v2.20.3: the floors' concrete in shafts and stairs flush with the block
   report.notes.push(...buildB4Fittings(w).notes);   // v2.20.5: the fan room's louver, the mop receptor
   report.notes.push(...buildB4Ceiling(w).notes);   // v2.20.2: its corridor's ceiling, fixtures and floor
-  report.notes.push(...buildB3Fittings(w).notes, ...buildB3Toilets(w).notes);   // v2.21.2: its louvers, its mop receptor; the toilets east of Stairway B
+  report.notes.push(...buildB3Fittings(w).notes, ...buildB3Toilets(w).notes, ...buildB3Sanitary(w).notes);   // v2.21.2: its louvers, its mop receptor; the toilets east of Stairway B
   report.notes.push(...buildB3Ceiling(w).notes);   // v2.21.1: B3's
   report.notes.push(...buildDampers(w).notes);   // v2.15.26: the dampers in the plenum's openings (M-A-2, M-A-158)
   report.notes.push(...buildB6Lights(w).notes);   // v2.15.7: their lights and signs (E-A-2, E-A-3)

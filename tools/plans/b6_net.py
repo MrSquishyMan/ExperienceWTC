@@ -63,7 +63,7 @@ AWAY = {'16" CHWS-L to El 310 and this room': 'El 310', '16" CHWS-L to the North
         '12" HPS riser 2': 'high pressure steam riser 2', '4" cold water main': "the building's cold water", '2 1/2" cold water to SL-3': 'cold water riser SL-3', '16" CHWR-L to the Northeast Plaza Building': 'the Northeast Plaza Building', '16" CHWR-L to the Customs building': 'the Customs building', '24" CHWR-L to the 7th floor': "the 7th floor's mechanical room"}
 for n, k, e in lone:
     if n not in sources and name(k) in AWAY: loads.append([n, '=' + AWAY[name(k)]])
-loads += [[n, i] for n, l in list(loads) if l == "=the building's cold water" for i in ('CW-B4-JAN', 'HW-B4-JAN')]   # (v2.20.11: B4's mop basin: its two pipes come down from above, off this main; the hot water is heated from it (ASSUMED))
+loads += [[n, i] for n, l in list(loads) if l == "=the building's cold water" for i in ('CW-B4-JAN', 'HW-B4-JAN', 'CW-B3-JAN', 'HW-B3-JAN')]   # (v2.20.11: B4's mop basin, v2.21.4: B3's: their two pipes come down from above, off this main; the hot water is heated from it (ASSUMED))
 joins = sorted({tuple(j) for j in joins if j[0] != j[1]})
 # the walk, as the game does it; and that every valve that stands open has something hanging on it
 G = collections.defaultdict(list)

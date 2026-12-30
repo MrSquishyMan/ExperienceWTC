@@ -54,13 +54,15 @@ def paint(walls, out, FL, seeds, shut, src):
         if b[6] == 'edge': c = sum((c >> 2 * i & 3) << 2 * i for i in range(4) if (c >> 2 * i & 3) != PAINTED)      # (v2.20.5: a casing's face in a painted wall is concrete, as the casings are)
         boxes.append(hexa(c))
         for i, (ax, sg) in enumerate(SIDES): tally[c >> (2 * i) & 3] += (b[5 - ax] - b[2 - ax]) * (b[4] - b[1])
-        for ax, sg in SIDES:                               # does it pass from one finish into another?
-            o = 2 - ax; v = look(ax, sg, b[3 + ax] if sg > 0 else b[ax], b[o], b[3 + o])
-            if len(v) < 5: continue
-            i = np.where(v >= 0)[0]; w = v[np.array([i[np.abs(i - q).argmin()] for q in range(len(v))])] if len(i) else v; cut = [q for q in range(1, len(w)) if w[q] != w[q - 1]]
-            P = [0, *cut, len(w)]
-            if cut and min(np.diff(P)) >= 2:
-                pts = [b[o], *[round((ix(b[o]) + q) / R + O, 4) for q in cut], b[3 + o]]; part = []
+        for ax in (0, 2):                                  # does it pass from one finish into another?  (v2.21.4: on either side: the wall between B3's toilets does on both)
+            o = 2 - ax; cuts = set()
+            for sg in (1, -1):
+                v = look(ax, sg, b[3 + ax] if sg > 0 else b[ax], b[o], b[3 + o])
+                if len(v) < 5: continue
+                i = np.where(v >= 0)[0]; w = v[np.array([i[np.abs(i - q).argmin()] for q in range(len(v))])] if len(i) else v; cut = [q for q in range(1, len(w)) if w[q] != w[q - 1]]
+                if cut and min(np.diff([0, *cut, len(w)])) >= 2: cuts |= {q for q in cut if all(abs(q - r) >= 2 for r in cuts)}
+            if cuts:
+                pts = [b[o], *[round((ix(b[o]) + q) / R + O, 4) for q in sorted(cuts)], b[3 + o]]; part = []
                 for p0, p1 in zip(pts, pts[1:]): q = list(b); q[o], q[3 + o] = p0, p1; part.append(hexa(code(q)))
                 split[str(n_)] = {'ax': o, 'at': pts[1:-1], 'code': ''.join(part)}; break
     prisms = [hexa(sum(most(look(2 if p['axis'] == 'x' else 0, sg, max(p['n']) if sg > 0 else min(p['n']), min(q[0] for q in p['pts']), max(q[0] for q in p['pts']))) << (2 * i) for i, sg in enumerate((1, -1)))) if p['kind'] in ('cmu', 'grout') and p['axis'] in 'xz' else '00' for p in W['prisms']]

@@ -2,8 +2,7 @@
 M-A-9 rev 7 (every riser of the machine rooms on up; the 12" condensate main across the floor), P-A-5 rev 5 (the four wet columns, the domestic lines by 1109), M-A-3 rev 7 and M-A-9 rev 7 for contract WTC-546's 4" lines by column 315
 (7-31-73, dimensioned; at B5 they had been missed).  Places: the sheets laid on the model by its columns; what a sheet dimensions, from its strings.  No heights on them but WTC-546's: ASSUMED where said.  Points: x, El, z."""
 import json, os
-ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'tower_a')); OUT = []; UP = 275.2; FROM = 265.2; IN_SLAB = 273.9; CLOSE = ('6" LPS riser LPS-1', '3" LPR riser LPR-1', '4" cold water main')   # (v2.21.1: what B3's walls stand close to ends in its slab, without a blind flange; B3's own pipes go on)
-HVAC = ('CHWS-L', 'CHWR-L', 'CHWS-H', 'CHWR-H', 'LPS', 'LPR', 'HPS', 'HPR')   # (v2.21.3: these go on through B3: b3_pipes.py)
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'tower_a')); OUT = []; UP = 275.2; FROM = 265.2; IN_SLAB = 273.9; CLOSE = ('6" LPS riser LPS-1', '3" LPR riser LPR-1', '4" cold water main')   # (v2.21.1: what B3's walls stand close to ends in its slab, without a blind flange; v2.21.4: every one of them goes on through B3: b3_pipes.py, b3_plumb.py)
 def pipe(name, sys, size, pts, ins=0, valves=(), src='', **k):
     P = []; last = [None] * 3
     for p in pts: last = [last[i] if v is None else round(float(v), 4) for i, v in enumerate(p)]; P.append(last)
@@ -19,11 +18,12 @@ n = 0
 for f in ('b6_pipes', 'b6_plumb'):
     for q in json.load(open(f'{ROOT}/{f}.json'))['pipes']:
         for p in (q['pts'][0], q['pts'][-1]):
-            if q['sys'] == 'FSP' and abs(p[1] - FROM) < .01: n += 1; pipe(q['name'] + ', B4', 'FSP', 4, [(p[0], 270.25, p[2]), (None, IN_SLAB, None)], src='P-A-5 rev 5: "4" F.S.P. up & dn."; from the hose cabinet\'s tee'); continue
+            if q['sys'] == 'FSP' and abs(p[1] - FROM) < .01:   # (v2.21.4: SL-1 steps 7" east under B3's slab, into the chase of B3's cabinet: A-A-13)
+                n += 1; pipe(q['name'] + ', B4', 'FSP', 4, [(p[0], 270.25, p[2]), *([(None, 271.55, None), (103.583 - 107.9, 272.13, None)] if 'SL-1' in q['name'] else []), (None, UP, None)], src='P-A-5 rev 5: "4" F.S.P. up & dn."; from the hose cabinet\'s tee'); continue
             if abs(p[1] - FROM) < .01 and not (q['size'] <= 1 and q['sys'] == 'CW' and False):
                 n += 1; pipe(q['name'].replace(', to the building', '') + ', B4', q['sys'], q['size'], [p, (None, IN_SLAB if q['name'].startswith(CLOSE) else UP, None)], ins=.15 if 'LPS-1' in q['name'] else q['ins'],   # (LPS-1's covering is left thin where it passes B3's edge angle: ASSUMED)
-                     src=('M-A-9 rev 7' if f == 'b6_pipes' else 'P-A-5 rev 5') + ': on up through this floor', **({} if q['name'].startswith(CLOSE) or q['sys'] in HVAC else dict(end='blind')))
-pipe('4" fire standpipe SL-3, B4', 'FSP', 4, [(72.05, 273.333, -94.5), (None, UP, None)], src='P-A-5 rev 5: "4" F.S.P. up", Stair J-4', end='blind')
+                     src=('M-A-9 rev 7' if f == 'b6_pipes' else 'P-A-5 rev 5') + ': on up through this floor')
+# (SL-3 in Stair J-4: from station to station, hose_station.ts)
 # ---- the 12" low pressure condensate return: down out of the steam shaft (LPR 1), west, south across the floor, "pitch dn.", out through the south wall.  "Insulate condensate main in accordance with specification".
 # v2.20.9: M-A-9 rev 7 runs it by the plenums' wall (x -49) and out by 348; the sprinklers' contractor, who had to offset his mains over it, found it elsewhere (SP-2, "revised to suit as installed", 6-14-71; "as installed" 2-7-75):
 # "12" H.V.A.C. main, EL. 7'-10"", straight south, at 130'-6" east in the south wall; SP-1 draws its way out of the shaft (up out of LPR-1's circle, west, south past column 503).  Pitch 1/8" in 10 ft (ASSUMED)
@@ -36,12 +36,12 @@ for nm, x, z in (('ACWS', 60 - 2.75, CL - 4.75), ('ACWR', 60 - 3.75, CL - 3.75))
     pipe(f'4" {nm}-3', nm, 4, [(x, 254.25, 106.83), (None, None, CL - 1), (None, 259.25, None), (None, None, z), (52, None, None), (None, UP, None)], ins=1, r=1.0, src=src, begin='blind', noclamp=True)      # (v2.20.18, the user: no clamps on these two)
 # ---- domestic: 4" cold and 2" hot in through the east wall by 230 (from below grade), north along the shafts' wall and up on both sides of column 1109's north face
 D = 'P-A-5 rev 5 (its height ASSUMED)'
-pipe('4" cold water, up by column 1109', 'CW', 4, [(106.83, 271.35, 2.15), (92.95, None, None), (None, None, -75.0), (88.75, None, None), (None, None, -74.05), (None, UP, None)], ins=1, r=1.0, src=D, end='blind', begin='blind', valves=[gate(1, 6.0, E_, 'CW-B4-1109', 'cold water, up by column 1109')])
-pipe('2" hot water, up by column 1109', 'HW', 2, [(106.83, 271.35, 2.9), (92.05, None, None), (None, None, -74.05), (91.35, None, None), (None, UP, None)], ins=1, r=1.0, src=D, end='blind', begin='blind', valves=[gate(1, 7.6, W_, 'HW-B4-1109', 'hot water, up by column 1109')])
+pipe('4" cold water, up by column 1109', 'CW', 4, [(106.83, 271.35, 2.15), (92.95, None, None), (None, None, -75.0), (88.75, None, None), (None, None, -74.05), (None, UP, None)], ins=1, r=1.0, src=D, begin='blind', valves=[gate(1, 6.0, E_, 'CW-B4-1109', 'cold water, up by column 1109')])
+pipe('2" hot water, up by column 1109', 'HW', 2, [(106.83, 271.35, 2.9), (92.05, None, None), (None, None, -74.05), (91.35, None, None), (None, UP, None)], ins=1, r=1.0, src=D, begin='blind', valves=[gate(1, 7.6, W_, 'HW-B4-1109', 'hot water, up by column 1109')])
 # ---- the wet columns: the hot water and its circulation begin here ("1" H.W. up", "3/4" H.W.C. up"), their plugged outlets outside the shaft and between them a gate, a check and a gate (P-A-5 draws the three)
 for nm, xh, zh, xc, zc, xo, s, col in (('SL-1', -62.35, -40.85, -62.35, -40.1, -59.4, 1, 501), ('SL-2', 62.86, -41.07, 62.8, -39.84, 59.4, -1, 508), ('SL-3', -62.35, 41.1, -62.35, 39.75, -59.4, 1, 1001), ('SL-4', 62.7, 40.15, 62.7, 39.3, 59.4, -1, 1008)):
     src = f'P-A-5 rev 5, P {nm}: "1" H.W. P.O.", "3/4" H.W.C. P.O." (their heights ASSUMED)'; a, b = 269.6, 266.9
-    pipe(f'1" hot water {nm}', 'HW', 1, [(xh, UP, zh), (None, a, None), (xo + .45 * s, None, None)], src=src, end='blind', begin='blind'); pipe(f'3/4" hot water circulation {nm}', 'HWC', .75, [(xc, UP, zc), (None, b, None), (xo + .45 * s, None, None)], src=src, end='blind', begin='blind')
+    pipe(f'1" hot water {nm}', 'HW', 1, [(xh, UP, zh), (None, a, None), (xo + .45 * s, None, None)], src=src, end='blind'); pipe(f'3/4" hot water circulation {nm}', 'HWC', .75, [(xc, UP, zc), (None, b, None), (xo + .45 * s, None, None)], src=src, end='blind')
     pipe(f'3/4" bypass {nm}', 'HWC', .75, [(xo, a, zh), (None, b, None), (None, None, zc)], src=src, valves=[gate(0, .55, [s, 0, 0], f'HW-{nm}-1', f'hot water circulation, riser {nm}: the gate before the check', high=6), gate(0, 1.95, [s, 0, 0], f'HW-{nm}-2', f'hot water circulation, riser {nm}: the gate after the check', high=6)], fits=[[0, 1.25, 'check']])
 # ---- the janitor's closet (P-A-5 rev 5, by column 903: "1" C.W., 1" H.W. up & drop to fixture; 3" W., 3" V. up & dn."; P-A-3 rev 6: "3" V. up, conn. to 3" W. in vertical"; its details' sheet P-A-17 is not at hand: heights and the trap ASSUMED).
 # The lines stand west in the shaft, beside the exhaust duct's drop (M-A-9 rev 7)

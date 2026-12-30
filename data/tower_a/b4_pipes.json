@@ -308,7 +308,17 @@
     ],
     [
      -4.9,
-     273.9,
+     271.55,
+     -22.69
+    ],
+    [
+     -4.317,
+     272.13,
+     -22.69
+    ],
+    [
+     -4.317,
+     275.2,
      -22.69
     ]
    ],
@@ -329,7 +339,7 @@
     ],
     [
      5.25,
-     273.9,
+     275.2,
      22.67
     ]
    ],
@@ -377,8 +387,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-5 rev 5: on up through this floor",
-   "end": "blind"
+   "src": "P-A-5 rev 5: on up through this floor"
   },
   {
    "name": "1\" cold water from SL-2, B4",
@@ -399,8 +408,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-5 rev 5: on up through this floor",
-   "end": "blind"
+   "src": "P-A-5 rev 5: on up through this floor"
   },
   {
    "name": "3/4\" cold water from SL-1, B4",
@@ -421,8 +429,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-5 rev 5: on up through this floor",
-   "end": "blind"
+   "src": "P-A-5 rev 5: on up through this floor"
   },
   {
    "name": "3/4\" cold water from SL-3, B4",
@@ -443,8 +450,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-5 rev 5: on up through this floor",
-   "end": "blind"
+   "src": "P-A-5 rev 5: on up through this floor"
   },
   {
    "name": "1\" cold water from SL-4, B4",
@@ -465,8 +471,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-5 rev 5: on up through this floor",
-   "end": "blind"
+   "src": "P-A-5 rev 5: on up through this floor"
   },
   {
    "name": "4\" soil stack SL-1, B4",
@@ -487,8 +492,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-5 rev 5: on up through this floor",
-   "end": "blind"
+   "src": "P-A-5 rev 5: on up through this floor"
   },
   {
    "name": "3\" vent stack SL-1, B4",
@@ -509,8 +513,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-5 rev 5: on up through this floor",
-   "end": "blind"
+   "src": "P-A-5 rev 5: on up through this floor"
   },
   {
    "name": "4\" soil stack SL-2, B4",
@@ -531,8 +534,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-5 rev 5: on up through this floor",
-   "end": "blind"
+   "src": "P-A-5 rev 5: on up through this floor"
   },
   {
    "name": "3\" vent stack SL-2, B4",
@@ -553,8 +555,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-5 rev 5: on up through this floor",
-   "end": "blind"
+   "src": "P-A-5 rev 5: on up through this floor"
   },
   {
    "name": "4\" soil stack SL-3, B4",
@@ -575,8 +576,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-5 rev 5: on up through this floor",
-   "end": "blind"
+   "src": "P-A-5 rev 5: on up through this floor"
   },
   {
    "name": "3\" vent stack SL-3, B4",
@@ -597,8 +597,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-5 rev 5: on up through this floor",
-   "end": "blind"
+   "src": "P-A-5 rev 5: on up through this floor"
   },
   {
    "name": "4\" soil stack SL-4, B4",
@@ -619,8 +618,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-5 rev 5: on up through this floor",
-   "end": "blind"
+   "src": "P-A-5 rev 5: on up through this floor"
   },
   {
    "name": "3\" vent stack SL-4, B4",
@@ -641,8 +639,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-5 rev 5: on up through this floor",
-   "end": "blind"
+   "src": "P-A-5 rev 5: on up through this floor"
   },
   {
    "name": "3\" waste by column 903, B4",
@@ -663,30 +660,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-5 rev 5: on up through this floor",
-   "end": "blind"
-  },
-  {
-   "name": "4\" fire standpipe SL-3, B4",
-   "sys": "FSP",
-   "size": 4,
-   "ins": 0,
-   "pts": [
-    [
-     72.05,
-     273.333,
-     -94.5
-    ],
-    [
-     72.05,
-     275.2,
-     -94.5
-    ]
-   ],
-   "valves": [],
-   "red": [],
-   "src": "P-A-5 rev 5: \"4\" F.S.P. up\", Stair J-4",
-   "end": "blind"
+   "src": "P-A-5 rev 5: on up through this floor"
   },
   {
    "name": "12\" low pressure condensate return main",
@@ -868,7 +842,6 @@
    "red": [],
    "src": "P-A-5 rev 5 (its height ASSUMED)",
    "r": 1.0,
-   "end": "blind",
    "begin": "blind"
   },
   {
@@ -920,7 +893,6 @@
    "red": [],
    "src": "P-A-5 rev 5 (its height ASSUMED)",
    "r": 1.0,
-   "end": "blind",
    "begin": "blind"
   },
   {
@@ -948,8 +920,7 @@
    "valves": [],
    "red": [],
    "src": "P-A-5 rev 5, P SL-1: \"1\" H.W. P.O.\", \"3/4\" H.W.C. P.O.\" (their heights ASSUMED)",
-   "end": "blind",
-   "begin": "blind"
+   "end": "blind"
   },
   {
    "name": "3/4\" hot water circulation SL-1",
@@ -976,8 +947,7 @@
    "valves": [],
    "red": [],
    "src": "P-A-5 rev 5, P SL-1: \"1\" H.W. P.O.\", \"3/4\" H.W.C. P.O.\" (their heights ASSUMED)",
-   "end": "blind",
-   "begin": "blind"
+   "end": "blind"
   },
   {
    "name": "3/4\" bypass SL-1",
@@ -1064,8 +1034,7 @@
    "valves": [],
    "red": [],
    "src": "P-A-5 rev 5, P SL-2: \"1\" H.W. P.O.\", \"3/4\" H.W.C. P.O.\" (their heights ASSUMED)",
-   "end": "blind",
-   "begin": "blind"
+   "end": "blind"
   },
   {
    "name": "3/4\" hot water circulation SL-2",
@@ -1092,8 +1061,7 @@
    "valves": [],
    "red": [],
    "src": "P-A-5 rev 5, P SL-2: \"1\" H.W. P.O.\", \"3/4\" H.W.C. P.O.\" (their heights ASSUMED)",
-   "end": "blind",
-   "begin": "blind"
+   "end": "blind"
   },
   {
    "name": "3/4\" bypass SL-2",
@@ -1180,8 +1148,7 @@
    "valves": [],
    "red": [],
    "src": "P-A-5 rev 5, P SL-3: \"1\" H.W. P.O.\", \"3/4\" H.W.C. P.O.\" (their heights ASSUMED)",
-   "end": "blind",
-   "begin": "blind"
+   "end": "blind"
   },
   {
    "name": "3/4\" hot water circulation SL-3",
@@ -1208,8 +1175,7 @@
    "valves": [],
    "red": [],
    "src": "P-A-5 rev 5, P SL-3: \"1\" H.W. P.O.\", \"3/4\" H.W.C. P.O.\" (their heights ASSUMED)",
-   "end": "blind",
-   "begin": "blind"
+   "end": "blind"
   },
   {
    "name": "3/4\" bypass SL-3",
@@ -1296,8 +1262,7 @@
    "valves": [],
    "red": [],
    "src": "P-A-5 rev 5, P SL-4: \"1\" H.W. P.O.\", \"3/4\" H.W.C. P.O.\" (their heights ASSUMED)",
-   "end": "blind",
-   "begin": "blind"
+   "end": "blind"
   },
   {
    "name": "3/4\" hot water circulation SL-4",
@@ -1324,8 +1289,7 @@
    "valves": [],
    "red": [],
    "src": "P-A-5 rev 5, P SL-4: \"1\" H.W. P.O.\", \"3/4\" H.W.C. P.O.\" (their heights ASSUMED)",
-   "end": "blind",
-   "begin": "blind"
+   "end": "blind"
   },
   {
    "name": "3/4\" bypass SL-4",

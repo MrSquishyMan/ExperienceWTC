@@ -9,23 +9,27 @@ import { Kit } from '../gen/kit';
 import type { P2 } from '../gen/plate';
 import { openLater } from '../gen/openings';
 import { add, barrelNormal, cross, dot, hangLater, inch, len, OD, pipeRun, sub, unit, type PipeDef } from '../gen/mep';
-import D from '../../data/tower_a/b4_sprink.json';
+import B4 from '../../data/tower_a/b4_sprink.json';
 
 interface Run { name: string; size: number; pts: V3[]; valves: PipeDef['valves']; end?: 'floor'; flow?: [number, number]; what: string }
 interface Out { d: V3; s: number; to: V3 }
 interface Node { p: V3; line: string; out: Out[]; head?: string }
 /** 125 lb cast iron screwed fittings: center to face, the band's outside diameter, its width (inches) */
 const FIT: Record<string, [number, number, number]> = { '0.5': [1.12, 1.34, 0.25], '1': [1.5, 1.95, 0.38], '1.25': [1.75, 2.39, 0.42], '1.5': [1.94, 2.68, 0.45], '2': [2.25, 3.28, 0.5], '2.5': [2.7, 3.86, 0.6], '3': [3.08, 4.62, 0.65], '4': [3.79, 5.79, 0.75], '5': [4.5, 7.05, 0.85] };
-const IRON = 'cast_iron', PIPE = 'pipe_black', SRC = 'SP-1 rev 6, SP-2 rev 7 (WTC-510.00), as installed', T0 = 'plumb:b4:sprinkler', I3: [V3, V3, V3] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+const IRON = 'cast_iron', PIPE = 'pipe_black', I3: [V3, V3, V3] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 const O: V3 = [0, 0, 0], rb = (s: number) => inch(FIT[String(s)][1] / 2 - 0.13), key = (p: V3) => p.map(v => Math.round(v * 500)).join(',');
 const snap = (d: V3): V3 => { const m = Math.max(...d.map(Math.abs)), q = d.map(v => Math.abs(v) > m * 0.45 ? Math.sign(v) : 0) as V3; return unit(q); };
 /** two ways across d, the first level where it can be */
 const sides = (d: V3): [V3, V3] => { const u: V3 = Math.abs(d[1]) > 0.9 ? [1, 0, 0] : unit(cross([0, 1, 0], d)); return [u, cross(d, u)]; };
 
 /** the plan tool builds the world without them, to look for their way through it */
-export const SPRINKLERS = { build: true };
-export function buildB4Sprink(w: World): string {
-  if (!SPRINKLERS.build) return 'no sprinklers';
+export const SPRINKLERS = { build: true, b3: true };
+/** a level's sprinklers (v2.21.4: B4's maker for every level): its data (tools/plans/<level>_sprink.ts), its floor (El), from where up a line lies in the casings (El), which lines hang on what they run along, the valves before what leaves a riser's run (its name, its first or last end), its sheets */
+export interface SprinkLevel { lv: string; D: { pipes: { line: string; size: number; a: number[]; b: number[] }[]; heads: { line: string; at: number[]; kind: string; ceil?: number; dir?: number[] }[]; runs: unknown[]; hoses: unknown[] }; floor: number; cased: number; casing: RegExp; clip: RegExp; before: [string, number, string[]][]; src: string; /** a riser that ends at this height goes on in the next level's */ goesOn?: number }
+export const buildB4Sprink = (w: World): string => !SPRINKLERS.build ? 'no sprinklers' : buildSprink(w, { lv: 'b4', D: B4 as unknown as SprinkLevel['D'], floor: 264, cased: 272.2, casing: /^arch:(b3:casing|b5:edge)/, clip: /^(pit|39)/, goesOn: 275.2, src: 'SP-1 rev 6, SP-2 rev 7 (WTC-510.00), as installed',
+  before: [['riser A, on', 0, ['B4-SP-A']], ['riser A, on', 1, ['B4-SP-A']], ['pit 16 and 17, feed', 1, ['B4-SP-A', 'B4-SP-P']], ['riser B, on', 0, ['B4-SP-B']], ['riser B, on', 1, ['B4-SP-B']]] });
+export function buildSprink(w: World, V: SprinkLevel): string {
+  const { D, src: SRC } = V, T0 = `plumb:${V.lv}:sprinkler`, CEILING = new RegExp(`^arch:${V.lv}c:(tile|tee)`), CARRIER = new RegExp(`^arch:${V.lv}c:(carrier|hanger)`);
   const at = ([x, e, z]: number[]): V3 => [x, yOf(e), z], N = new Map<string, Node>(), errors: string[] = [];
   const node = (p: V3, line: string) => { const k = key(p); let n = N.get(k); if (!n) N.set(k, n = { p, line, out: [] }); return n; };
   for (const q of D.pipes) { const a = at(q.a), b = at(q.b); if (len(sub(a, b)) < 0.02) continue; const t = unit(sub(b, a)); node(a, q.line).out.push({ d: t, s: q.size, to: b }); node(b, q.line).out.push({ d: [-t[0], -t[1], -t[2]], s: q.size, to: a }); }
@@ -33,7 +37,7 @@ export function buildB4Sprink(w: World): string {
   for (const h of D.hoses as unknown as { line: string; at: number[]; dir: V3; size: number }[]) { const n = node(at(h.at), h.line), none = add(n.p, h.dir, 77); n.out.push({ d: h.dir, s: h.size, to: none }, { d: [0, -1, 0], s: 1, to: none }); }
   // ---------------------------------------------------------------- the risers with their valves: what ends on the grid is fitted to it
   const runs = (D.runs as unknown as Run[]).map(r => ({ ...r, pts: r.pts.map(at) }));
-  for (const r of runs) for (const e of [0, r.pts.length - 1]) { const p = r.pts[e], q = r.pts[e ? e - 1 : 1]; if (Math.abs(p[1]) > 27 && Math.abs(p[1]) < 38) node(p, r.name).out.push({ d: unit(sub(q, p)), s: r.size, to: q }); }
+  for (const r of runs) for (const e of [0, r.pts.length - 1]) { const p = r.pts[e], q = r.pts[e ? e - 1 : 1]; if (p[1] > yOf(V.floor) && p[1] < yOf(V.floor + 11) && Math.abs(p[1] - yOf(V.goesOn ?? 0)) > 0.01) node(p, r.name).out.push({ d: unit(sub(q, p)), s: r.size, to: q }); }
   // (a length is parted where another one, a head or a riser comes onto it)
   { const C = new Map<string, V3[]>(), cell = (p: V3) => `${Math.floor(p[0] / 6)},${Math.floor(p[2] / 6)}`; for (const n of N.values()) { const c = cell(n.p); if (!C.has(c)) C.set(c, []); C.get(c)!.push(n.p); }
     for (const [k, n] of [...N]) for (const o of [...n.out]) { const j = key(o.to); if (o.s === 0.5 || !N.has(j) || k > j || runs.some(r => [0, r.pts.length - 1].some(e => key(r.pts[e]) === k && key(r.pts[e ? e - 1 : 1]) === j))) continue; const L = len(sub(o.to, n.p)), on: [number, V3][] = [], lo = [0, 2].map(i => Math.floor((Math.min(n.p[i], o.to[i]) - 0.1) / 6)), hi = [0, 2].map(i => Math.floor((Math.max(n.p[i], o.to[i]) + 0.1) / 6));
@@ -77,18 +81,18 @@ export function buildB4Sprink(w: World): string {
     const a = add(n.p, o.d, l0 - inch(0.004)), b = add(m.p, o.d, -l1 + inch(0.004)), tag = `${T0}:${n.line.replace(/[^\w.-]+/g, '_')}`; lengths++; feet += Lg;
     try { pipeRun(w, { src: `${SRC}, line ${n.line}`, tag, size: o.s, ins: 0, mat: PIPE, pts: [a, b], valves: [], what: `${o.s}" sprinkler pipe, line ${n.line}`, collide: o.s >= 2, close: o.s >= 3 }); } catch (e) { errors.push((e as Error).message); }
     // (type 6 of the sheets: a rod from an insert in the slab, about one to ten feet)
-    const l = len(sub(b, a)); if (Math.abs(o.d[1]) < 0.05 && l > 2.5) { const c = Math.max(1, Math.round(l / 10)); for (let i = 0; i < c; i++) { const s = l * (i + 0.5) / c; hangLater(w, { src: `${SRC}: hanger type 6`, tag, p: add(a, o.d, s), d: o.d, side: unit(cross([0, 1, 0], o.d)), a: 0, b: 0, from: -s + 0.2, to: l - s - 0.2, pipe: inch(OD[String(o.s)] / 2), only: 'hung', clip: /^(pit|39)/.test(n.line) ? 'hang' : undefined }); } }
+    const l = len(sub(b, a)); if (Math.abs(o.d[1]) < 0.05 && l > 2.5) { const c = Math.max(1, Math.round(l / 10)); for (let i = 0; i < c; i++) { const s = l * (i + 0.5) / c; hangLater(w, { src: `${SRC}: hanger type 6`, tag, p: add(a, o.d, s), d: o.d, side: unit(cross([0, 1, 0], o.d)), a: 0, b: 0, from: -s + 0.2, to: l - s - 0.2, pipe: inch(OD[String(o.s)] / 2), only: 'hung', clip: V.clip.test(n.line) ? 'hang' : undefined }); } }
     // what the ceilings' channels and tiles give way to
-    const lo = [0, 1, 2].map(i => Math.min(a[i], b[i])), hi = [0, 1, 2].map(i => Math.max(a[i], b[i])), r = inch(OD[String(o.s)] / 2 + 0.35), rf = inch(FIT[String(o.s)][1] / 2 + (o.s >= 3 ? 0.25 : 0.02)), cased = lo[1] + 302 > 272.2, ax = [0, 1, 2].find(i => hi[i] - lo[i] > 0.05 && Math.abs(o.d[i]) > 0.999) as 0 | 1 | 2 | undefined;
-    if (ax === 1) openLater(w, { k: 1, c: a, from: lo[1], to: hi[1] + 0.2, round: { n: 16, r }, on: s => /^arch:b4c:(tile|tee)/.test(s.tag) });
-    else if (ax !== undefined) openLater(w, { k: ax, c: a, from: lo[ax] - 0.35, to: hi[ax] + 0.35, rect: [rf, rf], on: s => /^arch:b4c:(carrier|hanger)/.test(s.tag) || cased && /^arch:(b3:casing|b5:edge)/.test(s.tag) });
+    const lo = [0, 1, 2].map(i => Math.min(a[i], b[i])), hi = [0, 1, 2].map(i => Math.max(a[i], b[i])), r = inch(OD[String(o.s)] / 2 + 0.35), rf = inch(FIT[String(o.s)][1] / 2 + (o.s >= 3 ? 0.25 : 0.02)), cased = lo[1] + 302 > V.cased, ax = [0, 1, 2].find(i => hi[i] - lo[i] > 0.05 && Math.abs(o.d[i]) > 0.999) as 0 | 1 | 2 | undefined;
+    if (ax === 1) openLater(w, { k: 1, c: a, from: lo[1], to: hi[1] + 0.2, round: { n: 16, r }, on: s => CEILING.test(s.tag) });
+    else if (ax !== undefined) openLater(w, { k: ax, c: a, from: lo[ax] - 0.35, to: hi[ax] + 0.35, rect: [rf, rf], on: s => CARRIER.test(s.tag) || cased && V.casing.test(s.tag) });
   }
   // ---------------------------------------------------------------- v2.20.16: the drain valves with a hose end at mains A's and F's west ends (their make ASSUMED: a 1" bronze gate valve, a capped hose thread)
   for (const h of D.hoses as unknown as { line: string; at: number[]; dir: V3; size: number }[]) { const i = inch, c = rb(h.size), y0 = c + i(FIT['1'][0]) - rb(1), K = new Kit(w, { o: at(h.at), z: cross([0, -1, 0], h.dir), y: [0, -1, 0], d: h.dir }, `${SRC}: "drain valve c/w hose end connection"`, `${T0}:${h.line.replace(/[^\w.-]+/g, '_')}`), W = "a main's drain valve with a hose end", B = 'brass', T = (a: number, b: number, r: number, r2 = r, m = B, n = W) => K.turn([0, 0, 0], 'y', [[y0 + i(a), i(r)], [y0 + i(b), i(r2)]], m, n, 'valve');
     T(0.02, 0.6, 0.657, 0.657, PIPE, `${W}: its nipple`); T(0.6, 1.1, 0.95); T(1.1, 1.5, 0.8, 1.0); T(1.5, 2.6, 1.0); T(2.6, 3.0, 1.0, 0.8); T(3.0, 3.5, 0.95); T(3.5, 4.2, 0.62); T(4.2, 5.0, 0.8, 0.8, B, `${W}: the cap on its hose thread`);
     K.turn([0, y0 + i(2.05), 0], 'd', [[i(1.0), i(0.55)], [i(1.7), i(0.55)], [i(1.9), i(0.35)], [i(2.3), i(0.35)]], B, `${W}: its bonnet`, 'valve'); K.turn([0, y0 + i(2.05), 0], 'd', [[i(2.3), i(0.16)], [i(2.6), i(0.16)]], 'steel', `${W}: its stem`, 'valve'); K.turn([0, y0 + i(2.05), 0], 'd', [[i(2.6), i(1.1)], [i(2.75), i(1.2)], [i(2.9), i(1.1)]], 'fa_red', `${W}: its handwheel`, 'valve'); }
   // ---------------------------------------------------------------- the risers
-  for (const r of runs) { const tag = `${T0}:${r.name.replace(/[^\w.-]+/g, '_')}`, n = r.pts.length, pts = [...r.pts], open: ('blind' | undefined)[] = ['blind', 'blind']; let cut0 = 0;
+  for (const r of runs) { const tag = `${T0}:${r.name.replace(/[^\w.-]+/g, '_')}`, n = r.pts.length, pts = [...r.pts], open = [0, n - 1].map(e => Math.abs(r.pts[e][1] - yOf(V.goesOn ?? 0)) < 0.01 ? undefined : 'blind' as const); let cut0 = 0;
     for (const e of [0, n - 1]) { const p = r.pts[e], q = r.pts[e ? e - 1 : 1], l = reach.get(`${key(p)}|${key(q)}|${r.size}`); if (l === undefined) continue; pts[e] = add(p, unit(sub(q, p)), l - inch(0.004)); open[e ? 1 : 0] = undefined; if (!e) cut0 = l; }
     try { pipeRun(w, { src: `${SRC}: ${r.what}`, tag, size: r.size, ins: 0, mat: PIPE, pts, valves: (r.valves ?? []).map(v => ({ ...v, system: 'SPK', at: v.leg ? v.at : v.at - cut0 })), what: r.what, hang: 10, end: r.end ?? open[1], begin: open[0] }); } catch (e) { errors.push((e as Error).message); }
     if (r.flow) { const a = r.pts[r.flow[0]], d = unit(sub(r.pts[r.flow[0] + 1], a)), c = add(a, d, r.flow[1]), [u, v] = sides(d), R = inch(OD[String(r.size)] / 2), F = new Kit(w, { o: c, z: d, y: [0, 1, 0], d: Math.abs(d[1]) > 0.9 ? v : u }, `${SRC}: "flow detector" (its make ASSUMED: a vane in the pipe, a switch in a box on a saddle)`, tag), i = inch;
@@ -97,7 +101,7 @@ export function buildB4Sprink(w: World): string {
   // ---------------------------------------------------------------- the heads
   const HEAD: Record<string, string> = { U: 'an upright sprinkler head, brass', P: 'a pendent sprinkler head, brass', F: 'a concealed sprinkler head', S: 'a sidewall sprinkler head, brass' }; let heads = 0;
   // (v2.20.15: which valves stand before each head: from each riser along its pipes)
-  const before = new Map<string, string[]>(); for (const [r, e, needs] of [['riser A, on', 0, ['B4-SP-A']], ['riser A, on', 1, ['B4-SP-A']], ['pit 16 and 17, feed', 1, ['B4-SP-A', 'B4-SP-P']], ['riser B, on', 0, ['B4-SP-B']], ['riser B, on', 1, ['B4-SP-B']]] as [string, number, string[]][]) {
+  const before = new Map<string, string[]>(); for (const [r, e, needs] of V.before) {
     const P = runs.find(q => q.name === r)!.pts, todo = [key(P[e ? P.length - 1 : 0])]; while (todo.length) { const k = todo.pop()!; if (before.has(k) || !N.has(k)) continue; before.set(k, needs); for (const o of N.get(k)!.out) if (!runs.some(q => q.pts.some(v => key(v) === key(o.to)))) todo.push(key(o.to)); } }
   const lids = new Map<unknown, { s: Solid; o: V3; role: string }[]>();
   for (const h of D.heads) { const p = at(h.at), n = N.get(key(p))!, s = h.kind === 'U' ? 1 : -1, c = rb(Math.max(...n.out.map(o => o.s))), i = inch; heads++;
@@ -105,7 +109,7 @@ export function buildB4Sprink(w: World): string {
     if (h.kind === 'F') {      // v2.20.18 (the user, with the maker's sheet: "drop ceiling type of sprinkler head should have the cover that falls in heat and then the head that pops out"): Reliable's concealed head, Model G4 (its bulletin 121): a flat
       // cover (chrome: SP-1 lists the ceilings' heads as chrome), 3 5/16" across, 3/16" under the ceiling, soldered to the skirt of a cup let through a hole of 2 5/8"; in the cup the head, its deflector drawn up on two pins.  First the cover falls, then the link lets go and the deflector drops
       const G4 = `${SRC}: a sprinkler head in the ceiling, concealed: Reliable Model G4 (the user; which one the contractor hung no sheet says)`, up = h.at[1] - (h as unknown as { ceil: number }).ceil, y = up + i(0.06), f = (v: number) => y + i(v), from = up > 0.205 ? y0 : i(0.35), top = Math.max(-1.25, (from - y) * 12 + 0.12), C = new Kit(w, K.f, G4, K.tag);
-      openLater(w, { k: 1, c: p, from: p[1] - y - 0.02, to: p[1] - y + 0.1, round: { n: 24, r: i(1.3125) }, on: s => /^arch:b4c:(tile|tee)/.test(s.tag) }); if (f(top) > from + 1e-4) C.turn(O, 'y', [[from, i(0.42)], [f(top), i(0.42)]], 'steel', 'its nipple', 'head');
+      openLater(w, { k: 1, c: p, from: p[1] - y - 0.02, to: p[1] - y + 0.1, round: { n: 24, r: i(1.3125) }, on: s => CEILING.test(s.tag) }); if (f(top) > from + 1e-4) C.turn(O, 'y', [[from, i(0.42)], [f(top), i(0.42)]], 'steel', 'its nipple', 'head');
       C.turn(O, 'y', [[f(top), i(1.19)], [f(top + 0.06), i(1.19)]], 'galv_sheet', "its cup's bottom", 'head'); { const n = 16, t = Math.PI / n, R = 1.19, q = 1.13; for (let k = 0; k < n; k++) { const u = (j: number, r: number): P2 => [i(r / Math.cos(t)) * Math.cos(2 * t * (k + j)), i(r / Math.cos(t)) * Math.sin(2 * t * (k + j))]; C.prism(O, [1, 0, 0], [0, 0, 1], [0, 1, 0], [u(-0.5, q), u(-0.5, R), u(0.5, R), u(0.5, q)], f(top + 0.06), f(-0.04), 'galv_sheet', "its cup's side", 'head'); } }
       C.turn(O, 'y', [[f(top + 0.06), i(0.5)], [f(top + 0.34), i(0.5)], [f(top + 0.34), i(0.24)], [f(top + 0.44), i(0.24)]], B, 'its body', 'head'); for (const e of [1, -1]) C.turn([e * i(0.36), 0, 0], 'y', [[f(top + 0.34), i(0.085)], [f(top + 0.5), i(0.085)]], B, "a guide of its deflector's pin", 'head');
       const kit = () => new Kit(new World('head'), { ...K.f, o: O }, G4, K.tag), [cover, link, defl] = [kit(), kit(), kit()], at0 = top + 0.62 /* (the deflector, drawn up) */;
@@ -123,7 +127,7 @@ export function buildB4Sprink(w: World): string {
     else { K.turn([0, 0, 0], 'y', [[y(1.86), i(0.42)], [y(1.9), i(0.42)]], B, 'its deflector', 'head'); for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, u: V3 = [Math.cos(a), 0, Math.sin(a)], t: V3 = [-Math.sin(a), 0, Math.cos(a)]; K.prism([0, y(1.86), 0], u, t, [0, 1, 0], [[i(0.41), -i(0.1)], [i(0.66), -i(0.15)], [i(0.66), i(0.15)], [i(0.41), i(0.1)]], 0, i(0.04), B, "its deflector's tine", 'head'); } }
   }
   for (const h of D.heads) { const p = at(h.at), d = ((h as unknown as { dir?: V3 }).dir ?? [0, -1, 0]) as V3, needs = before.get(key(p)); if (!needs) { errors.push(`no riser reaches the head at ${p.map(v => v.toFixed(2))}`); continue; } const s = h.kind === 'S' ? 1 : 0;
-    w.heads.push({ at: [p[0] + d[0] * 0.25 * s, h.kind === 'F' ? yOf((h as unknown as { ceil: number }).ceil) - 0.05 : p[1] + (h.kind === 'U' ? 0.25 : s ? 0 : -0.25), p[2] + d[2] * 0.25 * s], dir: d, land: [p[0] + d[0] * 3 * s, yOf(264), p[2] + d[2] * 3 * s], needs, label: `sprinkler head, ${/^F\.E/.test(h.line) ? h.line : /^pit/.test(h.line) ? `the ${h.line.replace('pit', 'pit of elevators')}` : needs.includes('B4-SP-A') ? 'riser A' : 'riser B'}`, tag: `${T0}:head`, ...(lids.has(h) ? { home: p, parts: lids.get(h) } : {}) }); }
-  if (errors.length) throw new Error(`B4's sprinklers:\n${errors.slice(0, 60).join('\n')}\n(${errors.length})`); void I3;
-  return `B4's sprinklers: ${heads} heads, ${lengths} lengths (${feet.toFixed(0)} ft), ${fits} fittings`;
+    w.heads.push({ at: [p[0] + d[0] * 0.25 * s, h.kind === 'F' ? yOf((h as unknown as { ceil: number }).ceil) - 0.05 : p[1] + (h.kind === 'U' ? 0.25 : s ? 0 : -0.25), p[2] + d[2] * 0.25 * s], dir: d, land: [p[0] + d[0] * 3 * s, yOf(V.floor), p[2] + d[2] * 3 * s], needs, label: `sprinkler head, ${/^F\.E/.test(h.line) ? h.line : /^pit/.test(h.line) ? `the ${h.line.replace('pit', 'pit of elevators')}` : /-SP-A$/.test(needs[0]) ? 'riser A' : 'riser B'}`, tag: `${T0}:head`, ...(lids.has(h) ? { home: p, parts: lids.get(h) } : {}) }); }
+  if (errors.length) throw new Error(`${V.lv.toUpperCase()}'s sprinklers:\n${errors.slice(0, 60).join('\n')}\n(${errors.length})`); void I3;
+  return `${V.lv.toUpperCase()}'s sprinklers: ${heads} heads, ${lengths} lengths (${feet.toFixed(0)} ft), ${fits} fittings`;
 }

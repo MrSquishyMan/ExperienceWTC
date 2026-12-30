@@ -35,4 +35,6 @@ for (x0, x1, z0, z1), what in (((s(106, 7), s(100, 7), -101.9997, s(193, 5)), 'S
                                ((s(100, 7), s(95, 4), -101.9997, s(193, 5)), 'SCA-6: the north lobby\'s and the passage\'s "(+6")" floor, "10\'-5 1/2" (+6")", to the ramp\'s top at "95\'-4"", a 6" topping (the user, v2.5.10)'),
                                ((s(94, 8), s(83, 7), -101.9997, s(198, 3)), 'SCA-6: the closet by 133 - 136, "10\'-6" (+6")", between its walls (A-A-12), a 6" topping (the user, v2.5.10)')):
     D['boxes'].append(dict(x0=x0, z0=z0, x1=x1, z1=z1, bot=274.0, top=274.5, tag='pad', mat='slab', src=what))
+# (v2.21.4) SCA-5's 8" opening east of 2693's casing, in the janitor's closet's floor: no pipe, duct or conduit of M-A-10, P-A-6, E-A-5 or E-A-4 goes through it: closed with concrete, flush (ASSUMED)
+for o in [o for o in D['openings'] if abs(o['x0'] - s(125, 9)) < .01 and abs(o['z0'] - s(82, .5)) < .01]: fill(o['x0'], o['x1'], o['z0'], o['z1'], 5 / 12); D['openings'].remove(o); print('the closet floor\'s 8" opening closed')
 json.dump(D, open(P, 'w', newline='\n'), indent=0)

@@ -10,6 +10,7 @@ import D from '../../data/tower_a/b6_pipes.json';
 import P from '../../data/tower_a/b6_plumb.json';
 import B4 from '../../data/tower_a/b4_pipes.json';
 import B3 from '../../data/tower_a/b3_pipes.json';
+import B3P from '../../data/tower_a/b3_plumb.json';
 
 export interface Row { name: string; sys: string; size: number; ins: number; pts: V3[]; src: string; r?: number; valves: ValveDef[]; flanges?: [number, number][]; fits?: [number, number, Fit, V3?][]; end?: 'blind' | 'flange' | 'spill' | 'floor'; begin?: 'blind' | 'floor'; joins?: string; coil?: string; bare?: boolean; mat?: string; posts?: [number, number][]; safety?: [string, string]; /** v2.20.16: laid in the ground under B6's slab: nothing hangs it */ buried?: boolean; /** v2.20.18 (the user): no riser's clamp on the floors it comes through */ noclamp?: boolean }
 /** what each system's pipes carry, and their paint (v2.18.0, the user and the photographs of the towers' machine rooms, 2WTC-M1, -M3, CP-7, 1MVC-011X: chilled water green, steam red, condensate white, domestic water white (or black), the standpipe red) */
@@ -18,7 +19,7 @@ export const SYSTEM: Record<string, [string, string]> = { 'CHWS-L': ['chilled wa
   ACWS: ['auxiliary cooling water supply', 'black_paint'], ACWR: ['auxiliary cooling water return', 'black_paint'], EXP: ['auxiliary cooling water, expansion line', 'black_paint'] };   // (v2.20.8: WTC-546's, 1973; their paint ASSUMED)
 /** v2.17.1: the plumbing's (P-A-2, P-A-3): its own layer */
 const PLUMB = new Set(['FSP', 'CW', 'HW', 'HWC', 'S', 'V', 'W', 'SD']);
-const rows = ([...D.pipes, ...P.pipes, ...B4.pipes.map(q => ({ ...q, lv: 'b4' })), ...B3.pipes.map(q => ({ ...q, lv: 'b3' }))] as unknown as (Row & { lv?: string })[]).map(q => ({ ...q, pts: q.pts.map(([x, e, z]) => [x, yOf(e), z] as V3) }));
+const rows = ([...D.pipes, ...P.pipes, ...B4.pipes.map(q => ({ ...q, lv: 'b4' })), ...[...B3.pipes, ...B3P.pipes].map(q => ({ ...q, lv: 'b3' }))] as unknown as (Row & { lv?: string })[]).map(q => ({ ...q, pts: q.pts.map(([x, e, z]) => [x, yOf(e), z] as V3) }));
 
 /** the services' markers: white letters and arrows on the paint itself (CP-7, CP-8: CHILLED WATER SUPPLY), black ones on the white lines; before v2.18.0 ANSI A13.1's bands */
 const ENDS: V3[] = [...rows.flatMap(q => [q.pts[0], q.pts[q.pts.length - 1]]), ...[46, 48, 50, 52, 54, 56].map(x => [x, yOf(260.66), -82.9] as V3)];
