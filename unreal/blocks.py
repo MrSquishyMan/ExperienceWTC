@@ -50,9 +50,13 @@ def parts_of(info, engine):
     sha = lambda b: hashlib.sha1(b).hexdigest(); tex = os.path.join(IMPORT, 'textures')
     return {'how': sha(open(os.path.join(HERE, 'scripts', 'build_site.py'), 'rb').read().replace(b'\r\n', b'\n') + str(engine).encode()), 'scans': {f: sha(open(os.path.join(tex, f), 'rb').read()) for f in sorted(os.listdir(tex))},
             'materials': {k: sha(json.dumps(v, sort_keys=True).encode()) for k, v in info['materials'].items()}, 'scanned': sorted(k for k, v in info['materials'].items() if v.get('scanned'))}
-def only_added(old, new):
-    """the same script, scans and materials as before, but for new materials without a scan of their own (those come in with the import; a scanned one's instance is made by a full build alone)"""
-    return bool(old) and old['how'] == new['how'] and old['scans'] == new['scans'] and old['scanned'] == new['scanned'] and all(new['materials'].get(k, v) == v for k, v in old['materials'].items())
+def additions(old, new):
+    """the same script, scans and materials as before, but for new materials: then only what changed is built.  -> the scanned materials whose instance has to be made or set anew first (scripts/build_instances.py; v2.20.18: until then
+    every block was made again for one new tile's color, 45 minutes), or None: every block again (a plain material changed: the import makes it with its meshes; one that was plain is scanned now, or the other way)"""
+    if not old or old['how'] != new['how'] or old['scans'] != new['scans']: return None
+    a, b, A, B = set(old['scanned']), set(new['scanned']), old['materials'], new['materials']
+    if any(k in B and ((k in a) != (k in b) or (k not in b and B[k] != v)) for k, v in A.items()): return None
+    return sorted(k for k in b if A.get(k) != B[k])
 
 def write_part(glb, names, path):
     """a GLB with these meshes alone, their bytes as they are in the whole one"""
@@ -78,7 +82,8 @@ def write_part(glb, names, path):
 def plan(engine, full=False):
     info = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8')); glb = Glb(GLB); B = blocks(glb, info); r = recipe(info, engine); parts = parts_of(info, engine)
     old = json.load(open(BUILT, encoding='utf-8')) if os.path.exists(BUILT) else None
-    why = ('asked for' if full else 'no finished build to compare with' if not old or not os.path.exists(MAP) else 'the recipe changed (the build script, the materials, the scans or the engine)' if old['recipe'] != r and not only_added(old.get('parts'), parts) else '')
+    easy = additions(old.get('parts'), parts) if old else None
+    why = ('asked for' if full else 'no finished build to compare with' if not old or not os.path.exists(MAP) else 'the recipe changed (the build script, the materials, the scans or the engine)' if old['recipe'] != r and easy is None else '')
     p = {'full': bool(why), 'recipe': r, 'parts': parts, 'blocks': B}
     if not why:
         O = old['blocks']; new = [n for n in B if B[n]['hash'] != O.get(n)]; gone = [n for n in O if n not in B]
@@ -86,12 +91,17 @@ def plan(engine, full=False):
         if share > MOST: why = f'{100 * share:.0f}% of the site changed'; p['full'] = True
         else:
             probes = [n for n in B if n.startswith('axisprobe_')]; imp = sorted({*new, *probes}); write_part(glb, imp, PART)
-            p.update(imported=imp, gone=gone); print(f'{len(new)} of {len(B)} blocks changed ({100 * share:.1f}% of the triangles), {len(gone)} gone: those alone')
+            p.update(imported=imp, gone=gone, instances=easy or []); print(f'{len(new)} of {len(B)} blocks changed ({100 * share:.1f}% of the triangles), {len(gone)} gone: those alone')
             # v2.20.6: their old files are taken off the disk here, before the editor starts: inside it each is deleted by itself, 1.4 s apiece (3,200 of them: 75 minutes; the level's own pieces that hold them go first of all, build_site.py new_level)
             old = [f for f in (os.path.join(MESHES, n + '.uasset') for n in sorted({*imp, *gone})) if os.path.exists(f)]
             for f in old: os.remove(f)
             print(len(old), 'old pieces taken off the disk')
-    if why: print(f'every block ({len(B)}): {why}')
+    if why:
+        print(f'every block ({len(B)}): {why}')
+        # v2.20.18: the same for a full one: Unreal took 31 of its 45 minutes to delete the old pieces one by one (all of them made by the build, none kept)
+        old = [os.path.join(MESHES, f) for f in os.listdir(MESHES) if f.endswith('.uasset')] if os.path.isdir(MESHES) else []
+        for f in old: os.remove(f)
+        print(len(old), 'old pieces taken off the disk')
     json.dump(p, open(PLAN, 'w', encoding='utf-8'))
     if os.path.exists(BUILT): os.remove(BUILT)
     return p

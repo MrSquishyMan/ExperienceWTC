@@ -170,6 +170,7 @@ def build(full=False):
     """v2.13.9: only the blocks that changed since the last build that ended well (unreal/blocks.py); every one if the recipe changed, or with --full"""
     import blocks
     p = blocks.plan(json.load(open(PROJ, encoding='utf-8'))['EngineAssociation'], full); t0 = time.time()
+    if p.get('instances'): build_one('instances')      # (v2.20.18: a new scanned material's instance, before the blocks that wear it)
     editor([f'-ExecutePythonScript={os.path.join(ROOT, "unreal", "scripts", "build_site.py")}', '-nosplash', '-unattended'], {'WTC_QUIT': '1'})
     print(open(os.path.join(IMPORT, 'build_log.txt'), encoding='utf-8').read())
     for f in ('build_plain_log.txt', 'build_audio_log.txt', 'build_ways_log.txt', 'check_site_log.txt'): print(open(os.path.join(IMPORT, f), encoding='utf-8').read())

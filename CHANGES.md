@@ -36,6 +36,7 @@ B4 (Sub-level 3, El 264'-0") is finished: "Overall, B4 looks incredible. You mad
 - **B3 (v2.21)** in the order you gave; the shuttles' counterweights, upper buffers and rails come with its elevator round (21.6).
 - ASSUMED where no sheet says: the conduits' ways, the wheel's 5'-11", the counterweight's make, the covers of the concealed heads in chrome (SP-1 lists the ceilings' heads as chrome), the storage door's crossbar in J-4's vestibule.
 - Open: where PATH's 35 x 12 exhaust comes from; the rails opened at B5 for ACS-S5-1's 30 x 42.
+- **The red "Lumen surface cache" warning** came back in B4's corridor: every quality level has more room for its light now, and nothing is dropped at any of them.
 - **Packaged:** `WTC1_v2.20.18.zip` in the Builds folder.
 
 ---

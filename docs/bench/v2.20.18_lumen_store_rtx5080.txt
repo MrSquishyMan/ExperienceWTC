@@ -1,0 +1,19 @@
+v2.20.18: the store of lit surfaces (Lumen's surface cache atlas) at each quality level (python unreal/run.py look with r.LumenScene.DumpStats; 1600 x 900, RTX 5080, the map of v2.20.18; the computer otherwise idle)
+Why: Unreal's warning in B4's corridor at Epic: "Lumen surface cache atlas oversubscribed by 8.88%".
+Places: corridor eye (0, El 269.4, -20) toward (0, 268.4, 20); b4_a (60, 269.5, 60) toward (-40, 268, -20); b4_c (20, 269.5, -85) toward (-60, 268.5, -20); b6_a (27, 247.5, -78) toward (60, 248, -20); 8:00.  10 - 12 s at each before it is read.
+
+1. Epic: M texels wanted / levels of detail dropped, GPU ms
+store   corridor             b4_a                 b4_c                 b6_a
+7168    48.3 / 590   9.3     21.1 / 742   8.5     34.6 / 36    8.4     31.2 / 24    10.1     (51.4 M; as it was)
+8192    53.1 / 0     9.6     26.2 / 0     8.7     34.7 / 0     9.3     31.2 / 0     10.2     (67.1 M; now)
+9216    53.1 / 0     9.8     26.2 / 0     9.0     34.7 / 0     9.4     31.2 / 0     10.4     (84.9 M)
+(The GPU times are single readings off the game's own line, not a benchmark's.)
+
+2. The other levels: as they were, and with room to spare
+level   was     wanted / dropped: corridor, b4_c      with room: corridor, b4_c, b6_a     now
+High    5632    29.8 / 650, 16.7 / 986                42.6, 26.2, 25.1; none dropped      7168 (51.4 M)
+Medium  2048     4.0 / 308,  3.9 / 433                 6.4,  4.9,  4.9; none dropped      3072 (9.4 M)
+Low     2048     4.0 / 78,   4.0 / 283                 6.4,  4.9,  4.9; none dropped      3072
+
+3. As set now, read again at the corridor and b4_c: none dropped at any level.
+What is wanted grows with every level built: to be read again once B3's walls stand.
