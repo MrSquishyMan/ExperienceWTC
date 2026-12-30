@@ -22,7 +22,7 @@ S6, S8, N9 = N(127, 1.5), N(96, 5.5), N(80, .5)       # the 600 row's south face
 AT = {'501': ('WENS', dict(N=n5)), '502': ('WENS', dict(N=n5, S=s5)), '503': ('WENS', dict(N=n5, S=s5)), '504': ('WNS', dict(N=n5, S=s5)), '505': ('ENS', dict(N=n5)), '506': ('WENS', dict(N=n5, S=s5)), '507': ('WENS', dict(N=n5, S=s5)), '508': ('WENS', dict(N=n5, S=s5)),
       '602': ('WENS', dict(S=S6)), '603': ('WENS', dict(E=E(127, 11), S=S6)), '604': ('WNS', dict(S=S6)), '605': ('ENS', dict(S=S6)), '606': ('WENS', dict(S=S6)), '607': ('WENS', dict(S=S6)), '608': ('WENS', dict(S=S6)),
       '701': ('WENS', dict(S=N(106, 7))), '702': ('WENS', dict(S=N(107, 1))), '703': ('WENS', dict(E=E(116, 9))), '705': ('ENS', {}), '706': ('WENS', dict(S=N(107, 1))), '707': ('WENS', dict(S=N(107, 1))), '708': ('WENS', dict(S=N(106, 7))),
-      '801': ('WENS', dict(S=S8)), '802': ('WENS', dict(S=S8)), '803': ('WENS', dict(E=E(116, 9), S=N(96, 1))), '804': ('ENS', dict(S=S8)), '805': ('WENS', dict(S=S8)), '806': ('WENS', dict(S=S8)), '807': ('WENS', dict(S=S8)),
+      '801': ('WENS', dict(S=S8)), '802': ('WENS', dict(S=S8)), '803': ('WENS', dict(E=E(116, 9), S=N(95, 11.5))), '804': ('ENS', dict(S=S8)), '805': ('WENS', dict(S=S8)), '806': ('WENS', dict(S=S8)), '807': ('WENS', dict(S=S8)),
       '902': ('WENS', dict(N=N9)), '903': ('WENS', dict(E=E(127, 11), N=N9)), '904': ('WNS', dict(N=N(80, 2.5))), '905': ('ENS', dict(N=N9)), '906': ('WENS', dict(N=N9)), '907': ('WENS', dict(N=N9)), '908': ('WENS', dict(N=N9)),
       '1001': ('WENS', dict(S=s10)), '1002': ('WENS', dict(N=N(65, 7), S=s10)), '1003': ('WENS', dict(N=n10, S=s10)), '1004': ('WNS', dict(N=n10, S=s10)), '1005': ('ENS', dict(N=n10, S=s10)), '1006': ('WENS', dict(N=n10, S=s10)),
       '1007': ('WENS', dict(N=N(65, 7), S=s10)), '1008': ('WENS', dict(N=n10, S=s10))}
@@ -44,9 +44,9 @@ HOSE = [(N(126, 4.5), N(123, 11.5), FL + 3., FL + 6., 1), (N(83, 1), N(80, 8), F
 AS = '; its openings over the ceiling: for air transfer (A-A-10, section A)'
 DE, DW, DJ, DS = N(92, 10), N(89, 4.5), N(83, 5.5), E(103, 7)      # as drawn (A-A-13): the pair to the east, the pair to the west (6" clear of the janitor's north wall), the janitor's, the south door
 w0, w1 = E(118, 3), E(117, 7)                         # the wide part's west wall
-W('Corridor, west wall', 'z', WC, WT, -IF, N(96, 9), 0, s=f'{A12}, {A13}: {GL} (E 107\'-3" / 106\'-7")' + AS, holes=[dr(HIGH), HOSE[0]] + AIR)
+W('Corridor, west wall', 'z', WC, WT, -IF, N(96, 7.5), 0, s=f'{A12}, {A13}: {GL} (E 107\'-3" / 106\'-7")' + AS, holes=[dr(HIGH), HOSE[0]] + AIR)
 W('Corridor, east wall', 'z', ET, EC, PSN, N(79, 6.5), 0, s=f'{A12}, {A13}: {GL} (E 100\'-7" / 99\'-11")' + AS, holes=[dr(HIGH), dr(D35, 3.75), dr(DCL), dr(DE, 5.), HOSE[1]] + AIR)
-W('Corridor, wide part, west wall', 'z', w0, w1, N(96, 1), N(80, 2.5), 0, s=f'{A13}: {GL} (E 118\'-3" / 117\'-7": 17\'-0" clear)', holes=[dr(DW, 5.), dr(DJ, 3.)])
+W('Corridor, wide part, west wall', 'z', w0, w1, N(95, 11.5), N(80, 2.5), 0, s=f'{A13}: {GL} (E 118\'-3" / 117\'-7": 17\'-0" clear)', holes=[dr(DW, 5.), dr(DJ, 3.)])
 W('Corridor, south wall', 'x', N(80, 2.5), N(79, 6.5), w0, EC, 0, s=f'{A13}: {GL} (N 80\'-2 1/2" / 79\'-6 1/2")', holes=[dr(DS)])
 SX = f'{A13}: the corridor\'s way on to the south storage, 6" block, bare'
 W('Way to the south storage, west wall', 'z', WC, E(106, 9), N(79, 6.5), s10, 0, s=SX + ' (E 107\'-3" / 106\'-9")'); W('Way to the south storage, east wall', 'z', E(100, 5), EC, N(79, 6.5), s10, 0, s=SX + ' (E 100\'-5" / 99\'-11")')
@@ -117,8 +117,8 @@ FE = f'{A13}: 6" block'
 W('F.E. 49 shaft, north wall', 'x', N(116, 8), N(116, 2), E(117, 3), WC, 0, s=FE + ': F.E. 49\'s pit (N 116\'-8" / 116\'-2")', holes=[dr(E(111, 10))]); W('F.E. 49 shaft, west wall', 'z', E(117, 3), E(116, 9), N(116, 8), U('703', 'N'), 0, s=FE + ': F.E. 49\'s pit (E 117\'-3" / 116\'-9")')
 door('the pit of elevator 49', 'x', N(116, 8), N(116, 2), E(111, 10), 3, 7, 1, -1, 'A-3 / Y, 1', A13, sill=g)
 W('F.E. 49 and 50 shafts, wall between', 'x', N(107, 6), N(107), U('703', 'E') - .5, SH['704'][0], 0, s=FE + ' (N 107\'-6" / 107\'-0")')
-W('F.E. 50 shaft, west wall', 'z', E(117, 3), E(116, 9), N(107, 6), N(96, 9), 0, s=FE + ': F.E. 50\'s hoistway (E 117\'-3" / 116\'-9": 9\'-6" clear)')
-W('F.E. 50 shaft, south wall', 'x', N(96, 9), N(96, 1), w0, WT, 0, s=f'{A13}: {GL} (N 96\'-9" / 96\'-1", as the floors below: the same shaft, the same doors; its figure on this sheet is worn, ASSUMED)', holes=[(E(112) - 2.2625, E(112) + 2.2625, FL, FL + .125 * IN + 7 + 11.5 * IN, 1)])
+W('F.E. 50 shaft, west wall', 'z', E(117, 3), E(116, 9), N(107, 6), N(96, 7.5), 0, s=FE + ': F.E. 50\'s hoistway (E 117\'-3" / 116\'-9": 9\'-6" clear)')
+W('F.E. 50 shaft, south wall', 'x', N(96, 7.5), N(95, 11.5), w0, WT, 0, s=f'{A13}: {GL} (N 96\'-7 1/2" / "95\'-11 1/2"": the figure is worn; read so with A-AB-240\'s jamb A, 11 1/4" here against A-1\'s 9 3/4" on B4: the doors of one shaft stand in one line, v2.21.5)', holes=[(E(112) - 2.2625, E(112) + 2.2625, FL, FL + .125 * IN + 7 + 11.5 * IN, 1)])
 S3 = f'{A13}: Stair 3, 6" block'
 W('Stair 3, north wall', 'x', S6, N(126, 8.5), EC, E(86, 10), 0, s=f'{A13}: the band\'s wall made out by 5" to the stair\'s and the shaft\'s face, N 126\'-8 1/2"')
 W('Stair 3 and closets, east wall', 'z', E(90), E(89, 6), N(126, 8.5), S8, 0, s=S3 + ' (E 90\'-0" / 89\'-6"), on as the closets\' and as the west wall of elevator 35\'s pit')
@@ -162,7 +162,7 @@ W('Women\'s toilet, south wall', 'x', N(115, 2), N(114, 8), XA, XB, 0, s=T6, hol
 W('Toilets\' vestibules, wall between', 'z', XB, E(50, 6), N(110, 8), N(103, 8), 0, s=T6)
 W('Women\'s vestibule, south wall', 'x', N(104, 2), N(103, 8), E(55, 5), XB, 0, s=T6, holes=[dr(V1)]); W('Men\'s vestibule, south wall', 'x', N(104, 2), N(103, 8), E(50, 6), E(45, 2), 0, s=T6, holes=[dr(V2)])
 door('Women\'s Toilet', 'x', N(115, 2), N(114, 8), DWO, 2 + 8 * IN, H8, -1, 1, 'A-2 / R, 11', TL + 'its doors as the storages\''); door('Men\'s Toilet', 'x', N(111, 2), N(110, 8), DME, 3, H8, 1, 1, 'A-2 / R, 11', TL + 'its doors as the storages\'')
-door('Women\'s Vestibule', 'x', N(104, 2), N(103, 8), V1, 3, 7, 1, -1, 'A-2 / R, 11', TL + 'its doors as the storages\''); door('Men\'s Vestibule', 'x', N(104, 2), N(103, 8), V2, 3, 7, -1, -1, 'A-2 / R, 11', TL + 'its doors as the storages\'')
+door('Women\'s Vestibule', 'x', N(104, 2), N(103, 8), V1, 3, 6 + 8 / 12, 1, -1, 'A-2 / R, 11', TL + 'its doors as the storages\''); door('Men\'s Vestibule', 'x', N(104, 2), N(103, 8), V2, 3, 6 + 8 / 12, -1, -1, 'A-2 / R, 11', TL + 'its doors as the storages\'')
 
 # ------------------------------------------------------------------------------------------------ 7. the core south of the wide corridor
 JC = f'{A13}: the janitor\'s closet, 6" block'

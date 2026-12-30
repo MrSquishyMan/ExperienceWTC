@@ -2,7 +2,7 @@
 M-A-10 rev 9: every riser of B4's on up; the 16" chilled water lines to the Northeast Plaza Building, which leave their risers here and go out through the north wall; WTC-546's 10" auxiliary cooling water lines and their 2" expansion line,
 from the refrigeration plant in through the south wall by 346 - 348 (M-K-9 rev 16, section K-11: "c. l. el. 7'-8 1/2"" over El 274), through the corridor and up by 705; PATH's exhaust's steam and its nozzle.  Blanked over B2's floor until its own round.
 Points: x, El, z.  The plumbing's: b3_plumb.json (v2.21.4)."""
-import json, os
+import json, math, os
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'tower_a')); OUT = []; C = 103.583; FROM, UP = 275.2, 285.2
 HVAC = ('CHWS-L', 'CHWR-L', 'CHWS-H', 'CHWR-H', 'LPS', 'LPR', 'HPS', 'HPR', 'ACWS', 'ACWR')
 def pipe(name, sys, size, pts, ins=0, valves=(), src='', **k):
@@ -31,6 +31,14 @@ H = 274 + 7 + 8.5 / 12; K9 = M + ", M-K-9 rev 16 (7-31-73, WTC-546): section K-1
 pipe('10" ACWS-1', 'ACWS', 10, [(158.0, SO, H), (None, 11.8, None), (XS, None, None), (None, 104.6, None), (97.5, None, None), (94.7, 106.8, None), (None, None, UP)], src=K9, begin='blind', end='blind')
 pipe('10" ACWR-1', 'ACWR', 10, [(156.4, SO, H), (None, 10.0, None), (XR, None, None), (None, 103.2, None), (96.3, None, None), (93.2, 106.8, None), (None, None, UP)], src=K9, begin='blind', end='blind')
 pipe('2" expansion line of the auxiliary cooling water', 'EXP', 2, [(159.3, SO, H), (None, 12.9, None), (XE, None, None), (None, 104.1, None), (None, None, 282.265), (94.3, None, None), (91.5, 106.9, None), (None, None, UP)], src=K9 + '; M-A-10: "2" expansion line"', begin='blind', end='blind')
+# ---- WTC-581.00 (Joseph R. Loring, 6-20-88; the user, 2026-12-30), M-3, M-5, M-7: a second pair, 10" ACWS-1A and ACWR-1A: out of closet C-35 on B2 into Stairway B, down through its landing, "15"" under B2's slab, east over the women's
+#      room, south through the core's "unoccupied space" and out between columns 312 and 315 to the refrigeration room.  No string but the 15": the plan fitted to 21 core columns (a foot).  ASSUMED: at WTC-546's height (7'-8 1/8" over the floor, a third of an inch less, clear of the south wall's strut), not 15"
+#      under the slab, which would cut the cased steel (its underside 1'-3" down); under B2's elevator pits and the beam below them (M-3 is a plan: it says nothing of them), there 1'-0 1/2" and south of them 2'-4" farther east, clear of VS-S5-4's duct, columns 1107 and 1207 and the 4" risers
+#      by it; under VS-S5-4's duct, as the sheet has it under one farther on ("drop down below duct", "rise back up to original height"); all offsets at 45 degrees
+H1, LO1, DU1 = 281.681, 278.35, 280.5; K5 = 'WTC-581.00 (6-20-88) M-3, M-7'; DN, RI = H1 - LO1, H1 - DU1; R1, R2 = math.hypot(1.05, DN), math.hypot(1.25, DN)
+for s, n0, e in (('ACWS', 113.43, 51.6), ('ACWR', 111.9, 53.1)):
+    pipe(f'10" {s}-1A', s, 10, [(91.28, n0, UP), (None, None, H1), (e, None, None), (None, 84.6, None), (e - 1.05, 84.6 - R1, LO1), (None, 59.7, None), (e - 2.3, 59.7 - R2, H1), (None, 36.9, None), (None, 36.9 - RI, DU1), (None, 30.7, None), (None, 30.7 - RI, H1), (None, SO, None)], src=K5, begin='blind', end='blind')
+    pipe(f'1" drain of {s}-1A', s, 1, [(89.12, n0, H1), (None, None, 274.5)], src=K5 + ': "1" drain piping, run to nearest floor drain": no sheet of B3 has one near, so it ends over the floor (ASSUMED)', valves=[gate(0, 3.0, E_, f'{s}-1A-D', f'drain of {s}-1A', False)], end='spill')
 def off(a, b, e): t = (a[0] - e) / (a[0] - b[0]); return e, a[1] + (b[1] - a[1]) * t
 for s, a, b, e, to, el in (('ACWS', (97.5, 104.6), (94.7, 106.8), 96.6, 93.6, 280.75), ('ACWR', (96.3, 103.2), (93.2, 106.8), 95.4, 91.9, 280.75)):
     x, y = off(a, b, e); pipe(f'3" outlet of {s}-1', s, 3, [(x, y, H), (None, None, el), (to, None, None)], src=M + ': "3""', valves=[gate(1, 1.7, N_ if s == 'ACWS' else S_, f'{s}-1-3', f'3" outlet of {s}-1, for a later connection', False)], end='blind')

@@ -26,7 +26,7 @@ def grid(rects, mid, z00, own, joint=.03125 * IN):
     return out
 R4 = lambda v: [round(q, 4) for q in v]
 TH, ED, CL = .75 * IN, 1 * IN, .125 * IN
-def ceiling(dump, walls, out_, FL, mid, z00, zones, fixtures, own, steps, floors, ramps, src, sheet_tag, holes=(), noh=(), over=()):
+def ceiling(dump, walls, out_, FL, mid, z00, zones, fixtures, own, steps, floors, ramps, src, sheet_tag, holes=(), noh=(), over=(), under=()):
     """zones: (name, height, rectangles x0 z0 x1 z1 of the clear floor, source); fixtures: middles (x, z) of the 1'-0" x 4'-0" lights across the corridor; mid, z00: where the tiles' joints begin; own: {rectangle: its own z0};
     steps: (axis, n, u0, u1, s, El low, El high, t0, t1) where the ceiling steps: the board from u0 to u1, its T from t0 to t1; s: +1 the low ceiling lies toward + of n; floors: (rectangle, El); ramps: (the axis across it,
     c0, c1, the high end, the low end, El high, El low); holes: rectangles for the registers that hang in it; noh: where a duct lies over it, no strap (the carrier on the walls' angles); over: what is laid on it later, as boxes: its carriers, straps and the lights' boxes leave it room"""
@@ -101,12 +101,14 @@ def ceiling(dump, walls, out_, FL, mid, z00, zones, fixtures, own, steps, floors
         for r in clear:
             for k in range(-24, 25):
                 x = mid + 2.25 + 4.5 * k
+                for p in under:                                   # (v2.21.5: a pipe run along over it: the carrier beside it)
+                    if p[0] < x < p[2] and min(p[3], r[3]) - max(p[1], r[1]) > .6 * (r[3] - r[1]): x = min((v for v in (p[0] - .08, p[2] + .08) if r[0] + .1 < v < r[2] - .1), key=lambda v: abs(v - x), default=x)
                 if not r[0] + .1 < x < r[2] - .1: continue
                 for q in less([(x - w_, r[1] + .1, x + w_, r[3] - .1)], [(s[0] - CL, s[2] - CL, s[3] + CL, s[5] + CL) for s in A if s[4] > y0 and s[1] < y1 + .01] + [(f[0] - .02, f[1] - .02, f[2] + .02, f[3] + .02) for f in fx]):
                     if q[2] - q[0] < 2 * w_ - 1e-3 or q[3] - q[1] < .5: continue
                     car.append([*R4(q), round(y0, 4), round(y1, 4)]); n = max(2, round((q[3] - q[1]) / 4) + 1)
                     for i in range(n):
-                        z = q[1] + .15 + (q[3] - q[1] - .3) * i / (n - 1); P = (x - .5 * IN, z - .5 * IN, x + .5 * IN, z + .5 * IN)
+                        z = q[1] + .15 + (q[3] - q[1] - .3) * i / (n - 1); z = next((min((v for v in (p[1] - .08, p[3] + .08) if q[1] < v < q[3]), key=lambda v: abs(v - z), default=z) for p in under if p[0] < x < p[2] and p[1] < z < p[3]), z); P = (x - .5 * IN, z - .5 * IN, x + .5 * IN, z + .5 * IN)
                         up = [s for s in A if s[4] > y1 + .01 and s[0] < P[2] + .01 and s[3] > P[0] - .01 and s[2] < P[3] + .01 and s[5] > P[1] - .01]
                         if not up or any(r[0] < x < r[2] and r[1] < z < r[3] for r in noh): continue
                         b = min(up, key=lambda s: s[1])

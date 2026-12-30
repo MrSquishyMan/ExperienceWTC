@@ -56,3 +56,8 @@ M-WTI-4 is B6's upper part with a new steam and chilled water supply for an info
 "core drill existing 264'-0" and 274'-0" slabs"; at B3 they cross west to 321 - 327, where two duct risers are capped at El 282'-6".  It is a *bid* drawing ("undated revisions are dwgs in progress").  M-A-9 rev 7 (July 1973) has in the same pocket
 only WTC-546's two 4" auxiliary cooling water lines (built), 3'-9" and 4'-9" north of the columns: it neither shows the four nor stands in their way.  M-A-9's rev 7 was made for WTC-546 alone, so its silence proves nothing; P-WTI-1 was revised until May 1974.
 **Not to be built (the user, 2026-12-29).**
+
+## The second freight elevator (the user, 2026-12-30: "that should be added to the elevator round ... We did forget the pit on b4 for the hydraulic freight elevator")
+- **B4:** the lease exhibit (`IMG_8507`, fitted to six core columns: half a foot) and the REOA plan (`IMG_6217`): its **pit** about E 18' - 29', N 113' - 120', "no access" on the REOA plan, a door on its north and one on its south;
+  right west of it, by column 708, a room about E 30' - 40', N 113' - 123' with a door in its south wall: its **machine room** (a hydraulic elevator's: the pump and the tank; ASSUMED).
+- **B3** (the lease exhibit `IMG_8468`, REOA `IMG_8664`, M-3 of WTC-581.00, 6-20-88) and **B2** (REOA `IMG_6234`): the hoistway over the pit, about E 15' - 29', N 114' - 123', its opening to the south, a lobby before it on B3.
