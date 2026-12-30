@@ -157,7 +157,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 ## 7. Queue (the user, 2026-12-15; v2.3's answers 2026-12-16)
 
-**v2.21, B3 (Sub-level 2, El 274'-0"): under way (21.0 - 21.5 done; next 21.6; the user, 2026-12-30), in this order:**
+**v2.21, B3 (Sub-level 2, El 274'-0"): under way (21.0 - 21.6 done; next 21.7; the user, 2026-12-30), in this order:**
    - 21.0 read up on B3, look over its structure again, understand the scope, cross-reference the disciplines and the other contracts (subgrade, Tower B ...).  21.1 architecture: walls, floors, doors, light fixtures (the core's drop ceiling, the stairs), finishes; **the facing tile is orange, "really looks more like a red-orange"**.
      21.2 architecture 2: signs, missing railings, gratings, curbs, steps.  21.3 mechanical, up from the shafts.  21.4 plumbing and sprinklers.  21.5 electrical.  21.6 elevators: finish B4's pits, the new pits, raise the shafts' rails and ropes, **the shuttles' counterweights**.
      21.7 the game's parts and the quality of everything on the floor.  21.8 every wall, string, material, light and leak checked.  21.9 build, check, photographs, package.  Word for word: `docs/history/list_2026-12-30.md`.
@@ -366,6 +366,14 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.15 – v2.19 `handoff_v2.15-v2.19.md`; v2.20 `handoff_v2.20.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.14.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12 and v2.13.0 – v2.13.8a whole) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.21.6 (2026-12-30): the elevators at B3: ten new pits (PE 24 - 47, F.E. 48, 49), the shuttles' shafts carried up through B3, F.E. 50's entrance on B3, the second freight elevator by column 708 with its pit and machine room on B4.**  All of it: `docs/readings/b3_pits.md`.
+  - *The files:* `src/building/b3_pits.ts` (`b3_pits.json`), `shuttle_pits.ts`, `fe50.ts` (the table `AT`: a landing a row), `fe2.ts`; section 10b of `b4_walls.py` and `b3_walls.py`; `tools/plans/fe2_data.py` (what had stood in the second freight elevator's place, moved: run once, may be run again).
+  - *A fresh dump for the walls:* `b6_dump.ts` now leaves out the ceilings, the stairs' paint and the elevators' hardware: with B3's ceiling in it the walls were cut round its tiles.
+  - *Corrected on the way:* beam 2751 on B3 a foot north (N 112'-7", SA-5 and L-A-2), with its casing and one head of B4's sprinklers.
+  - *For the user:* the second freight elevator is on no construction sheet: its place is off the later plans (within half a foot), all its machinery ASSUMED; its car and its call button come with the levels over B3.
+  - *B3's bracing* where it is open to a room or a shaft has its fireproofing (`b6_spray.ts`, `open3`; the same rule as B4's), and column 704 in F.E. 50's shaft on up to B2.
+  - *The walls the pipes read* (`mep.ts`, `throughWalls`) are gathered as the world grows: with the elevators' own pipes built before B6's fans, the fans' casings had been missed and lost their holes.  *The grating over 16 / 17's pits* has its openings round what comes up through it; the bands across the cut bars run on to the next whole bar.
+  - *The layers' list:* a new elevator needs its kind (F, P, C) in `src/world/systems.ts`, or the page stops on loading.
 - **v2.21.5 (2026-12-30): B3's electrical work: 222 lights in 115 places with their conduits, switches, receptacles, closet C's panels, the risers on up, the fire alarm; WTC-581's second pair of 10" lines.**  All of it: `docs/readings/b3_mep.md`.
   - *The files:* for every level from here up `tools/plans/elec_place.ts` (places), `wire_kit.py` (the lights' conduits), `floor_kit.py` (the receptacles' in the slab; `SEED`, `pick`), `site_dump.ts` (what is built, as boxes), `src/building/level_elec.ts` (draws them; B4's go through it too); B3's own: `b3_elec_place.ts`, `b3_wires.py`, `b3_floor.py`, `src/building/b3_elec.ts`.
   - *The order after a change of B3's pipes, ducts or walls:* `b3_walls.py`, `b3_paint.py`, `b3_pipes.py`, `b3_ceiling.py`, `b3_sprink.ts`, `b3_elec_place.ts`, `b3_wires.py`, `b3_floor.py`.

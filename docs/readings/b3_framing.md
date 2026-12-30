@@ -44,7 +44,7 @@ Book 5 rows as read on the page images: `tools/plans/b3_book5.py`.  Page map of 
   lines), the 900 row "78'-0"" (2721 beside 903 on "80'-2 1/2"", 2707 "78'-7""); every interior member on its string (see the generator,
   one line each).
 - **The elevator pits** (between the 700 row and the 800 line): 2691 18WF45 (+4) type 445 ×8, 2687 8B13 ×8, 2690 12WF50 (+4) ×5,
-  2694 12B22, 2696, 2697, 2698 12B19, 2601 (+4), 2701; 2751 18WF45 (+4) "111'-7"", 2752, 2753 (to 703, 6" east of its centre line).
+  2694 12B22, 2696, 2697, 2698 12B19, 2601 (+4), 2701; 2751 18WF45 (+4) "112'-7"" (read 111'-7" until v2.21.6), 2752, 2753 (to 703, 6" east of its centre line).
 - **Special members**: 5343 type 400, PL 10 x 1/2 x 20'-0" under the bottom flange, centred on the beam (no dimension A: ASSUMED);
   type 467 (5-AB2-38, "revision after fabrication"): 5 – 6" holes in the web, centred 6" down, @ 12", the last 9'-3" from the right
   (wall) support's centre line, on 5335, 5339 at 245, 5705 at 239 (Book 5's remarks); 2691's type 445 end plates (5-AB2-33) come with the

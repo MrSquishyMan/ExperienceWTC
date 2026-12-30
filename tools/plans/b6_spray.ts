@@ -25,18 +25,21 @@ for (const s of w.solids) {
   if (!open) { if (mask) { hold[sprayKey(s)] = -1; none++; } } else if (mask) { hold[sprayKey(s)] = mask; part++; }
   if (open) for (const [, g] of pokes) { const k = s.tag.replace(/\d+/g, '#') + ' > ' + g.split(' at ')[0]; left.set(k, (left.get(k) ?? 0) + 1); if (!eg.has(k)) eg.set(k, `${s.tag}: ${g}`); }
 }
-// v2.20.6: B4's bracing: from points down the middle of each piece between B4's floor and B3's, a look into the building and out of it: where no block (nor concrete) stands within 1'-9" it is open to a room, a shaft or the sub-grade
-const open4: string[] = [], bays = new Map<string, number>(), M4 = new Map<number, Solid[]>(), mk = (x: number, z: number) => Math.floor(x / CS + 64) * 256 + Math.floor(z / CS + 64);
-for (const s of w.solids) { if (!/^arch:(b4w|b3:(slab|band|casing))/.test(s.tag) || /door/.test(s.tag)) continue; const b = solidAABB(s); for (let i = Math.floor(b.min[0] / CS); i <= Math.floor(b.max[0] / CS); i++) for (let k = Math.floor(b.min[2] / CS); k <= Math.floor(b.max[2] / CS); k++) { const q = (i + 64) * 256 + k + 64, L = M4.get(q); if (L) L.push(s); else M4.set(q, [s]); } }
+// v2.20.6: B4's bracing (v2.21.7: and B3's, the same rule): from points down the middle of each piece between the level's floor and the next, a look into the building and out of it: where no block (nor concrete) stands within 1'-9" it is open to a room, a shaft or the sub-grade
+const open: Record<number, string[]> = {}, mk = (x: number, z: number) => Math.floor(x / CS + 64) * 256 + Math.floor(z / CS + 64);
+for (const [LV, EL, WALLS] of [[4, 264, /^arch:(b4w|b3:(slab|band|casing))/], [3, 274, /^arch:(b3w|b2:(slab|band|casing))/]] as [number, number, RegExp][]) {
+const list: string[] = open[LV] = [], bays = new Map<string, number>(), M4 = new Map<number, Solid[]>();
+for (const s of w.solids) { if (!WALLS.test(s.tag) || /door/.test(s.tag)) continue; const b = solidAABB(s); for (let i = Math.floor(b.min[0] / CS); i <= Math.floor(b.max[0] / CS); i++) for (let k = Math.floor(b.min[2] / CS); k <= Math.floor(b.max[2] / CS); k++) { const q = (i + 64) * 256 + k + 64, L = M4.get(q); if (L) L.push(s); else M4.set(q, [s]); } }
 const block = (x: number, y: number, z: number) => (M4.get(mk(x, z)) ?? []).some(s => { const b = solidAABB(s); return x > b.min[0] && x < b.max[0] && y > b.min[1] && y < b.max[1] && z > b.min[2] && z < b.max[2]; });
 for (const s of w.solids) {
-  if (!/^brace:/.test(s.tag) || !sprayOf(s, true)) continue; const b = solidAABB(s); if (b.max[1] < 265 - 302) continue;
+  if (!/^brace:/.test(s.tag) || !sprayOf(s, true)) continue; const b = solidAABB(s); if (b.max[1] < EL + 1 - 302 || b.min[1] > EL + 9.3 - 302) continue;
   const a = s.h.indexOf(Math.max(...s.h)), v = s.basis[a], wall = Math.abs(s.c[0]) > Math.abs(s.c[2]) ? 0 : 2, sg = Math.sign(s.c[wall]); let n = 0, free = 0;
-  const o = [0, 1, 2].filter(k => k !== a).sort((p, q) => s.h[q] - s.h[p])[0], edge = s.h[o] * 0.99;   // (down the middle and along both edges: a stub under B3's slab shows its lower edge alone)
-  for (const e of [-edge, 0, edge]) for (let t = -s.h[a]; t <= s.h[a]; t += e ? 0.08 : 0.5) { const p = [0, 1, 2].map(k => s.c[k] + v[k] * t + s.basis[o][k] * e); if (p[1] < 264.6 - 302 || p[1] > 273.05 - 302) continue; n++; for (const way of [-1, 1]) { let hit = false; for (let d = 0.15; d < 1.75 && !hit; d += 0.1) { const q = [...p]; q[wall] = sg * (103.583 + way * 1.1) + sg * way * d * 1; hit = block(q[0], q[1], q[2]); } if (!hit) { free++; break; } } }
-  if (n && free) { open4.push(sprayKey(s)); if (hold[sprayKey(s)] === -1) delete hold[sprayKey(s)]; const g = s.tag.split(':').slice(1, 3).join(' '); bays.set(g, (bays.get(g) ?? 0) + 1); }
+  const o = [0, 1, 2].filter(k => k !== a).sort((p, q) => s.h[q] - s.h[p])[0], edge = s.h[o] * 0.99;   // (down the middle and along both edges: a stub under the slab over it shows its lower edge alone)
+  for (const e of [-edge, 0, edge]) for (let t = -s.h[a]; t <= s.h[a]; t += e ? 0.08 : 0.5) { const p = [0, 1, 2].map(k => s.c[k] + v[k] * t + s.basis[o][k] * e); if (p[1] < EL + 0.6 - 302 || p[1] > EL + 9.05 - 302) continue; n++; for (const way of [-1, 1]) { let hit = false; for (let d = 0.15; d < 1.75 && !hit; d += 0.1) { const q = [...p]; q[wall] = sg * (103.583 + way * 1.1) + sg * way * d * 1; hit = block(q[0], q[1], q[2]); } if (!hit) { free++; break; } } }
+  if (n && free) { list.push(sprayKey(s)); if (hold[sprayKey(s)] === -1) delete hold[sprayKey(s)]; const g = s.tag.split(':').slice(1, 3).join(' '); bays.set(g, (bays.get(g) ?? 0) + 1); }
 }
-console.log(`B4's bracing open to a room or a shaft: ${open4.length} pieces: ${[...bays].map(([g, n]) => `${g} (${n})`).join(', ')}`);
+console.log(`B${LV}'s bracing open to a room or a shaft: ${list.length} pieces: ${[...bays].map(([g, n]) => `${g} (${n})`).join(', ')}`);
+}
 if (new Set(w.solids.filter(s => hold[sprayKey(s)] !== undefined).map(sprayKey)).size !== Object.keys(hold).length) throw new Error('keys');
-fs.writeFileSync(process.argv[2], JSON.stringify({ src: 'tools/plans/b6_spray.ts: the faces of the sprayed steel that lie against a wall, a slab or a casing (bits); -1: built in all round', open4, hold }).replace(/,"/g, ',\n"'));
+fs.writeFileSync(process.argv[2], JSON.stringify({ src: 'tools/plans/b6_spray.ts: the faces of the sprayed steel that lie against a wall, a slab or a casing (bits); -1: built in all round', open4: open[4], open3: open[3], hold }).replace(/,"/g, ',\n"'));
 console.log(`${n} pieces sprayed; ${none} built in all round, ${part} with a face against a wall or a slab; coat passing the edge of something on a part of a face:`); for (const [k, v] of [...left].sort((a, b) => b[1] - a[1]).slice(0, 25)) console.log(v, k, '|', eg.get(k));

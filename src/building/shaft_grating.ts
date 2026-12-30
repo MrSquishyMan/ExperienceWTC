@@ -7,7 +7,7 @@
 //   header   PL 3/8 welded to the west beam's flange tips where the stair's clip angles bolt to it
 import D from '../../data/tower_a/shaft_16_17.json';
 import { yOf } from '../core/units';
-import type { World } from '../world/world';
+import { solidAABB, type World } from '../world/world';
 import { wideFlange, shapeFt } from '../gen/steel';
 import { boltAlong } from '../gen/bolt';
 import { buildIronStair } from './iron_stair';
@@ -44,7 +44,11 @@ export function buildShaftGrating(w: World): { notes: string[] } {
   const y = yOf(top), cols = w.solids.slice(0, n0).filter(s => s.tag.startsWith('col:core:') && Math.abs(s.c[1] - y) < s.h[1] + 1)
     .map(s => ({ x0: s.c[0] - s.h[0] - gap, x1: s.c[0] + s.h[0] + gap, z0: s.c[2] - s.h[2] - gap, z1: s.c[2] + s.h[2] + gap })).filter(c => c.x1 > R.x0 && c.x0 < R.x1 && c.z1 > R.z0 && c.z0 < R.z1);
   const near = w.solids.slice(0, n0).filter(q => q.tag.startsWith('col:core:') && Math.abs(q.c[1] - y) < q.h[1] + 1);
-  const holes = [...cols, O], mid = D.box.x, X0 = R.x0 + gap, X1 = R.x1 - gap, Z0 = R.z0 + gap, Z1 = R.z1 - gap;
+  // (v2.21.6: what the two elevators' pits send up through it: pipes, buffers, rails, ropes, the tape, the ladders: an opening 1/2" clear round each, one where they stand closer than 3")
+  const cuts: { x0: number; x1: number; z0: number; z1: number }[] = [];
+  for (const q of w.solids.slice(0, n0)) if (/^elev:pit1[67]:/.test(q.tag)) { const b = solidAABB(q); if (b.min[1] < y - 0.001 && b.max[1] > yOf(bt) + 0.001) cuts.push({ x0: b.min[0] - gap, x1: b.max[0] + gap, z0: b.min[2] - gap, z1: b.max[2] + gap }); }
+  for (let k = 0; k < cuts.length; k++) for (let j = k + 1; j < cuts.length; j++) { const a = cuts[k], b = cuts[j], m = 2 * IN; if (a.x0 < b.x1 + m && a.x1 > b.x0 - m && a.z0 < b.z1 + m && a.z1 > b.z0 - m) { cuts[k] = { x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), z0: Math.min(a.z0, b.z0), z1: Math.max(a.z1, b.z1) }; cuts.splice(j, 1); k = -1; break; } }
+  const holes = [...cols, ...cuts, O], mid = D.box.x, X0 = R.x0 + gap, X1 = R.x1 - gap, Z0 = R.z0 + gap, Z1 = R.z1 - gap;
   /** the runs of a bar along x at z: the room less the holes, split at the joint */
   const runs = (z: number): [number, number][] => {
     let v: [number, number][] = [[X0, mid - IN / 8], [mid + IN / 8, X1]];
@@ -53,8 +57,9 @@ export function buildShaftGrating(w: World): { notes: string[] } {
   };
   const gs = S(`top of grating El 274'-0" (the user, v2.6.7): subway grating, 1 1/4" x 3/16" bearing bars at 1 3/16" (ASSUMED make)`);
   let open: { a: number; b: number; z0: number; z1: number; n: number }[] = [], bars = 0;
+  const panels: typeof open = [];
   const close = (r: { a: number; b: number; z0: number; z1: number; n: number }) => {
-    for (const x of [r.a, r.b - gt]) box(x, x + gt, bt, top, r.z0, r.z1, 'steel', `${gs}: banding`, `${TAG}:grating:band`);
+    panels.push(r);
     if (r.n > 1) for (let x = r.a + 2 * IN; x < r.b - IN; x += G.rods * IN) box(x - IN / 8, x + IN / 8, top - 5 / 16 * IN, top - IN / 16, r.z0, r.z1, 'steel', `${gs}: cross rod`, `${TAG}:grating:rod`);
   };
   for (let z = Z0; z + gt <= Z1 + 1e-6; z += G.pitch * IN) {
@@ -68,6 +73,11 @@ export function buildShaftGrating(w: World): { notes: string[] } {
     open = next;
   }
   open.forEach(close);
+  // the bands across the cut bars' ends (v2.21.6: each runs on to the uncut bar on either side of the opening and is welded to it: that carries the bars that reach no beam)
+  { const on = (p: number, q: number) => Math.abs(p - q) < 1e-4, step = G.pitch * IN - gt, done = new Set<string>(), once = (x: number, z: number) => { const k = `${x.toFixed(4)}|${z.toFixed(4)}`; return !done.has(k) && !!done.add(k); };
+    const wall = w.solids.slice(0, n0).filter(q => q.tag.startsWith('arch:b4w') && Math.abs(q.c[1] - y) < q.h[1] + 0.1).map(q => solidAABB(q)).filter(q => q.max[0] > R.x0 && q.min[0] < R.x1 && q.max[2] > R.z0 && q.min[2] < R.z1), free = (x: number, z0: number, z1: number) => !wall.some(q => q.max[0] > x && q.min[0] < x + gt && q.max[2] > z0 && q.min[2] < z1);   // (not through the grout round column 604)
+    for (const r of panels) for (const x of [r.a, r.b - gt]) { const over = (h: typeof r) => x > h.a - 1e-6 && x + gt < h.b + 1e-6, up = panels.find(h => on(h.z0, r.z1 + step) && over(h) && free(x, r.z1, h.z0)), dn = panels.find(h => on(h.z1, r.z0 - step) && over(h) && free(x, h.z1, r.z0));
+      box(x, x + gt, bt, top, dn && once(x, dn.z1) ? dn.z1 : r.z0, up && once(x, r.z1) ? up.z0 : r.z1, 'steel', `${gs}: banding`, `${TAG}:grating:band`); } }
   // the ledger angles along the shaft's sides, and on column 604 where it stands in the shaft
   const LG = 2.5 * IN, LT = 0.25 * IN, ls = S('ledger angle L2 1/2 x 2 1/2 x 1/4 under the grating\'s edge (ASSUMED)');
   const ledger = (x: number, d: number, z0: number, z1: number, anchor: boolean) => {

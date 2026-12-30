@@ -1,8 +1,8 @@
-// TOWER A: freight elevator 50 at B6, the only elevator on these levels (v2.15.8): its entrance and what stands in its shaft up to B4; the car, the counterweight and working doors
+// TOWER A: freight elevator 50 at B6, the only elevator on these levels (v2.15.8): its entrance and what stands in its shaft up to B2 (v2.21.6); the car, the counterweight and working doors
 // come with the elevators.  v2.15.19: all black but the rails and the doors' parts (the user); the compensating sheave (fe50_pit.ts); the hoistway doors slide open by hand and shut by their closers.
 //   v2.15.24: black; the head and its lantern after A-AB-225 rev 1, the button after Manual No. 20.
 //   Entrance (A-AB-240 rev 6, schedule: F.E. 50, sub-level 5: sill N, jamb B, head H): 4'-6" x 7'-6", hollow metal, opening at the middle ("door head @ center").
-//   v2.20.3: its entrance at B4 (the same schedule, sub-level 3: sill J, jamb A-1, head G): 4'-6" x 7'-6" in the 8" wall of glazed block; one landing after another by the table AT.
+//   v2.20.3: its entrance at B4 (the same schedule, sub-level 3: sill J, jamb A-1, head G): 4'-6" x 7'-6" in the 8" wall of glazed block; one landing after another by the table AT.  v2.21.6: B3 (sub-level 2: J, A, G).
 //   Shaft: A-A-11 rev 9 (sections A, B, plan below 242'-0"): inserts at N 101'-2 1/4" and E 112'-1 3/4", 1'-6" under the floor; tie-down beams in pockets about E 112'-6"; pit El 227'-0"; L-A-2 rev 2 (v2.20.18, below).
 //   L-A-14 rev 3 (section 19-19): two buffers on the tie-down channels, a rung ladder to the buffer (note A), two pairs of rails.  Their makes and sizes are on no sheet: ASSUMED.
 import { FLOOR_EL, FLOORS } from '../../data/floors';
@@ -32,10 +32,12 @@ export const FE50 = {
 
 /** v2.20.3: its landings.  floor: the place in the elevator's floors; face: the wall's face to the corridor; deep: the frame (inches); tile: the floor's tile over the slab (A-AB-240, detail K's note: the saddle
  *  is raised flush with vinyl asbestos tile) */
-interface Entry { floor: number; name: string; el: number; tile: number; face: number; deep: number; jamb: string; head: 'H' | 'G'; sill: 'N' | 'J'; src: string }
-const AT: Record<'B6' | 'B4', Entry> = {
-  B6: { floor: 0, name: 'B6', el: 242, tile: 0, face: FE50.face, deep: 7.75, jamb: 'jamb B: the metal door frame, 7 3/4" deep, 1 1/4" faces, 1/2" proud of the 6" block', head: 'H', sill: 'N', src: 'A-AB-240 rev 6, F.E. 50 at sub-level 5' },
-  B4: { floor: 2, name: 'B4', el: 264, tile: i(0.125), face: wallX(96 + 1 / 12), deep: 9.75, jamb: 'jamb A-1: the metal door frame, 9 3/4" deep, 1 1/4" faces, 1/2" proud of the 8" wall', head: 'G', sill: 'J', src: 'A-AB-240 rev 6, F.E. 50 at sub-level 3' },
+interface Entry { floor: number; name: string; el: number; tile: number; face: number; deep: number; /** how far the fascia goes down under the sill (B3's: to the head of B4's), how high over the doors */ foot: number; up: number; jamb: string; head: 'H' | 'G'; sill: 'N' | 'J'; src: string }
+const AT: Record<'B6' | 'B4' | 'B3', Entry> = {
+  B6: { floor: 0, name: 'B6', el: 242, tile: 0, face: FE50.face, deep: 7.75, foot: i(18), up: 0, jamb: 'jamb B: the metal door frame, 7 3/4" deep, 1 1/4" faces, 1/2" proud of the 6" block', head: 'H', sill: 'N', src: 'A-AB-240 rev 6, F.E. 50 at sub-level 5' },
+  B4: { floor: 2, name: 'B4', el: 264, tile: i(0.125), face: wallX(96 + 1 / 12), deep: 9.75, foot: i(18), up: 9.36, jamb: 'jamb A-1: the metal door frame, 9 3/4" deep, 1 1/4" faces, 1/2" proud of the 8" wall', head: 'G', sill: 'J', src: 'A-AB-240 rev 6, F.E. 50 at sub-level 3' },
+  // (v2.21.6: jamb A, 1 1/2" deeper than B4's A-1: A-A-13's wall stands as much farther south, N "95'-11 1/2"": the doors of the shaft in one line)
+  B3: { floor: 3, name: 'B3', el: 274, tile: i(0.125), face: wallX(95 + 11.5 / 12), deep: 11.25, foot: i(7.5), up: 9.66, jamb: 'jamb A: the metal door frame, 11 1/4" deep, 1 1/4" faces, 1/2" proud of the 8" wall with its glazed face', head: 'G', sill: 'J', src: 'A-AB-240 rev 6, F.E. 50 at sub-levels 1 and 2 and the service level' },
 };
 
 /** the keyhole's height in the hoistway door */
@@ -50,17 +52,17 @@ const FRONT = FE50.face + i(0.5) - i(11.25), MID = pit(112), CARZ = pit(101 + 3.
 //   the compensating wheel ("RR", the up-pull) on the middle between the two: no size on the sheet: the shuttles', 5'-11" (cars 6 and 7), its plane turned 21 degrees so that it stands between the two buffers
 
 export function buildFe50(w: World): { notes: string[] } {
-  const b6 = entrance(w, AT.B6), b4 = entrance(w, AT.B4), halls = b6.controls, pair = b6.pair; shaft(w);
+  const b6 = entrance(w, AT.B6), b4 = entrance(w, AT.B4), b3 = entrance(w, AT.B3), halls = b6.controls, pair = b6.pair; shaft(w);
   const o = { x: FE50.x, front: FRONT, top: yOf(SHAFT_TOP), pit: yOf(227), comp: COMP as [number, number] }, car = buildCar(w, o); governor(w, o);
   const of = (q: RegExp) => w.solids.filter(s => q.test(s.tag)), pilot = of(/^elev:fe50:car:service:pilot$/), P = (k: number) => pilot.slice(2 * k, 2 * k + 2);   // (a pilot light: two pieces)
-  for (const d of [...pair, ...b4.pair]) { d.lift = true; d.closer = false; }
-  w.lifts.push({ name: 'Freight Elevator 50', controls: [...halls, ...car.controls, ...b4.controls], doors: pair, landings: [{ floor: AT.B4.floor, doors: b4.pair }], circuit: 'FE50-CAR', state: atRest(),
+  for (const d of [...pair, ...b4.pair, ...b3.pair]) { d.lift = true; d.closer = false; }
+  w.lifts.push({ name: 'Freight Elevator 50', controls: [...halls, ...car.controls, ...b4.controls, ...b3.controls], doors: pair, landings: [{ floor: AT.B4.floor, doors: b4.pair }, { floor: AT.B3.floor, doors: b3.pair }], circuit: 'FE50-CAR', state: atRest(),
     floors: FLOORS.filter(f => f <= 110).map(f => ({ n: f < 0 ? `B${-f}` : String(f), y: FLOOR_EL[f] - 242, stop: f <= 108 && f !== 8 && f !== -5 })),   // (v2.19.13: data/floors.ts; no door at B5 and at 8, none over 108: the manual, p. 2-23, its panel)
     // (v2.19.1, the user: "the actual components should be functioning": the compensating sheave and the governor's: with the car going up the ropes on their south side go up)
     spins: [{ parts: of(/^elev:fe50:comp:wheel$/), at: [MID, yOf(AXLE), WHEELZ], axis: [-FALL.z / Math.hypot(FALL.x, FALL.z), 0, -FALL.x / Math.hypot(FALL.x, FALL.z)], r: Math.hypot(FALL.x, FALL.z) }, { parts: of(/^elev:fe50:governor:sheave$/), at: [o.x + i(53.2), yOf(TENSION), FRONT - i(CAR.rail + 18)], axis: [-1, 0, 0], r: i(6) }], weight: { w: counterweight(), low: yOf(AXLE), foot: yOf(CWLOW), head: yOf(CWLOW) + CWH + i(6), top: yOf(SHAFT_TOP) }, glow: {
-    b6: of(/^elev:fe50:car:cop:b6:letter$/), b6up: of(/^elev:fe50:car:cop:b6:arrow$/), b6dn: of(/^elev:fe50:car:cop:b6:arrowdn$/), lantern: b6.lenses, 'lanu@2': b4.lenses.slice(1), 'land@2': b4.lenses.slice(0, 1), up: of(/^elev:fe50:car:service:dirup$/), down: of(/^elev:fe50:car:service:dirdown$/),
+    b6: of(/^elev:fe50:car:cop:b6:letter$/), b6up: of(/^elev:fe50:car:cop:b6:arrow$/), b6dn: of(/^elev:fe50:car:cop:b6:arrowdn$/), lantern: b6.lenses, 'lanu@2': b4.lenses.slice(1), 'land@2': b4.lenses.slice(0, 1), 'lanu@3': b3.lenses.slice(1), 'land@3': b3.lenses.slice(0, 1), up: of(/^elev:fe50:car:service:dirup$/), down: of(/^elev:fe50:car:service:dirdown$/),
     readup: of(/^elev:fe50:car:readout:up$/), readdown: of(/^elev:fe50:car:readout:down$/), ...car.glow, tlamp: of(/^elev:fe50:car:top:tlamp$/), pfan: P(0), plight: P(1), pann: P(2), patt: P(3), precall: P(4) } });
-  return { notes: [`F.E. 50: its entrances at B6 and B4, rails, buffers and tie-down channels; its car, ${car.controls.length} controls`] };
+  return { notes: [`F.E. 50: its entrances at B6, B4 and B3, rails, buffers and tie-down channels; its car, ${car.controls.length} controls`] };
 }
 
 function entrance(w: World, E: Entry): { controls: Control[]; pair: Door[]; lenses: Solid[] } {
@@ -123,7 +125,7 @@ function entrance(w: World, E: Entry): { controls: Control[]; pair: Door[]; lens
   if (G) {
     const low = -E.tile - i(2), in0 = E.face + i(0.5) - (wallX(97 + 1 / 12) + i(8)), J = 'sill J: the slab\'s strip, 2" down, filled up (SCA-3 "(-2)", 8" wide; A-AB-240)';
     K.box(-4.75, low, in0, 4.75, -E.tile, e0, 'concrete', J, 'curb'); K.box(-4.75, low, e0, 4.75, -i(0.5), slab, 'concrete', `${J}: the shims and grout under the saddle`, 'curb');
-    K.box(-W - i(0.15), -E.tile, i(0.5), W + i(0.15), 0, e0, 'vinyl_tile', 'A-A-4 rev 19, El 264: corridor: vinyl asbestos tile, 1/8", through the opening to the saddle', 'tile');
+    K.box(-W - i(0.15), -E.tile, i(0.5), W + i(0.15), 0, e0, 'vinyl_tile', `A-A-4 rev 19, El ${E.el}: corridor: vinyl asbestos tile, 1/8", through the opening to the saddle`, 'tile');
   } else K.box(-2.5, -i(6), s0, 2.5, -i(0.5), slab, 'concrete', 'sill N: the curb and its grout under the saddle', 'curb');
   K.box(-wide, -i(0.5), e0, wide, -i(0.5) + T, e1, 'aluminum', sl, 'saddle'); K.collide = false;
   const gv = d0 + i(0.5); for (const [a, b] of G ? [[e0, e0 + i(0.45)], [e0 + i(0.7), gv - i(0.05)], ...[0, 1, 2].map(k => [gv + i(0.35 + 0.65 * k), gv + i(0.75 + 0.65 * k)]), [gv + i(2.3), e1]] : [[e0, e0 + i(0.45)], ...[0, 1, 2].map(k => [e0 + i(0.7 + 0.65 * k), e0 + i(1.1 + 0.65 * k)]), [e0 + i(2.65), gv - i(0.05)], [gv + i(0.35), e1]]) K.box(-wide, -i(0.125), a, wide, 0, b, 'aluminum', `${sl}: its ribs, and the groove the doors run in`, 'saddle');
@@ -133,11 +135,11 @@ function entrance(w: World, E: Entry): { controls: Control[]; pair: Door[]; lens
     K.collide = true; K.box(s * 2.5, -i(6), e2, s * far, -i(0.5), slab, 'concrete', 'sill N: the curb and its grout under the saddle', 'curb'); K.box(s * 2.5, -i(0.5), e2, s * far, -i(0.5) + T, e1, 'aluminum', sl, 'saddle'); K.collide = false;
     for (const [a, b] of [[e0 + i(0.7 + 0.65), e0 + i(1.1 + 0.65)], [e0 + i(0.7 + 1.3), e0 + i(1.1 + 1.3)], [e0 + i(2.65), gv - i(0.05)], [gv + i(0.35), e1]]) if (a > e2) K.box(s * 2.5, -i(0.125), a, s * far, 0, b, 'aluminum', `${sl}: its ribs, and the groove the doors run in`, 'saddle');
   }
-  K.box(-far, -i(18), e1 - i(0.1), far, -i(0.5), e1, 'galv_deck', `${SN}: the metal fascia`, 'fascia');
-  K.box(-far, -i(18), slab, far, -i(18) + i(0.1), e1 - i(0.1), 'galv_deck', `${SN}: the fascia's foot, back to the shaft's wall`, 'fascia');
+  K.box(-far, -E.foot, e1 - i(0.1), far, -i(0.5), e1, 'galv_deck', `${SN}: the metal fascia`, 'fascia');
+  K.box(-far, -E.foot, slab, far, -E.foot + i(0.1), e1 - i(0.1), 'galv_deck', `${SN}: the fascia's foot, back to the shaft's wall`, 'fascia');
   // the fascia over the doors, up to the concrete of B5
   const f = e1 - i(0.1), c = FE50.face + i(0.5) - 6.5, HF = `${HN}: the metal fascia over the doors, back to the concrete`;
-  if (G) { const up = 9.36; K.box(-W - i(1), H + i(1.2), f, W + i(1), up, e1, 'galv_deck', HF, 'fascia'); K.box(-W - i(1), up - i(0.1), slab, W + i(1), up, f, 'galv_deck', `${HF}: its head, on the edge of B3's slab`, 'fascia'); } else {
+  if (G) { const up = E.up; K.box(-W - i(1), H + i(1.2), f, W + i(1), up, e1, 'galv_deck', HF, 'fascia'); K.box(-W - i(1), up - i(0.1), slab, W + i(1), up, f, 'galv_deck', `${HF}: its head, on the edge of the slab over it`, 'fascia'); } else {
   K.box(-W - i(1), H + i(1.2), f, W + i(1), H + i(14), e1, 'galv_deck', HF, 'fascia');
   K.prism([0, 0, 0], [0, 0, 1], UP, [1, 0, 0], [[f, H + i(14)], [e1, H + i(14)], [c + i(0.1), H + i(16)], [c, H + i(16)]], -W - i(1), W + i(1), 'galv_deck', HF, 'fascia'); }
   // the call button, on the wall by the frame: a freight elevator's below grade (Manual No. 20, fig. 4.13: Tower A at B1): a brushed plate, round buttons one over the other, a screw at each end; here,
@@ -161,8 +163,8 @@ function entrance(w: World, E: Entry): { controls: Control[]; pair: Door[]; lens
 }
 
 
-/** how far its shaft is fitted out: B3's slab (v2.20.3; to B4 before) */
-const SHAFT_TOP = 273.25;
+/** how far its shaft is fitted out: B2's slab (v2.21.6; to B3's before) */
+const SHAFT_TOP = 283.3;
 /** the tie-down channels: 15" of 40 lb (ASSUMED: the deepest that goes into the pit's pockets, 1'-6" high by 8-AB4-4.1), on 1/2" shims; their webs' inner faces from the middle */
 const SHIM = i(0.5), CH = { d: 1.25, bf: i(3.52), tw: i(0.52), tf: i(0.65), in: i(13.2) }, PT = 227 + SHIM + CH.d;
 /** the counterweight, when the car stands at its highest floor: its foot, 1'-2" over its buffer; how high it is */
@@ -204,14 +206,14 @@ function shaft(w: World) {
     const k = n[0] ? 0 : 1, at = (a: number, s: number, v: number): V3 => (k === 0 ? [a, v, p[1] + s] : [p[0] + s, v, a]), sg = n[k], T = i(0.375);
     box(at(wall, -half, y - i(3)), at(wall + sg * T, half, y + i(3)), 'black_paint', src, 'bracket'); box(at(wall + sg * T, -half, y - T / 2), at(p[k] - sg * T, half, y + T / 2), 'black_paint', src, 'bracket'); box(at(p[k] - sg * T, -half, y - i(3)), at(p[k], half, y + i(3)), 'black_paint', src, 'bracket');
   };
-  const LV = [240.5, 248.5, 258, 269.5], CR = 'the car\'s rail, N 101\'-3 3/4" (L-A-2: 5\'-11 1/4" from 107\'-3"; A-A-11\'s inserts there; a 5 1/2" x 4 1/4" T, 22 1/2 lb: ASSUMED), to B3 for now', CB = 'a rail\'s bracket (at the pit\'s inserts, 1\'-6" under the floor, A-A-11; above them ASSUMED)';
+  const LV = [240.5, 248.5, 258, 269.5, 279.5], CR = 'the car\'s rail, N 101\'-3 3/4" (L-A-2: 5\'-11 1/4" from 107\'-3"; A-A-11\'s inserts there; a 5 1/2" x 4 1/4" T, 22 1/2 lb: ASSUMED), to B2 for now', CB = 'a rail\'s bracket (at the pit\'s inserts, 1\'-6" under the floor, A-A-11; above them ASSUMED)';
   for (const s of [-1, 1]) {
     // (v2.16.0: 2 1/4" off the wall, so that the 8'-0" platform (L-A-14) and its sling pass between: 4 1/2" before there was a car)
     const back = (s < 0 ? pit(116.75) : pit(107.25)) - s * i(2.25), n: P2 = [-s, 0]; rail([back, carZ], n, i(5.5), i(4.25), i(1), CR);
     for (const e of LV) bracket(e < 242 ? (s < 0 ? pit(116.75) : pit(107.25)) : (s < 0 ? wallX(116.75) : wallX(107.25)), [back, carZ], n, yOf(e), i(4), CB);
   }
   // (the counterweight's two rails face each other along the north wall; each stands on a bracket out from it)
-  const CW = 'the counterweight\'s rail, about E 112\'-0" (L-A-14, L-A-2; their distance, 4\'-11", and a 3 1/2" T, 8 lb: ASSUMED), to B3 for now';
+  const CW = 'the counterweight\'s rail, about E 112\'-0" (L-A-14, L-A-2; their distance, 4\'-11", and a 3 1/2" T, 8 lb: ASSUMED), to B2 for now';
   for (const s of [-1, 1]) {
     const x = cwX + s * i(29.5); rail([x, cwZ], [-s, 0], i(3.5), i(2.45), i(0.62), CW);
     for (const e of LV) { const z0 = e < 242 ? N0 : wallX(107), y = yOf(e), T = i(0.375); box([x, y - i(2), z0], [x + s * T, y + i(2), cwZ + i(1.75)], 'black_paint', CB, 'bracket'); box([x + s * T, y - i(2), z0], [x + s * i(3), y + i(2), z0 + T], 'black_paint', CB, 'bracket'); }

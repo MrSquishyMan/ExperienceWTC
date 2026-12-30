@@ -323,6 +323,17 @@ W('Stair J-4, south wall', 'x', N(197, 8), N(197, 2), E(42, 6), E(13, 7), FL, TO
 W('Stair J-4, vestibule, east wall', 'z', E(32, 6), E(32), -JF, N(197, 8), FL, TOP, 0, s=f'{A18}: 6" block (E 32\'-6" / 32\'-0": 9\'-6" clear)', holes=[dr(SJ)])
 door('Tenant Storage', 'x', N(197, 8), N(197, 2), VS2, 3, 7, -1, -1, 'A-2 / P, 11', A18, push=1); door('Stair J-4', 'z', E(32, 6), E(32), SJ, 3, 7, -1, 1, 'A-2 / P, 7', A18, push=1)
 
+# ------------------------------------------------------------------------------------------------ 10b. the second freight elevator's pit and its machine room (v2.21.6, the user: "that should be added to the elevator
+# round ... We did forget the pit on b4 for the hydraulic freight elevator"): on no construction sheet; the lease exhibit and the REOA plan of B4 fitted to the columns (half a foot): docs/readings/b3_pits.md
+F2 = 'the later plans of B4 (the lease exhibit, the REOA plan)'; F2N, F2S, F2W, F2E = N(122.906), N(114.26), E(28, 4), E(15, 8)      # (its clear hoistway: north - south between the casings of B3's beams 5348 and 5705)
+FP = f'{F2}: the second freight elevator\'s pit: 8" block (ASSUMED), its inside faces in line with the beams\' concrete over them'; FM = f'{F2}: its machine room, right west of the pit; 6" block (ASSUMED)'
+FS, FN, FR = E(23, 7), E(25, 4), E(35, 4)             # the pit's south and north doors, the machine room's
+W('Second freight elevator\'s pit and machine room, south wall', 'x', F2S, F2S + 8 * IN, E(41, 2), E(15), FL, TOP, 0, s=FP, holes=[dr(FS), dr(FR)]); W('Second freight elevator\'s pit, north wall', 'x', F2N - 8 * IN, F2N, F2W, E(15), FL, TOP, 0, s=FP, holes=[dr(FN)])
+W('Second freight elevator\'s pit, west wall', 'z', F2W - 8 * IN, F2W, N(126, 7), F2S, FL, TOP, 0, s=FP); W('Second freight elevator\'s pit, east wall', 'z', F2E, F2E + 8 * IN, F2N, F2S, FL, TOP, 0, s=FP)
+W('Second freight elevator\'s machine room, north wall', 'x', N(127, 1), N(126, 7), E(41, 2), F2W, FL, TOP, 0, s=FM); W('Second freight elevator\'s machine room, west wall', 'z', E(41, 2), E(40, 8), N(126, 7), F2S, FL, TOP, 0, s=FM)
+door('the pit of the second freight elevator', 'x', F2S, F2S + 8 * IN, FS, 3, 7, 1, 1, 'A-3 / Y, 1', F2 + ' (its mark as the other pits\': ASSUMED)', sill=g); door('the pit of the second freight elevator', 'x', F2N - 8 * IN, F2N, FN, 3, 7, -1, -1, 'A-3 / Y, 1', F2 + ' (its mark as the other pits\': ASSUMED)', sill=g)
+door('the second freight elevator\'s machine room', 'x', F2S, F2S + 8 * IN, FR, 3, 7, 1, 1, 'A-4 / R, 10', F2 + ' (its mark ASSUMED)', louvre=1)
+
 # ------------------------------------------------------------------------------------------------ 11. where the floor is open to the sub-grade, which is not built: open (v2.20.3, the user, on the plywood that stood in
 # them: "not sure what this is that youre doing at wall openings but do not": RULES 175); b4_paint.py ends the rooms' air there
 def stop(ax, n, u0, u1, y0=FL): kit.openings.append([ax, round(float(n), 4), *[round(float(u), 4) for u in sorted((u0, u1))]])
@@ -406,5 +417,7 @@ for c in [b for b in boxes if b[6] == 'edge' and srcs[b[7]].startswith('B3\'s 18
     for g in list(boxes):
         if g[6] not in ('cmu', 'parge', 'insul', 'grout') or any(g[i] >= c[i + 3] - 1e-3 or g[i + 3] <= c[i] + 1e-3 for i in range(3)): continue
         boxes.remove(g); boxes.extend(carve(g, [max(g[i], c[i]) for i in range(3)] + [min(g[i + 3], c[i + 3]) for i in range(3)]))
+# (v2.21.6: over the slab's strip that F.E. 50's sill on B3 lies in: the sill's own concrete, fe50.ts)
+for g in [g for g in boxes if g[1] > 273.8 and g[4] < 274.01 and g[0] > -13.2 and g[3] < -3.6 and 6.7 < (g[2] + g[5]) / 2 < 7.3]: boxes.remove(g)
 kit.write(ROOT + 'data/tower_a/b4_walls.json', 'tools/plans/b4_walls.py (docs/readings/b4_architecture.md)')
 print(len(boxes), 'boxes', len(prisms), 'cut pieces', dict(collections.Counter(b[6] for b in boxes)), len(doors), 'doors')

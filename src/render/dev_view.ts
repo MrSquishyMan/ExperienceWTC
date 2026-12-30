@@ -223,7 +223,7 @@ export function buildDevMeshes(world: World): Built {
       const key = `${ownOf(s.tag).replace('|', '>')}|${s.glass ? 'g' : ''}|${det ? 'd' : ''}|${Math.floor(s.c[0] / b)},${Math.floor(s.c[1] / b)},${Math.floor(s.c[2] / b)}|${inn}|${inn ? '' : circuit(s)}`;
       // (v2.15.10: under a coat of sprayed fireproofing the steel is drawn only while the architecture is hidden; a member that runs on past the coat's end, always.  Faces in the concrete have no coat:
       // with the concrete hidden they show as steel)
-      const mine = s.spray && !inn && s.spray.top === undefined ? key + '|c' : key + '|';
+      const mine = s.spray && !inn && s.spray.top === undefined && s.spray.foot === undefined ? key + '|c' : key + '|';
       let B = by.get(mine); if (!B) by.set(mine, (B = new Grow()));
       addSolid(B, s, true, !bx && s.cuts.length <= 8, faces);
       if (s.spray && !inn) { const kc = key.replace(/^[^|]*/, 'architectural>') + '|'; let C = by.get(kc); if (!C) by.set(kc, (C = new Grow())); addSolid(C, coatOf(s), true, false, faces); }

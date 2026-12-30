@@ -1,0 +1,207 @@
+{
+ "level": "B3",
+ "source": "L-A-2 rev 2 (\"part plan sub level no 2, elevators nos FE 49 & PE 36, 41, 42 & 47\", \"PE 24, 29, 30 & 35\", \"elevator no FE 48\": pit plans, notes, pit reactions), L-A-5 rev 2 (composite elevation, elevators PE 24, 29, 30, 35, 36, 41, 42 & 47), L-A-14 rev 3 (F.E. 48, 49: plans, sections 17-17, 18-18), L-A-3 rev 2 (the cars), SA-5 rev 5 (the support steel); makes after the shuttles' pits (shuttle_pits.json)",
+ "readings": [
+  "One buffer under the car, one under the counterweight, on one pair of 18\" tie-down channels over the support steel (its top 4\" over the floor: L-A-5, SA-5 \"(+4)\"); the two buffers' lines are SA-5's beams: 2691 under the cars, 2690 / 2708 / 2601 under the counterweights, 2736 and 2692 (F.E. 48), 2751 and 2695 (F.E. 49)",
+  "The passenger cars' pair runs aslant, from the car's buffer to the counterweight's, which stands 1'-4 1/2\" farther north (L-A-2, 100 dots to the foot); 1'-9 1/2\" clear between the channels; the freight cars' runs straight north to south, 2'-2\" clear",
+  "North to south, the passenger pits: L-A-2 has them 4\" south of A-A-12's string (106'-3\" against 106'-7\"); built from the pit's north wall, whose clear 9'-7 1/2\" is on both",
+  "Heights off L-A-5 (25 dots to the foot): the channels El 274.4 - 275.9; the pipes under the buffers (\"buffer blocking\") to El 279.6, the buffers' cylinders to 286.3, their plungers to 292.2; off L-A-14: the blocking to El 282.3, the cylinders to 287.8; all end under B2's floor here, B2's round takes them up",
+  "The compensating wheel (\"compensation sheave\"): 2'-5\" at the ropes (L-A-5), its axle at El 278.1, between the two buffers in their own line (the freight cars': the same, their distance 3'-7\" less the pipes: L-A-14 draws none; L-A-2 \"RR\", \"XX\": the up-pull on the middle)",
+  "The ladder (\"buffer steel rung ladders by others\"): 1'-6\" wide on the car's line of buffers, its foot 2'-2\" from the car's line on the door's side, leaning on the car's buffer at its head, El 286.4",
+  "F.E. 49: car 5'-4\" north of 107'-3\": N 112'-7\" (L-A-2), 2751's string on SA-5 \"112'-7\"\" (read 111'-7\" until v2.21.6: its beam moved a foot)",
+  "ASSUMED: sections and thicknesses; the rails' sizes; the governor's weight and the selector's tape at the walls beside the car's rails"
+ ],
+ "pe": [
+  {
+   "no": 36,
+   "car": [
+    165.5,
+    101.923
+   ],
+   "cw": [
+    169.1667,
+    103.303
+   ],
+   "mid": 101.853,
+   "wall": 170,
+   "front": 162.6667,
+   "ends": [
+    96.9583,
+    106.5833
+   ]
+  },
+  {
+   "no": 41,
+   "car": [
+    148.5833,
+    101.923
+   ],
+   "cw": [
+    145.1667,
+    103.303
+   ],
+   "mid": 101.853,
+   "wall": 144.1667,
+   "front": 151.4167,
+   "ends": [
+    96.9583,
+    106.5833
+   ]
+  },
+  {
+   "no": 42,
+   "car": [
+    139.25,
+    101.923
+   ],
+   "cw": [
+    142.6667,
+    103.303
+   ],
+   "mid": 101.853,
+   "wall": 143.6667,
+   "front": 136.4167,
+   "ends": [
+    96.9583,
+    106.5833
+   ]
+  },
+  {
+   "no": 47,
+   "car": [
+    121.75,
+    101.923
+   ],
+   "cw": [
+    118.3333,
+    103.303
+   ],
+   "mid": 101.853,
+   "wall": 117.25,
+   "front": 124.5833,
+   "ends": [
+    96.9583,
+    106.5833
+   ]
+  },
+  {
+   "no": 35,
+   "car": [
+    85.4167,
+    101.923
+   ],
+   "cw": [
+    88.5,
+    103.303
+   ],
+   "mid": 101.853,
+   "wall": 89.5,
+   "front": 82.1667,
+   "ends": [
+    96.9583,
+    106.5833
+   ]
+  },
+  {
+   "no": 30,
+   "car": [
+    67.9167,
+    101.923
+   ],
+   "cw": [
+    64.25,
+    103.303
+   ],
+   "mid": 101.853,
+   "wall": 63.6667,
+   "front": 70.9167,
+   "ends": [
+    96.9583,
+    106.5833
+   ]
+  },
+  {
+   "no": 29,
+   "car": [
+    58.5833,
+    101.923
+   ],
+   "cw": [
+    62.25,
+    103.303
+   ],
+   "mid": 101.853,
+   "wall": 63.1667,
+   "front": 55.9167,
+   "ends": [
+    96.9583,
+    106.5833
+   ]
+  },
+  {
+   "no": 24,
+   "car": [
+    41.6667,
+    101.923
+   ],
+   "cw": [
+    38,
+    103.303
+   ],
+   "mid": 101.853,
+   "wall": 37.1667,
+   "front": 44.6667,
+   "ends": [
+    96.9583,
+    106.5833
+   ]
+  }
+ ],
+ "fe": [
+  {
+   "no": 48,
+   "car": [
+    94.2083,
+    76.2083
+   ],
+   "cw": [
+    94.2083,
+    72.0417
+   ],
+   "wall": 71.2917,
+   "front": 79.5,
+   "ends": [
+    89.6667,
+    99.9167
+   ],
+   "reach": [
+    3.625,
+    3.625
+   ]
+  },
+  {
+   "no": 49,
+   "car": [
+    111.9583,
+    112.5833
+   ],
+   "cw": [
+    111.9583,
+    108.1875
+   ],
+   "wall": 107.5,
+   "front": 116.1667,
+   "ends": [
+    107.25,
+    116.75
+   ],
+   "reach": [
+    3.9583,
+    3.9583
+   ]
+  }
+ ],
+ "steel": 274.3333,
+ "top": 283.3,
+ "axle": 278.06
+}
