@@ -42,6 +42,7 @@ One table for each trade, made by a script from the readings; the builders read 
 Contract WTC-861.082, "Fire Alarm System Phase III, XL3 Conversion" (5-20-99, in force 2-3-00), is the last state of B6's system: E-1 (legend, notes), E-2 (riser diagram), E-3 (plan, the cabinets' elevation), E-4 (what was taken out),
 E-5 (shut-down circuits), E-55 and E-56 (details), MXL-NT-B6 (Siemens' cabinets).  How it works: WTC-499.18 E-1, "System operation at all MERs".  On the walls, from the originals: E-A-98, E-A-107, E-A-130.
 
+- **v2.20.18: the new manual stations of B6 and B5 are out again** (the user; NIST NCSTAR 1-4C: the subgrade at 0 percent); the break-glass station of 1967 stands.
 - `tools/plans/b6_fire.py` -> `b6_fire.json`; `src/building/b6_fire.ts`: 44 smoke detectors with their addresses (28 in ducts, 16 in casings between filter and coil), 42 pull boxes with red covers and the tower's white "1",
   the XL3 cabinets 1 to 3, XNET 1 and 2, NTC-X4 and the interface cabinet before columns 124 and 127, 90 conduits; the first smoke detection panel (23 zones, its detectors gone), three horns, the emergency station, the telephone.
 - **Its circuits:** a detector tried with the magnet is in alarm until RESET on XNET cabinet 1.  A supply's detector stops its fan; duct and casing together its return fan as well; a return's stops it and the supplies it feeds

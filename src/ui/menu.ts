@@ -188,7 +188,7 @@ export class Menu {
   private readonly unfolded = new Set<string>();
   private layers(body: HTMLElement) {
     const head = document.createElement('p'); head.style.color = '#8d897f';
-    head.textContent = 'Layers to show, and the building systems that work. A system can be shown without working, but not work unseen. Built so far: the structure to Floor 9; the architecture, Freight Elevator 50 and the mechanical, plumbing, electrical and fire alarm work of B6 and B5. A hidden layer no longer stops you: hide the floor and you fall.';
+    head.textContent = 'Layers to show, and the building systems that work. A system can be shown without working, but not work unseen. Built so far: the structure to Floor 9; the architecture, the elevators and the mechanical, plumbing, electrical and fire alarm work of B6, B5 and B4. A hidden layer no longer stops you: hide the floor and you fall.';
     const v = document.createElement('p'); v.textContent = "All of these, with every system under them, are in the walk's own menu: press V while walking."; body.append(v, head);
     const t = document.createElement('table'); t.innerHTML = '<tr><th>Layer</th><th>Visible</th><th>Working</th></tr>'; body.append(t);
     const redraw = () => this.options('layers');

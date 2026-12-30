@@ -237,10 +237,8 @@ function walls(w: World) {
   }
   if (S.station) breakGlass(w, S.station, 'b6', 'FA-STATION-B6', "the fire alarm's break-glass station, B6", true);   // (E-A-98, E-A-130; v2.20.16: its true form; on the wall, a 4\" block too thin to take it)
   // v2.19.1 (the user: "low poly ... no pick-up animation or dial sound"; "just need to look like actual phones and need cords"): a red one on its box: it is lifted off with E, and one hears the line
-  // v2.19.8 (the user, 89: pull stations at the points of egress; NIST NCSTAR 1-4C, 3.7: "Manual stations located at every stairway entrance"): beside each stair's door and the core's (places ASSUMED).
-  // v2.19.12 (the user: "those fire alarm pull stations are more accurate to the WTC"): their form the old project's (legacy/src/30_fire.js pullStation): a red body, its corners round, a white recess with the handle on
-  // its stem in it, FIRE in silver letters, the maker's plate
-  for (const q of (P as unknown as { pulls?: { n: string; at: number[]; out: number[] }[] }).pulls ?? []) pullStation(w, q);
+  // v2.19.8 to v2.20.17 a new manual station stood beside each stair's door and the core's.  v2.20.18 (the user: "thought we said since subgrade was 0% it did not?"): none below grade: NIST NCSTAR 1-4C, 1.3: "Sub-Grade Levels - 0 percent
+  // complete"; the break-glass station of the first alarm stays (pullStation above is for the floors that had the new system)
   if (S.phone) wallPhone(w, S.phone, 'E-A-98, E-A-130: the public emergency telephone (its form ASSUMED)', 'b6', 'the emergency telephone', 'FA-PHONE-B6');
   K = box(S.td, `${C82} E-1, E-3, E-56 detail E: TRI-B6D, the interface of the water flow switch 008-005 and the tamper switch 008-006, 6" x 6" x 4"`, 'td', 0.5, 0.5, 1 / 3, RED, 'its box'); if (K) { plate(K, 'TD', 0, 0.12, i(0.8), i(2.2), 1 / 3); text(K, '1', 0, -0.2, i(2), i(2), 1 / 3); }
   K = box(S.fuse, `${C82} E-2, E-4: the fuse cut-out of the fire alarm panel in electric closet C, from ERPCSL5A 16 (its form ASSUMED)`, 'fuse', 0.48, 0.68, 0.33, 'panel_grey', 'its box'); if (K) { plate(K, 'FIRE ALARM', 0, 0.24, i(0.6), i(4.4), 0.33, RED); lever(w, K, 0, -0.08, 0.33, 2.4, "the fire alarm panel's fuse cut-out", 'FCO-FA', true); }

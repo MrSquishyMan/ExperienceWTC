@@ -120,7 +120,7 @@ door('Tenant Storage', 'z', WC, WT, LOW, 3, 7, -1, -1, 'A-2 / R, 11', A11, key='
 door('Stair 3', 'z', ET, EC, D35, 3.75, 7, 1, 1, 'A-7 / R, 5', A11, push=1); door('the closet', 'z', ET, EC, DCL, 3, 7, 1, -1, 'A-4 / R, 10', A11)
 door('Tenant Storage', 'z', ET, EC, D80, 3, 7, -1, 1, 'A-2 / R, 11', A11, key='push'); door('Tenant Storage', 'z', E(118, 5.5), E(117, 9.5), WD, 3, 7, -1, -1, 'A-2 / R, 11', A11, key='push')
 door('Janitor\'s Closet', 'z', E(118, 5.5), E(117, 9.5), JD, 2.5, 7, 1, 1, 'C-8 / R, 10', A11, louvre=1, key='pull')
-door('the vestibule', 'z', E(115, 2), SLW, VD, 3.75, 7, -1, 1, 'A-7 / R, 10', A10, push=1)
+door('the vestibule', 'z', E(115, 2), SLW, VD, 3.75, 7, -1, 1, 'A-7 / R, 10', A10)      # (v2.20.18, the user: no crossbar: its hardware set, 10, is the closets', the stairs' are 5 and 7)
 
 # ------------------------------------------------------------------------------------------------ 3. the north lobby (El 264'-6"): its floor is the pad's, its door opens north to the elevator lobby, another contract's
 BE = (E(91, 7), E(85, 7))                             # "6'-0"" between 133 and 136
@@ -229,7 +229,7 @@ def box_(c, side, far, z0, z1, what, t=.5):
 box_('502', 'E', E(144, 1), n5, s5, 'A.C. shaft'); box_('507', 'W', E(65, 7), n5, s5, 'A.C. shaft'); box_('508', 'W', E(42, 6), n5, s5, 'Pipe and steam shaft')
 W('Pipe and steam shaft by 508, division', 'z', E(41, 6), E(41), N(146, 2), N(142, 1), FL, TOP, 0, s=BOX + ' (from 508: 10", 7", 7", 6", 1\'-0", 6")'); W('Pipe and steam shaft by 508, division of the west part', 'x', N(144, 3), N(143, 9), E(42, 6), E(41, 6), FL, TOP, 0, s=BOX + ' (over the floor\'s 8" strip)')
 box_('1002', 'E', E(144, 1), N(65, 7), s10, 'A.C. shaft'); box_('1007', 'W', E(63, 1), N(65, 7), s10, 'A.C. shaft'); box_('1008', 'W', E(42, 6), N(65, 7), s10, 'Pipe shaft')
-box_('608', 'E', E(33, 5), U('608', 'N'), N(127, 1.5), 'A.C. shaft')          # (its foot is this floor; on the strings of the opening over it, SCA-6: N 130'-9" / 127'-7 1/2", E 33'-5"; its north wall flush with the column's block, as drawn: 3" clear of the opening)
+box_('608', 'E', E(33, 5), U('608', 'N'), U('608', 'S'), 'A.C. shaft')          # (on the strings of its opening, SCA-4 and SCA-6: N 130'-9" / 127'-7 1/2", E 33'-5"; its north wall flush with the column's block, as drawn: 3" clear of the opening.  v2.20.18, the user: "col 608 shaft walls don't line up with the core column CMU walls": its south wall too, by the string it stood 3 1/2" out)
 
 # ------------------------------------------------------------------------------------------------ 8. the tower's outer wall, the skins before the bracing, what stands in its bays
 OW = f'{A10}: the tower\'s outer wall, 6" block outside the perimeter columns (N 208\'-5" / 208\'-11")'; SK = f'{A10}: the 6" wall before the diagonal bracing, flush with the columns\' block (as at B6)'; F, O = OUTF, OUT; CR = -U('101', 'W')

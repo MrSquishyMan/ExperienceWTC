@@ -54,6 +54,8 @@ if len(sys.argv) > 1 and sys.argv[1] == '--query':
 CW506, CW507, CW1004, CW1006, CW1007 = 23.5833, 44.5, -5.4167, 23.5, 44.5      # 3" off those columns' west faces
 RN, RS = (-42.583, -38.5), (38.5, 42.583)    # between the 18WF45 rows and the 16WF36 rows (SCA-3 strings "146'-1"" / "142'-1"", "61'-0"" / "65'-1"")
 OPEN = [
+    # (v2.20.18, the user: "the opening extends out from under the wall": it had been missing here, the slab was cut round the duct alone)
+    (s(36, 8), s(33, 5), -27.1667, -24.334, 'SCA-4 rev 2: the shaft east of 608, "36\'-8"" to "33\'-5"", "130\'-9"" to "127\'-7 1/2""; its south edge run out 3 1/2" to the shaft\'s south wall, which stands flush with 608\'s block (ASSUMED)'),
     # SCA-3, the north rows (A-A-11: the steam shaft at 503, the shafts by 506 / 507 / 508)
     (-64.583, s(164, 8), *RN, 'SCA-3: the shaft east of 501, 3" off 501\'s face (8-AB1-6) to "164\'-8"", "146\'-2""'),
     (-44.5, s(144, 1), *RN, 'SCA-3: the shaft east of 502 (v2.3.2: it had been left out), 3" off 502 to "144\'-1""'),

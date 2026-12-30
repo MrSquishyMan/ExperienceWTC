@@ -33,7 +33,9 @@ export function systemOf(tag: string): string {
     case 'plumbing': return `${A}/${/:fsp:|standpipe/i.test(tag) ? 'Fire Standpipe' : /sprinkler/i.test(tag) ? 'Sprinklers' : /drain|sump|sanitary|waste|discharge|:buried:/i.test(tag) ? 'Drainage & Sump Pumps' : 'Domestic Water'}`;
     case 'electrical': return `${A}/${first(ELEC, tag, 'Other')}`;
     case 'firealarm': return `${A}/${first(FA, tag, 'Panels & Cabinets')}`;
-    case 'elevators': return `${A}/Freight/${/^elev:fe(\d+)/.test(tag) ? `F.E. ${/^elev:fe(\d+)/.exec(tag)![1]}` : 'Other'}`;
+    case 'elevators': { // (v2.20.18, the user: "CE = combination, PE = passenger, FE = freight")
+      const m = /^elev:(?:fe|pit)(\d+)/.exec(tag), n = m ? +m[1] : 0; if (!n) return A; const kind = ({ 5: 'C', 6: 'C', 17: 'C', 7: 'P', 16: 'P', 50: 'F' } as Record<number, string>)[n]; if (!kind) throw new Error(`elevator ${n}: freight, combination or passenger?`);
+      return `${A}/${{ C: 'Combination', P: 'Passenger', F: 'Freight' }[kind]}/${kind}.E. ${n}`; }
     default: return '';
   }
 }

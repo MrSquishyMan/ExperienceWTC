@@ -9,6 +9,7 @@
 //   unreal/import/site.json  the materials (flat PBR values), the fixtures (rectangles in lumens), the sun for 2001-09-11 08:00 EDT, the
 //                            spawn and the benchmark's six stops, all in the same metres and axes
 // Nothing here is hand-placed: everything comes from the world model (src/), as the browser viewer's meshes do.
+import { flashlight } from '../../src/building/flashlight';
 import { gatesOf } from '../../src/world/water';
 import NET from '../../data/tower_a/b6_net.json';
 import DUCTS from '../../data/tower_a/b6_ducts.json';
@@ -45,6 +46,7 @@ const PBR: Record<string, { base: V3; rough: number; metal?: number; alpha?: num
   ballast: { base: [0.260, 0.248, 0.219], rough: 0.95 },   // filter stone x v2.7.2's tint (0.80, 0.80, 0.82)
   steel_primer: { base: [0.170, 0.030, 0.018], rough: 0.65 },
   steel: { base: [0.10, 0.10, 0.105], rough: 0.55 },   // ASSUMED: mill scale (iron oxide), dark grey, dielectric
+  enamel_grey: { base: [0.42, 0.44, 0.36], rough: 0.4 }, steel_bright: { base: [0.62, 0.63, 0.64], rough: 0.25, metal: 1 },   // (v2.20.18: they had none and came out plain grey)
   paint: { base: [0.70, 0.69, 0.66], rough: 0.8 }, cab_panel: { base: [0.48, 0.455, 0.40], rough: 0.4 }, rubber: { base: [0.055, 0.055, 0.057], rough: 0.75 }, enamel: { base: [0.80, 0.80, 0.78], rough: 0.3 }, plywood: { base: [0.45, 0.33, 0.20], rough: 0.75 },
   safety_yellow: { base: [0.70, 0.56, 0.084], rough: 0.85 }, black_paint: { base: [0.020, 0.020, 0.021], rough: 0.5 },
   checker_plate: { base: [0.50, 0.50, 0.50], rough: 0.55, metal: 1 }, galv_deck: { base: [0.36, 0.37, 0.375], rough: 0.7 }, aluminum: { base: [0.80, 0.81, 0.82], rough: 0.45, metal: 1 }, satin_chrome: { base: [0.55, 0.555, 0.55], rough: 0.32, metal: 1 }, hm_door: { base: [0.30, 0.31, 0.32], rough: 0.5 },
@@ -282,9 +284,12 @@ const lifts = w.lifts.map((l, i) => {
     const m = /^elev:fe50:car:(\w+)/.exec(s.tag), own = /:hitch:rope$/.test(s.tag) ? 'hoistrope' : /:(carrope|cablea|cableb|cableloop)$/.exec(s.tag)?.[1] ?? (/^elev:fe50:governor:arm/.test(s.tag) ? 'governorarm' : m?.[1]); if (!own || onDoors.has(s)) continue;
     put(s, -1, '', l.controls[0].at, own); if (WAY[own]) { const b = solidAABB(s), q = span.get(own) ?? [1e9, -1e9]; span.set(own, [Math.min(q[0], b.min[1]), Math.max(q[1], b.max[1])]); }
   }
+  // v2.20.18: the counterweight, as it hangs with the car at its highest floor: its body; what is stretched: the compensating ropes under it, the hoist ropes over it (as far as the shaft is built)
+  const weight: { mesh: string }[] = [], under: { mesh: string }[] = [], over: { mesh: string }[] = [], C = l.weight;
+  if (C) { for (const s of w.solids) if (/^elev:fe50:cwrope$/.test(s.tag)) put(s, -1, '', l.controls[0].at, 'cwunder', under, false); for (const s of C.w.solids) /:cwhoist$/.test(s.tag) ? put(s, -1, '', l.controls[0].at, 'cwover', over, false) : put(s, -1, '', l.controls[0].at, 'cweight', weight, true); }
   const way = (mesh: string) => { const n = /_car_(\w+)$/.exec(mesh)![1], [a, b] = WAY[n] ?? [1, 1], [z0, z1] = span.get(n) ?? [0, 1]; return { mesh, a, b, z0: z0 * 30.48, z1: z1 * 30.48 }; };
   return { name: l.name, circuit: l.circuit, doors: l.doors.map(d => w.doors.indexOf(d)), spins, controls: l.controls.map((c, j) => ({ id: c.id, label: c.label, move: moveOf(c.id), at: toUE(c.at), out: [c.out[0], c.out[2], c.out[1]], r: c.r * 30.48, way: (c.way ?? 0.067) * 2.54, far: (c.far ?? 5) * 30.48, both: !!c.both, slide: toUE(c.slide ?? [0, 0, 0]),
-    pivot: toUE(c.swing?.pivot ?? [0, 0, 0]), axis: c.swing ? [c.swing.axis[0], c.swing.axis[2], c.swing.axis[1]] : [0, 0, 0], swing: (c.swing?.angle ?? 0) * 180 / Math.PI, cord: cords[j], cord_a: toUE(c.cord?.a ?? [0, 0, 0]), cord_b: toUE(c.cord?.b ?? [0, 0, 0]), through: (c.way3 ?? []).map(toUE), rides: c.rides ?? '' })), pieces, car: car.map(p => way(p.mesh)), floors: l.floors, landings: l.landings.map(q => ({ floor: q.floor, doors: q.doors.map(d => w.doors.indexOf(d)) })) };
+    pivot: toUE(c.swing?.pivot ?? [0, 0, 0]), axis: c.swing ? [c.swing.axis[0], c.swing.axis[2], c.swing.axis[1]] : [0, 0, 0], swing: (c.swing?.angle ?? 0) * 180 / Math.PI, cord: cords[j], cord_a: toUE(c.cord?.a ?? [0, 0, 0]), cord_b: toUE(c.cord?.b ?? [0, 0, 0]), through: (c.way3 ?? []).map(toUE), rides: c.rides ?? '' })), pieces, car: car.map(p => way(p.mesh)), weight: C ? { meshes: weight.map(p => p.mesh), under: under.map(p => p.mesh), over: over.map(p => p.mesh), low: C.low * 30.48, foot: C.foot * 30.48, head: C.head * 30.48, top: C.top * 30.48 } : null, floors: l.floors, landings: l.landings.map(q => ({ floor: q.floor, doors: q.doors.map(d => w.doors.indexOf(d)) })) };
 });
 // v2.17.0: the fans' and pumps' turning parts (WTCPlant): a mesh for each material, about a point of its shaft; and the air at the grilles and registers
 const rotors = [...w.rotors].sort((a, b) => +!!a.quiet - +!!b.quiet) /* (a machine is heard at its first turning part: its wheel, not its motor's sheave) */.map((r, i) => {
@@ -311,7 +316,15 @@ const lines = [...(DUCTS.ducts as unknown as { name: string; pts: V3[]; size: nu
 const zones = ZONES.zones.map(z => ({ kind: z.kind, min: toUE([z.x0, z.y0 - 302, z.z0]), max: toUE([z.x1, z.y1 - 302, z.z1]) }));
 // (v2.19.8, the user's 13a: the dust at a grille, the water at a bibb are shown and hidden with their own unit)
 const vents = w.vents.map(v => ({ unit: v.unit, layer: nameOf(/^HB-/.test(v.unit) ? 'plumb:b6:hb' : /-JAN$/.test(v.unit) ? 'plumb:b4:faucet' : /^SV-/.test(v.unit) ? 'mech:pipe:3_vent' : `mech:duct:${v.unit}`), at: toUE(v.at), out: [v.out[0], v.out[2], v.out[1]], side: [v.side[0], v.side[2], v.side[1]], half: v.half.map(h => h * 30.48), speed: v.v * 30.48 }));
-const heads = w.heads.map(h => ({ at: toUE(h.at), out: [h.dir[0], h.dir[2], h.dir[1]], land: toUE(h.land), needs: h.needs, label: h.label, layer: nameOf(h.tag) }));   // v2.20.15: the sprinklers (WTCWater)
+/** pieces that move as one about a point: a mesh for each material of each of them */
+const pieces = (name: string, home: V3, parts: { s: Solid; o: V3; role: string }[]) => {
+  const by = new Map<string, Grow>(), roles: string[] = [];
+  for (const { s, o, role } of parts) { onDoors.add(s); if (!s.faces) continue; if (!PBR[s.mat]) unknown.add(s.mat); const mesh = `${nameOf(s.tag)}__${s.mat}__${name}_${role}`; if (!by.has(mesh)) roles.push(role); let B = by.get(mesh); if (!B) { by.set(mesh, (B = new Grow())); groups.set(mesh, B); doorMeshes.push({ mesh, c: [home[0] * FT, home[1] * FT, home[2] * FT], yaw: 0, leaf: false }); } addSolid(B, { ...s, c: o, basis: s.own ?? s.basis }); }
+  return { meshes: [...by.keys()], roles };
+};
+const heads = w.heads.map((h, i) => ({ at: toUE(h.at), out: [h.dir[0], h.dir[2], h.dir[1]], land: toUE(h.land), needs: h.needs, label: h.label, layer: nameOf(h.tag), ...(h.parts ? pieces(`head_${String(i).padStart(3, '0')}`, h.home!, h.parts) : { meshes: [], roles: [] }) }));   // v2.20.15: the sprinklers (WTCWater); v2.20.18: a concealed one's cover, link and deflector
+// v2.20.18: the flashlight, about the hand that holds it, its light toward Unreal's +X; its pieces stand unseen, deep under the building: each person's own is made after them (WTCCharacter)
+const torch = pieces('torch', [0, -150, 0], flashlight().solids.map(q => ({ s: q, o: q.c, role: 'torch' })));
 // v2.20.16: where water leaves a floor and where a door lets it by (src/world/water.ts); what one takes in hand: its pieces a mesh for each material about its foot
 const water = { drains: w.drains.map(p => ({ unit: '', at: toUE(p), size: 0 })), sumps: w.sumps.map(s => ({ unit: s.unit, at: toUE(s.at), size: s.gpm })), gates: gatesOf(w).map(g => ({ unit: String(g.door), at: toUE(g.at), size: g.r * 30.48 })) };
 const items = w.items.map((r, i) => {
@@ -463,7 +476,7 @@ const info = {
   systems: systemsMet(),   // v2.18.5: the visibility menu's
   doors, doorMeshes, lifts,   // v2.15.15; v2.16.0
   screens: w.screens.map(s => ({ of: s.of, own: s.own, at: toUE(s.at), right: [s.right[0], s.right[2], s.right[1]], out: [s.out[0], s.out[2], s.out[1]], w: s.w * 30.48, h: s.h * 30.48, line: s.line * 30.48, layer: nameOf(s.tag) })),   // v2.19.13
-  rotors, needles, sounders, lines, zones, net: { ...NET, lines: undefined }, vents, heads, water, items, feeds: w.feeds, alarms: w.alarms,   // v2.17.0
+  rotors, needles, sounders, lines, zones, net: { ...NET, lines: undefined }, vents, heads, torch, water, items, feeds: w.feeds, alarms: w.alarms,   // v2.17.0
   covers,   // v2.7.13: the trenches' cover plates: each one's mesh and its middle
 };
 fs.writeFileSync(path.join(out, 'site.json'), JSON.stringify(info, null, 1));

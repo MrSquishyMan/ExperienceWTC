@@ -29,6 +29,6 @@ export function buildB4Fittings(w: World): { notes: string[] } {
     for (const e of [0, 1]) M.prism(O, Lx, UP, A, inch([[0.5, 1.2], [4, 1.2], [1.5, 0], [0.5, 0]].map(([l, h]) => [e ? len - l : l, h] as P2)), i(0.25), i(0.5), F, `${T}: its foot`, 'receptor');
   }
   M.collide = false; M.turn([1, 0, 1.5], 'y', [[i(2.83), i(2.4)], [i(2.92), i(2.3)]], 'satin_chrome', `${T}: its strainer`, 'receptor');
-  for (let k = 0; k < 12; k++) { const g = k * Math.PI / 6; M.turn([1 + i(1.5) * Math.cos(g), 0, 1.5 + i(1.5) * Math.sin(g)], 'y', [[i(2.92), i(0.2)], [i(2.95), i(0.2)]], 'black_paint', `${T}: a hole of its strainer`, 'receptor'); }
+  for (let k = 0; k < 12; k++) { const g = k * Math.PI / 6; M.turn([1 + i(1.5) * Math.cos(g), 0, 1.5 + i(1.5) * Math.sin(g)], 'y', [[i(2.92), i(0.2)], [i(2.975), i(0.2)]], 'black_paint', `${T}: a hole of its strainer`, 'receptor'); }
   return { notes: [`B4: the fan room's louver, ${2 * (n + 1)} blades; the janitor's mop basin; ${mopBucket(w, [-20.6, 264, 22.55])}`] };
 }

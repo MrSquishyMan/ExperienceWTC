@@ -32,7 +32,7 @@ pipe('12" low pressure condensate return main', 'LPR', 12, P, ins=1.5, r=1.2, sr
 # ---- 4" ACWS-3 and ACWR-3 (WTC-546): in through the south wall from the refrigeration plant (M-R-5) at El 254'-3", up 1'-0" inside the columns' line to 259'-3", to 2'-0" east of column 315's middle, 3'-9" and 4'-9" inside the line, up
 CL = 103.58333; src = 'M-A-3 rev 7, M-A-9 rev 7 (7-31-73, WTC-546)'
 for nm, x, z in (('ACWS', 60 - 2.75, CL - 4.75), ('ACWR', 60 - 3.75, CL - 3.75)):
-    pipe(f'4" {nm}-3', nm, 4, [(x, 254.25, 106.83), (None, None, CL - 1), (None, 259.25, None), (None, None, z), (52, None, None), (None, UP, None)], ins=1, r=1.0, src=src, end='blind', begin='blind')
+    pipe(f'4" {nm}-3', nm, 4, [(x, 254.25, 106.83), (None, None, CL - 1), (None, 259.25, None), (None, None, z), (52, None, None), (None, UP, None)], ins=1, r=1.0, src=src, end='blind', begin='blind', noclamp=True)      # (v2.20.18, the user: no clamps on these two)
 # ---- domestic: 4" cold and 2" hot in through the east wall by 230 (from below grade), north along the shafts' wall and up on both sides of column 1109's north face
 D = 'P-A-5 rev 5 (its height ASSUMED)'
 pipe('4" cold water, up by column 1109', 'CW', 4, [(106.83, 271.35, 2.15), (92.95, None, None), (None, None, -75.0), (88.75, None, None), (None, None, -74.05), (None, UP, None)], ins=1, r=1.0, src=D, end='blind', begin='blind', valves=[gate(1, 6.0, E_, 'CW-B4-1109', 'cold water, up by column 1109')])

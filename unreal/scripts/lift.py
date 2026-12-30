@@ -157,6 +157,16 @@ def steps():
     yield from roofed('tdown'); yield 0.3; pawn.use(); yield 10.0; lift.release(); yield 0.3; check('DOWN brings it back', abs(pos()) < 1e-3, f'{pos():.3f}'); lift.press('tinsp'); yield 0.4
     q = C['climb']['at']; e1 = [q[0] + 2.6 * FT, q[1] - 0.2 * FT, roof + 5.4 * FT + 2]; view(e1, q, False); yield 0.35; view(e1, [q[0] + 10, q[1], q[2]], False); yield 0.35; h = pawn.get_hint(); shot('21_down'); pawn.use(); yield 2.4; f = feet(); check('and down again into the cab', h == 'E   climb through the emergency exit' and abs(f) < 8, f'{h!r}; {f / FT:.2f} ft')
     if on('hatch'): lift.press('hatch')
+    # v2.20.18 (the user: "elevator buttons (ALL) need very subtle pressing sounds"): a click for a button, none for a switch or a key
+    n = lift.get_clicks(); pushes = [i for i in ('light', 'fan') if i in C]; [lift.press(i) for i in pushes * 2]; a = lift.get_clicks(); lift.press('open'); yield 0.3; lift.release(); lift.press('hall'); yield 0.3; b = lift.get_clicks()
+    check('a button clicks, a switch does not', a == n and b == n + 2 and unreal.load_asset('/Game/Audio/S_Lift_Button') is not None, f'{n}, {a}, {b}')
+    # v2.20.18 (the user: "FE50s counterweight should also be behind the cab not next to it per the plans"): it hangs behind the car, comes down as the car goes up, and with the car at its highest floor stands just over its buffer
+    w = lift.get_editor_property('weight'); body = [q for q in w.get_editor_property('body')]; seen = lambda: [q for q in body if q.root_component.is_visible()]; h0, hid = lift.get_weight_at(), not seen(); top = max((f for f in L['floors'] if f['stop']), key=lambda f: f['y']); yield 9.0
+    lift.press('f' + top['n']); t = 0
+    while abs(pos() - top['y']) > 0.02 and t < 130: yield 1.0; t += 1
+    c = seen(); b = [q.get_actor_bounds(False) for q in c]; lo = min((o.z - e.z for o, e in b), default=0); y0, y1 = max((o.y + e.y for o, e in b), default=0), min((o.y - e.y for o, e in b), default=0); rear = piv[1] - (107.25 - 97.27) * FT
+    check('the counterweight: by the 108th floor with the car at B6, just over its buffer with the car at 108', hid and h0 > 1300 and abs(lift.get_weight_at()) < 0.05 and len(c) == len(body) > 0 and floor - 14 * FT < lo < floor - 6 * FT, f"{h0:.0f} ft up at B6; at {top['n']} ({t} s): its foot {(lo - floor) / FT:.2f} ft from B6's floor, north to south {(y0 - y1) / FT:.2f} ft")
+    e = [X0 + 3.4 * FT, piv[1] - 4.0 * FT, floor - 2.5 * FT]; view(e, [X0, piv[1] - 9.4 * FT, floor - 8.5 * FT]); yield 1.6; shot('23_counterweight'); yield 0.5; e = [X0 + 0.5 * FT, piv[1] - 1.6 * FT, floor + 4 * FT]; view(e, [X0, piv[1] - 9.4 * FT, floor - 5 * FT]); yield 1.6; shot('24_counterweight'); yield 0.5
     check('nobody had to be put back on the floor', lift.get_kept() == 0, lift.get_kept())
     yield 1.6; view([X0 + 1.7 * FT, piv[1] - 10.5 * FT, floor - 8.5 * FT], [X0 - 0.8 * FT, piv[1] - 9.5 * FT, floor - 11.5 * FT]); yield 1.4; shot('22_sheave'); yield 0.4
 

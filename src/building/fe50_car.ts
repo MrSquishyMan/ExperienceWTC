@@ -14,6 +14,7 @@ import { Kit } from '../gen/kit';
 import { letter } from '../gen/lettering';
 import { plug } from '../gen/hardware';
 import { barrelNormal } from '../gen/mep';
+import { tension } from './shuttle_pits';
 import { handset, phoneBase, phoneCord, REST } from '../gen/phone';
 
 const i = (v: number) => v / 12, UP: V3 = [0, 1, 0];
@@ -21,8 +22,8 @@ const SS = 'satin_chrome', BK = 'black_paint', ST = 'steel', LAM = 'cab_panel', 
 /** the car's own levels and lines, inches */
 export const CAR = {
   half: 48, deep: 99, shell: 46, in: 44.5, front: 7.625, back: 95.5, door: 27, head: 90, ceil: 102.125, roof: 104.625, floor: 1.375,
-  /** the rails' line behind the platform's front (A-A-11's inserts, N 102'-2 1/4") */
-  rail: (102 + 2.25 / 12 - (97 + 1 / 12 + 2.25 / 12)) * 12,
+  /** the rails' line behind the platform's front (L-A-2, N 101'-3 3/4": v2.20.18, fe50.ts) */
+  rail: (101 + 3.75 / 12 - (97 + 1 / 12 + 2.25 / 12)) * 12,
   /** its foot, under the safety plank */
   foot: -17.5,
 };
@@ -226,9 +227,9 @@ export function buildCar(w: World, o: { x: number; front: number; top: number; p
   // ---------------------------------------------------------------- under the car: the travelling cables, the compensating ropes' hitch, the alarm bell; the governor's rope beside it
   const U = kit('ASSUMED: under the car', 'under'), yb = -floor - 6;
   U.turn([i(-24), i(yb), i(20)], 'y', [[-i(2.4), i(3)], [-i(0.4), i(3)], [0, i(1.2)]], 'sign_red', 'the alarm bell under the car (Manual No. 20, p. 2-8)', 'bell'); box(U, [-24.6, yb, 21.8], [-23.4, yb + 6, 22], BK, 'the bell\'s bracket', 'bell');
-  // (the two compensating ropes come up to the middle of its safety plank, v2.20.16)
+  // (the two compensating ropes come up beside the plate that meets the buffer, v2.20.18)
   const [cx, cd] = [(o.comp[0] - O[0]) * 12, (O[2] - o.comp[1]) * 12], V = kit('Manual No. 20, figure 1.13; ASSUMED', 'under');
-  { const pk = CAR.foot - 1; box(V, [cx - 3.2, pk - 0.75, cd - 3.2], [cx + 3.2, pk, cd + 3.2], BK, 'the compensating ropes\' hitch plate, under the safety plank', 'comp'); for (const e of [-1, 1]) for (const d of [-2.4, 2.4]) V.turn([i(cx + e * 2.4), 0, i(cd + d)], 'y', [[i(pk - 1.2), i(0.55)], [i(pk - 0.75), i(0.55)]], BK, 'its nut', 'comp'); }
+  { const pk = CAR.foot; box(V, [cx - 3.2, pk - 0.75, rail - 6.2], [cx + 3.2, pk, rail + 6.2], BK, 'the compensating ropes\' hitch plate, under the safety plank', 'comp'); for (const e of [-1, 1]) for (const d of [-2.4, 2.4]) V.turn([i(cx + e * 2.4), 0, i(cd + d)], 'y', [[i(pk - 1.2), i(0.55)], [i(pk - 0.75), i(0.55)]], BK, 'its nut', 'comp'); }
   // two travelling cables: from a hanger under the car down in a loop and up the shaft's west side, to a box half way up the building
   const TC = 'a travelling cable (Manual No. 20, p. 4-18: "suspended cables"; its size and place ASSUMED)', rl = 8.6;
   for (const e of [0, 1]) {
@@ -263,17 +264,19 @@ export function carLeaf(wb: World, s: number) {
   if (s > 0) for (const x of [13, 15.5]) box([x, 58, -0.35], [x + 0.25, 74, 1.15], ST, 'the vane that takes the hoistway door along', 'vane');
 }
 /** the governor's rope: a loop beside the car, its weighted sheave in the pit, the arm on the crosshead that it is tied to (Manual No. 20, figure 1.13; its sizes ASSUMED) */
+/** its tension wheel's pin, El */
+export const TENSION = 233.6;
 export function governor(w: World, o: { x: number; front: number; top: number; pit: number }) {
   const K = new Kit(w, { o: [o.x, yOf(242), o.front], z: [1, 0, 0], y: UP, d: [0, 0, -1] }, 'Manual No. 20, figure 1.13: the car\'s governor (its place and sizes ASSUMED)', 'elev:fe50:governor'), box = (a: V3, b: V3, mat: string, what: string, tag: string) => K.box(i(a[0]), i(a[1]), i(a[2]), i(b[0]), i(b[1]), i(b[2]), mat, what, tag);
-  const x = 53.2, d0 = CAR.rail + 12, r = 6, dm = d0 + r, yp = (o.pit - yOf(242)) * 12, yc = yp + 42, top = (o.top - yOf(242)) * 12, cy = 124 - CAR.floor + 6, RP = 'the governor\'s rope, 3/8"';
+  const x = 53.2, d0 = CAR.rail + 12, r = 6, dm = d0 + r, yc = (TENSION - 242) * 12, top = (o.top - yOf(242)) * 12, cy = 124 - CAR.floor + 6, RP = 'the governor\'s rope, 3/8"';
   for (const d of [d0, d0 + 2 * r]) K.turn([i(x), 0, i(d)], 'y', [[i(yc), i(0.1875)], [i(top), i(0.1875)]], ST, RP, 'rope');
   for (let k = 0; k < 16; k++) {   // under the sheave
     const h = Math.PI / 32, m = Math.PI + 2 * h * (k + 0.5), A: V3 = [0, Math.sin(m), Math.cos(m)], L: V3 = [0, Math.cos(m), -Math.sin(m)], q = i(0.1875), t = Math.tan(h), oct = Array.from({ length: 8 }, (_, j): P2 => [q * Math.cos(Math.PI * (j + 0.5) / 4), q * Math.sin(Math.PI * (j + 0.5) / 4)]), cut = (s: number): [number, number, number, number] => [-Math.sin(h), 0, s * Math.cos(h), i(r) * Math.sin(h)];
     K.prism([i(x), i(yc) + A[1] * i(r), i(dm) + A[2] * i(r)], A, [1, 0, 0], L, oct, -(i(r) + q) * t, (i(r) + q) * t, ST, RP, 'rope', [cut(1), cut(-1)]);
   }
   K.turn([i(x), i(yc), i(dm)], 'z', [[-i(0.5), i(r - 0.25)], [i(0.5), i(r - 0.25)]], BK, 'the governor\'s tension sheave', 'sheave'); for (const s of [-1, 1]) K.turn([i(x), i(yc), i(dm)], 'z', s < 0 ? [[-i(0.6), i(r + 0.7)], [-i(0.5), i(r + 0.7)]] : [[i(0.5), i(r + 0.7)], [i(0.6), i(r + 0.7)]], BK, 'the tension sheave\'s flange', 'sheave');
-  for (const s of [-1, 1]) box([x + s * 1, yc - 11.7, dm - 1.5], [x + s * 1.3, yc + 1.5, dm + 1.5], BK, 'the tension sheave\'s fork', 'weight'); K.turn([i(x), i(yc), i(dm)], 'z', [[i(0.6), i(0.6)], [i(1), i(0.6)]], ST, 'its pin', 'sheave'); K.turn([i(x), i(yc), i(dm)], 'z', [[-i(1), i(0.6)], [-i(0.6), i(0.6)]], ST, 'its pin', 'sheave');
-  for (let k = 0; k < 5; k++) box([x - 2.6, yc - 24 + k * 2.4, dm - 6], [x + 2.6, yc - 24 + k * 2.4 + 2.3, dm + 6], BK, 'a weight under the tension sheave', 'weight'); box([x - 1.3, yc - 12, dm - 1.5], [x + 1.3, yc - 11.7, dm + 1.5], BK, 'the tension sheave\'s fork', 'weight');
+  K.turn([i(x), i(yc), i(dm)], 'z', [[i(0.6), i(0.6)], [i(1.6), i(0.6)]], ST, 'its pin', 'sheave'); K.turn([i(x), i(yc), i(dm)], 'z', [[-i(1.6), i(0.6)], [-i(0.6), i(0.6)]], ST, 'its pin', 'sheave');
+  tension(new Kit(w, { o: K.at(i(x), i(yc), i(dm)), z: K.dir(0, 0, 1), y: UP, d: K.dir(1, 0, 0) }, K.src, K.tag), 57 - x, 'weight');
   // the arm from the crosshead to the rope, its clamp
   box([48.4, cy - 0.5, CAR.rail + 4.1], [49.2, cy + 0.5, d0 + 1], BK, 'the arm to the governor\'s rope, on the stile', 'arm'); box([49.2, cy - 0.5, d0 - 1], [x - 0.6, cy + 0.5, d0 + 1], BK, 'the arm to the governor\'s rope', 'arm');
   for (const s of [-1, 1]) box([x + s * 0.19, cy - 1.2, d0 - 0.8], [x + s * 0.6, cy + 1.2, d0 + 0.8], BK, 'the clamp on the governor\'s rope', 'arm');

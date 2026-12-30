@@ -836,7 +836,7 @@ TSharedRef<SWidget> SWTCMenu::LayersRows()
 		[Para(INVTEXT("You are visiting: the layers and the systems are the host's. Your own are back when you leave."))]
 	];
 	V->AddSlot().AutoHeight()[Para(INVTEXT("All of these, with every system under them, are in the walk's own menu: press V while walking."))];
-	V->AddSlot().AutoHeight()[Para(INVTEXT("Layers to show, and the building systems that work. A system can be shown without working, but not work unseen. Built so far: the structure to Floor 9; the architecture, Freight Elevator 50 and the mechanical, plumbing, electrical and fire alarm work of B6 and B5. A hidden layer's pieces no longer stop you: hide the floor and you fall."), true)];
+	V->AddSlot().AutoHeight()[Para(INVTEXT("Layers to show, and the building systems that work. A system can be shown without working, but not work unseen. Built so far: the structure to Floor 9; the architecture, the elevators and the mechanical, plumbing, electrical and fire alarm work of B6, B5 and B4. A hidden layer's pieces no longer stop you: hide the floor and you fall."), true)];
 	auto Head = [](const FText& T, bool bCentre)
 	{
 		return SNew(STextBlock).Text(T).Font(Font(TEXT("Regular"), 11.f, 120)).ColorAndOpacity(SmallC()).Justification(bCentre ? ETextJustify::Center : ETextJustify::Left);

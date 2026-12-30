@@ -91,6 +91,21 @@ struct FWTCLiftPart
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Z1 = 1.f;
 };
 
+/** v2.20.18: the counterweight, as it hangs with the car at its highest floor: its body, the compensating ropes under it, the hoist ropes over it; where the first leave their wheel, its foot, where the others start, how high the shaft is built (cm) */
+USTRUCT(BlueprintType)
+struct FWTCLiftWeight
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<TObjectPtr<AWTCDoorPiece>> Body;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<TObjectPtr<AWTCDoorPiece>> Under;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<TObjectPtr<AWTCDoorPiece>> Over;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Low = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Foot = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Head = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Top = 0.f;
+};
+
 /** v2.19.1: what turns as the car goes (the compensating sheave, the governor's): about a point of its axis, its rope R from it (cm) */
 USTRUCT(BlueprintType)
 struct FWTCLiftSpin
@@ -143,6 +158,9 @@ struct FWTCLiftState
 	/** strokes given so far: of the arrival bell, of the buzzer */
 	UPROPERTY() uint8 Chimes = 0;
 	UPROPERTY() uint8 Buzzes = 0;
+	/** v2.20.18: how many buttons have been pressed so far, the last of them */
+	UPROPERTY() uint8 Clicks = 0;
+	UPROPERTY() FName Clicked;
 };
 
 UCLASS()
@@ -162,6 +180,7 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCLiftPart> Car;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCLiftSpin> Spins;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FWTCLiftWeight Weight;
 	/** v2.19.13: from the lowest up */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCLiftFloor> Floors;
 
@@ -190,6 +209,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC") bool IsRinging() const { return S.bStop || S.Held == TEXT("call"); }
 	UFUNCTION(BlueprintCallable, Category = "WTC") int32 GetSpeed() const { return S.Speed; }
 	UFUNCTION(BlueprintCallable, Category = "WTC") int32 GetChimes() const { return S.Chimes; }
+	UFUNCTION(BlueprintCallable, Category = "WTC") int32 GetClicks() const { return S.Clicks; }
 	/** v2.19.15: what is left at an ear, 0 .. 1, of the loudest of its sounds (bell, chime, run, telephone) where they are now: with no wall between, for the scripts */
 	UFUNCTION(BlueprintCallable, Category = "WTC") float GetHeardAt(FVector Ear) const;
 	/** how bright its car's lamps are set, in lumens together */
@@ -197,6 +217,8 @@ public:
 
 	/** v2.19.1: how far its sheave has turned (degrees), for the scripts */
 	UFUNCTION(BlueprintCallable, Category = "WTC") float GetSpin() const { return Spins.IsEmpty() ? 0.f : FMath::RadiansToDegrees(static_cast<float>(Shift()) / Spins[0].R); }
+	/** v2.20.18: how high the counterweight's foot hangs over its lowest place, feet (it goes up as the car goes down), for the scripts */
+	UFUNCTION(BlueprintCallable, Category = "WTC") float GetWeightAt() const;
 	/** v2.18.4: feet over B6, feet a second */
 	UFUNCTION(BlueprintCallable, Category = "WTC") float GetPos() const { return S.Pos; }
 	UFUNCTION(BlueprintCallable, Category = "WTC") float GetVel() const { return S.Vel; }
@@ -266,6 +288,7 @@ private:
 	double Shift() const { return Stands * 30.48; }
 	float Stands = 0.f;
 	TArray<FVector> CarAt, LampAt;
+	TMap<TObjectPtr<AWTCDoorPiece>, FVector> WeightAt;
 	TMap<TObjectPtr<AWTCDoorPiece>, FVector> GlowAt;
 	UPROPERTY() TObjectPtr<UAudioComponent> Hum;
 	UPROPERTY() TObjectPtr<UAudioComponent> Tone;
@@ -274,7 +297,7 @@ private:
 	TArray<float> Moved;
 	/** v2.20.7 (the user: "elevator doors dont ding each time they open, they ding when arriving at a floor"): it has gone since its doors last opened */
 	bool bWent = false;
-	uint8 ChimesHeard = 0, BuzzesHeard = 0;
+	uint8 ChimesHeard = 0, BuzzesHeard = 0, ClicksHeard = 0;
 	bool bShown = false, bSwung = false;
 
 	UPROPERTY() TArray<TObjectPtr<URectLightComponent>> Lamps;

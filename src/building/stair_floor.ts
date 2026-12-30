@@ -3,7 +3,7 @@
 import D from '../../data/tower_a/stair_floor.json';
 import { yOf } from '../core/units';
 import type { World } from '../world/world';
-const COAT = 0.04 / 12, FILM = 0.07 / 12;
+const COAT = 0.055 / 12, FILM = 0.055 / 12;
 export function buildStairFloors(w: World): { notes: string[] } {
   let sq = 0;
   for (const r of D.rooms) {

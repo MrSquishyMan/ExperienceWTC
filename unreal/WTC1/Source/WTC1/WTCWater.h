@@ -33,6 +33,9 @@ struct FWTCHead
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FName> Needs;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FString Label;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FString Layer;
+	/** v2.20.18: a concealed one's pieces and what each is (cover, link, drop: the deflector on its pins) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<TObjectPtr<AWTCDoorPiece>> Pieces;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FName> Roles;
 };
 
 /** where water leaves a floor, or a door lets it by: a drain (no unit, no size), a pit with its pump (its running lamp's name, its size gallons a minute), a doorway (its door's number, its size how far about it a leaf may stand, cm) */
@@ -80,12 +83,16 @@ struct FWTCItemState
 	UPROPERTY() float Soak = 0.f;
 	UPROPERTY() float Level = 0.f;
 	UPROPERTY() uint8 Wrung = 0;
+	/** how often its bucket has been poured out into the mop basin */
+	UPROPERTY() uint8 Poured = 0;
 };
 
 /** what of an item is only for this machine: how long ago it was wrung out, the way its bucket is drawn along, where that is seen */
 struct FWTCItemHere
 {
 	float Wring = 99.f; uint8 Wrung = 0; TArray<FVector> Trail; bool bRolls = false, bThere = false; FVector At = FVector::ZeroVector; float Yaw = 0.f, Speed = 0.f, Swish = 0.f;
+	/** how long ago its bucket was lifted to be poured out (seconds), which way, how full it was */
+	float Pour = 99.f, PourYaw = 0.f, PourFrom = 0.f; uint8 Poured = 0;
 	/** an extinguisher in the hand: how far it is swung to the side, away from a wall ahead (0 .. 1); the hand before one drawn in */
 	float Aside = 0.f, Drawn = 1.f;
 };
@@ -123,6 +130,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCWaterPlace> Sumps;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCWaterPlace> Gates;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCItem> Items;
+	/** v2.20.18: the flashlight's pieces: each person's own is made after them (WTCCharacter); they themselves are never seen */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<TObjectPtr<AWTCDoorPiece>> Torch;
 
 	/** the head nearest the line of sight, no farther off than Clear (cm); -1: none */
 	UFUNCTION(BlueprintCallable, Category = "WTC") int32 InView(const FVector& Eye, const FVector& Look, float Clear) const;
@@ -132,6 +141,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC") bool IsSetOff(int32 Head) const { return Open.Contains(Head); }
 	/** it is set off and its valves are open */
 	UFUNCTION(BlueprintCallable, Category = "WTC") bool Runs(int32 Head) const;
+	/** a concealed head that has been set off: how long ago (seconds; -1: its cover is on); where its cover lies */
+	UFUNCTION(BlueprintCallable, Category = "WTC") float GetSince(int32 Head) const { const float* T = Since.Find(Head); return T ? *T : -1.f; }
+	UFUNCTION(BlueprintCallable, Category = "WTC") FVector GetPartAt(int32 Head, FName Part) const;
+	/** the one with the mop looks into the mop basin, the bucket beside it */
+	UFUNCTION(BlueprintCallable, Category = "WTC") bool AtBasin(int32 Item, const AWTCCharacter* Who) const;
+	UFUNCTION(BlueprintCallable, Category = "WTC") bool IsPouring(int32 Item) const;
 	/** how much floor is wet about where an outlet's water falls (sq ft): a head by its number ("head 12"), a bibb by its name; None: everywhere */
 	UFUNCTION(BlueprintCallable, Category = "WTC") float GetArea(FName Outlet) const;
 	/** for the scripts: the water's places (cm; W: how deep, ft), its volume (cu ft), where it falls over an edge, a pump that runs, how many rings the feet have made */
@@ -199,6 +214,12 @@ private:
 	TSet<int32> WasWet;
 	TMap<FName, FVector> Spots;
 	TSet<int32> Landed;
+	/** the concealed heads: which they are, where they stand at home, how long ago each was set off */
+	TArray<int32> Lids;
+	TMap<int32, FVector> LidAt;
+	TMap<int32, float> Since;
+	TSet<int32> Heard;
+	UPROPERTY() TObjectPtr<UAudioComponent> PourVoice;
 	/** the feet's marks: where, how old, how strong; the way each points (its cosine and sine), how deep the water is there (ft) */
 	static constexpr int32 RINGS = 12;
 	static constexpr int32 STIRS = 6;
@@ -213,6 +234,9 @@ private:
 	bool Trace(const FVector& A, const FVector& B, bool bThroughDoors, FHitResult& H) const;
 	void FindPast();
 	void SetOff(int32 Head);
+	void Land(int32 Head);
+	void DropLids(float Dt);
+	bool PourOut(int32 Item, float Dt);
 	void Draw();
 	void DrawFalls();
 	void Carry(float Dt);

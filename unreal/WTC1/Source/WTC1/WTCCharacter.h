@@ -189,6 +189,7 @@ private:
 	UPROPERTY() TObjectPtr<UMaterialInterface> Cloth;
 	UPROPERTY() TObjectPtr<class UWTCFigure> Figure;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> TorchBody;
+	bool bTorchMade = false;
 	UPROPERTY(Replicated) FColor Shirt = FColor(0, 0, 0, 0);
 	UFUNCTION(Server, Reliable) void ServerShirt(FColor Colour);
 	void WearShirt();

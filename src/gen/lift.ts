@@ -3,7 +3,7 @@
 //   v2.19.13 (the user: "allow me to use all the floor buttons now and inspection mode"): the car goes to every floor it serves, B6 to 108 (B5 and 8 have no door); the hoistway door is built at B6 alone: elsewhere
 //   the car's own opens.
 import type { V3 } from '../core/math';
-import type { Solid } from '../world/world';
+import type { Solid, World } from '../world/world';
 import type { Door } from './door';
 
 /** at, out: its middle and the way it faces; r: how near the look must come (feet); parts: what moves when it is used */
@@ -23,6 +23,8 @@ export interface Lift {
   glow: Record<string, Solid[]>;
   /** v2.19.1: what turns as the car goes: about a point of its axis, right-handed as the car goes up, its rope r from it (feet) */
   spins: { parts: Solid[]; at: V3; axis: V3; r: number }[];
+  /** v2.20.18: its counterweight, as it hangs with the car at its highest floor (where its compensating ropes leave their wheel, its foot, where its hoist ropes start, world y); it goes up as the car goes down; seen under `top`, as far as the shaft is built.  In a world of its own: the game's */
+  weight?: { w: World; low: number; foot: number; head: number; top: number };
   /** its lamps' circuit */
   circuit: string;
   state: LiftState;

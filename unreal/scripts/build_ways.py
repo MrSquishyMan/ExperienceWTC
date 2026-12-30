@@ -252,6 +252,7 @@ def build():
                                           pivot=v3(c['pivot']), axis=v3(c['axis']), swing=float(c['swing']), cord=[piece[n] for n in c['cord']], cord_a=v3(c['cord_a']), cord_b=v3(c['cord_b']), through=[v3(p) for p in c['through']]) for i, c in enumerate(l['controls'])]),
                      ('floors', [struct(unreal.WTCLiftFloor, name=f['n'], y=float(f['y']), stop=bool(f['stop'])) for f in l['floors']]),   # v2.19.13
                      ('landings', [struct(unreal.WTCLiftLanding, floor=int(q['floor']), doors=[D[i] for i in q['doors']]) for q in l.get('landings', [])]),   # v2.20.3
+                     *([('weight', struct(unreal.WTCLiftWeight, body=[piece[n] for n in l['weight']['meshes']], under=[piece[n] for n in l['weight']['under']], over=[piece[n] for n in l['weight']['over']], **{k: float(l['weight'][k]) for k in ('low', 'foot', 'head', 'top')}))] if l.get('weight') else []),   # v2.20.18
                      ('spins', [struct(unreal.WTCLiftSpin, pieces=[piece[n] for n in q['meshes']], axis=v3(q['axis']), r=float(q['r'])) for q in l.get('spins', [])]),
                      ('glows', [struct(unreal.WTCLiftGlow, name=g, pieces=[piece[p['mesh']] for p in l['pieces'] if p['glow'] == g]) for g in names])): a.set_editor_property(k, v)
         log(f"elevator: {l['name']}, {len(l['controls'])} controls, {len(names)} kinds of lamps ({', '.join(names)}), {len(l['pieces'])} pieces")
@@ -276,7 +277,8 @@ def build():
     # v2.20.15: the sprinkler heads, and the water on the floor
     for o in [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCWater)]: eas.destroy_actor(o)
     a = eas.spawn_actor_from_class(unreal.WTCWater, unreal.Vector(0, 0, 0)); a.set_actor_label('Water (sprinkler heads, wet floors)'); a.set_folder_path('Plant')
-    a.set_editor_property('heads', [struct(unreal.WTCHead, at=v3(h['at']), out=v3(h['out']), land=v3(h['land']), needs=h['needs'], label=h['label'], layer=h['layer']) for h in info.get('heads', [])])
+    a.set_editor_property('heads', [struct(unreal.WTCHead, at=v3(h['at']), out=v3(h['out']), land=v3(h['land']), needs=h['needs'], label=h['label'], layer=h['layer'], pieces=[piece[m] for m in h['meshes']], roles=h['roles']) for h in info.get('heads', [])])
+    a.set_editor_property('torch', [piece[m] for m in info['torch']['meshes']])
     q = info.get('water') or {}
     for k in ('drains', 'sumps', 'gates'): a.set_editor_property(k, [struct(unreal.WTCWaterPlace, unit=p['unit'] or 'None', at=v3(p['at']), size=float(p['size'])) for p in q.get(k, [])])
     a.set_editor_property('items', [struct(unreal.WTCItem, name=t['name'], kind=t['kind'], home=v3(t['home']), pieces=[piece[m] for m in t['meshes']], roles=t['roles'], marks={k: v3(v) for k, v in t['marks'].items()}, holds=float(t['holds']), reach=float(t['reach']), height=float(t['height']), layer=t['layer']) for t in info.get('items', [])]); log(f"{len(a.get_editor_property('items'))} things to take in hand, {len(a.get_editor_property('gates'))} doorways")

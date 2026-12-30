@@ -478,8 +478,13 @@ void AWTCCharacter::MakeFigure()
 {
 	Figure = NewObject<UWTCFigure>(this); Figure->SetupAttachment(GetCapsuleComponent()); Figure->RegisterComponent();
 	if (!Figure->Dress()) UE_LOG(LogTemp, Warning, TEXT("no figure in the content (unreal/run.py figure)"));
-	// the flashlight: a black tube and its wider head
-	for (const FVector& Size : { FVector(3.4, 3.4, 17.0), FVector(5.4, 5.4, 5.5) })
+	// the flashlight (v2.20.18: src/building/flashlight.ts; the map's water keeps its pieces); without it a black tube and its wider head
+	if (const AWTCWater* W = AWTCWater::Of(GetWorld())) for (const auto& Q : W->Torch) if (Q && Q->GetStaticMeshComponent())
+	{
+		const UStaticMeshComponent* From = Q->GetStaticMeshComponent(); UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this); C->SetupAttachment(GetCapsuleComponent()); C->SetStaticMesh(From->GetStaticMesh()); for (int32 N = 0; N < From->GetNumMaterials(); ++N) C->SetMaterial(N, From->GetMaterial(N));
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision); C->SetUsingAbsoluteLocation(true); C->SetUsingAbsoluteRotation(true); C->SetVisibility(false); C->RegisterComponent(); TorchBody.Add(C); bTorchMade = true;
+	}
+	if (!bTorchMade) for (const FVector& Size : { FVector(3.4, 3.4, 17.0), FVector(5.4, 5.4, 5.5) })
 	{
 		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this); C->SetupAttachment(GetCapsuleComponent()); C->SetStaticMesh(Round); C->SetCollisionEnabled(ECollisionEnabled::NoCollision); C->SetUsingAbsoluteLocation(true); C->SetUsingAbsoluteRotation(true); C->SetRelativeScale3D(Size / 100.0); C->SetVisibility(false);
 		if (UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(Cloth, this)) { M->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.012f, 0.012f, 0.013f)); C->SetMaterial(0, M); }
@@ -510,6 +515,7 @@ void AWTCCharacter::TickFigure(float Dt)
 	if (!S.bTorch || TorchBody.Num() < 2) { HoldTorch(Dt, GetActorLocation() + FVector(0.f, 0.f, (bCrawl ? EYE_CRAWL : bIsCrouched ? EYE_CROUCH : EYE) * FT - Half), Look); return; }
 	// in its fist, the light at its end
 	FVector D = Look.Vector(), P = FMath::Lerp(Figure->GetSocketLocation(TEXT("hand_r")), Figure->GetSocketLocation(TEXT("middle_02_r")), 0.75f); Figure->TorchAt(P, D); const FQuat Q = FRotationMatrix::MakeFromZ(D).ToQuat();
+	if (bTorchMade) { const FQuat T = FRotationMatrix::MakeFromXZ(D, FVector::UpVector).ToQuat(); for (UStaticMeshComponent* C : TorchBody) if (C) C->SetWorldLocationAndRotation(P + D * 2.0, T); Torch->SetWorldLocationAndRotation(P + D * 17.5, D.Rotation()); return; }
 	TorchBody[0]->SetWorldLocationAndRotation(P + D * 3.0, Q); TorchBody[1]->SetWorldLocationAndRotation(P + D * 13.5, Q); Torch->SetWorldLocationAndRotation(P + D * 17.5, D.Rotation());
 }
 

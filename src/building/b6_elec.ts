@@ -58,29 +58,40 @@ const switchPlate = (w: World, K: Kit, z: number, y: number, l: number, label: s
   K.box(z - i(1.35), y - i(2.1), 0, z + i(1.35), y + i(l + 1), i(0.1), 'breaker', "its handle's plate, black", 'plate'); for (const e of [-1, 1]) K.slotted([z + e * i(1.05), y - i(1.8), i(0.1)], 1, i(0.24), 'satin_chrome', "its plate's screw", 'plate');
   text(K, 'ON', z, y + i(l + 0.45), i(0.32), i(1.2), i(0.1)); text(K, 'OFF', z, y - i(1.85), i(0.32), i(1.2), i(0.1)); lever(w, K, z, y, i(0.1), l, label, id, on);
 };
-/** v2.18.4, after the user's photographs: a moulded case breaker of 1 - 3 poles, `t` the side its handle lies to when on (toward the panel's middle): black cases with eased edges, the handle in its slot
- *  between two ribs, its amperes in white on its end, the poles' handles tied by a bar */
+/** v2.20.18 (the user: "the breakers themselves could use sprucing up"), after the user's photographs of v2.18.4: a moulded case breaker of 1 - 3 poles, `t` the side its handle lies to when on (toward the panel's middle): a black
+ *  case, low over its lug and high under its handle, its edges eased; two arched cheeks with the handle's round foot between them, the handle tapered, its tip rounded, its amperes in white on that; OFF and ON beside the cheeks, a label;
+ *  the poles' handles tied by a bar */
 function breaker(w: World, K: Kit, z: number, y: number, d: number, wide: number, t: 1 | -1, poles: number, pitch: number, amp: number, label: string, id: string, on: boolean) {
-  const hb = pitch / 2 - i(0.02), zc = z + t * wide * 0.22, ys = Array.from({ length: poles }, (_, k) => ((poles - 1) / 2 - k) * pitch), sl = i(0.62), sh = Math.min(i(0.2), hb * 0.5), a = i(0.16), l = i(0.62), c = Math.cos(Math.PI / 6), s = 0.5;
-  for (const q of ys) {
-    K.prism([0, y + q, d], [0, 0, 1], UP, [1, 0, 0], [[0, -hb], [i(0.3), -hb], [i(0.38), -hb + i(0.07)], [i(0.38), hb - i(0.07)], [i(0.3), hb], [0, hb]], z - wide / 2, z + wide / 2, 'breaker', 'a circuit breaker, its case', 'breaker');
-    for (const e of [-1, 1]) K.box(zc - sl, y + q + (e < 0 ? -sh - i(0.09) : sh), d + i(0.38), zc + sl, y + q + (e < 0 ? -sh : sh + i(0.09)), d + i(0.5), 'breaker', "a rib beside its handle's slot", 'breaker');
-    K.box(z - t * wide * 0.42, y + q - hb * 0.5, d + i(0.38), z - t * wide * 0.2, y + q + hb * 0.5, d + i(0.45), 'conduit_paint', "the maker's label", 'breaker');
-  }
-  handle(w, K, zc, y, d + i(0.4), H => {
-    const sec = (r0: number, r1: number, b: number): [number, number][] => [[r0 * c + b * s, r0 * s - b * c], [r1 * c + b * s, r1 * s - b * c], [r1 * c - b * s, r1 * s + b * c], [r0 * c - b * s, r0 * s + b * c]], hh = sh - i(0.03);
-    for (const q of ys) { H.prism([0, q, 0], [0, 0, 1], [t, 0, 0], UP, [[0, -a], ...sec(0, l, a).slice(1, 3), [0, a]], -hh, hh, 'breaker', "a breaker's handle", 'toggle');
-      const n = H.dir(t * s, 0, c); text(new Kit(H.w, { o: H.at(t * s * l, q, c * l), z: cross(UP, n), y: UP, d: n }, H.src, H.tag), String(amp), 0, -i(0.085), i(0.17), i(0.27), 0); }
-    for (let k = 0; k + 1 < ys.length; k++) H.prism(O, [0, 0, 1], [t, 0, 0], UP, sec(i(0.3), l - i(0.03), a * 0.75), ys[k + 1] + hh, ys[k] - hh, 'breaker', 'the bar that ties the handles', 'toggle');
+  const hb = pitch / 2 - i(0.02), S = wide / i(3.2), U = (u: number) => i(u - 1.6) * S /* (inches from its outer end) */, ys = Array.from({ length: poles }, (_, k) => ((poles - 1) / 2 - k) * pitch), q2 = Math.SQRT1_2, C = Math.cos(Math.PI / 6), D = 0.42, zc = 2.28, sh = Math.min(i(0.19), hb * 0.5), M = 'breaker', E = 0.045;
+  const ease = (h: number) => [1, -1].map((e): Plane => [0, q2, e * q2, (i(h - E) + hb) * q2]);      // (its long edges, beveled)
+  for (const q of ys) { const o: V3 = [z, y + q, d], cut = (P: number[][], h: number, what: string) => K.prism(o, [t, 0, 0], [0, 0, 1], UP, P.map(([u, v]): P2 => [U(u), i(v)]), -hb, hb, M, what, 'breaker', ease(h));
+    cut([[0, 0], [0.52, 0], [0.52, 0.24], [0.05, 0.24], [0, 0.19]], 0.24, 'a circuit breaker, its case over the lug'); cut([[0.52, 0], [3.2, 0], [3.2, 0.3], [3.08, D], [0.72, D], [0.52, 0.24]], D, 'a circuit breaker, its case');
+    for (const e of [-1, 1]) K.prism([z + t * U(zc), y + q, d + i(D)], [1, 0, 0], [0, 0, 1], UP, [...Array.from({ length: 9 }, (_, k): P2 => { const a = Math.PI * (0.13 + 0.74 * k / 8), r = 0.62; return [i(r * Math.cos(a) * 1.02), Math.max(0, i(r * Math.sin(a) * 0.52 - 0.115))]; })], e < 0 ? -hb + i(0.05) : sh, e < 0 ? -sh : hb - i(0.05), M, "a cheek beside its handle", 'breaker');
+    K.box(z + t * U(0.8), y + q - hb * 0.56, d + i(D), z + t * U(1.36), y + q + hb * 0.56, d + i(D + 0.05), 'conduit_paint', "the maker's label", 'breaker'); text(K, `${amp}A`, z + t * U(1.08), y + q - i(0.055), i(0.12), i(0.42), d + i(D + 0.05), ON);
+    text(K, 'OFF', z + t * U(1.555), y + q - i(0.045), i(0.09), i(0.2), d + i(D)); text(K, 'ON', z + t * U(3.0), y + q - i(0.045), i(0.09), i(0.16), d + i(D)); }
+  handle(w, K, z + t * U(zc), y, d + i(D + 0.02), H => { const hh = sh - i(0.025), turn = (P: number[][]) => P.map(([r, b]): P2 => [i(r * 0.5 + b * C), i(r * C - b * 0.5)]);      // (r along the handle, b across it; ON: 30 degrees over)
+    const half = Array.from({ length: 9 }, (_, k): P2 => { const a = Math.PI * k / 8; return [i(0.27 * Math.cos(a)), i(0.27 * Math.sin(a))]; });
+    for (const q of ys) { H.prism([0, q, 0], [t, 0, 0], [0, 0, 1], UP, half, -hh, hh, M, "a breaker's handle, its round foot", 'toggle');
+      H.prism([0, q, 0], [t, 0, 0], [0, 0, 1], UP, turn([[0.16, -0.17], [0.52, -0.125], [0.66, -0.12], [0.695, -0.085], [0.695, 0.085], [0.66, 0.12], [0.52, 0.125], [0.16, 0.17]]), -hh, hh, M, "a breaker's handle", 'toggle');
+      const n = H.dir(t * 0.5, 0, C); text(new Kit(H.w, { o: H.at(t * i(0.695 * 0.5), q, i(0.695 * C)), z: cross(UP, n), y: UP, d: n }, H.src, H.tag), String(amp), 0, -i(0.065), i(0.13), i(0.27), 0); }
+    for (let k = 0; k + 1 < ys.length; k++) H.prism(O, [t, 0, 0], [0, 0, 1], UP, turn([[0.44, -0.1], [0.66, -0.1], [0.66, 0.1], [0.44, 0.1]]), ys[k + 1] + hh, ys[k] - hh, M, 'the bar that ties the handles', 'toggle');
   }, [0, t, 0], 1 / 6, label, id, 'breaker', on);
 }
-/** the main of a panelboard: a wide black case, a raised frame about its handle */
+/** the main of a panelboard: a wide black case, low at its two ends, its corners and edges eased, an arched frame about its handle */
 function mainBreaker(w: World, K: Kit, y: number, d: number, amp: number, label: string, id: string) {
-  const hw = i(4.4), hh = i(1.65), D = i(0.45), c = Math.cos(Math.PI / 6), s = 0.5, a = i(0.36), l = i(1.05);
-  K.prism([0, y, d], [0, 0, 1], UP, [1, 0, 0], [[0, -hh], [D - i(0.1), -hh], [D, -hh + i(0.1)], [D, hh - i(0.1)], [D - i(0.1), hh], [0, hh]], -hw, hw, 'breaker', 'the main, its case', 'breaker');
-  for (const [z0, y0, z1, y1] of [[-1.9, 1.05, 1.9, 1.3], [-1.9, -1.3, 1.9, -1.05], [-1.9, -1.05, -1.65, 1.05], [1.65, -1.05, 1.9, 1.05]]) K.box(i(z0), y + i(y0), d + D, i(z1), y + i(y1), d + D + i(0.16), 'breaker', "the main's frame about its handle", 'breaker');
-  K.box(i(2.3), y - i(0.8), d + D, i(4), y + i(0.8), d + D + i(0.07), 'conduit_paint', "the maker's label", 'breaker'); for (const e of [-1, 1]) K.slotted([-i(4), y + e * i(1.25), d + D], 1, i(0.3), 'satin_chrome', 'its screw', 'breaker'); K.turn([-i(2.7), y - i(0.8), d + D], 'd', [[0, i(0.2)], [i(0.1), i(0.18)]], 'fa_red', 'its trip button', 'breaker');
-  handle(w, K, 0, y, d + D + i(0.03), H => { H.prism(O, [0, 0, 1], [1, 0, 0], UP, [[0, -a], [l * c + a * s, l * s - a * c], [l * c - a * s, l * s + a * c], [0, a]], -i(0.5), i(0.5), 'breaker', "the main's handle", 'toggle'); const n = H.dir(s, 0, c); text(new Kit(H.w, { o: H.at(s * l, 0, c * l), z: cross(UP, n), y: UP, d: n }, H.src, H.tag), String(amp), 0, -i(0.13), i(0.26), i(0.6), 0); }, [0, 1, 0], 1 / 6, label, id, 'breaker', true);
+  const hw = i(4.4), hh = i(1.65), D = i(0.52), low = i(0.3), C = Math.cos(Math.PI / 6), q2 = Math.SQRT1_2, M = 'breaker', E = i(0.07);
+  const eased = (h: number, z1: number, end: number): Plane[] => [[q2, 0, q2, (z1 + h - E) * q2], [-q2, 0, q2, (z1 + h - E) * q2], [0, q2, q2, (hh + h - E) * q2], [0, -q2, q2, (hh + h - E) * q2], ...[1, -1].flatMap(a => [1, -1].map((b): Plane => [a * q2, b * q2, 0, (z1 + hh - end) * q2]))];
+  K.prism([0, y, d], [1, 0, 0], UP, [0, 0, 1], [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]], 0, low, M, 'the main, its case', 'breaker', eased(low, hw, i(0.16))); K.prism([0, y, d], [1, 0, 0], UP, [0, 0, 1], [[-hw + i(0.75), -hh], [hw - i(0.75), -hh], [hw - i(0.75), hh], [-hw + i(0.75), hh]], low, D, M, 'the main, its case', 'breaker', eased(D, hw - i(0.75), i(0.1)));
+  for (const e of [-1, 1]) { K.prism([0, y, d + D], [1, 0, 0], [0, 0, 1], UP, Array.from({ length: 11 }, (_, k): P2 => { const a = Math.PI * (0.1 + 0.8 * k / 10); return [i(1.72 * Math.cos(a)), Math.max(0, i(0.62 * Math.sin(a) - 0.19))]; }), e < 0 ? -i(1.2) : i(0.56), e < 0 ? -i(0.56) : i(1.2), M, "the main's frame about its handle", 'breaker');
+    for (const s of [-1, 1]) { K.turn([s * i(4.02), y + e * i(1.22), d + low], 'd', [[0, i(0.24)], [i(0.03), i(0.22)]], ON, 'the hole of its screw', 'breaker'); K.slotted([s * i(4.02), y + e * i(1.22), d + low + i(0.03)], 1, i(0.3), 'satin_chrome', 'its screw', 'breaker'); } }
+  K.box(i(2.05), y - i(0.8), d + D, i(3.45), y + i(0.8), d + D + i(0.05), 'conduit_paint', "the maker's label", 'breaker'); text(K, `${amp} A`, i(2.75), y + i(0.36), i(0.28), i(1.1), d + D + i(0.05), ON); text(K, '3 POLE', i(2.75), y - i(0.06), i(0.17), i(1.1), d + D + i(0.05), ON); text(K, '600 VAC MAX', i(2.75), y - i(0.45), i(0.15), i(1.2), d + D + i(0.05), ON);
+  text(K, 'OFF', -i(1.98), y - i(0.09), i(0.18), i(0.42), d + D); text(K, 'ON', i(1.86), y - i(0.09), i(0.18), i(0.3), d + D);
+  K.turn([-i(2.95), y, d + D], 'd', [[0, i(0.27)], [i(0.05), i(0.25)]], M, "its trip button's ring", 'breaker'); K.turn([-i(2.95), y, d + D + i(0.05)], 'd', [[0, i(0.17)], [i(0.08), i(0.16)], [i(0.11), i(0.11)]], 'fa_red', 'its trip button', 'breaker'); text(K, 'PUSH TO TRIP', -i(2.95), y - i(0.62), i(0.14), i(1), d + D);
+  handle(w, K, 0, y, d + D + i(0.03), H => { const P = (a: number[][]) => a.map(([r, b]): P2 => [i(r * 0.5 + b * C), i(r * C - b * 0.5)]), n = H.dir(0.5, 0, C);
+    H.prism(O, [1, 0, 0], [0, 0, 1], UP, Array.from({ length: 11 }, (_, k): P2 => { const a = Math.PI * k / 10; return [i(0.5 * Math.cos(a)), i(0.5 * Math.sin(a))]; }), -i(0.53), i(0.53), M, "the main's handle, its round foot", 'toggle');
+    H.prism(O, [1, 0, 0], [0, 0, 1], UP, P([[0.3, -0.33], [0.95, -0.25], [1.12, -0.24], [1.18, -0.18], [1.18, 0.18], [1.12, 0.24], [0.95, 0.25], [0.3, 0.33]]), -i(0.5), i(0.5), M, "the main's handle", 'toggle');
+    for (const r of [0.72, 0.84, 0.96]) for (const b of [-1, 1]) { const g = 0.33 - (r - 0.3) * 0.123 - 0.012; H.prism(O, [1, 0, 0], [0, 0, 1], UP, P([[r - 0.025, b * g], [r + 0.025, b * g], [r + 0.012, b * (g + 0.045)], [r - 0.012, b * (g + 0.045)]]), -i(0.42), i(0.42), M, "a grip's rib", 'toggle'); }
+    text(new Kit(H.w, { o: H.at(i(1.18 * 0.5), 0, i(1.18 * C)), z: cross(UP, n), y: UP, d: n }, H.src, H.tag), String(amp), 0, -i(0.12), i(0.24), i(0.7), 0); }, [0, 1, 0], 1 / 6, label, id, 'breaker', true);
 }
 export const feed = (w: World, to: string, from: string) => { w.feeds.push({ to, from }); };
 
@@ -206,11 +217,11 @@ function dial(w: World, K: Kit, z: number, y: number, d: number, r: number, unit
 
 /** the diagram on a panel's door: the unit's duct with its filter, coils and fan in their order, a bulb in the air and its line to the controller, a valve on each coil's pipe (ASSUMED) */
 function diagram(K: Kit, u: string, W: number, H: number) {
-  const L = i(0.05), T = i(0.03), ink = (z0: number, y0: number, z1: number, y1: number) => K.box(Math.min(z0, z1) - L, Math.min(y0, y1) - L, 0, Math.max(z0, z1) + L, Math.max(y0, y1) + L, T, ON, 'a stroke of the control diagram', 'leaf'), hz = W / 2, top = H * 0.2, bot = -H * 0.1, R = reads(u), supply = R.length > 2, coils = !supply ? [] : R[1][0] === 'chw' ? ['H', 'C'] : ['H'];
+  const L = i(0.05), T = i(0.055), ink = (z0: number, y0: number, z1: number, y1: number) => K.box(Math.min(z0, z1) - L, Math.min(y0, y1) - L, 0, Math.max(z0, z1) + L, Math.max(y0, y1) + L, T, ON, 'a stroke of the control diagram', 'leaf'), hz = W / 2, top = H * 0.2, bot = -H * 0.1, R = reads(u), supply = R.length > 2, coils = !supply ? [] : R[1][0] === 'chw' ? ['H', 'C'] : ['H'];
   text(K, `${u}  CONTROL DIAGRAM`, 0, H / 2 - i(1.3), i(0.6), W - i(1), 0, ON); ink(-hz, top, hz, top); ink(-hz, bot, hz, bot); const mid = (top + bot) / 2, zs = (k: number) => -hz + W * k;
   if (supply) { for (const k of [0.13, 0.18]) ink(zs(k), bot + 3 * L, zs(k), top - 3 * L); text(K, 'F', zs(0.155), bot - i(0.9), i(0.5), i(1), 0, ON); }
   coils.forEach((c, k) => { const z = zs(0.34 + k * 0.17), w = i(0.55); for (const q of [-w, w]) ink(z + q, bot + 3 * L, z + q, top - 3 * L); for (let e = 1; e < 6; e++) ink(z - w + 3 * L, bot + (top - bot) * e / 6, z + w - 3 * L, bot + (top - bot) * e / 6); ink(z, bot - 3 * L, z, bot - H * 0.13); K.prism([z, bot - H * 0.13 - i(0.5), 0], [1, 0, 0], UP, [0, 0, 1], [[-i(0.4), -i(0.36)], [i(0.4), -i(0.36)], [0, i(0.3)]], 0, T, ON, 'a valve on the control diagram', 'leaf'); text(K, c, z, bot - H * 0.13 - i(1.75), i(0.5), i(1), 0, ON); });
-  const zf = zs(0.72), r = Math.min((top - bot) * 0.36, i(1.6)); K.turn([zf, mid, 0], 'd', [[0, r], [T, r]], ON, 'the fan on the control diagram', 'leaf'); K.turn([zf, mid, T], 'd', [[0, r - i(0.12)], [i(0.02), r - i(0.12)]], 'gauge_face', 'the fan on the control diagram', 'leaf');
+  const zf = zs(0.72), r = Math.min((top - bot) * 0.36, i(1.6)); K.turn([zf, mid, 0], 'd', [[0, r], [T, r]], ON, 'the fan on the control diagram', 'leaf'); K.turn([zf, mid, T], 'd', [[0, r - i(0.12)], [i(0.055), r - i(0.12)]], 'gauge_face', 'the fan on the control diagram', 'leaf');
   const zt = zs(0.9), y1 = -H * 0.36; ink(zt, mid, zt, bot - 3 * L); ink(zt, bot - 5 * L, zt, y1); ink(zt - 3 * L, y1, zs(0.6), y1); K.box(zs(0.6) - i(1.3), y1 - i(0.45), 0, zs(0.6) - 3 * L, y1 + i(0.45), T, ON, 'the controller on the control diagram', 'leaf');
 }
 /** v2.18.2: a temperature control panel: gauges, a nameplate and a "fan runs" lamp for each unit on a fixed head, doors under it that open (the user: "the temp cabinets don't open"); within, on a
@@ -354,7 +365,7 @@ function closet(w: World) {
 /** v2.18.4: the circuit directory on the inside of a panelboard's door, the warning beside it (after the user's photographs; its words E-A-115's, shortened) */
 const LOADS: [RegExp, string][] = [[/^core and plenum lighting, spare/, 'SPARE'], [/^core and plenum/, 'CORE PLENUM LTG'], [/^M\.E\.R\./, 'MER LIGHTING'], [/^core and M/, 'CORE MER LTG REC'], [/^stair/, 'STAIR EXIT LTG'], [/^main transfer/, 'TRANSFER SW CTRL'], [/^smoke/, 'SMOKE DET PANEL'], [/freight elevator/, 'SUMP PUMP FE 50'], [/pump, north/, 'SUMP PUMP N'], [/pump, south/, 'SUMP PUMP S'], [/^tenant storage lighting/, 'TENANT STOR LTG'], [/^corridor lighting/, 'CORRIDOR LTG'], [/^tenant storage recept/, 'TENANT STOR REC'], [/^A\.C\. plenum/, 'AC PLENUM LTG'], [/^cleaning/, 'CLEANING REC']];
 function directory(K: Kit, name: string, C: Circuit[]) {
-  const hw = i(4.4), hh = i(9.5), t = i(0.03), x0 = -hw + i(1), n = Math.max(...C.map(c => c[0])), rows = Math.ceil(n / 2), top = hh - i(2.6), rh = Math.min(i(1.25), (top + hh - i(0.5)) / rows), bot = top - rows * rh, ink = (z0: number, y0: number, z1: number, y1: number) => K.box(z0, y0, t, z1, y1, t + i(0.02), ON, 'a line of the directory', 'leaf');
+  const hw = i(4.4), hh = i(9.5), t = i(0.055), x0 = -hw + i(1), n = Math.max(...C.map(c => c[0])), rows = Math.ceil(n / 2), top = hh - i(2.6), rh = Math.min(i(1.25), (top + hh - i(0.5)) / rows), bot = top - rows * rh, ink = (z0: number, y0: number, z1: number, y1: number) => K.box(z0, y0, t, z1, y1, t + i(0.055), ON, 'a line of the directory', 'leaf');
   K.box(x0, -hh, 0, hw, hh, t, 'gauge_face', 'the circuit directory', 'leaf'); K.box(-hw, i(0), 0, x0, hh, t, 'fa_red', 'its warning, red', 'leaf'); K.box(-hw, -hh, 0, x0, 0, t, 'belt_guard', 'its warning, orange', 'leaf');
   const V = new Kit(K.w, { o: K.at(-hw + i(0.5), 0, t), z: K.dir(0, 1, 0), y: K.dir(-1, 0, 0), d: K.f.d }, K.src, K.tag); text(V, 'DANGER', hh / 2, -i(0.28), i(0.56), i(6), 0); text(V, 'WARNING', -hh / 2, -i(0.28), i(0.56), i(6), 0, ON);
   text(K, name, (x0 + hw) / 2, hh - i(1.15), i(0.6), i(6), t, ON); text(K, 'CIRCUIT DIRECTORY', (x0 + hw) / 2, hh - i(2), i(0.4), i(6), t, ON);

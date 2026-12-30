@@ -35,6 +35,7 @@ function cord(K: Kit, P: V3[], r: number, mat: string, what: string, tag: string
 /** where things of it are, about its foot (inches: along, up, across): the mop's clamp as it stands in the wringer, the lever's pivot, its water when it is all but empty and when it is full, how far the jaw goes */
 export const MOP = { clamp: [-5.3, 18.6, 0], lean: 0.1, pivot: [-5.4, 18.7, 0], low: 4.3, full: 14.2, jaw: 2.0 } as const;
 
+const BASIN: V3 = [103.58333 - 128 + 1 - 8 / 12, yOf(264) + 10 / 12, 103.58333 - 85 + 1.5 - 6.5 / 12];
 /** at: the middle of its foot on the floor (x, El, z); the wringer stands at its -x end */
 export function mopBucket(w: World, at: V3) {
   const Y = 'safety_yellow', home: V3 = [at[0], yOf(at[1]), at[2]], F = { o: [0, 0, 0] as V3, z: [1, 0, 0] as V3, y: UP, d: [0, 0, 1] as V3 }, kit = () => new Kit(new World('item'), F, SRC, 'arch:b4c:mop'), roles: [string, Kit][] = [];
@@ -82,6 +83,8 @@ export function mopBucket(w: World, at: V3) {
 
   const parts = roles.flatMap(([name, k]) => mover(w, k.w, () => ({ p: home, yaw: 0 })).parts.map(q => ({ ...q, role: name }))), b = inset(MOP.low) + 0.2, f = inset(MOP.full) + 0.2, V = (a: number, y: number, d = 0): V3 => [i(a), i(y), i(d)];
   w.items.push({ kind: 'mop', name: "the janitor's mop", home, out: [0, 0, -1], parts, aside: [{ role: 'splay', w: lay.w }], holds: 1, reach: 0.85, height: 4.8, tag: 'arch:b4c:mop:mop',
-    marks: { clamp: c, up: D, across: X, foot: [0, i(5), 0], pivot: V(MOP.pivot[0], MOP.pivot[1]), press: V(-MOP.jaw, 0), low: V(0, MOP.low), full: V(0, MOP.full), grow: [(RIM.hz - f) / (RIM.hz - b), 1, (RIM.hd - f) / (RIM.hd - b)] } });
+    marks: { clamp: c, up: D, across: X, foot: [0, i(5), 0], pivot: V(MOP.pivot[0], MOP.pivot[1]), press: V(-MOP.jaw, 0), low: V(0, MOP.low), full: V(0, MOP.full), grow: [(RIM.hz - f) / (RIM.hz - b), 1, (RIM.hd - f) / (RIM.hd - b)],
+      // v2.20.18 (the user: "actually dump the mop bucket"): the lip it is poured over, where a hand takes it under each long side; the mop basin (b4_fittings.ts): the middle of its rim, half its size, the way to the wall the mop leans on
+      lip: V(RIM.hz + 0.5, 16.68), hold: V(-3.5, 5.5, 5.5), basin: [BASIN[0] - home[0], BASIN[1] - home[1], BASIN[2] - home[2]], size: [1, 0, 1.5], lean: [-1, -0.9, 0] } });
   return "the janitor's mop and bucket";
 }

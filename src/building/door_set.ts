@@ -96,7 +96,7 @@ export function doorSet(w: World, q: DoorSet): Door[] {
     }
     L.collide = false;
     // its label, on the hinge edge
-    L.box(-i(0.014), H - i(17), i(0.4), 0, H - i(14.6), i(1.15), 'aluminum', 'its fire label, 1 1/2 hour (A-A-6; its look ASSUMED)', 'label'); for (const k of [0, 1, 2]) L.box(-i(0.018), H - i(16.6 - 0.5 * k), i(0.5), -i(0.014), H - i(16.45 - 0.5 * k), i(1.05), DARK, 'its fire label: the lettering', 'label');
+    L.box(-i(0.055), H - i(17), i(0.4), 0, H - i(14.6), i(1.15), 'aluminum', 'its fire label, 1 1/2 hour (A-A-6; its look ASSUMED)', 'label'); for (const k of [0, 1, 2]) L.box(-i(0.1), H - i(16.6 - 0.5 * k), i(0.5), -i(0.055), H - i(16.45 - 0.5 * k), i(1.05), DARK, 'its fire label: the lettering', 'label');
     // the louvre: a liner, a flange on both faces, inverted V blades nobody sees through
     if (q.louvre) {
       const [z0, y0, , z1, y1] = LV, t = i(0.05), fl = i(0.75), LT = 'its louvre (A-A-6 type C: 1\'-0" high, 6" from the sides, 1\'-0" over the floor; the blades\' make ASSUMED)', nb = 12, pitch = (y1 - y0 - i(1.16)) / (nb - 1);

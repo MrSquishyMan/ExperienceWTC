@@ -10,7 +10,7 @@ import { Player } from './engine/player';
 import { Input } from './engine/input';
 import { buildSite, START, BENCH_SPAWN } from './scenes/site';
 import { lockedShut, lockOf, placeDoor, stepDoor, useDoor, type Door } from './gen/door';
-import { HELD, hintOf, landingOf, offered, pairAt, press, release, stepLift, type Control, type Lift } from './gen/lift';
+import { HELD, hintOf, landingOf, moveOf, offered, pairAt, press, release, stepLift, type Control, type Lift } from './gen/lift';
 import type { World } from './world/world';
 import { elOf, fmtFt } from './core/units';
 import { FLOORS, FLOOR_EL, floorName } from '../data/floors';
@@ -272,7 +272,7 @@ function frame(app: App, dt: number) {
   if (k.has('KeyE') || k.has('Use')) {
     const d = doorAt(app), c = controlAt(app), it = c ? null : plantAt(app);
     if (c?.control.id === 'climb') { const w = c.control.way3!.map(q => [q[0], q[1] + c.lift.state.pos, q[2]] as V3); player.through = [w[1], player.p[1] > (w[0][1] + w[2][1]) / 2 ? w[0] : w[2]]; }
-    else if (c) { press(c.lift, c.control.id); lastPress = k.has('KeyE') ? 'KeyE' : 'Use'; if (!HELD.has(c.control.id)) toast(hintOf(c.lift, c.control), 1200); }
+    else if (c) { press(c.lift, c.control.id); if (moveOf(c.control.id) === 'push') { const at = c.control.at; app.sound?.button([at[0], at[1] + (landingOf(c.control.id) ? 0 : c.lift.state.pos), at[2]]); } lastPress = k.has('KeyE') ? 'KeyE' : 'Use'; if (!HELD.has(c.control.id)) toast(hintOf(c.lift, c.control), 1200); }
     else if (it) { app.plant!.use(it); doorT = 0; }
     else if (d && !d.valve && !d.lift) { const k = lockAt(app, d); if (k) { k.keyed = !k.keyed; app.sound?.lock(lockOf(k)!.at, !!k.keyed); toast(k.keyed ? 'locked' : 'unlocked', 1500); } else if (d.locked) toast(`locked: ${d.locked}`); else if (lockedShut(d, player.p)) toast('locked'); else useDoor(d, player.p); }
     else if (coverAt(app) && !player.ladder) app.covers!.use(coverAt(app)!, player.p);

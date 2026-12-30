@@ -212,13 +212,10 @@ def PULL(b):   # (one of the alarm loop's pull boxes: a knockout on each side, t
 for q in R('data/tower_a/b6_fire.json').get('pulls', []):   # (a pull station to the alarm loop's nearest pull box)
     e = dev('the pull station, ' + q['n'], q, .31, .07); b = min(R('data/tower_a/b6_fire.json')['boxes'], key=lambda b: math.dist(b['at'], e['at'])); 
     if q['n'] != 'the core': edge(e, PULL(b), fa=1)   # (the core's: right under the detectors' terminal box, a nipple into it: FIX)
-FIX = [dict(name='the terminal strip cabinet to the pull box over it', size='1.25', fa=1, pts=[[10.85, 248.6, 2.5], [10.85, box[1], 2.5]]),
-       dict(name="the pull station, the core to the detectors' terminal box over it", size='0.75', fa=1, own='x', pts=[[13.085, 246.21, 43.028], [13.085, 246.35, 43.028]])]
+FIX = [dict(name='the terminal strip cabinet to the pull box over it', size='1.25', fa=1, pts=[[10.85, 248.6, 2.5], [10.85, box[1], 2.5]])]
 # (v2.19.12, the user: "at j-4, make sure that conduit hugs the wall until it has to bump out because of the b5 level framing": on the wall up to the casing of 5359; K-1's on it beside the stair's sign)
 HAND = {
-        ('the pull station, Stair J-4', 'the pull box 6j'): [[71.013, 246.31, -93.809], [71.013, 251.15, -93.809], [70.25, 251.15, -93.809], [70.25, 261.2, -93.809], [70.25, 261.2, -94.75], [69.6, 261.2, -94.75], [69.6, 262.62, -94.75], [69.2, 262.62, -94.75]],
         ('LPC-2, FD at -51, -67', 'LPC-2, FD at -65, -67'): [[-50.805, 262.62, -68.2733], [-54.805, 262.62, -68.2733], [-54.805, 261.036, -68.2733], [-54.805, 261.036, -74.8383], [-65.08, 261.036, -74.8383], [-65.08, 261.036, -72.8383]],
-        ('the pull station, Stair K-1', 'the pull box 8h'): [[-102.014, 246.31, 84.683], [-102.014, 246.45, 84.683], [-102.014, 246.72, 84.84], [-102.014, 261.5, 84.84], [-102.014, 261.5, 75.125], [-93.8, 261.5, 75.125], [-93.8, 262.62, 75.125], [-93.075, 262.62, 75.125]],
         ("the casing's light at -15, -54", "the casing's light at -12, -46"): [[-14.618, 249.08, -53.58], [-13.25, 249.08, -53.58], [-13.25, 248.7, -53.58], [-12.35, 248.7, -53.58], [-12.35, 249.75, -53.58], [-12.35, 249.75, -47.25], [-12.35, 249.25, -47.25], [-12.35, 249.25, -46.172]]}   # (straight up through a low roof)
 
 # ---- the ways (v2.19.13: tools/plans/straight.py: the straightest, tight under the slab along the beams' bays, under the beams across them; the casings' lights keep the ways they have)

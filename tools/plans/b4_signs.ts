@@ -47,7 +47,7 @@ const LIST: [string, number, number, 'room' | 'stair' | 'exit' | 'reentry', stri
   ['Stair J-4', -100.00033, 1, 'stair', ['STAIRWAY J-4', 'FLOOR', 'B4']], ['Stair J-4', -100.00033, 1, 'reentry', ['B4', 'J-4'], 'door'], ['Stair J-4', -100.00033, -1, 'exit', ['B4', 'J-4', '264'], 'door'],   // (v2.20.7, the user: the emergency plate on the stair's own door too, and on the vestibule's doors toward it)
   ['Tenant Storage', 63.583, 1, 'room', ['STAIR J-4']], ['Tenant Storage', 63.583, 1, 'exit', ['B4', 'J-4', '264'], 'door'], ['the space north of Stair J-4', 66.41667, -1, 'room', ['STAIR J-4']], ['the space north of Stair J-4', 66.41667, -1, 'exit', ['B4', 'J-4', '264'], 'door'],
   ['Electric Closet C', 8.208, 1, 'room', ['ELECTRICAL']], ["Janitor's Closet", 20.04133, 1, 'room', ['JANITOR']],
-  ['the elevator lobby', 14.99967, 1, 'room', ['ELEVATOR', 'LOBBY'], 'door'], ['A.C. Fan Room', 95.583, 1, 'room', ['FAN ROOM'], 'door'], ['the refrigeration plant', -16.29183, -1, 'room', ['REFRIGERATION', 'PLANT'], 'door'],
+  ['the elevator lobby', 14.99967, 1, 'room', ['ELEVATOR', 'LOBBY'], 'door'], ['A.C. Fan Room', 95.583, 1, 'room', ['MECHANICAL'], 'door'] /* (v2.20.18: the user) */, ['the refrigeration plant', -16.29183, -1, 'room', ['REFRIGERATION', 'PLANT'], 'door'],
   ['the pit of elevators 16 and 17', -12.167, -1, 'room', ['ELEVATOR PIT'], 'door'], ['the pit of elevators 7 and 6', -12.20867, -1, 'room', ['ELEVATOR PIT'], 'door'], ['the pit of elevator 5', 21.25013, -1, 'room', ['ELEVATOR PIT'], 'door']];
 for (const [name, m, side, kind, lines, on] of LIST) {
   const d = find(name, m); if (on) { signs.push({ kind, lines, on, door: name, base: d.base, m: d.m, side }); continue; }

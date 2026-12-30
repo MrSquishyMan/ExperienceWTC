@@ -90,6 +90,8 @@ export class PlantSound {
     const n = gait === 'land' ? 2 : 4, k = 1 + (this.foot++ % 2 + 2 * Math.floor(Math.random() * n / 2)) % n; this.once(`step_${on}_${on === 'rung' ? 'walk' : gait}_${k}`, null, gain * between(0.82, 1.12), between(0.94, 1.06), NEAR, 'player');
   }
   door(d: Door, shut: boolean) { const small = (d.reach ?? 3) < 1.7 || d.label.startsWith('panel door'); this.once(shut ? 'door_shut' : 'door_open', [d.hinge[0], d.hinge[1] + (small ? 0 : 3.5), d.hinge[2]], small ? 0.3 : 0.6, small ? 1.5 : between(0.96, 1.04)); }
+  /** v2.20.18: an elevator's button goes in */
+  button(at: V3) { this.once('lift_button', at, 0.8, between(0.97, 1.03)); }
   lock(at: V3, on: boolean) { this.once('act_lock', at, 0.6, on ? 1 : 1.1); }
 
   frame(dt: number, cam: THREE.Camera, walking: boolean) {

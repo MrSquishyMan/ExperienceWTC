@@ -98,7 +98,7 @@ void AWTCLift::BeginPlay()
 		TSet<AWTCDoorPiece*> Own; for (const FWTCLiftControl& C : Controls) for (const TObjectPtr<AWTCDoorPiece>& P : C.Pieces) Own.Add(P);
 		for (const FWTCLiftGlow& G : Glows) if (!G.Name.ToString().StartsWith(TEXT("lan"))) for (const TObjectPtr<AWTCDoorPiece>& P : G.Pieces) if (P && !Own.Contains(P)) GlowAt.Add(P, P->GetActorLocation());
 	}
-	ChimesHeard = S.Chimes; BuzzesHeard = S.Buzzes;
+	ChimesHeard = S.Chimes; BuzzesHeard = S.Buzzes; ClicksHeard = S.Clicks;
 	// v2.19.15: the car's floor and what stands on it, from above
 	Floor0 = Doors.IsEmpty() || !Doors[0] ? GetActorLocation().Z : Doors[0]->GetActorLocation().Z;
 	for (const FWTCLiftPart& P : Car)
@@ -114,7 +114,7 @@ void AWTCLift::BeginPlay()
 void AWTCLift::OnRep_S()
 {
 	Since = 0.f;
-	if (!bTold) { bTold = true; ChimesHeard = S.Chimes; BuzzesHeard = S.Buzzes; }   // (what rang before one came in is not heard)
+	if (!bTold) { bTold = true; ChimesHeard = S.Chimes; BuzzesHeard = S.Buzzes; ClicksHeard = S.Clicks; }   // (what rang before one came in is not heard)
 	Show();
 }
 
@@ -236,6 +236,7 @@ void AWTCLift::Press(FName Id)
 {
 	if (GetNetMode() == NM_Client) return;
 	if (IsHeld(Id)) S.Held = Id;
+	if (Controls.ContainsByPredicate([Id](const FWTCLiftControl& C) { return C.Id == Id && C.Move == TEXT("push"); })) { ++S.Clicks; S.Clicked = Id; }
 	const bool bAnswers = !S.bFire && !S.bInd && !Inspecting() && !S.bKey && S.bGen && !S.bRecall && S.Held != TEXT("nonstop");
 	FName Is; int32 Here = 0; const bool bHere = LandingOf(Id, Is, Here);
 	if (bHere && (Is == TEXT("hkey") || Is == TEXT("hin")))   // (v2.20.3: one landing's at a time)
@@ -326,6 +327,8 @@ void AWTCLift::Tick(float Dt)
 	// what is heard, once each
 	const FVector Here = ChimeAt();
 	auto Once = [this, &Here](const TCHAR* Path) { if (USoundWave* W = LoadObject<USoundWave>(nullptr, Path)) UGameplayStatics::PlaySoundAtLocation(this, W, Here, 1.f, 1.f, 0.f, Around); };
+	// v2.20.18 (the user: "just a quiet, deeper than high, click sound"): at the button itself
+	if (ClicksHeard != S.Clicks) { ClicksHeard = S.Clicks; if (const FWTCLiftControl* C = Controls.FindByPredicate([this](const FWTCLiftControl& Q) { return Q.Id == S.Clicked; })) if (USoundWave* W = LoadObject<USoundWave>(nullptr, TEXT("/Game/Audio/S_Lift_Button.S_Lift_Button"))) UGameplayStatics::PlaySoundAtLocation(this, W, C->At + FVector(0.0, 0.0, Moves(*C) ? Shift() : 0.0), 0.8f, FMath::FRandRange(0.97f, 1.03f), 0.f, Nigh); }
 	if (ChimesHeard != S.Chimes) { ChimesHeard = S.Chimes; Once(TEXT("/Game/Audio/S_Lift_Chime.S_Lift_Chime")); }
 	if (BuzzesHeard != S.Buzzes) { BuzzesHeard = S.Buzzes; Once(TEXT("/Game/Audio/S_Lift_Buzzer.S_Lift_Buzzer")); }
 
@@ -404,6 +407,15 @@ void AWTCLift::Carry()
 		P.Piece->SetActorScale3D(FVector(1.0, 1.0, Q));
 		P.Piece->SetActorLocation(FVector(CarAt[K].X, CarAt[K].Y, Z0 - Q * (P.Z0 - CarAt[K].Z)));
 	}
+	// v2.20.18: the counterweight goes down as the car goes up: at its lowest with the car at its highest floor; over what is built of the shaft it is not shown; its ropes end at it
+	{
+		const double Hw = GetWeightAt() * FT, Foot = Weight.Foot + Hw, Head = Weight.Head + Hw; const bool bHere = Foot < Weight.Top;
+		auto Put = [this](const TObjectPtr<AWTCDoorPiece>& A, double Z, double Q, bool bShow) { if (!A) return; if (!WeightAt.Contains(A)) WeightAt.Add(A, A->GetActorLocation()); const FVector& At = WeightAt[A]; A->SetActorScale3D(FVector(1.0, 1.0, Q)); A->SetActorLocation(FVector(At.X, At.Y, Z)); if (A->GetActorEnableCollision() != bShow) A->SetActorEnableCollision(bShow); if (USceneComponent* C = A->GetRootComponent(); C && C->GetVisibleFlag() != bShow) C->SetVisibility(bShow, true); };
+		const double Z0 = Weight.Low, L = FMath::Max(1.0, Weight.Top - Z0), Q = bHere ? FMath::Clamp((Foot - Z0) / L, 0.05, 1.0) : 1.0, Qo = Head < Weight.Top ? (Weight.Top - Head) / FMath::Max(1.0, static_cast<double>(Weight.Top - Weight.Head)) : 1.0;
+		for (const auto& A : Weight.Body) { if (A && !WeightAt.Contains(A)) WeightAt.Add(A, A->GetActorLocation()); if (A) Put(A, WeightAt[A].Z + Hw, 1.0, bHere); }
+		for (const auto& A : Weight.Under) { if (A && !WeightAt.Contains(A)) WeightAt.Add(A, A->GetActorLocation()); if (A) Put(A, Z0 + (WeightAt[A].Z - Z0) * Q, Q, true); }
+		for (const auto& A : Weight.Over) { if (A && !WeightAt.Contains(A)) WeightAt.Add(A, A->GetActorLocation()); if (A) Put(A, Weight.Top - (Weight.Top - WeightAt[A].Z) * Qo, Qo, Head < Weight.Top); }
+	}
 	for (const TPair<TObjectPtr<AWTCDoorPiece>, FVector>& P : GlowAt) if (P.Key) P.Key->SetActorLocation(P.Value + Up);
 	for (int32 K = 0; K < Lamps.Num() && K < LampAt.Num(); ++K) if (Lamps[K] && Lamps[K]->GetOwner()) Lamps[K]->GetOwner()->SetActorLocation(LampAt[K] + Up);
 	for (const TObjectPtr<AWTCDoor>& D : Doors) if (D) D->SetCarShift(H);
@@ -412,6 +424,8 @@ void AWTCLift::Carry()
 	// (their own steps come after the car's)
 	for (TActorIterator<AWTCCharacter> It(GetWorld()); It; ++It) It->GetCharacterMovement()->PrimaryComponentTick.AddPrerequisite(this, PrimaryActorTick);
 }
+
+float AWTCLift::GetWeightAt() const { float Top = 0.f; for (const FWTCLiftFloor& F : Floors) if (F.bStop) Top = FMath::Max(Top, F.Y); return Top - static_cast<float>(Stands); }
 
 FVector AWTCLift::ChimeAt() const { return Doors.IsEmpty() || !Doors[0] ? GetActorLocation() : Doors[0]->GetActorLocation() + FVector(0.0, 0.0, 8.0 * FT + Shift()); }
 

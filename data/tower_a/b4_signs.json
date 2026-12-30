@@ -22,7 +22,7 @@
 {"kind":"room","lines":["ELECTRICAL"],"k":2,"sg":-1,"face":7.458,"at":10.1792,"y":269,"w":0.7758,"h":0.25,"door":"Electric Closet C"},
 {"kind":"room","lines":["JANITOR"],"k":0,"sg":-1,"face":-14.2087,"at":18.1247,"y":269,"w":0.6667,"h":0.25,"door":"Janitor's Closet"},
 {"kind":"room","lines":["ELEVATOR","LOBBY"],"on":"door","door":"the elevator lobby","base":264.5,"m":14.99967,"side":1},
-{"kind":"room","lines":["FAN ROOM"],"on":"door","door":"A.C. Fan Room","base":264,"m":95.583,"side":1},
+{"kind":"room","lines":["MECHANICAL"],"on":"door","door":"A.C. Fan Room","base":264,"m":95.583,"side":1},
 {"kind":"room","lines":["REFRIGERATION","PLANT"],"on":"door","door":"the refrigeration plant","base":264,"m":-16.29183,"side":-1},
 {"kind":"room","lines":["ELEVATOR PIT"],"on":"door","door":"the pit of elevators 16 and 17","base":264,"m":-12.167,"side":-1},
 {"kind":"room","lines":["ELEVATOR PIT"],"on":"door","door":"the pit of elevators 7 and 6","base":264,"m":-12.20867,"side":-1},

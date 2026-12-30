@@ -204,9 +204,9 @@ zn2, zs2 = U('32:1000,112')[1] + .1, U('32:1000,243')[1]
 duct('TX S7-1, north half, B4', 'toilet exhaust, to the shaft by 1008 and up (44 x 12, 27 x 16)', [(xq2 + 17.5 * IN, ztop, et), (None, zn2, None), ('32:1283,112', None, None), ('32:1217,112', None, TOPD - 6 * IN), ('32:833,112', None, None), ('32:797,112', None, TOPD - 8 * IN), (67.75, None, None), (None, None, UP)], [(0, 34.4, 13), (1, 44, 12), (5, 27, 16)], swell=[1], shift=[2, 4], square=[6], r=.9, end='cap')
 duct('TX S7-1, south half, B4', 'toilet exhaust, to the shaft by 1008 and up (44 x 12)', [(xq2 - 17.5 * IN, ztop, et), (None, zs2, None), (69.04, None, None), (None, 38.85, None), (None, None, UP)], [(0, 34.4, 13), (1, 44, 12)], swell=[1], square=[2, 3], r=.6, end='cap')
 duct('TX S7-1A, B4', 'exhaust from the janitor\'s closet (10 x 10, 75 cfm), up in the shaft by 903', [(-21.8, 22.22, 270.9), (-23.6, None, None), (None, None, UP)], [(0, 10, 10)], square=[1], start='grille', end='cap', hang=False, rim=1.0)
-# the return from the loading dock (B6 leaves it in B4's slab, 42 x 16): up in the shaft east of 608 to B3's opening (RA S7-10)
+# the return from the loading dock (B6 leaves it under B4's steel, 42 x 16; v2.20.18: 22 x 32 from under the slab, as SCA-4's opening is too small for the other): up in the shaft east of 608 to B3's opening (RA S7-10)
 q = B6['ACR-S5-3, return']['pts'][-1]
-duct('ACR-S5-3, return, B4', 'return from the loading dock: RA S7-10, through the floor and on up (32 x 22)', [(q[0], q[2], q[1] + 302), (68.42, -25.605, 264.9), (None, None, UP)], [(0, 42, 16), (1, 22, 32)], side=[1, 0, 0], shift=[0], end='cap')
+duct('ACR-S5-3, return, B4', 'return from the loading dock: RA S7-10, through the floor and on up (32 x 22)', [(q[0], q[2], q[1] + 302), (68.42, -25.8, 262.35), (None, None, UP)], [(0, 42, 16), (1, 22, 32)], side=[1, 0, 0], shift=[0], end='cap')
 # where another duct joins: no standing joint of the main there
 for c in OUT:
     p = np.array(c['pts'][0]); d = np.array(c['pts'][1]) - p; d = d / np.linalg.norm(d); half = c['size'][0][1] / 2 + .16

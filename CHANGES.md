@@ -6,6 +6,40 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
+## v2.20 — 2026-12-28 to 30 (rounds v2.20.0 – v2.20.18) — B4: architecture, mechanical, plumbing, electrical, sprinklers, fire alarm, pits; the player as a person; water
+
+B4 (Sub-level 3, El 264'-0") is finished: "Overall, B4 looks incredible. You made big strides" (the user, 2026-12-30, on v2.20.17, with 16 corrections, done in v2.20.18).
+
+### Added
+
+- **B4's rooms:** every wall on its strings, 22 doors with their hardware, thresholds and locks, the corridor in blue glazed tile over a gray slate band, its suspended ceiling, the janitor's closet with its mop basin, the pits' and shafts' walls, the plenums; signs, exit lights, glowing stripes, stair signs after your list of re-entry floors.
+- **B4's systems:** ducts and registers (M-A-9 rev 7), pipes, hose racks, 371 sprinkler heads on two risers (SP-1, SP-2, WTC-510.00), lights on their real circuits and switches, receptacles, panels, conduits, the first fire alarm with its break-glass station, telephone and terminal cabinet, the smoke detectors, the flow alarms.
+- **The pits of elevators 5, 6, 7, 16 and 17** after Roger Morse's photographs; Freight Elevator 50 at B4: its entrance, keys, hall station, arrows and buzzer as Manual No. 20 has them.
+- **Water:** a sprinkler, a hose bibb, an extinguisher or a spilled bucket wets the floor, runs downhill and into the pit, whose pump starts by its float.  A mop that must be wrung out, a bucket that follows and is poured out at the mop basin.
+- **The player is a person:** hands that hold and touch, three views (F5), crawling (C), clothes to choose, seen by others on the LAN.
+- **Layers for the elevators:** Combination C.E. 5, 6, 17; Passenger P.E. 7, 16; Freight F.E. 50.
+
+### Changed or corrected
+
+- **The 16 corrections (v2.20.18),** each with its answer in `docs/history/list_2026-12-30.md`: F.E. 50's pit laid out anew from L-A-2 and L-A-14, its compensating wheel 5'-11", its counterweight behind the cab; the shaft by column 608 flush with its block; the conduits in the slab square with wide bends; the terminal strip cabinet on the east wall; no new pull stations below grade; no crossbar at the plant's door; no clamps on the two late pipes; concealed sprinklers whose cover falls, then the deflector, then the water; better floor drains, breakers and flashlight; a quiet click on every elevator button; no flicker on cabinet signs, the alarm station, the extinguishers' labels and the panels' cards.
+- **B6 and B5:** beams' webs free of block, missed encasements, walls under the stairs, doors' second keyholes, strut for hangers, F.E. 50's pit pump.
+- **The page** stays a light viewer: no water, no things in the hand; its memory halved.
+
+### Decided with you
+
+- Vacant areas and single shafts stay bare block until layouts come; the tenants' plans of about 2001 are listed in `docs/readings/later_plans_subgrade.md`.
+- Contract WTC-177's four risers are not built; B6's northeast "room" is the wire fence.
+- The tower stands as on September 11, 2001; the elevator photographs of 1993 give shapes, not soot.
+
+### Handed on
+
+- **B3 (v2.21)** in the order you gave; the shuttles' counterweights, upper buffers and rails come with its elevator round (21.6).
+- ASSUMED where no sheet says: the conduits' ways, the wheel's 5'-11", the counterweight's make, the covers of the concealed heads in chrome (SP-1 lists the ceilings' heads as chrome), the storage door's crossbar in J-4's vestibule.
+- Open: where PATH's 35 x 12 exhaust comes from; the rails opened at B5 for ACS-S5-1's 30 x 42.
+- **Packaged:** `WTC1_v2.20.18.zip` in the Builds folder.
+
+---
+
 ## v2.19 — 2026-12-26 to 28 (rounds v2.19.0 – v2.19.15) — B6 and B5: the user's list of 95 corrections
 
 Every item of the list built through; what still needs an answer stands at the head of `HANDOFF.md` §7.

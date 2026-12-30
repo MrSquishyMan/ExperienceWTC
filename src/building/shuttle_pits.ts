@@ -89,35 +89,44 @@ function pit(w: World, c: Car) {
     bolt(LK, [s * (hw + i(1.8)), LE + i(0.25), -toe + i(1.6)], [0, -1, 0], [1, 0, 0], i(0.25) + CH.tf, 0.625, 'its bolt to the channel\'s flange');
   }
   // ---------------------------------------------------------------- at the wall: the governor's rope with its weight in a frame, the selector's tape with its own
-  const G = kit(`the governor rope's tension weight (Manual No. 20, figures 1.12 and 1.13; ${PH}; its place at the wall and its sizes ASSUMED)`), gu = W1 - i(7), gv = -1.85, g0 = c.wall < 5.6 ? D.steel : 264 /* (on the support steel by the wall, or the floor) */, hb = i(8.5), gy = 268.1;
-  for (const s of [-1, 1]) {
-    E(G, gu - i(1), g0, gv + s * hb, gu + i(1), g0 + i(0.5), gv + s * (hb + i(2.5)), BK, 'a guide\'s foot', 'governor');
-    E(G, gu - i(0.75), g0 + i(0.5), gv + s * hb, gu + i(0.75), 269.4, gv + s * (hb + i(0.375)), BK, 'a guide', 'governor'); E(G, gu - i(0.19), g0 + i(0.5), gv + s * (hb + i(0.375)), gu + i(0.19), 269.4, gv + s * (hb + i(1.5)), BK, 'a guide', 'governor');
-    for (const e of [265.2, 269.1]) E(G, gu + i(0.75), e, gv + s * hb, W1, e + i(2), gv + s * (hb + i(0.375)), BK, 'its bracket to the wall', 'governor');
-    E(G, gu + s * i(0.8), gy - 0.75, gv - i(1.25), gu + s * i(1.1), gy + i(1.3), gv + i(1.25), BK, 'the wheel\'s strap', 'governor');
-  }
-  E(G, gu - i(0.75), 264.75, gv - hb, gu + i(0.75), 264.75 + i(0.4), gv + hb, BK, 'the cross bar of its guides', 'governor');
-  for (const s of [-1, 1]) E(G, gu + s * i(0.3), 269.4, gv - hb - i(0.375), gu + s * i(0.75), 269.4 + i(0.4), gv + hb + i(0.375), BK, 'a cross bar of its guides, beside the rope', 'governor');
-  E(G, gu - i(2.6), gy - 1.65, gv - hb + i(0.4), gu + i(2.6), gy - 0.75, gv + hb - i(0.4), BK, 'the weight', 'governor');
-  for (const s of [-1, 1]) G.turn([gu, yOf(gy), gv], 'z', s < 0 ? [[-i(0.8), i(0.5)], [-i(0.65), i(0.5)]] : [[i(0.65), i(0.5)], [i(0.8), i(0.5)]], 'steel', 'the pin', 'governor'); G.fine = true;
-  G.turn([gu, yOf(gy), gv], 'z', [[-i(0.65), i(6.4)], [-i(0.3), i(5.8)], [i(0.3), i(5.8)], [i(0.65), i(6.4)]], 'steel', 'the wheel', 'governor'); G.fine = false;
+  const G = kit(`the governor rope's tension weight (Manual No. 20, figures 1.12 and 1.13; ${PH}: a casting 3' high and 20" wide with the rope's wheel in its upper half, between two guides; its place at the wall ASSUMED)`), gu = W1 - i(7), gv = -1.803, gy = 268.7;
+  const TG = new Kit(w, { o: G.at(gu, yOf(gy), gv), z: G.dir(0, 0, 1), y: UP, d: G.dir(1, 0, 0) }, G.src, tag); tension(TG, 7, 'governor');
+  for (const s of [-1, 1]) TG.turn([0, 0, 0], 'd', s < 0 ? [[-i(1.7), i(0.6)], [-i(0.65), i(0.6)]] : [[i(0.65), i(0.6)], [i(1.7), i(0.6)]], 'steel', 'the pin', 'governor'); TG.fine = true;
+  TG.turn([0, 0, 0], 'd', [[-i(0.65), i(6.4)], [-i(0.3), i(5.8)], [i(0.3), i(5.8)], [i(0.65), i(6.4)]], 'steel', 'the wheel', 'governor'); TG.fine = false;
   for (const s of [-1, 1]) G.turn([gu, 0, gv + s * i(6.03)], 'y', [[yOf(gy), i(0.22)], [yOf(TOP), i(0.22)]], 'steel', 'the governor\'s rope', 'rope');
-  const S = kit(`the selector's driving tape with its weight (Manual No. 20, figure 4.25; ${PH}: a post by the wall; place and sizes ASSUMED)`), tv = -3, tu = W1 - i(4);
+  const S = kit(`the selector's driving tape with its weight (Manual No. 20, figure 4.25; ${PH}: a post by the wall; place and sizes ASSUMED)`), tv = -3.157, tu = W1 - i(4);
   E(S, W1 - i(0.3), 264, tv - i(2.5), W1, 268.6, tv + i(2.5), BK, 'the post', 'tape'); for (const s of [-1, 1]) E(S, W1 - i(1.9), 264, tv + s * i(2.2), W1 - i(0.3), 268.6, tv + s * i(2.5), BK, 'the post\'s flange', 'tape');
   E(S, tu - i(1), 265.6, tv - i(2), tu + i(1), 266.7, tv + i(2), BK, 'the weight', 'tape'); E(S, tu - i(0.2), 266.7, tv - i(0.6), tu + i(0.2), 267.05, tv + i(0.6), 'steel', 'its hook', 'tape');
   E(S, tu - i(0.03), 267.05, tv - i(0.6), tu + i(0.03), TOP, tv + i(0.6), 'steel', 'the tape', 'rope'); E(S, tu + i(1), 265.9, tv - i(0.8), W1 - i(0.3), 266.4, tv + i(0.8), BK, 'the weight\'s shoe on the post', 'tape');
 }
 
+/** v2.20.18 (the user: "still never enlarged any counter weights"): a governor rope's tension weight as Roger Morse's photographs have it (car 1 A: beside its block's 8" courses 3' high, 20" wide): two plates with the rope's wheel
+ *  between them, four round holes about its pin, a toothed edge down each side; under it a solid casting with a sunk panel; two guides, barred at foot and head, held off the wall `wall` inches behind it.  Its thickness, 4", ASSUMED.
+ *  F: about the wheel's pin: z along the wall, d toward it */
+export function tension(F: Kit, wall: number, tag: string, src = 'the governor rope\'s tension weight') {
+  const X: V3 = [1, 0, 0], N: V3 = [0, 0, 1], O: V3 = [0, 0, 0], b = (z0: number, y0: number, d0: number, z1: number, y1: number, d1: number, what: string) => F.box(i(z0), i(y0), i(d0), i(z1), i(y1), i(d1), BK, `${src}: ${what}`, tag);
+  for (const s of [-1, 1]) for (const t of [-1, 1]) for (const q of holed([[Math.min(0, s * 10), Math.min(0, t * 9)], [Math.max(0, s * 10), Math.min(0, t * 9)], [Math.max(0, s * 10), Math.max(0, t * 9)], [Math.min(0, s * 10), Math.max(0, t * 9)]], [s * 3.1, t * 2.9], 1.15, 12)) F.prism(O, X, UP, N, q.map(([z, y]): P2 => [i(z), i(y)]), -i(2.1), -i(1.7), BK, `${src}: its front plate, four holes about the pin`, tag);
+  b(-10, -9, 1.7, 10, 9, 2.1, 'its back plate'); b(-0.35, -9, -2.35, 0.35, 9, -2.1, 'a rib'); for (const s of [-1, 1]) { b(s * 0.35, -0.35, -2.35, s * 10, 0.35, -2.1, 'a rib'); b(s * 9.6, -9, -1.7, s * 10, 9, 1.7, 'its side'); }
+  F.turn(O, 'd', [[-i(2.95), i(0.8)], [-i(2.35), i(0.95)]], BK, `${src}: the pin's head`, tag);
+  F.collide = true; b(-10, -27, -1.9, 10, -9, 2.1, 'its lower half, solid'); F.collide = false; b(-10, -10.6, -2.3, 10, -9, -1.9, 'the edge of its panel'); b(-10, -27, -2.3, 10, -25.4, -1.9, 'the edge of its panel'); for (const s of [-1, 1]) b(s * 8.6, -25.4, -2.3, s * 10, -10.6, -1.9, 'the edge of its panel');
+  for (const s of [-1, 1]) {
+    for (let y = -26; y < 7; y += 1.5) F.prism(O, X, UP, N, ([[10, y], [10.45, y + 0.35], [10, y + 1.1]] as P2[]).map(([z, v]): P2 => [i(s * z), i(v)]), -i(2.1), -i(1.5), BK, `${src}: a tooth of its edge`, tag);
+    for (const y of [-26, 6.5]) b(s * 10, y, -0.9, s * 10.8, y + 1.8, 0.9, 'a shoe on its guide');
+    b(s * 10.85, -41, -1.4, s * 11.25, 24, 1.4, 'a guide'); b(s * 11.25, -41, -0.2, s * 12.6, 24, 0.2, 'a guide'); for (const y of [-33.5, 15]) { b(s * 11.25, y, 0.2, s * 11.6, y + 3, wall - 0.3, 'a bracket of its guide'); b(s * 9.8, y, wall - 0.3, s * 13.4, y + 3, wall, 'a bracket of its guide, on the wall'); }
+  }
+  for (const y of [-41, 21.5]) b(-12.6, y, -1.8, 12.6, y + 2.5, -1.4, 'the bar across its guides');
+}
+
 /** what a wheel needs: K: a kit with its origin on the car's rope (z along u, d along v), the counterweight's rope at (C, vm); YA: the axle's El; PT: the tie-down channels' top;
  *  tops: how high the two ropes go (car, counterweight); slant: the foot of the slanting channels its rails stand on, or null: on plates across to the inner channels, `reach` from its middle;
  *  bars: the two pipes that the flat bar on each side runs between: [u, v, radius] */
-export interface Wheel { K: Kit; of: string; C: number; vm: number; YA: number; PT: number; tops: [number, number]; slant: number | null; reach?: number; mat: string; carTag: string; bars: (near: boolean) => [number, number, number][] }
+export interface Wheel { K: Kit; of: string; C: number; vm: number; YA: number; PT: number; tops: [number, number]; slant: number | null; reach?: number; mat: string; carTag: string; cwTag?: string; bars?: (near: boolean) => [number, number, number][] }
 /** the compensating wheel between the car's and the counterweight's falls (v2.20.16: F.E. 50's too, at its own size) */
 export function wheel(w: World, q0: Wheel) {
   const { K, C, vm, YA, PT, mat: ST } = q0, len = Math.hypot(C, vm), R = len / 2, M0: V3 = [C / 2, yOf(YA), vm / 2], sc = Math.min(1, R / 2.6);      // (sc: a smaller wheel's housing)
   // l along from the car's fall to the counterweight's, p across; A, B, L of the kit's prisms: (l, y, p)
   const l: V3 = [C / len, 0, vm / len], p: V3 = [-vm / len, 0, C / len], F = new Kit(w, { o: K.at(...M0), z: K.dir(...l), y: UP, d: K.dir(...p) }, K.src, K.tag);
-  const X: V3 = [1, 0, 0], N: V3 = [0, 0, 1], O: V3 = [0, 0, 0], r = i(0.625), HW = i(2.4), PG = i(1.9), RO = R + i(0.75), RR = R - r, RI = R - i(3), WB = i(0.6), M = 60, h = Math.PI / M, T9 = Math.tan(h);
+  const X: V3 = [1, 0, 0], N: V3 = [0, 0, 1], O: V3 = [0, 0, 0], r = i(0.625), HW = i(2.4), PG = i(1.9), RO = R + i(0.75), RR = R - r, RI = R - i(3), WB = i(0.6), M = 120 /* (v2.20.18: 60 showed its flats from close by) */, h = Math.PI / M, T9 = Math.tan(h);
   const axes = (a: number): [V3, V3] => [[Math.cos(a), Math.sin(a), 0], [-Math.sin(a), Math.cos(a), 0]], pt = (q: number, a: number): P2 => [q * Math.cos(a), q * Math.sin(a)];
   // the wheel: a rim with two grooves, a disc with ten round holes, ten ribs, a hub
   for (let k = 0; k < M; k++) {
@@ -125,7 +134,7 @@ export function wheel(w: World, q0: Wheel) {
     F.prism(O, A, B, N, seg(RI, RR), -HW, HW, ST, 'the rim', 'comp:wheel');
     for (const [a, b] of [[-HW, -PG / 2 - r], [-PG / 2 + r, PG / 2 - r], [PG / 2 + r, HW]]) F.prism(O, A, B, N, seg(RR, RO), a, b, ST, 'the rim, a groove for each rope', 'comp:wheel');
   }
-  const t18 = Math.tan(Math.PI / 10), rc = R - i(8.4), arc: P2[] = [pt(RI, -6 * h), ...[-5, -3, -1, 1, 3, 5].map(q => pt(RI / Math.cos(h), q * h)), pt(RI, 6 * h)], hub = i(7);
+  const t18 = Math.tan(Math.PI / 10), rc = R - i(8.4), n5 = M / 10, arc: P2[] = [pt(RI, -n5 * h), ...Array.from({ length: n5 }, (_, q) => pt(RI / Math.cos(h), (2 * q + 1 - n5) * h)), pt(RI, n5 * h)], hub = i(7);
   for (let k = 0; k < 10; k++) {
     const [A, B] = axes(Math.PI * (2 * k + 1) / 10), [E1, F1] = axes(Math.PI * k / 5);
     F.prism(O, A, B, N, [[i(2), -i(2) * t18], [rc, -rc * t18], [rc, rc * t18], [i(2), i(2) * t18]], -WB, WB, ST, 'its disc', 'comp:wheel');
@@ -169,6 +178,10 @@ export function wheel(w: World, q0: Wheel) {
     G.box(-i(4), d1, q(g0), i(4), f, q(q0.reach ?? g0 + i(3)), BK, 'the guide rail\'s foot', 'comp');
     G.box(-i(2), f, q(b0), i(2), top, q(b0 + i(0.45)), 'steel', 'the wheel\'s guide rail', 'rail'); G.box(-i(0.3), f, q(P1 + T + i(1.6)), i(0.3), top, q(b0), 'steel', 'the wheel\'s guide rail', 'rail');
     for (const y of sc < 1 ? [YA - R + 0.6, YA + R - 0.6] : [YA - 2.35, YA + 2.5]) for (const e of [-1, 1]) G.box(e * i(0.38), yOf(y), q(P1 + T), e * i(1.6), yOf(y) + i(5), q(b0 - i(0.6)), BK, 'a guide shoe\'s jaw', 'comp');
+    if (!q0.bars) {   // (F.E. 50: no pipes beside it: two gussets hold the rail upright on its foot)
+      G.prism([0, f, 0], [0, 0, s], UP, X, [[b0 + i(0.45), 0], [b0 + i(4), 0], [b0 + i(0.45), 1.1]], -i(0.2), i(0.2), BK, 'a gusset at the guide rail\'s foot', 'comp');
+      continue;
+    }
     const [pa, pb] = q0.bars(s < 0), at = (u: number, v: number): P2 => [(u - C / 2) * C / len + (v - vm / 2) * vm / len, -(u - C / 2) * vm / len + (v - vm / 2) * C / len];
     const a = at(pa[0], pa[1]), b = at(pb[0], pb[1]), a1: P2 = [a[0], a[1] - s * (pa[2] + i(0.02))], b1: P2 = [b[0], b[1] - s * (pb[2] + i(0.02))], D0 = Math.hypot(b1[0] - a1[0], b1[1] - a1[1]), t: V3 = [(b1[0] - a1[0]) / D0, 0, (b1[1] - a1[1]) / D0], n: V3 = [-t[2] * -s, 0, t[0] * -s], ye = yOf(YA + 1.45 * sc), mid = -a1[0] / t[0], pm = a1[1] + t[2] * mid;
     G.prism([a1[0], 0, a1[1]], n, UP, t, [[0, ye], [i(0.375), ye], [i(0.375), ye + i(3)], [0, ye + i(3)]], -i(4), D0 + i(4), BK, 'the flat bar from the guide rail to the buffers\' pipes', 'comp');
@@ -178,7 +191,7 @@ export function wheel(w: World, q0: Wheel) {
   // the two ropes: under the wheel, up to the car and to the counterweight
   const RPS = `${q0.of}: a compensating rope (two: Manual No. 20, figure 4.23, ${PH}; 1 1/4": ASSUMED)`, H = new Kit(w, F.f, RPS, F.tag), be = Math.PI / M, oct = Array.from({ length: 12 }, (_, j) => pt(r, Math.PI * j / 6)), far = (R + r) * Math.tan(be);
   for (const g of [-PG / 2, PG / 2]) {
-    for (const s of [-1, 1]) H.prism([s * R, 0, g], X, N, UP, oct, 0, q0.tops[s < 0 ? 0 : 1] - YA, 'steel', s < 0 ? 'up to the car' : 'up to the counterweight', s < 0 ? q0.carTag : 'rope');
+    for (const s of [-1, 1]) H.prism([s * R, 0, g], X, N, UP, oct, 0, q0.tops[s < 0 ? 0 : 1] - YA, 'steel', s < 0 ? 'up to the car' : 'up to the counterweight', s < 0 ? q0.carTag : q0.cwTag ?? 'rope');
     for (let k = 0; k <= M / 2; k++) {
       const a = 2 * be * k, A: V3 = [Math.cos(a), -Math.sin(a), 0], L: V3 = [-Math.sin(a), -Math.cos(a), 0], cutR = (s: number): Plane => [-Math.sin(be), 0, s * Math.cos(be), R * Math.sin(be)];
       H.prism([A[0] * R, A[1] * R, g], A, N, L, oct, k ? -far : 0, k < M / 2 ? far : 0, 'steel', 'round the wheel', 'rope', [...(k ? [cutR(-1)] : []), ...(k < M / 2 ? [cutR(1)] : [])]);

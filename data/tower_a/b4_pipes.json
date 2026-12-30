@@ -785,7 +785,8 @@
    "src": "M-A-3 rev 7, M-A-9 rev 7 (7-31-73, WTC-546)",
    "r": 1.0,
    "end": "blind",
-   "begin": "blind"
+   "begin": "blind",
+   "noclamp": true
   },
   {
    "name": "4\" ACWR-3",
@@ -829,7 +830,8 @@
    "src": "M-A-3 rev 7, M-A-9 rev 7 (7-31-73, WTC-546)",
    "r": 1.0,
    "end": "blind",
-   "begin": "blind"
+   "begin": "blind",
+   "noclamp": true
   },
   {
    "name": "4\" cold water, up by column 1109",

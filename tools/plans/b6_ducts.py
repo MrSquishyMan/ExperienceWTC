@@ -296,7 +296,7 @@ box('ACR-S5-3, inlet box', "the box before the fan's inlet, its return into it",
 duct('ACR-S5-3, inlet', "from the box to the fan's inlet", [(33.4, -70.49, 245.02), (None, -72.0, 245.02)], [(0, 28, 28)], start='flex', plain=[0], hang=False)
 duct('ACR-S5-3, return riser', "up from the box before the fan's inlet (16 x 37, 42 x 37)", [(33.05, -72.75, 247.5), (None, None, 252.6), (None, -72.25, 256.9), (None, None, 258.18)], [(0, 37, 15), (2, 37, 41.8)], side=[1, 0, 0], shift=[1], plain=[2])
 box('ACR-S5-3, return corner', 'where its return turns down', [(31.5, -74.05), (34.6, -74.05), (34.6, -70.55), (31.5, -70.55)], 258.18, 259.52)
-duct('ACR-S5-3, return', 'return from the loading dock (42 x 16)', [(34.6, -72.3, 258.85), (44.5, None, 258.85), (None, -51.15, 258.85), (68.9, None, 258.85), (None, -25.5, 258.85), (None, None, 262.75)], [(0, 42, 16)], square=[4], r=2.0, loose=True)
+duct('ACR-S5-3, return', 'return from the loading dock (42 x 16)', [(34.6, -72.3, 258.85), (44.5, None, 258.85), (None, -51.15, 258.85), (68.9, None, 258.85), (None, -25.8, 258.85), (None, None, 259.95)], [(0, 42, 16)], square=[4], r=2.0, loose=True)      # (v2.20.18: over it B4's part begins, that goes through SCA-4's opening, 3'-3" x 3'-1 1/2")
 json.dump(dict(src='M-A-3 rev 7, M-A-2 rev 4; levels: M-A-4 rev 4, M-A-5 rev 5 (tools/plans/b6_ducts.py)', ducts=OUT, boxes=BOX), open(os.path.join(ROOT, 'data', 'tower_a', 'b6_ducts.json'), 'w'), indent=0)
 OP = json.load(open(os.path.join(ROOT, 'data', 'tower_a', 'b4_concrete.json')))['openings']; bad = 0
 for d in OUT:

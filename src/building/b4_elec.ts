@@ -2,9 +2,9 @@
 //   The storage's lights: two-lamp fixtures (type F1; their form B6's, ASSUMED) in pairs end to end, on two stems, one from the outlet box in the slab: the sheet draws their conduit concealed.
 //   v2.20.14 (the user: "lights n such are missing conduits again"): the storage is bare, so are its conduits: from box to box over the lights, right under B3's beams (tools/plans/b4_wires.py: which light is joined
 //   to which is E-A-4's, the ways ASSUMED); a box on the wall over each switch, one conduit down to it; the receptacles' come up out of the floor ("concealed in floor"); the pits' are exposed on the sheet itself.
-//   v2.20.16: the five conduits to the southeast corner, their pull box and their terminals stand again (the user); the terminals on the corner's wall.
+//   v2.20.16: the five conduits to the southeast corner, their pull box and their terminals stand again (the user).  v2.20.18: the terminals on the east outer wall, where E-A-4 has them.
 //   v2.20.13: the 1967 alarm's own devices are not built: the whole system was torn out and made new after 1993
-//   (WTC-861.082; the user, 2026-12-29).  No sheet of the new one shows B4: its telephone in Stairway B and a manual station at each stair's entrance (NIST NCSTAR 1-4C) are B6's kind, their places ASSUMED.
+//   (WTC-861.082; the user, 2026-12-29).  No sheet of the new one shows B4: its telephone in Stairway B is B6's kind, their places ASSUMED.
 //   Which lights hang on which switch: the small letters beside them on E-A-4 (LAMPS below).
 import D from '../../data/tower_a/b4_elec.json';
 import N from '../../data/tower_a/b4_wires.json';
@@ -18,7 +18,7 @@ import { letter, textWidth } from '../gen/lettering';
 import type { P2 } from '../gen/plate';
 import { conduitRun, duplex, facePlate, feed, front, handle, mitred, panel, text, toggleSwitch, tsc, type Circuit } from './b6_elec';
 import { breakGlass } from './break_glass';
-import { pullStation, wallPhone } from './b6_fire';
+import { wallPhone } from './b6_fire';
 import { keyIn } from '../gen/hardware';
 import { COOL, DIM, lampholder, reflector, stemFittings } from './b6_lights';
 
@@ -105,11 +105,11 @@ export function buildB4Elec(w: World): string {
     } }
   // v2.20.16 (the user: "the outlets that have conduits dropping to the floor are properly run through encased ... conduit lines"): the receptacles' circuits, cast in the slab from outlet to outlet (tools/plans/b4_floor.py)
   for (const [k, [name, pts]] of (SLAB.runs as unknown as [string, number[][]][]).entries()) conduitRun(w, { name, size: '0.75', pts }, `${E4}: "conduit run concealed in floor": the receptacles', ${name} (its way ASSUMED)`, `${LAY}:wire:floor:${k}`, `${LAY}:wire`, { clip: false, bare: pts[0][1] < 264.1 }, errors);
-  // ---------------------------------------------------------------- the fire alarm made new after 1993: its telephone in Stairway B, a manual station at each stair's entrance
+  // ---------------------------------------------------------------- the fire alarm made new after 1993: its telephone in Stairway B
   wallPhone(w, { at: [25.4163, 268.5, -7.7], out: [-1, 0, 0] }, "E-A-4 rev 1: the fire line's outlying telephone station in Stairway B (its form B6's, ASSUMED)", 'b4', "the fire line's telephone in Stairway B", 'FA-PHONE-B4', ['FIRE LINE', 'TELEPHONE']);
   // v2.20.16 (the user: "you can restore the B4 alarm stuff"): E-A-1's "flush wall mounted outlying public fire alarm communication station" in the corridor (E-A-4 rev 1)
   breakGlass(w, { at: [2.9997, 268.5, -14.1], out: [-1, 0, 0] }, 'b4', 'FA-STATION-B4', "the fire alarm's break-glass station, B4");
-  for (const q of [{ n: 'Stairway B, B4', at: [2.9997, 268, -11.2], out: [-1, 0, 0] }, { n: 'Stair J-4, B4', at: [67.1, 268, -93.5837], out: [0, 0, 1] }]) pullStation(w, q, 'b4');
+  // v2.20.18 (the user: "thought we said since subgrade was 0% it did not?"): no newer pull stations below grade: NIST NCSTAR 1-4C has the subgrade's part of the new system at 0 % on Sept 11, 2001; the break-glass station of 1967 stays
   // ---------------------------------------------------------------- closet C
   // ---------------------------------------------------------------- v2.20.16 (the user: "the ref plant vest has no light in it"): the vestibule before the refrigeration plant's stair, as A-A-10 has it (E-A-4 is older): one fixture on
   // its ceiling as in the stairs' vestibules (data/tower_a/b4_signs.json), burning with the corridor's; its conduit over the lobby's ceiling to the lobby's own fixture (ASSUMED)
@@ -131,7 +131,12 @@ export function buildB4Elec(w: World): string {
     const src = `${E4}: ${CAB[k]}, "run exposed at bottom level of steel", through the beams by their sleeves "10" below ref. fl. 274', 1'-0" O.C." (3" conduit; its height off the encased steel, its way out of the shaft ASSUMED)`;
     run(name, '3', [[xs, 275.2, 5.5], [xs, H1, 5.5], [xs, H1, z1], [X, H1, z1], [X, H1, 23.6], [X, H2, 23.6 + 1.0], [X, H2, 53.4], [X, H1, 54.4], [X, H1, zt], [end[0], H1, end[1]]], src, { hang: 8, clip: k < 4 });
   }
-  for (const z of [30, 40, 50]) for (let k = 0; k < 5; k++) openLater(w, { k: 2, c: [90.3335 + k, yOf(H2), z], from: z - 0.75, to: z + 0.75, round: { n: 16, r: i(1.79) }, on: s => /^arch:b3:casing/.test(s.tag) });   // (the steel's concrete poured round their five sleeves)
+  // v2.20.18 (the user: "SE corner TSC cabinet in the wrong place"): E-A-4 has the terminal strip cabinet on the east outer wall, between columns 257 and 259, and draws nothing to it.  Its wiring, "all fire pump & fire standpipe
+  // reserve tank alarm wiring", comes down the tower (E-A-107): with the 120 #16 in the first of the five, the only wires of that kind drawn, and from the pull box over in a conduit of its own (ASSUMED: no sheet draws it)
+  const TS = { x: 104.8337, z: 93.35, y: 266.6, W: 2.5 };
+  { const X = TS.x - 0.28, u = (BX.n + BX.o + BX.h * 0) * S2, v = (BX.n - BX.o) * S2, d = BX.h * S2, x0 = u + d, z0 = v - d; run("the pumps' and the tanks' alarm wiring", '2', [[x0, H1 - 0.02, z0], [X, H1 - 0.02, z0 - (X - x0)], [X, TS.y + 3.6, z0 - (X - x0)]],
+    `${E4} note 7: "terminate all fire pump & fire standpipe reserve tank alarm wiring (as shown in diagram on dwg. E-A-107) at terminal strip cabinet indicated" (its conduit ASSUMED)`, { hang: 8, clip: true }); }
+  for (const z of [30, 40, 50]) for (let k = 0; k < 5; k++) openLater(w, { k: 2, c: [90.3335 + k, yOf(H2), z], from: z - 0.75, to: z + 0.75, round: { n: 16, r: i(1.79) }, on: s => /^arch:b3:casing/.test(s.tag) });   // (the steel's concrete poured round their sleeves)
   { // the pull box: "for future extension to control center rm.", set to the corner's skew wall
     const m: V3 = [(BX.n + BX.o) * S2, yOf(271.6), (BX.n - BX.o) * S2], B = new Kit(w, { o: m, z: [S2, 0, -S2], y: UP, d: [S2, 0, S2] }, `${E4}: "pull box for future extension to control center rm., see wiring diagram on dwg. E-A-98" (its height and how it hangs ASSUMED)`, `${LAY}:pullbox`), h = BX.h, H = 0.9;
     B.collide = true; B.box(-h, i(0.1), -h, h, H, h, 'panel_grey', 'its box', 'box'); B.collide = false; for (const s of [-1, 1]) { const a = s < 0 ? -h + i(0.3) : i(0.15), b = s < 0 ? -i(0.15) : h - i(0.3), Q = h - 0.62; B.box(a, 0, -h + i(0.3), b, i(0.1), Q, 'panel_grey', 'its cover', 'cover'); for (const x of [a + i(1.2), b - i(1.2)]) for (const z of [-h + i(1.5), -0.31, Q - i(1.2)]) B.turn([x, 0, z], 'y', [[-i(0.1), i(0.24)], [0, i(0.3)]], CHROME, "a cover's screw", 'cover'); }
@@ -139,18 +144,15 @@ export function buildB4Elec(w: World): string {
   }
   { // v2.20.16 (the user: "The old build did have flow alarms ... verify in the reports first"): NIST NCSTAR 1-4C, 3.5 with figures 3-15, 3-16: each sprinkler flow detector is wired to a terminal cabinet beside it, that to the
     // annunciator (a flag falls) in the old HVAC computer room on Level B4, which prints it at the police desk on B1.  M-K-7 rev 15 has that room (control room, console, computer, typewriter) just outside the tower's southeast
-    // corner: E-A-4's pull box "for future extension to control center rm." is on the way there.  The two conduits' ways: ASSUMED; riser A's goes concealed in the corridor's walls to riser B's cabinet
+    // corner.  v2.20.18 (the user: "why? did you confirm this?"): no: the report does not say by which box; now to the terminal strip cabinet, where E-A-4's note 7 ends the fire alarms' wires, no more to the pull box.  Ways: ASSUMED; riser A's goes concealed in the corridor's walls to riser B's cabinet
     const SRC = 'NIST NCSTAR 1-4C, 3.5, figure 3-15', fa = (name: string, pts: number[][], o: { clip?: boolean; tight?: boolean; hang?: number } = {}) => conduitRun(w, { name, size: '0.75', pts }, `${SRC}: ${name} (its way ASSUMED)`, `fa:b4:conduit:${name.replace(/[^\w-]+/g, '_')}`, 'fa:b4:conduit', { clip: true, hang: 8, ...o }, errors);
     for (const [n, p, d] of [['A', [-10.25, 269.4, -38.5], [0, 0, -1]], ['B', [3.667, 269.4, 47.55], [1, 0, 0]]] as [string, number[], V3][]) { const C = front(w, at(p), d, `${SRC}: the terminal cabinet of riser ${n}'s flow detector (its form and place ASSUMED)`, 'flowbox', 'fa:b4'), h = 0.25;
       C.collide = true; C.box(-h, -h, 0.003, h, h, 0.32, 'fa_red', 'its box', 'box'); C.collide = false; handle(w, C, 0, 0, 0.32, H => H.box(-h + i(0.15), -h + i(0.15), 0, h - i(0.15), h - i(0.15), i(0.08), 'fa_red', 'its cover', 'cover'), 'd', 1e-4, `the sprinklers' flow alarm, riser ${n}`, `FA-FLOW-${n}`, 'flow', true, 'FA'); for (const e of [-1, 1]) C.slotted([0, e * (h - i(0.55)), 0.32 + i(0.08)], 1, i(0.3), CHROME, "its cover's screw", 'cover');
       text(C, 'SPRINKLER', 0, i(0.55), i(0.55), i(4.6), 0.32 + i(0.08)); text(C, 'FLOW ALARM', 0, -i(0.35), i(0.55), i(4.6), 0.32 + i(0.08)); text(C, `RISER ${n}`, 0, -i(1.4), i(0.7), i(4), 0.32 + i(0.08)); }
     fa("riser A's flow detector to its terminal cabinet", [[-9.9, 272.15, -38.96], [-10.25, 272.15, -38.96], [-10.25, 272.15, -38.65], [-10.25, 269.66, -38.65]], { tight: true }); fa("riser B's flow detector to its terminal cabinet", [[6.25, 272.33, 46.08], [6.25, 272.64, 46.08], [3.76, 272.64, 46.08], [3.76, 272.64, 47.4], [3.76, 269.66, 47.4]], { tight: true });
-    const off = -0.64, X = 91.7, f = BX.n - BX.h; fa("the sprinklers' flow alarms to the southeast corner", [[3.76, 269.66, 47.7], [3.76, 272.36, 47.7], [3.76, 272.36, 50], [X, 272.36, 50], [X, 272.36, X - off / S2], [(f + off) * S2, 272.36, (f - off) * S2]]);
+    const X = 91.7; fa("the sprinklers' flow alarms to the terminal strip cabinet", [[3.76, 269.66, 47.7], [3.76, 272.36, 47.7], [3.76, 272.36, 50], [X, 272.36, 50], [X, 272.36, 93.9], [TS.x - 0.28, 272.36, 93.9], [TS.x - 0.28, TS.y + 3.6, 93.9]]);
   }
-  { // its terminals, on the skew wall itself right under the pull box, two conduits down to them (it hung clear of any wall at v2.20.12)
-    const N1 = 141.02, y1 = 266.6, P2_ = (o: number, n: number): [number, number] => [(n + o) * S2, (n - o) * S2], [mx, mz] = P2_(BX.o, N1); tsc(w, [mx, yOf(y1), mz], 1.7, `B4's southeast corner (${E4} note 7: the fire pumps' and the reserve tanks' alarm wiring ends here)`, [-S2, 0, -S2]);
-    for (const s of [-1, 1]) { const [x, z] = P2_(BX.o + s * 0.45, N1 - 0.28); run(`the terminals' conduit ${s < 0 ? 1 : 2}`, '2', [[x, 271.6 + i(0.1), z], [x, y1 + 3.6, z]], `${E4} note 7: from the pull box to the terminals under it (ASSUMED)`); }
-  }
+  tsc(w, [TS.x, yOf(TS.y), TS.z], TS.W, `B4's southeast corner (${E4} note 7: the fire pumps' and the reserve tanks' alarm wiring ends here; on the east outer wall between columns 257 and 259 as the sheet has it, its height ASSUMED)`, [-1, 0, 0]);
   if (errors.length) throw new Error(errors.join('\n')); void letter; void textWidth; void ({} as P2);
   return `B4: ${lamps} lights in the storage, ${(D.ceil as unknown[]).length} on the undersides, ${(D.wall as unknown[]).length} devices on the walls, 2 panelboards, the five cable conduits`;
 }

@@ -1,5 +1,6 @@
 // TOWER A: B6's plumbing beside its pipes (v2.17.1): the three sump pumps (P-A-94 rev 5: 30 gpm, 25 ft, 1/2 hp in the condensate pits; 20 gpm, 25 ft, 1/3 hp in F.E. 50's pit), the floor drains
 //   they spill to, the hose bibbs by the columns (P-A-2 rev 4) and the fire standpipe's sleeves.  The pumps' form (submersible, on three legs) ASSUMED; the pipes: b6_pipes.ts (tools/plans/b6_plumb.py).
+import { floorDrain } from './floor_drain';
 import { yOf } from '../core/units';
 import type { V3 } from '../core/math';
 import { World } from '../world/world';
@@ -18,9 +19,7 @@ export function buildPlumb(w: World): string {
   for (const s of D.sumps as unknown as Sump[]) w.sumps.push({ unit: `RUN-SUMP-${/^F/.test(s.n) ? 'FE50' : /^n/.test(s.n) ? 'north' : 'south'}`, at: [s.at[0], yOf(s.el), s.at[1]], gpm: s.gpm });
   for (const [x, el, z, kind, size] of D.drains as unknown as [number, number, number, string, number][]) {
     w.drains.push([x, yOf(el), z]);
-    const K = new Kit(w, { o: [x, yOf(el), z], z: [0, 0, 1], y: [0, 1, 0], d: [1, 0, 0] }, `P-J-2 rev 3: ${size}" floor drain "${kind}" (its form ASSUMED)`, 'plumb:b6:drain'), R = size / 2 + 2.5, S = R - 1.4;
-    K.turn(O, 'y', [[0, i(R)], [i(0.12), i(R)]], 'cast_iron', "the floor drain's rim", 'drain'); K.turn(O, 'y', [[i(0.12), i(S)], [i(0.16), i(S)]], 'black_paint', 'the dark of its strainer', 'drain');
-    for (let k = -2; k <= 2; k++) { const u = k * S * 0.385, h = Math.sqrt((S * 1.15) ** 2 - u * u) / 12; K.box(-h, i(0.16), i(u) - i(0.16), h, i(0.24), i(u) + i(0.16), 'cast_iron', 'its strainer', 'drain'); }
+    floorDrain(w, new Kit(w, { o: [x, yOf(el), z], z: [0, 0, 1], y: [0, 1, 0], d: [1, 0, 0] }, `P-J-2 rev 3: ${size}" floor drain "${kind}" (its form ASSUMED)`, 'plumb:b6:drain'), size, /^arch:fdn:slab|^fdn:slab|^slurry/);
   }
   return `${D.sumps.length} sump pumps, ${D.bibbs.length} hose bibbs`;
 }
