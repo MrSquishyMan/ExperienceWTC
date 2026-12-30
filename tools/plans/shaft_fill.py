@@ -62,4 +62,6 @@ for g, n in ((-1, 'northwest'), (1, 'southwest')):
     out('x', -52.167, 1, *sorted((P(20.583), P(37.042))), *Y, s, deep=.09)
 # ---------------------------------------------------------------- the perimeter's openings by the southwest plenum and the fan room
 out('z', 20.75, -1, -101.9, -99.8, *SL, F + 'the southwest plenum\'s north wall'); out('z', -79.5, -1, 97.85, 101.95, *SL, F + 'the A.C. fan room\'s south wall'); out('z', -50.459, 1, 97.85, 101.95, 272.7, 273.33, F + 'shaft 206 - 215', deep=.08)
+# ---------------------------------------------------------------- B3's floor (v2.21.1): where B3's block stands farther in than the opening's edge
+out('z', -20.75, 1, -101.95, -100.5, 272.4, 274., F + 'shaft 436 - 439, B3\'s floor', deep=.12)
 print(len(boxes), 'pieces'); json.dump({'srcs': srcs, 'boxes': boxes}, open(ROOT + 'data/tower_a/shaft_fill.json', 'w'), separators=(',', ':'))

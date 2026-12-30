@@ -1,0 +1,41 @@
+"""v2.21.1: B3's corridor, lobby and passage (El 274'-0"): the suspended ceiling with its light fixtures, and the vinyl asbestos floor -> data/tower_a/b3_ceiling.json.  How: level_ceiling.py.
+usage: python tools/plans/b3_ceiling.py <b3_solids.json>   (tools/plans/b6_dump.ts <out> 272 286)
+Sources: A-A-13 rev 9: "fin. susp. ceil. (+7'-6"), 2 hr. rated"; south of N 108'-8" the corridor's own strip (E 106'-7" - 100'-7") at +7'-1 1/2"; before F.E. 50's doors +8'-0", 5'-0" x 2'-0"; the janitor's "hung ceil. (+8'-0")".
+A-A-12 rev 17: the step at N 178'-7", its two figures worn: +8'-0" over the lobby and the ramps (7'-6" over the lobby's raised floor) and +7'-6" south of it, as B4's step (ASSUMED); the passage's step at E 73'-7", where its
+ramp ends and it widens (ASSUMED).  Fixtures: A-A-12 and E-A-5, 10'-0" apart in the corridor, measured on both within 3"; each takes four whole tiles, as B4's (the user, v2.20.7).
+v2.21.2: the toilets east of Stairway B and their vestibules -> data/tower_a/b3_toilets.json: the same ceiling at +8'-0", a light over each part, ceramic mosaic on the floor: all ASSUMED (no sheet; b3_walls.py)."""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from level_ceiling import E, IN, N, ceiling
+FL = 274.
+W, X = E(106, 7), E(100, 7)                                   # the corridor's faces
+T0, T1, T2 = N(178, 7), N(108, 8), N(80, 2.5)                 # where its ceiling steps; its south wall
+NN, PS, PN, PM, PE_ = N(205, 7), N(193, 5), N(197, 7), N(201, 7), N(197, 4)      # the lobby's and the passage's faces
+L0, G0, G1, G2, G3 = E(95, 4), E(73, 7), E(69, 1), E(53, 7), E(32, 8)
+LOB, PAS = (W, NN, L0, PS), (L0, PN, G0, PS)
+FE = (E(114, 6), N(96, 1), E(109, 6), N(94, 1)); W0 = E(117, 7)       # before F.E. 50's doors: 5'-0" x 2'-0"; the wide part's west face
+HI, MID_, LO = FL + 8, FL + 7.5, FL + 7 + 1.5 * IN
+S12, S13 = 'A-A-12 rev 17: suspended ceiling, fire rated', 'A-A-13 rev 9: "fin. susp. ceil., 2 hr. rated"'
+ZONES = [('lobby, corridor to N 178\'-7", passage over its ramp', HI, [LOB, (W, PS, X, T0), PAS], S12), ('passage, east part', MID_, [(G0, PM, G1, PS), (G1, PM, G2, PE_), (G2, NN, G3, PE_)], S12),
+         ('corridor, north leg', MID_, [(W, T0, X, T1)], S13), ('corridor through the core', LO, [(W, T1, X, T2)], S13 + ' (+7\'-1 1/2")'),
+         ('wide part', MID_, [(W0, FE[1], FE[0], FE[3]), (FE[2], FE[1], W, FE[3]), (W0, FE[3], W, T2)], S13), ('before F.E. 50\'s doors', HI, [FE], 'A-A-13 rev 9: "susp. ceil. (+8\'-0") @ door of F.E. #50"'),
+         ('janitor\'s closet', HI, [(E(128, 8), N(85, 10.5), E(118, 3), N(82, 10.5)), (E(125, 11), N(82, 10.5), E(118, 3), N(80, .5))], 'A-A-13 rev 9: the janitor\'s closet: "hung ceil. (+8\'-0")"; A-A-4 rev 19: acoustic tile')]
+mid = E(103, 7); NS = [N(191, 10) + 10 * k for k in range(11)]; ZL, ZP = (NN + PN) / 2, (PN + PS) / 2; ZQ, ZR = (PM + PE_) / 2, (NN + PE_) / 2
+OWN = {LOB: ZL - .5, PAS: ZP - .5, (G0, PM, G1, PS): ZQ - .5, (G1, PM, G2, PE_): ZQ - .5, (G2, NN, G3, PE_): ZR - .5}
+at = lambda ft: mid + round(E(ft) - mid)                      # (on the grid's joints)
+FIX = [(mid, z) for z in NS + [NS[-1] + 8]] + [(mid - 10, NS[-1]), (mid - 10, NS[-1] + 8)] + [(mid, ZL), (mid + 4, ZL)] + [(at(90.6), ZP), (at(76.6), ZP), (at(62.6), ZQ), (at(48.6), ZR), (at(36.6), ZR)]
+T, S = 1 * IN, .7 * IN                                       # (a T: an inch under the low side, 0.7" under the board; it ends at a wall's edge channel)
+STEPS = [('x', T0, W, X, 1, MID_, HI, W + T, X - T), ('x', T1, W, X, 1, LO, MID_, W + T, X - T), ('z', W, FE[1], T2, 1, LO, MID_, FE[1], T2 - T), ('z', G0, PN, PS, 1, MID_, HI, PN, PS - T),
+         ('z', FE[0], FE[1], FE[3] - .625 * IN, -1, MID_, HI, FE[1] + T, FE[3] - S), ('z', FE[2], FE[1], FE[3] - .625 * IN, 1, MID_, HI, FE[1] + T, FE[3] - S), ('x', FE[3], FE[0], FE[2], 1, MID_, HI, FE[0] - T, FE[2] + T)]
+R0, R1, Q0, Q1 = PS, N(181, 5), L0, E(73, 9)                  # the two ramps, 6" each (data/tower_a/b3_concrete.json)
+LOWF = [(W, R1, X, T2), (W0, N(96, 1), W, T2), (Q1, PN, G0, PS), (G0, PM, G1, PS), (G1, PM, G2, PE_), (G2, NN, G3, PE_)]
+S6, XA, XB, XC, XD, XP = N(127, 1.5), E(59, 5), E(51), E(50, 8), E(38, 5), E(40, 4)      # the toilets' faces (b3_walls.py, 6b)
+WO = [(XA, S6, E(53, 1), N(120)), (XA, N(120), XB, N(115, 2))]; ME = [(XC, S6, E(49, 4), N(118, 8)), (E(49, 4), S6, XP, N(118, 6)), (E(49, 4), N(118, 6), XD, N(111, 2))]
+VW, VM = [(XA, N(114, 8), XB, N(107, 1)), (E(55, 5), N(107, 1), XB, N(103, 10))], [(E(50, 6), N(110, 8), XD, N(107, 1)), (E(50, 6), N(107, 1), E(45, 2), N(103, 10))]
+TS = 'REOA plan of September 16, 2002: the toilets east of Stairway B; their ceiling as the corridor\'s (ASSUMED)'
+TZ = [('women\'s toilet', HI, WO, TS), ('men\'s toilet', HI, ME, TS), ('women\'s vestibule', HI, VW, TS), ('men\'s vestibule', HI, VM, TS)]
+TF = [(E(56, 2), N(118, 6)), (E(45), N(122, 6)), (E(44), N(114, 9)), (E(55, 2), N(110, 10)), (E(44, 6), N(108, 10))]
+if __name__ == '__main__':
+    ceiling(sys.argv[1], 'data/tower_a/b3_walls.json', 'data/tower_a/b3_ceiling.json', FL, mid, NS[0] - .5, ZONES, FIX, OWN, STEPS, [(r, FL) for r in LOWF] + [(LOB, FL + .5)], [('x', W, X, R0, R1, FL + .5, FL), ('z', PN, PS, Q0, Q1, FL + .5, FL)],
+            'A-A-12 rev 17, A-A-13 rev 9, E-A-5 rev 1, A-A-4 rev 19, A-AB-218 rev 5 (tools/plans/b3_ceiling.py)', 'arch:b3c')
+    ceiling(sys.argv[1], 'data/tower_a/b3_walls.json', 'data/tower_a/b3_toilets.json', FL, XA, S6, TZ, TF, {}, [], [(r, FL) for z in TZ for r in z[2]], [], 'REOA plan of September 16, 2002 (tools/plans/b3_ceiling.py): ASSUMED', 'arch:b3c')

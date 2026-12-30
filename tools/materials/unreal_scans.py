@@ -31,6 +31,17 @@ if sys.argv[1:] == ['checker']:
     r = np.random.default_rng(71); nz = lambda q: (lambda k: k / k.std())(blur(r.standard_normal((N, N)), q)); g1, g2, g3 = nz(1.1), nz(14), nz(60); h = blur(H * d, .8) + .0009 * g1
     foot = np.clip(blur(d, 9) * 1.6 - d * 2, 0, 1); c = .165 * (1 + .05 * g1 + .06 * np.clip(g2, -2, 2) + .05 * np.clip(g3, -2, 2)) * (1 - .32 * foot) + .13 * blur(d, 1.2) ** 3 * np.clip(1 + .25 * g2, .4, 1.6)
     save('checker', 'a', srgb(c[..., None] * np.array([1, 1.005, 1.02])), 88); save('checker', 'n', normal(h, 12 / N, 12 / N), 92); save('checker', 'd', np.stack([1 - .35 * foot, np.clip(.52 + .1 * foot + .04 * np.clip(g2, -2, 2) - .16 * d, 0, 1), np.zeros((N, N))], 2), 90); sys.exit()
+if sys.argv[1:] == ['tile']:
+    # v2.21.2: the toilets' ceramic tile (B3's, ASSUMED: no sheet has the rooms): on the walls glazed 4 1/4" tile, 1/16" joints, 8 a repeat of 34 1/2"; on the floors unglazed 2" mosaic, 1/8" joints, 12 a repeat of 25 1/2"
+    r = np.random.default_rng(91); nz = lambda q: (lambda k: k / k.std())(blur(r.standard_normal((N, N)), q))
+    def tiles(k, size, joint, ease):
+        """how far each pixel is a tile's face (1) or the joint (0), its height's round edge, a number for each tile"""
+        c = N / k; t = np.arange(N) % c; d = np.minimum(t, c - t) * size / N; m = np.minimum(d[:, None], d[None]) - joint / 2; i = (np.arange(N) // c).astype(int); return np.clip(m / (34.5 / N * 1.2) + .5, 0, 1), np.clip(m / ease, 0, 1), r.normal(0, 1, (k, k))[i[:, None], i[None]]
+    for name, k, size, jt, ease, base, vary, grout, ro, deep in (('wall_tile', 8, 34.5, .0625, .10, (.70, .685, .63), .012, .42, .10, .03), ('floor_tile', 12, 25.5, .125, .06, (.21, .21, .205), .07, .16, .50, .045)):
+        f, e, each = tiles(k, size, jt, ease); g1, g2 = nz(.8), nz(40); face = np.array(base) * (1 + vary * each + (.004 if name == 'wall_tile' else .05) * np.clip(g1, -2, 2))[..., None]
+        a = face * f[..., None] + grout * (1 + .06 * np.clip(g2, -2, 2) + .05 * g1)[..., None] * np.array([1, .98, .94]) * (1 - f[..., None]); save(name, 'a', srgb(np.clip(a, 0, 1)), 98)
+        tilt = .0015 * each * np.sin(np.arange(N) * 2 * np.pi * k / N)[None]; save(name, 'n', normal(blur(deep * (1 - (1 - e) ** 2) + tilt + .0006 * nz(18), .7), size / N, size / N), 92); save(name, 'd', np.stack([.75 + .25 * f, ro * f + .85 * (1 - f) + .02 * np.clip(g2, -2, 2), np.zeros((N, N))], 2), 92)
+    sys.exit()
 lum = lin(load('assets/scans/cmu_a.webp')).mean(2); lum /= lum.mean()
 # the joints, where the scan has them: its courses every 128 rows from row 67, its upright joints found course by course along the scan's own dark lines
 dark = blur(lum, 2.5) - blur(lum, 25); R0 = 67

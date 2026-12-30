@@ -1,5 +1,5 @@
 // v2.20.3 (the user, 2026-12-28: "in shafts and stairs, make sure the encasements are flush with the walls. if they sit proud into the shaft slightly thats fine too, but they dont need to be inset at all"; RULES 174):
-// finds every shaft and stair of B6, B5 and B4 (closed spaces in plan whose floor or roof is open) and measures from its middle outward, inch by inch of height, what stands back from the wall's face at each floor.
+// finds every shaft and stair of B6, B5, B4 and B3 (closed spaces in plan whose floor or roof is open) and measures from its middle outward, inch by inch of height, what stands back from the wall's face at each floor.
 // usage: npx esbuild tools/plans/shaft_flush.ts --bundle --platform=node --format=esm --outfile=<tmp>/flush.mjs --loader:.json=json ; [OUT=<json>] node --max-old-space-size=8192 <tmp>/flush.mjs
 import { buildSite } from '../../src/scenes/site';
 import { solidAABB, dirToWorld, type Solid } from '../../src/world/world';
@@ -7,8 +7,8 @@ import fs from 'node:fs';
 const CS = 3, C = 0.25, R = 104, n = Math.round(2 * R / C), H = new Map<number, number[]>(), key = (i: number, j: number, k: number) => ((i + 64) * 256 + j + 64) * 256 + k + 64;
 interface P { s: Solid; pl: number[][] } const L: P[] = [];
 for (const s of buildSite({ faces: false }).world.solids) {
-  if (!/^(arch:(b\dw|b[3-5]:|door|pit|fdn|flush)|col:|str:|brace:|strut:|elev:fe50:(door|frame|header|fascia|panel|curb|saddle))/.test(s.tag)) continue;
-  const b = solidAABB(s); if (b.max[1] < 240 - 302 || b.min[1] > 276 - 302 || b.min[0] > 108 || b.max[0] < -108 || b.min[2] > 108 || b.max[2] < -108) continue;
+  if (!/^(arch:(b\dw|b[2-5]:|door|pit|fdn|flush)|col:|str:|brace:|strut:|elev:fe50:(door|frame|header|fascia|panel|curb|saddle))/.test(s.tag)) continue;
+  const b = solidAABB(s); if (b.max[1] < 240 - 302 || b.min[1] > 286 - 302 || b.min[0] > 108 || b.max[0] < -108 || b.min[2] > 108 || b.max[2] < -108) continue;
   const pl: number[][] = []; for (let a = 0; a < 3; a++) { const v = s.basis[a], d = v[0] * s.c[0] + v[1] * s.c[1] + v[2] * s.c[2]; pl.push([...v, d + s.h[a]], [-v[0], -v[1], -v[2], s.h[a] - d]); }
   for (const c of s.cuts) { const m = dirToWorld(s, [c[0], c[1], c[2]] as never); pl.push([...m, c[3] + m[0] * s.c[0] + m[1] * s.c[1] + m[2] * s.c[2]]); }
   const id = L.push({ s, pl }) - 1, lo = b.min.map(v => Math.floor(Math.max(v, -117) / CS)), hi = b.max.map(v => Math.floor(Math.min(v, 117) / CS));
@@ -26,7 +26,7 @@ function ray(o: number[], a: number, g: number, most: number): [number, P | null
 }
 const at = (i: number) => -R + (i + 0.5) * C + 0.0137, out: Record<string, unknown>[] = [];
 // (a storey's height to look at its walls; the floors under and over it: from where to where, and the height at which one sees whether it is open)
-for (const [name, eye, bands] of [['B6', 246.2, [[250, 254.6, 253]]], ['B5', 257.7, [[250, 254.6, 253], [260.4, 264.1, 263.4]]], ['B4', 268.3, [[260.4, 264.1, 263.4], [270.8, 273.95, 273.7]]]] as [string, number, number[][]][]) {
+for (const [name, eye, bands] of ([['B6', 246.2, [[250, 254.6, 253]]], ['B5', 257.7, [[250, 254.6, 253], [260.4, 264.1, 263.4]]], ['B4', 268.3, [[260.4, 264.1, 263.4], [270.8, 273.95, 273.7]]], ['B3', 278.3, [[270.8, 274.1, 273.8], [280.8, 283.95, 283.8]]]] as [string, number, number[][]][]).filter(q => !process.env.LEVEL || process.env.LEVEL.split(',').includes(q[0]))) {
   const free = new Uint8Array(n * n), wall = [new Float32Array(n * n), new Float32Array(n * n)], id = new Int32Array(n * n).fill(-1);
   for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) { const o = [at(i), eye - 302, at(k)]; for (const a of [0, 1]) { const [d] = ray(o, a * 2, 1, C); wall[a][i * n + k] = d; if (d >= 0) free[i * n + k] = 1; } }
   let rooms = 0;

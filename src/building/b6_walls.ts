@@ -4,6 +4,7 @@
 //   6" wall, the concrete bases, the lintels, the insulation under the plenum's roof; the doors: src/building/door_set.ts (A-A-6 rev 33).
 import SIGNS from '../../data/tower_a/b6_signs.json';
 import SIGNS4 from '../../data/tower_a/b4_signs.json';
+import SIGNS3 from '../../data/tower_a/b3_signs.json';
 import { exitSign, reentryHere, reentrySign, RE_W } from './exit_sign';
 import { roomSign } from './b6_lights';
 import { yOf } from '../core/units';
@@ -52,10 +53,16 @@ export function buildWalls(w: World, D: WallData, T: string, name: string, P?: P
     const q = bend(x0, e0, z0, x1, e1, z1, M); if (q?.out) continue;
     w.solid({ paint: [...coat(k, SIDES, own(x0, z0, x1, z1, M)), ...(q?.paint ?? [])], ...(q?.cuts.length ? { cuts: q.cuts } : {}), c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat: MAT[kind], src: D.srcs[s], tag: kind === 'edge' ? 'arch:b5:edge' : `${T}:${kind}`, ...(kind === 'grout' ? { seams: 63 } : {}) });   // (grout: no lines between its pieces; edge: the roofs' concrete out to the walls' faces)
   }
-  // (block cut on a slant, round the bracing: a piece of the wall's own plane, as thick as its layer)
-  for (const [i, p] of D.prisms.entries()) {
+  // (block cut on a slant, round the bracing: a piece of the wall's own plane, as thick as its layer; v2.21.1: glazed ones cut at the band and at the glaze's top as the straight ones are)
+  const part = (P: P2[], y: number, up: 1 | -1): P2[] => P.flatMap((a, i) => { const b = P[(i + 1) % P.length], da = up * (a[1] - y), db = up * (b[1] - y), t = da / (da - db); return [...(da >= 0 ? [a] : []), ...(da * db < 0 ? [[a[0] + (b[0] - a[0]) * t, y] as P2] : [])]; });
+  const layers = (p: WallData['prisms'][number], k: number): { pts: P2[]; k: number; M: Paint['mats'] }[] => {
+    if (!M || ![0, 2].some(i => ((k >> i) & 3) === 1)) return [{ pts: p.pts, k, M }];
+    const y = p.pts.map(q => q[1]), at = [PAINT.band?.el, PAINT.top].filter((v): v is number => v !== undefined && v > Math.min(...y) + 1e-3 && v < Math.max(...y) - 1e-3), E = [-1e9, ...at, 1e9];
+    return E.slice(1).map((e, n) => { const pts = part(part(p.pts, E[n], 1), e, -1), m = (Math.min(...pts.map(q => q[1])) + Math.max(...pts.map(q => q[1]))) / 2; let c = k; if (PAINT.top !== undefined && m > PAINT.top) for (const i of [0, 2]) if (((c >> i) & 3) === 1) c &= ~(3 << i); return { pts, k: c, M: PAINT.band && m < PAINT.band.el ? [PAINT.band.mat, M[1], M[2]] : M }; });
+  };
+  for (const [i, p] of D.prisms.entries()) for (const L of layers(p, code(PAINT.prisms, i))) {
     const m = (p.n[0] + p.n[1]) / 2, r = Math.SQRT1_2, [O, X]: [V3, V3] = p.axis === 'x' ? [[0, 0, m], [1, 0, 0]] : p.axis === 'z' ? [[m, 0, 0], [0, 0, 1]] : [[m * r, 0, m * r], [r, 0, -r]];   // ('d': the northwest corner's, at 45 deg)
-    polyPlate(w, O, X, [0, 1, 0], p.pts.map(q => [q[0], yOf(q[1])] as P2), p.n[1] - p.n[0], { mat: MAT[p.kind], src: D.srcs[p.src], tag: `${T}:${p.kind}`, seams: 15, paint: coat(code(PAINT.prisms, i), p.axis === 'x' ? [[0, 0, 1], [0, 0, -1]] : p.axis === 'z' ? [[1, 0, 0], [-1, 0, 0]] : [[r, 0, r], [-r, 0, -r]], M) });
+    polyPlate(w, O, X, [0, 1, 0], L.pts.map(q => [q[0], yOf(q[1])] as P2), p.n[1] - p.n[0], { mat: MAT[p.kind], src: D.srcs[p.src], tag: `${T}:${p.kind}`, seams: 15, paint: coat(L.k, p.axis === 'x' ? [[0, 0, 1], [0, 0, -1]] : p.axis === 'z' ? [[1, 0, 0], [-1, 0, 0]] : [[r, 0, r], [-r, 0, -r]], L.M) });
   }
   const ds: V3[] = [...SIDES, [Math.SQRT1_2, 0, Math.SQRT1_2], [-Math.SQRT1_2, 0, -Math.SQRT1_2]];
   for (const [i, p] of D.polys.entries()) polyPlate(w, [0, yOf((p.bot + p.top) / 2), 0], [1, 0, 0], [0, 0, 1], p.pts, p.top - p.bot, { mat: MAT[p.kind], src: D.srcs[p.src], tag: `${T}:${p.kind}`, paint: coat(code(PAINT.polys, i), ds.slice(4), M) });
@@ -72,10 +79,10 @@ function door(w: World, q: DoorDef, T: string) {
     w.solid({ c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], h: [Math.abs(a[0] - b[0]) / 2, Math.abs(a[1] - b[1]) / 2, Math.abs(a[2] - b[2]) / 2], mat: 'concrete', src: `${q.src}: the concrete curb under it, ${Math.round(q.curb * 12)}" high`, tag: `${T}:curb` });
   }
   // (v2.15.22: the emergency plate, the re-entry sign inside the stairs, the rooms' names: the last in the leaf's upper third, in the middle)
-  const signs = ([...SIGNS.signs, ...SIGNS4.signs] as OnDoor[]).filter(g => g.on === 'door' && g.door === q.name && g.base === q.base && Math.abs((g.m ?? q.m) - q.m) < 0.02).map(g => ({ side: (g.side === s ? 'pull' : 'push') as 'pull' | 'push', y: g.kind === 'room' ? 5.55 : g.kind === 'reentry' ? 5.25 : 5.1, w: g.kind === 'reentry' ? RE_W : undefined,
+  const signs = ([...SIGNS.signs, ...SIGNS4.signs, ...SIGNS3.signs] as OnDoor[]).filter(g => g.on === 'door' && g.door === q.name && g.base === q.base && Math.abs((g.m ?? q.m) - q.m) < 0.02).map(g => ({ side: (g.side === s ? 'pull' : 'push') as 'pull' | 'push', y: g.kind === 'room' ? 5.55 : g.kind === 'reentry' ? 5.25 : 5.1, w: g.kind === 'reentry' ? RE_W : undefined,
     put: (b: World, o: V3, z: V3, into: V3) => (g.kind === 'room' ? roomSign : g.kind === 'reentry' ? reentrySign : exitSign)(b, o, z, into, g.lines, q.name) }));
   // (v2.20.8, the user: "stair doors should be locked on non re-entry floors": by the plate on the stair's side of the leaf)
-  const plate = ([...SIGNS.signs, ...SIGNS4.signs] as OnDoor[]).find(g => g.on === 'door' && g.kind === 'reentry' && g.door === q.name && g.base === q.base && Math.abs((g.m ?? q.m) - q.m) < 0.02), shutIn = !!plate && !reentryHere(plate.lines);
+  const plate = ([...SIGNS.signs, ...SIGNS4.signs, ...SIGNS3.signs] as OnDoor[]).find(g => g.on === 'door' && g.kind === 'reentry' && g.door === q.name && g.base === q.base && Math.abs((g.m ?? q.m) - q.m) < 0.02), shutIn = !!plate && !reentryHere(plate.lines);
   const [, type, buck] = /door (\S+) \/ (\w+)/.exec(q.src)!, plenum = buck.startsWith('Z');
   // (the plenum's doors: the closer on the push side, its arms inside the deep buck: a beam's casing stands on the head of the one west of 501)
   doorSet(w, { o: at(0, y0, 0), along: X ? [1, 0, 0] : [0, 0, 1], into: X ? [0, 0, -s] : [-s, 0, 0], w: q.w, h: q.h, deep, sill: q.sill > 0, gasket: plenum || buck === 'Y', lip: q.lip, leaves: q.leaves as 1 | 2, hinge: q.hinge || 1,

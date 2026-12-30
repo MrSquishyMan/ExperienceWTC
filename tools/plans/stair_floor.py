@@ -1,6 +1,6 @@
 """v2.20.7 (the user: "as you go up and enclose the stairwells, you may paint the concrete floor to match the color and have the appropriate stripe for egress"): the floor slab inside each enclosed stairwell, painted the landings' grey, and
 the luminous line on it from the flight below to the flight up (to a door at an exit floor alone) -> data/tower_a/stair_floor.json (src/building/stair_floor.ts builds it).
-  python tools/plans/stair_floor.py <solids.jsonl> [picture.png]      (the solids' boxes by their cut shapes: a stringer cut off at the slab's edge does not stand on the slab)
+  [ONLY=B3] python tools/plans/stair_floor.py <solids.jsonl> [picture.png]      (the solids' boxes by their cut shapes: a stringer cut off at the slab's edge does not stand on the slab: tools/plans/stair_solids.ts)
 The clear floor is found, not drawn: from a point on it outwards over the slab to whatever stands on it (walls, columns' block, bucks, newels, a flight's foot), a shut door's leaf the end of it.  A new storey: a row in ROOMS once its walls stand."""
 import json, sys, os
 import numpy as np
@@ -13,11 +13,15 @@ ROOMS = [
     ('Stair J-4, B4', 264, (78, -98), (71.45, -106, 80.0, -94), [[(79.95, -96.04), (77.6, -96.04), (77.6, -100.1), (79.95, -100.1)]]),
     ('Stair J-4, B5', 253, (77, -98), (71.45, -106, 79.2, -94), [[(79.15, -96.04), (76.8, -96.04), (76.8, -100.1), (79.15, -100.1)]]),
     ('Stair J-4, B6', 242, (78, -99), (75.95, -106, 90, -94), []),
+    ('Stair 3, B3', 274, (9, -9), (2, -14, 16, -5.07), [[(11.12, -12.65), (11.12, -10.3), (6.12, -10.3), (6.12, -12.65)]]),      # (v2.21.1)
+    ('Stair J-4, B3', 274, (76, -98), (70.5, -107, 80.2, -93.5), [[(79.95, -96.04), (77.6, -96.04), (77.6, -100.1), (79.95, -100.1)]]),
 ]
+# (ONLY=B3: these rooms alone are found, the others kept as they are in the file)
+ONLY = os.environ.get('ONLY', ''); OLD = {r['name']: r for r in json.load(open(ROOT + 'stair_floor.json', encoding='utf-8'))['rooms']} if ONLY else {}
 SOL = []
 for l in open(sys.argv[1], encoding='utf-8'):
     q = json.loads(l); a, b = q['lo'], q['hi']
-    if a[1] < 264.6 - 302 and b[1] > 241.9 - 302 and a[0] < 105 and b[0] > 0 and a[2] < 13 and b[2] > -107: SOL.append((a, b, q['t'], q['m']))
+    if a[1] < 274.6 - 302 and b[1] > 241.9 - 302 and a[0] < 105 and b[0] > 0 and a[2] < 13 and b[2] > -107: SOL.append((a, b, q['t'], q['m']))
 def merge(cells, xs, zs):
     '''few rectangles: runs along x, then runs of the same span along z'''
     left, R = cells.copy(), []
@@ -37,6 +41,7 @@ def stripe(L, rects, h=4 / 12):
     on = lambda K: np.any([np.outer((X > q[0]) & (X < q[2]), (Z > q[1]) & (Z < q[3])) for q in K], axis=0); return merge(on(Q) & on(rects), xs, zs)
 out = []
 for name, el, seed, R, lines in ROOMS:
+    if ONLY and not name.endswith(ONLY) and name in OLD: out.append(OLD[name]); continue
     y = el - 302; S = [q for q in SOL if q[0][0] < R[2] and q[1][0] > R[0] and q[0][2] < R[3] and q[1][2] > R[1]]
     tops = sorted({round(q[1][1] + 302, 3) for q in S if q[0][0] < seed[0] < q[1][0] and q[0][2] < seed[1] < q[1][2]}); print(name, 'tops under the point:', [v for v in tops if abs(v - el) < 1])
     if el == 242: S.append(([R[0], -61, R[1]], [R[2], 242 - 302, R[3]], 'fdn:slab', '')); tops = [242]   # (the foundation's slab, all of it)

@@ -195,7 +195,7 @@ for (const [name, w] of [['site', buildSite(on('faces') || on('zfight') ? { bake
       list.sort((p, q) => p.bb[0] - q.bb[0]);
       for (let i = 0; i < list.length; i++) for (let j2 = i + 1; j2 < list.length; j2++) {
         const p = list[i], q = list[j2]; if (q.bb[0] > p.bb[3] + 1e-3) break;
-        if (p.id === q.id) continue;
+        if (p.id === q.id || (ONLY && !ONLY.test(p.tag) && !ONLY.test(q.tag))) continue;
         if (q.bb[1] > p.bb[4] + 1e-3 || p.bb[1] > q.bb[4] + 1e-3 || q.bb[2] > p.bb[5] + 1e-3 || p.bb[2] > q.bb[5] + 1e-3 || embedded(p.tag, q.tag)) continue;
         // clip p by q's edges (q is convex, counter-clockwise about n): the shared area
         let poly = p.poly;

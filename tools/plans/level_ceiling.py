@@ -1,0 +1,134 @@
+"""v2.20.2 (as a module: v2.21.1): a level's corridor: the suspended ceiling with its light fixtures, and the vinyl asbestos floor -> data/tower_a/b4_ceiling.json, b3_ceiling.json (src/building/corridor_ceiling.ts
+builds them).  The make: A-AB-218 rev 5 (typical floors, ASSUMED below grade): 12" x 12" tile on concealed splines, carrier channels, a metal edge 1" wide; A-A-4 rev 19: vinyl asbestos floor, acoustic tile
+ceiling.  Whatever of the structure comes down to the ceiling (a beam's casing, a seat) is left where it is, the tile cut round it.  Used by b4_ceiling.py, b3_ceiling.py."""
+import json, math, os
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))).replace('\\', '/') + '/'
+C, IN = 103.583, 1 / 12
+E = lambda f, i=0.: C - f - i / 12
+N = E
+def minus(r, o, e=1e-4):
+    """rectangle r less o"""
+    x0, z0, x1, z1 = r; a0, b0, a1, b1 = max(x0, o[0]), max(z0, o[1]), min(x1, o[2]), min(z1, o[3])
+    if a1 - a0 < e or b1 - b0 < e: return [r]
+    return [q for q in ((x0, z0, x1, b0), (x0, b1, x1, z1), (x0, b0, a0, b1), (a1, b0, x1, b1)) if q[2] - q[0] > e and q[3] - q[1] > e]
+def less(rs, obs):
+    for o in obs: rs = [q for r in rs for q in minus(r, o)]
+    return rs
+def grid(rects, mid, z00, own, joint=.03125 * IN):
+    """12" tiles, their joints on whole feet from `mid` (x) and from z0, cut to the rectangles; own: rectangles whose cross joints begin elsewhere"""
+    out = []
+    for r in rects:
+        z0 = own.get(tuple(r), z00)
+        for i in range(math.floor(r[0] - mid), math.ceil(r[2] - mid)):
+            for j in range(math.floor(r[1] - z0), math.ceil(r[3] - z0)):
+                t = (max(r[0], mid + i + joint), max(r[1], z0 + j + joint), min(r[2], mid + i + 1 - joint), min(r[3], z0 + j + 1 - joint))
+                if t[2] - t[0] > .02 and t[3] - t[1] > .02: out.append(t)
+    return out
+R4 = lambda v: [round(q, 4) for q in v]
+TH, ED, CL = .75 * IN, 1 * IN, .125 * IN
+def ceiling(dump, walls, out_, FL, mid, z00, zones, fixtures, own, steps, floors, ramps, src, sheet_tag):
+    """zones: (name, height, rectangles x0 z0 x1 z1 of the clear floor, source); fixtures: middles (x, z) of the 1'-0" x 4'-0" lights across the corridor; mid, z00: where the tiles' joints begin; own: {rectangle: its own z0};
+    steps: (axis, n, u0, u1, s, El low, El high, t0, t1) where the ceiling steps: the board from u0 to u1, its T from t0 to t1; s: +1 the low ceiling lies toward + of n; floors: (rectangle, El); ramps: (the axis across it,
+    c0, c1, the high end, the low end, El high, El low)"""
+    R = [r for z in zones for r in z[2]]; X0, Z0, X1, Z1 = min(r[0] for r in R) - 6, min(r[1] for r in R) - 6, max(r[2] for r in R) + 6, max(r[3] for r in R) + 6
+    A = [s for s in json.load(open(dump)) if s[0] < X1 and s[3] > X0 and s[2] < Z1 and s[5] > Z0 and not s[6].startswith((sheet_tag, 'arch:light'))]; FW = json.load(open(ROOT + walls))
+    out = {'src': src, 'zones': [], 'fixtures': [], 'floor': [], 'ramps': [], 'steps': []}; doors = FW['doors']
+    tees = []                                                # (a step's own T under the low ceiling's edge: no other tee there)
+    for ax, n_, u0, u1, s_, lo, hi, t0, t1 in steps:
+        a, b = sorted((n_ - s_ * .7 * IN, n_ + s_ * IN)); tees.append(((t0, a, t1, b) if ax == 'x' else (a, t0, b, t1), lo))
+    for name, h, rects, src in zones:
+        ob = [(s[0] - CL, s[2] - CL, s[3] + CL, s[5] + CL, s[6]) for s in A if s[4] > h - ED * .1 and s[1] < h + TH + .002]   # (v2.20.5: what clears the tile stays over it: the casing along N 80', 7/8" up)
+        ob = [o for o in ob if any(o[0] < r[2] - 1e-3 and o[2] > r[0] + 1e-3 and o[1] < r[3] - 1e-3 and o[3] > r[1] + 1e-3 for r in rects)]
+        for d in doors:                                          # (a buck that reaches the ceiling: the janitor's 7'-10 1/4" door)
+            if d['base'] + d['curb'] + d['h'] + 2.2 * IN > h - .01:
+                a = d['w'] / 2 + 2.2 * IN; f0, f1 = d['n'][0] - .7 * IN, d['n'][1] + .7 * IN; ob.append((f0, d['m'] - a, f1, d['m'] + a, 'buck ' + d['name']) if d['axis'] == 'z' else (d['m'] - a, f0, d['m'] + a, f1, 'buck ' + d['name']))
+        print(f'{name}: El {h}; through it:', sorted({':'.join(o[4].split(':')[:4]) for o in ob}))
+        fx = [(x - 2, z - .5, x + 2, z + .5) for x, z in fixtures if any(r[0] <= x <= r[2] and r[1] <= z <= r[3] for r in rects)]
+        top = lambda q, dz: max([0] + [h + dz - s[1] for s in A if s[1] < h + dz and s[4] > h and s[0] < q[2] and s[3] > q[0] and s[2] < q[3] and s[5] > q[1]])
+        for q in fx:
+            t = top(q, 5 * IN); print('   fixture', R4(q), 'N', round(C - (q[1] + q[3]) / 2, 2), f'** {t * 12:.1f}" of its 5" are taken' if t > 0 else ''); out['fixtures'].append([*R4(q), h, round(5 - max(0, t * 12) - (.25 if t > 0 else 0), 2)])
+        clear = [tuple(r) for r in rects]
+        # the metal edge along the walls: strips of 1", where a rectangle's side is not another's
+        edge = []
+        for r in clear:
+            for s in ((r[0], r[1], r[0] + ED, r[3]), (r[2] - ED, r[1], r[2], r[3]), (r[0] + ED, r[1], r[2] - ED, r[1] + ED), (r[0] + ED, r[3] - ED, r[2] - ED, r[3])):
+                m = ((s[0] + s[2]) / 2, (s[1] + s[3]) / 2); nx = -1 if s[0] == r[0] and s[2] - s[0] < .1 else 1 if s[2] == r[2] and s[2] - s[0] < .1 else 0; nz = 0 if nx else (-1 if s[1] == r[1] else 1)
+                # the parts of it that stand against another rectangle of the zone are open
+                opens = [(o[0] - .2, o[1], o[2] + .2, o[3]) if nx else (o[0], o[1] - .2, o[2], o[3] + .2) for o in clear if o != r]
+                edge += less([s], opens)
+        # (where the ceiling steps the board and its T close it, no edge)
+        for ax, n_, u0, u1, *_ in steps:
+            t, o = (1, 0) if ax == 'x' else (0, 1); cut = [None] * 4; cut[t], cut[t + 2], cut[o], cut[o + 2] = n_ - ED - .01, n_ + ED + .01, u0 - .1, u1 + .1
+            edge = [q for e in edge for q in (less([e], [cut]) if e[t + 2] - e[t] < .1 and min(abs(e[t] - n_), abs(e[t + 2] - n_)) < 1e-3 else [e])]
+        # v2.20.5 (the user: "you didnt add the seams around the pieces of concrete poking through"): the metal edge round whatever comes through the tile, where no wall stands
+        edge = less(edge, [o[:4] for o in ob])
+        for o in ob:
+            ring = less([(o[0] - ED, o[1] - ED, o[2] + ED, o[3] + ED)], [q[:4] for q in ob])
+            for r in clear:
+                for q in ring:
+                    m = (max(q[0], r[0]), max(q[1], r[1]), min(q[2], r[2]), min(q[3], r[3]))
+                    if m[2] - m[0] > 1e-3 and m[3] - m[1] > 1e-3: edge += less([m], edge)
+        edge = [e for e in edge if min(e[2] - e[0], e[3] - e[1]) > .02 * IN]
+        tiles = less(grid(clear, mid, z00, own), [o[:4] for o in ob] + fx)
+        tiles = [t for t in tiles if min(t[2] - t[0], t[3] - t[1]) > .25 * IN]
+        # v2.20.3 (the user: "make sure you have the separators on the AC Tile ceiling. the little metal grids, hangars, etc."): the metal tees between the tiles, both ways: the runners whole along the corridor (z), their
+        # webs in the joints up to the carriers; the cross tees between them: 9/16" flanges, 1/16" thick, under the tiles
+        FL2, WB = 9 / 32 * IN, .025 * IN; stop_ = [tuple(e) for e in edge] + [o[:4] for o in ob] + fx; run, web, cross = [], [], []
+        for r in clear:
+            for i in range(math.floor(r[0] - mid), math.ceil(r[2] - mid) + 1):
+                x = mid + i
+                if r[0] + FL2 < x < r[2] - FL2: run += [(x - FL2, r[1], x + FL2, r[3])]; web += [(x - WB, r[1], x + WB, r[3])]
+            z0 = own.get(tuple(r), z00)
+            for j in range(math.floor(r[1] - z0), math.ceil(r[3] - z0) + 1):
+                z = z0 + j
+                if r[1] + FL2 < z < r[3] - FL2: cross += [(r[0], z - FL2, r[2], z + FL2)]
+        for r in clear:                                          # (where two rectangles of a zone meet on a joint)
+            for o in clear:
+                if abs(r[2] - o[0]) < 2e-3 and min(r[3], o[3]) - max(r[1], o[1]) > .1: run.append((r[2] - FL2, max(r[1], o[1]), r[2] + FL2, min(r[3], o[3])))
+                if abs(r[3] - o[1]) < 2e-3 and min(r[2], o[2]) - max(r[0], o[0]) > .1 and (abs((r[3] - z00) % 1 - .5) > .49 or tuple(r) in own): cross.append((max(r[0], o[0]), r[3] - FL2, min(r[2], o[2]), r[3] + FL2))
+        Ts = [q for q, y in tees if abs(y - h) < .01]; run = less(run, stop_ + Ts); web = less(web, stop_); cross = less(cross, stop_ + Ts + run); ok_ = lambda q: min(q[2] - q[0], q[3] - q[1]) > .04 * IN and max(q[2] - q[0], q[3] - q[1]) > .5 * IN
+        run, web, cross = ([q for q in L if ok_(q)] for L in (run, web, cross))
+        # over it (seen through the walls' openings for air): carrier channels 4'-6" apart, a strap to the slab or the casing over it every 4'-0"
+        car, hang = [], []; y0, y1 = h + TH, h + TH + 2 * IN; w_ = .75 * IN
+        for r in clear:
+            for k in range(-24, 25):
+                x = mid + 2.25 + 4.5 * k
+                if not r[0] + .1 < x < r[2] - .1: continue
+                for q in less([(x - w_, r[1] + .1, x + w_, r[3] - .1)], [(s[0] - CL, s[2] - CL, s[3] + CL, s[5] + CL) for s in A if s[4] > y0 and s[1] < y1 + .01] + [(f[0] - .02, f[1] - .02, f[2] + .02, f[3] + .02) for f in fx]):
+                    if q[2] - q[0] < 2 * w_ - 1e-3 or q[3] - q[1] < .5: continue
+                    car.append([*R4(q), round(y0, 4), round(y1, 4)]); n = max(2, round((q[3] - q[1]) / 4) + 1)
+                    for i in range(n):
+                        z = q[1] + .15 + (q[3] - q[1] - .3) * i / (n - 1); P = (x - .5 * IN, z - .5 * IN, x + .5 * IN, z + .5 * IN)
+                        up = [s for s in A if s[4] > y1 + .01 and s[0] < P[2] + .01 and s[3] > P[0] - .01 and s[2] < P[3] + .01 and s[5] > P[1] - .01]
+                        if not up: continue
+                        b = min(up, key=lambda s: s[1])
+                        if b[1] > y1 + .05 and ('slab' in b[6] or 'casing' in b[6]) and b[0] <= P[0] and b[3] >= P[2] and b[2] <= P[1] and b[5] >= P[3]: hang.append([round(x, 4), round(z, 4), round(y1, 4), round(b[1], 4)])
+        out['zones'].append({'name': name, 'h': h, 'src': src, 'tiles': [R4(t) for t in tiles], 'edge': [R4(e) for e in edge], 'carriers': car, 'hangers': hang, 'run': [R4(q) for q in run], 'web': [R4(q) for q in web], 'cross': [R4(q) for q in cross]}); print('   tees', len(run), len(web), len(cross)); print('  ', len(tiles), 'tiles', len(edge), 'edges', len(car), 'carriers', len(hang), 'hangers')
+    out['steps'] = [[round(v, 4) if isinstance(v, float) else v for v in s] for s in steps]
+    # the floor: 1/8" tile to the walls, short of the bucks' feet
+    feet = []
+    for d in doors:
+        a = d['w'] / 2 + 2.3 * IN; f0, f1 = d['n'][0] - .55 * IN, d['n'][1] + .55 * IN; feet.append((f0, d['m'] - a, f1, d['m'] + a) if d['axis'] == 'z' else (d['m'] - a, f0, d['m'] + a, f1))
+    # v2.20.5 (the user: "normal doors where the floor changes should have a small one or something right? just to cover the change between floor types?"): the tile runs on into the doorway to the leaf, an aluminum strip 2" wide
+    # and 3/16" high under the leaf covers its edge; no sheet of the set draws one: ASSUMED
+    out['saddles'] = []; els = []
+    for _, el in floors:
+        if el not in els: els.append(el)
+    for el in els:
+        here = [r for r, e in floors if e == el]
+        low = less(here, feet + [(s[0], s[2], s[3], s[5]) for s in A if s[4] > el + .001 and s[1] < el + .01 and not any(k in s[6] for k in ('slab', 'ramp', ':pad'))])
+        for d in doors:
+            if d['base'] != el or d['curb'] or d['sill']: continue
+            n0, n1 = d['n']; on = lambda n: any(r[0] < (d['m'] if d['axis'] == 'x' else n) < r[2] and r[1] < (n if d['axis'] == 'x' else d['m']) < r[3] for r in here)
+            a, b = on(n0 - .3), on(n1 + .3)
+            if a == b: continue
+            sw = d['swing']; pull = (n1 + .5 * IN) if sw > 0 else (n0 - .5 * IN); deep = n1 - n0 + IN; at = lambda t: pull - sw * t * IN      # (t inches in from the face the leaf opens to)
+            side = a if sw < 0 else b                         # is the corridor on the leaf's side?
+            P = [(-.05, 0., d['w'] - .02)] if side else [(2., 3.75, d['w'] - 1.3 * IN), (3.75, deep / IN + .05, d['w'] - .02)]
+            for t0, t1, w in P:
+                u, v = sorted((at(t0), at(t1))); r = (d['m'] - w / 2, u, d['m'] + w / 2, v) if d['axis'] == 'x' else (u, d['m'] - w / 2, v, d['m'] + w / 2); low.append(r)
+            out['saddles'].append([d['axis'], round(at(1.), 4), round(d['m'], 4), round(d['w'] - .125 * IN, 4), d['name'], *([] if el == FL else [el])])
+        out['floor'] += [[*R4(r), el] for r in low]
+    print(len(out['saddles']), 'strips under doors:', [s[4] for s in out['saddles']])
+    out['ramps'] = [[round(float(v), 4) if k else v for k, v in enumerate(r)] for r in ramps]
+    print(len(out['fixtures']), 'fixtures', len(out['floor']), 'pieces of floor'); open(out_ if ':' in out_ else ROOT + out_, 'w', encoding='utf-8', newline='\n').write(json.dumps(out, separators=(',', ':')).replace('],[', '],\n[') + '\n')

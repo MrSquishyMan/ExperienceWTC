@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), N = 8;
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), N = 10;
 /** the file with "sig|base64 of the deflated masks" for the site as the sources stand now */
 export async function bakedCullFile() {
   const files = [], walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else files.push(p); } };

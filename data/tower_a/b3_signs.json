@@ -1,0 +1,4 @@
+{"src":"tools/plans/b3_signs.ts: E-A-5 rev 1, E-A-4 rev 1","fixtures":[{"level":"B3","x":8.5833,"z":-9.0837,"along":"x","type":"FE","circuit":"STAIR-3","y":282.8417,"stems":[]},
+{"level":"B3","x":75.5833,"z":-98.0167,"along":"z","type":"FE","circuit":"STAIR-J4","y":283.0917,"stems":[]},
+{"level":"B4","x":8.5833,"z":-22.9253,"along":"x","type":"FE","circuit":"STAIR-3","wall":"-z","face":-23.1253,"y":276.5},
+{"level":"B4","x":89.2997,"z":-97.94,"along":"z","type":"FE","circuit":"STAIR-J4","wall":"+x","face":89.4997,"y":276.5058}],"signs":[]}

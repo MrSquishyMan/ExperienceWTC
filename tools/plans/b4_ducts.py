@@ -25,8 +25,9 @@ def duct(name, what, nodes, size, regs=(), access=(), **k):
         else: x, z, el = q; x = U(x)[0] if isinstance(x, str) else x; z = U(z)[1] if isinstance(z, str) else z
         if P: x, z, el = (P[-1][j] if v is None else v for j, v in enumerate((x, z, el)))
         P.append([x, z, el])
-    for a, b in zip(P, P[1:]):   # a leg along an axis lies on it exactly
-        for j in (0, 1, 2):
+    jog = k.pop('jog', ())
+    for n_, (a, b) in enumerate(zip(P, P[1:])):   # a leg along an axis lies on it exactly (jog: but for these)
+        for j in (0, 1, 2) if n_ not in jog else ():
             if abs(a[j] - b[j]) < 0.35: b[j] = a[j]
     legs = list(zip(P, P[1:])); R, V = [], []
     def on(u):   # the leg a point of the sheet belongs to, and how far along it
@@ -155,9 +156,10 @@ def riser(n, sheet, to=None, at=None, y=(265.7, 268.2), no_hole=False, **kw):
     x0, z0, x1, z1 = AABB[n]; c = ((x0 + x1) / 2, (z0 + z1) / 2); w, d = (x1 - x0) * 12, (z1 - z0) * 12; what = B6[n]['what'].split(', up ')[0].split(' (')[0]
     N = [(c[0], c[1], FROM)]; size = [(0, w, d)]; k = {}
     if to: N += [(None, None, y[0]), (at[0] if at else None, at[1] if at else None, y[1])]; size.append((2, *to)); k['shift'] = [1]
-    N.append((None, None, UP)); e = at or c; e2 = to or (w, d)
+    N.append((None, None, 273.9 if n in TIGHT else UP)); e = at or c;   # (v2.21.1: the three that B3's walls stand close to: no cap over its floor; B3's own ducts go on from there)
+    e2 = to or (w, d)
     if not no_hole and not hole((e[0] if e[0] is not None else c[0], e[1] if e[1] is not None else c[1]), e2[0] / 12, e2[1] / 12): bad.append((n, 'no opening in B3', e, e2))
-    P = N[:]; OUT.append(None); OUT.pop(); duct(n + ', B4', f'{what}: riser {sheet}, on up', P, size, side=[1, 0, 0], end='cap', **k, **({'plain': [0]} if n in TIGHT else {}))
+    P = N[:]; OUT.append(None); OUT.pop(); duct(n + ', B4', f'{what}: riser {sheet}, on up', P, size, side=[1, 0, 0], end='plain' if n in TIGHT else 'cap', **k, **({'plain': [0]} if n in TIGHT else {}))
 for n, sheet in (('E-S5-7', 'VS S7-2'), ('VS-S5-4, north, top', 'VS S7-3'), ('ACR-S5-2, spill', 'VS S7-4'), ('ACS-S5-2', 'IS S7-1'), ('E-S5-8, west half', 'VS S7-7'), ('VS-S5-4, north, bottom', 'VS S7-5'), ('VS-S5-6, bottom', 'VS S7-8'), ('VS-S5-6, top', 'VS S7-9'),
                  ('ACS-S5-1, to the shaft by 502', 'IS S7-9'), ('ACS-S5-1, core, bottom 22', 'IS S7-10'), ('ACS-S5-3', 'IS S7-13'), ('ACS-S5-5, by 507', 'IS S7-12'), ('ACS-S5-5, core, 18 part', 'IS S7-11'), ('ACS-S5-5, east wall', 'IS S7-3'), ('ACR-S5-1, spill', 'RA S7-7'),
                  ('VS-S5-10, north, top 12', 'VS S7-22'), ('VS-S5-10, north, top 10', 'VS S7-21'), ('ACS-S5-5, by 1006', 'IS S7-15'), ('VS-S5-4, core, top 18', 'VS S7-23'), ('VS-S5-4, core, bottom 14', 'VS S7-24'), ('ACS-S5-1, core, top 20', 'IS S7-16'), ('ACS-S5-5, by 1007', 'IS S7-14'),
@@ -184,19 +186,22 @@ out('ACS-S5-S6, top', 'IS S7-4', 'E', 78, 40); out('ACS-S5-S7', 'IS S7-5', 'E', 
 out('ACR-S5-S6, north return', 'RA S7-3', 'E', 72, 30); out('ACR-S5-S6, south return', 'RA S7-5', 'E', 72, 30); out('ACR-S5-S7, riser', 'RA S7-4', 'E', 72, 30)
 out('VS-S5-10, south, west riser', 'VS S7-19', 'W', 72, 14, at=U('30:216,670')[1], y=(3.2, 4.9)); out('VS-S5-10, south, east riser', 'VS S7-20', 'W', 72, 14, at=U('30:216,472')[1], y=(3.2, 4.9))
 # from the garage, up through B3's own opening by 227 (to B3's transfer fan T-S2-1, M-A-10), and by 157 (T-S2-2)
-xv, zv = U('22:1381,260'); duct('T-S2-1, B4', 'transfer air from the east, up to B3\'s fan T-S2-1 (36 x 20)', [(OUTW, zv, TOPD - 10 * IN), (100.86, None, None), (None, None, UP)], [(0, 36, 20)], square=[1], end='cap')
+xv, zv = U('22:1381,260'); zv = 103.583 - 107 - 2 / 12   # (v2.21.0: the sheet's place lay 3.8" north of it: the middle of B3's opening, SCA-5 / A-A-12, 3'-6" long)
+duct('T-S2-1, B4', 'transfer air from the east, up to B3\'s fan T-S2-1 (36 x 20)', [(OUTW, zv, TOPD - 10 * IN), (100.86, None, None), (None, None, UP)], [(0, 36, 20)], square=[1], end='cap')
 xv, zv = U('02:1243,271'); duct('T-S2-2, B4', 'transfer air from the north, up to B3\'s fan T-S2-2 (28 x 56)', [(93.24, -OUTW, TOPD - 28 * IN), (None, -102.72, None), (92.58, -101.7, None), (None, -99.33, None), (None, None, UP)], [(0, 28, 56)], shift=[1], square=[3], end='cap')   # (B3's opening, SCA-6, lies 7" west of the duct M-A-9 draws)
 # T-S3-1's own: from its outlet (58" along its shaft, 42 1/2" high; its middle El 269.19) round to the north, 40 x 58, through the corner's wall to the northeast garage
 duct('T-S3-1, B4', 'transfer air to the northeast garage, El 264 (40 x 58)', [(97.9327, -91.8327, 269.1916), (100.0, -93.9, None), (None, -OUTW, None)], [(0, 57.6, 42.4), (1, 40, 58)], start='flex', swell=[1], r=1.9, end='cap')
 # building services by the north wall: IS S7-2 (28 x 13) and RA S7-2 (25 x 13) come up in the shaft, run "in haunch" under B3's slab and go up again
 # (IS over RA where they cross; B3's opening for IS: SCA-6, "52'-5" / 49'-9""; RA goes up in the small shaft south of Stair J-4 that M-A-10 draws: SCA-6 has no opening there, cut by others)
 x0, z0, x1, z1 = AABB['ACS-S5-2, 28 x 13']; ci = ((x0 + x1) / 2, (z0 + z1) / 2); eh = 272.18 - 6.5 * IN; zi = U('02:450,278')[1]
-duct('ACS-S5-2, 28 x 13, B4', 'utilities, substation and pump rooms: IS S7-2 (28 x 13), up in the shaft, under B3\'s slab to its opening and up', [(*ci, FROM), (None, None, FROM + .5), (None, zi, FROM + 3.5), (None, None, eh), (52.46, None, None), (None, -92.375, None), (None, None, UP)],
+duct('ACS-S5-2, 28 x 13, B4', 'utilities, substation and pump rooms: IS S7-2 (28 x 13), up in the shaft, under B3\'s slab to its opening and up', [(*ci, FROM), (None, None, FROM + .5), (None, zi, FROM + 3.5), (None, None, eh - .012), (52.04, None, None), (None, -92.375, None), (None, None, UP)],
      [(0, 28, 13), (2, 13, 28)], side=[1, 0, 0], plain=[2, 3], shift=[1], square=[3, 4, 5], end='cap')
 # (v2.20.15, the user: "this duct should go around the stair vest not through it": M-A-9 rev 7 has the vestibule's south wall 3'-6" farther north than the architect's later plan, and draws RA along its south side: so along the south side of the wall that is there, on the line of its last leg)
 x0, z0, x1, z1 = AABB['ACR-S5-2, 25 x 13']; cr = ((x0 + x1) / 2, (z0 + z1) / 2); zr2 = U('02:930,405')[1] + .1; el = eh - 14.6 * IN
-duct('ACR-S5-2, 25 x 13, B4', 'return: RA S7-2 (25 x 13), from the shaft south of Stair J-4 round its vestibule to the shaft by 148', [(*cr, FROM), (None, None, el), (None, zr2, None), (cr[0] + 2.2, None, None), (cr[0] + 5.4, None, eh), ('02:940,405', None, None), ('02:968,405', None, TOPD - 13.1 * IN), (U('02:1035,405')[0], None, None), (None, None, UP)],
-     [(0, 25, 13), (6, 13, 25)], side=[1, 0, 0], plain=[0], shift=[3, 5], square=[1, 2, 7], end='cap', r=0.3)
+# (v2.21.1: IS S7-2 and RA S7-2 rise in the middles of B3's openings, SCA-6: E 52'-11" - 50'-3", and E 22'-11" - 19'-11", N 196'-10" - 195'-8": 5 1/2" and 9" from where they had been measured off the sheet)
+RX, RZ = (80.6663 + 83.6663) / 2, (-93.2503 - 92.0837) / 2
+duct('ACR-S5-2, 25 x 13, B4', 'return: RA S7-2 (25 x 13), from the shaft south of Stair J-4 round its vestibule to the shaft by 148', [(*cr, FROM), (None, None, el), (None, zr2, None), (cr[0] + 2.2, None, None), (cr[0] + 5.4, None, eh), ('02:940,405', None, None), (U('02:968,405')[0], RZ, TOPD - 13.1 * IN), (RX, None, None), (None, None, 273.9)],
+     [(0, 25, 13), (6, 13, 25)], side=[1, 0, 0], plain=[0, 7], jog=[5], shift=[3, 5], square=[1, 2, 7], end='plain', r=0.3)
 # the toilets' exhaust: TX S7-1, from the east between 242 and 248, in two halves to the shaft by 1008 (B3's opening there: SCA-6 / A-A-13); TX S7-1A out of the janitor's closet
 et = TOPD - 6.5 * IN - .33; xq2 = U('32:1333,360')[0]; zt = U('32:1450,481')[1]; ztop = U('32:1333,318')[1]
 duct('TX S7-1, B4', 'toilet exhaust, from the east (70 x 13)', [(OUTW, zt, et), (xq2, None, None), (None, ztop, None)], [(0, 70, 13)], square=[1], mat='galv_sheet', access=[('32:1498,481', 3.85)])

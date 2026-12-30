@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.20.18 (2026-12-30; package `WTC1_v2.20.18.zip` in the Builds folder).  Tower A's structure stands to **Floor 9, El 414**; B6, B5 and **B4 are finished** (architecture, MEP, fire alarm, shafts' pits; the user looked B4 over in v2.20.17: "Overall, B4 looks incredible", their 16 corrections are in).  The player is a person who holds, touches and crawls; water runs over the floors.  **Now: B3 (v2.21), §7.**
+**Last version:** v2.20.18 (2026-12-30; package `WTC1_v2.20.18.zip` in the Builds folder).  Tower A's structure stands to **Floor 9, El 414**; B6, B5 and **B4 are finished** (architecture, MEP, fire alarm, shafts' pits; the user looked B4 over in v2.20.17: "Overall, B4 looks incredible", their 16 corrections are in).  The player is a person who holds, touches and crawls; water runs over the floors.  **Now: B3 (v2.21), §7: v2.21.1 on the page, not yet in a package.**
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -157,12 +157,12 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 ## 7. Queue (the user, 2026-12-15; v2.3's answers 2026-12-16)
 
-**v2.21, B3 (Sub-level 2, El 274'-0"): next (the user, 2026-12-30), in this order:**
+**v2.21, B3 (Sub-level 2, El 274'-0"): under way (21.0 and 21.1 done; next 21.2; the user, 2026-12-30), in this order:**
    - 21.0 read up on B3, look over its structure again, understand the scope, cross-reference the disciplines and the other contracts (subgrade, Tower B ...).  21.1 architecture: walls, floors, doors, light fixtures (the core's drop ceiling, the stairs), finishes; **the facing tile is orange, "really looks more like a red-orange"**.
      21.2 architecture 2: signs, missing railings, gratings, curbs, steps.  21.3 mechanical, up from the shafts.  21.4 plumbing and sprinklers.  21.5 electrical.  21.6 elevators: finish B4's pits, the new pits, raise the shafts' rails and ropes, **the shuttles' counterweights**.
      21.7 the game's parts and the quality of everything on the floor.  21.8 every wall, string, material, light and leak checked.  21.9 build, check, photographs, package.  Word for word: `docs/history/list_2026-12-30.md`.
    - **The orange** (the user: photo 20 of Tower 1's M&H photographs, its lit left side): measured sRGB 255, 130, 106 to 255, 131, 118, the red burnt out: the tile a little darker and more orange; the band under it B4's gray slate.
-   - **Read so far:** `docs/readings/b3_sources.md`, `b3_architecture.md` (the core closes; A-A-12's outer rooms still to be read), `later_plans_subgrade.md` (toilets east of Stairway B that A-A-13 does not have).  The pattern: B4's files (`tools/plans/b4_*`, `src/building/b4_*`, `docs/readings/b4_*`, `shuttle_pits.md`).
+   - **Read:** `docs/readings/b3_sources.md`, `b3_architecture.md` (whole, v2.21.0), `later_plans_subgrade.md` (toilets east of Stairway B that A-A-13 does not have).  The pattern: B4's files (`tools/plans/b4_*`, `src/building/b4_*`, `docs/readings/b4_*`, `shuttle_pits.md`).
    - **What B4 leaves for it:** the shuttles' upper buffers, rails, ropes and counterweights; PATH's exhaust with its access door and nozzle; two stairwell lights that wait for B3's walls; the 4" LPR main before both doors of B6's transfer plenum (a follow-up of v2.20.3).
    - **Then B2 (v2.22), in the same order, yellow tile** (Merritt & Harris, sub-grade photograph 7, "Level 2, North": sRGB about 192, 196, 77), only when B3 has been checked twice (the user's night word); after B1 the user means to go over B6 to B1 once more, with the later plans' layouts.
    - **Carried over:** the rails opened at B5 for PATH's ducts are not the only ones: ACS-S5-1's 30x42 by 501 and the 30" and 24" mains have openings too (`NO_ROOM`, `concrete.ts`).  PATH's fans' wheels and coils at their scheduled sizes: not before the user says so (`docs/readings/b6_b5_mep.md`).
@@ -364,6 +364,15 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.15 – v2.19 `handoff_v2.15-v2.19.md`; v2.20 `handoff_v2.20.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.14.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12 and v2.13.0 – v2.13.8a whole) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.21.1 (2026-12-30): B3's architecture: walls, doors, floors, ceilings, their lights, finishes.**
+  - *The files:* `tools/plans/wall_level.py`, `level_paint.py`, `level_ceiling.py` are made for every level from here up; `b3_walls.py`, `b3_paint.py`, `b3_ceiling.py`, `b3_signs.ts` (the stairs' lights; the signs with 21.2) hold what is B3's own (B4's paint and ceiling run through the same modules).  Built by `src/building/b3_walls.ts`, `b3_ceiling.ts` (`corridor_ceiling.ts` for both levels), `b4_tabs.ts` `cutTabs`, `shaft_fill.py`, `stair_floor.py` (with `stair_solids.ts`; `ONLY=B3`).
+  - *A slanted piece of glazed block* (a skin round the bracing) is cut at the slate band and at the glaze's top as the straight ones are (`b6_walls.ts` `layers`).
+  - *New material* `glazed_orange` (linear 0.62, 0.12, 0.06), beside `glazed_blue` everywhere.
+  - *B4's risers in B3's shafts:* all but eleven came up inside them; IS S7-2, RA S7-2 and PATH's exhaust with its steam line moved to the shafts' middles; LPS-1, LPR-1, the 4" cold water main, SL-1, SL-2 and three ducts end in B3's slab till B3's own go on (`IN_SLAB`, `TIGHT`): **SL-1 and SL-2 must step over to B3's cabinets' chases (A-A-13: about E 107'-9", N 126'-11")**.
+  - *Checked:* the walls laid over A-A-12 and A-A-13 (all four quarters and the core), every shaft's concrete against its block (`shaft_flush.ts` `LEVEL=B3`).
+  - *The checks are quicker:* `tools/test.mjs` looks for faces in one plane in four parts (19 results now), `ONLY=` holds for that check too, and `node tools/scoped.mjs '<regex of tags>' [nofaces]` runs both for what a round touched, telling every pair.
+  - *For the user:* the lease exhibit and the REOA plan of 2002 both have **a second freight elevator east of column 608, with its own lobby**, on no construction sheet: not built, to be asked.  The toilets east of Stairway B are on both too: built in v2.21.2, ASSUMED to the inch.
+- **v2.21.0 (2026-12-30): B3 read.**  `docs/readings/b3_architecture.md`: the strings of A-A-12, A-A-13, A-A-18, each closed or marked; what is ASSUMED.  *Its slab corrected* (`b3_slab_v221.py`): the shaft by 1107 (E 52'-11" - 50'-3", under its walls before), RA S7-2's opening south of Stair J-4 (was missing), the east fan room's, ramps and raised floor from tile to tile.  B4's T-S2-1 rises in the middle of its opening.
 - **v2.20.18 (2026-12-30): the user's 16 corrections to B4 (`docs/history/list_2026-12-30.md`, each with its answer); B4 packaged again; the hand-off to B3.**
   - *F.E. 50's pit* laid out anew from L-A-2 rev 2 and L-A-14 rev 3 (v2.20.16's change of it was wrong): one pair of channels, one buffer each under car and counterweight, the wheel 5'-11" turned 21 degrees, the counterweight behind the car: it moves against the car (`FWTCLiftWeight`, `Lift.weight`), by the 108th floor with the car at B6.  The shuttles' tension weights 3' x 20".
   - *A concealed sprinkler* (`World.heads[].parts`: roles cover, link, drop): `WTCWater.cpp` `DropLids`: the cover falls at once, the link goes at 0.95 s, the water comes at 1.05 s.

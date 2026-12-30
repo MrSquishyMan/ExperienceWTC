@@ -2,7 +2,7 @@
 M-A-9 rev 7 (every riser of the machine rooms on up; the 12" condensate main across the floor), P-A-5 rev 5 (the four wet columns, the domestic lines by 1109), M-A-3 rev 7 and M-A-9 rev 7 for contract WTC-546's 4" lines by column 315
 (7-31-73, dimensioned; at B5 they had been missed).  Places: the sheets laid on the model by its columns; what a sheet dimensions, from its strings.  No heights on them but WTC-546's: ASSUMED where said.  Points: x, El, z."""
 import json, os
-ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'tower_a')); OUT = []; UP = 275.2; FROM = 265.2
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'tower_a')); OUT = []; UP = 275.2; FROM = 265.2; IN_SLAB = 273.9; CLOSE = ('6" LPS riser LPS-1', '3" LPR riser LPR-1', '4" cold water main')   # (v2.21.1: what B3's walls stand close to ends in its slab, without a blind flange; B3's own pipes go on)
 def pipe(name, sys, size, pts, ins=0, valves=(), src='', **k):
     P = []; last = [None] * 3
     for p in pts: last = [last[i] if v is None else round(float(v), 4) for i, v in enumerate(p)]; P.append(last)
@@ -18,10 +18,10 @@ n = 0
 for f in ('b6_pipes', 'b6_plumb'):
     for q in json.load(open(f'{ROOT}/{f}.json'))['pipes']:
         for p in (q['pts'][0], q['pts'][-1]):
-            if q['sys'] == 'FSP' and abs(p[1] - FROM) < .01: n += 1; pipe(q['name'] + ', B4', 'FSP', 4, [(p[0], 270.25, p[2]), (None, UP, None)], src='P-A-5 rev 5: "4" F.S.P. up & dn."; from the hose cabinet\'s tee', end='blind'); continue
+            if q['sys'] == 'FSP' and abs(p[1] - FROM) < .01: n += 1; pipe(q['name'] + ', B4', 'FSP', 4, [(p[0], 270.25, p[2]), (None, IN_SLAB, None)], src='P-A-5 rev 5: "4" F.S.P. up & dn."; from the hose cabinet\'s tee'); continue
             if abs(p[1] - FROM) < .01 and not (q['size'] <= 1 and q['sys'] == 'CW' and False):
-                n += 1; pipe(q['name'].replace(', to the building', '') + ', B4', q['sys'], q['size'], [p, (None, UP, None)], ins=.15 if 'LPS-1' in q['name'] else q['ins'],   # (LPS-1's covering is left thin where it passes B3's edge angle: ASSUMED)
-                     src=('M-A-9 rev 7' if f == 'b6_pipes' else 'P-A-5 rev 5') + ': on up through this floor', end='blind')
+                n += 1; pipe(q['name'].replace(', to the building', '') + ', B4', q['sys'], q['size'], [p, (None, IN_SLAB if q['name'].startswith(CLOSE) else UP, None)], ins=.15 if 'LPS-1' in q['name'] else q['ins'],   # (LPS-1's covering is left thin where it passes B3's edge angle: ASSUMED)
+                     src=('M-A-9 rev 7' if f == 'b6_pipes' else 'P-A-5 rev 5') + ': on up through this floor', **({} if q['name'].startswith(CLOSE) else dict(end='blind')))
 pipe('4" fire standpipe SL-3, B4', 'FSP', 4, [(72.05, 273.333, -94.5), (None, UP, None)], src='P-A-5 rev 5: "4" F.S.P. up", Stair J-4', end='blind')
 # ---- the 12" low pressure condensate return: down out of the steam shaft (LPR 1), west, south across the floor, "pitch dn.", out through the south wall.  "Insulate condensate main in accordance with specification".
 # v2.20.9: M-A-9 rev 7 runs it by the plenums' wall (x -49) and out by 348; the sprinklers' contractor, who had to offset his mains over it, found it elsewhere (SP-2, "revised to suit as installed", 6-14-71; "as installed" 2-7-75):
@@ -49,8 +49,8 @@ pipe('1" cold water, the janitor\'s closet', 'CW', 1, [(-24.4133, UP, 21.68), (N
 pipe('1" hot water, the janitor\'s closet', 'HW', 1, [(-24.8, UP, 21.8), (None, 267, None), (-23.7467, None, None), (None, None, 21.1)], src=J, r=1)
 pipe('3" vent by column 903', 'V', 3, [(-24.5, UP, 22.05), (None, 262.3, None), (None, None, 22.7)], src=J, r=1)
 pipe('3" waste of the mop basin', 'W', 3, [(-24.08, 264.07, 19.54), (None, 261.15, None), (None, None, 20.16), (None, 261.7, None), (-24.5, None, 22.7)], src=J, r=1)
-# ---- PATH's exhaust's steam (v2.20.16; M-A-9 rev 7, read off by the columns 239 and 242): "2" L.P.S. up" beside the duct (on B3 "up & dn", with a 1/2" line to a nozzle in the duct: the steam that puts out a fire in it), north past its
+# ---- PATH's exhaust's steam (v2.20.16; M-A-9 rev 7, read off by the columns 239 and 242): "2" L.P.S. up" beside the duct, inside B3's shaft E 5'-11" (A-A-12, v2.21.1) (on B3 "up & dn", with a 1/2" line to a nozzle in the duct: the steam that puts out a fire in it), north past its
 # valve, east into shaft S7-7, "2" L.P.S. dn, terminate at floor" (6" east of its place, which the sprinklers' line of 1971 took; its height ASSUMED: under B3's encased beam and the sprinklers' line)
-pipe('2" low pressure steam of PATH\'s exhaust', 'LPS', 2, [(97.55, UP, 32.12), (None, 271.3, None), (None, None, 28.56), (99.94, None, None), (None, 264.02, None)], ins=1, r=1.5, src='M-A-9 rev 7, M-A-10 rev 6: "2" L.P.S. up", "2" L.P.S. dn, terminate at floor"', begin='blind', end='blind',
+pipe('2" low pressure steam of PATH\'s exhaust', 'LPS', 2, [(98.0, UP, 32.4), (None, 271.3, None), (None, None, 28.56), (99.94, None, None), (None, 264.02, None)], ins=1, r=1.5, src='M-A-9 rev 7, M-A-10 rev 6: "2" L.P.S. up", "2" L.P.S. dn, terminate at floor"', begin='blind', end='blind',
      valves=[gate(1, 2.0, W_, 'LPS-PATH-EXH', "steam to put out a fire in PATH's exhaust duct")])
 json.dump(dict(src='tools/plans/b4_pipes.py', pipes=OUT), open(f'{ROOT}/b4_pipes.json', 'w'), indent=1); print(len(OUT), 'pipes,', n, 'of them B6\'s risers on up')
