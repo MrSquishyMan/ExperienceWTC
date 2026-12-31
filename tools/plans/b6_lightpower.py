@@ -1,6 +1,7 @@
 """TOWER A, B6 and B5: the conduits of the lights, the casings' lights, the receptacles, the sump starters and the first fire alarm's devices (v2.19.7, the user's 70, 87): data/tower_a/b6_lightpower.json.
 E-A-2 rev 1 note 5 and E-A-3 rev 1 note 4: in the machine room the lighting conduit is run exposed; the circuits are the sheets'.  Where a circuit's wires run is drawn for the plenum's LPC-1 and LPC-3 only, by the pull box P at
-the corridor's west wall; elsewhere, ASSUMED: from light to light by the shortest way, home to the pull box over closet C, 3/4", the stairs' circuits up through B4.  Needs SITE (tools/plans/mep_check.ts); run after b6_light_place.ts."""
+the corridor's west wall; elsewhere, ASSUMED: from light to light by the shortest way, home to the pull box over closet C, 3/4", the stairs' circuits up through B4.  Needs SITE (tools/plans/mep_check.ts); run after b6_light_place.ts.
+v2.21.10: a dozen ways' ends were then corrected in the JSON itself (each conduit to the very face of what it serves: ends_check.ts): run again, this undoes them."""
 import json, math, os, re, subprocess, sys
 import numpy as np
 SITE = os.environ['SITE'].rstrip('/') + '/'; R = lambda p: json.load(open(p, encoding='utf-8')); i = lambda v: v / 12

@@ -21,6 +21,7 @@ interface Cab { n: string; at: V3; out: V3; hinge: 1 | -1 }
 const CABS: Cab[] = [
   { n: 'Stairway B, B4', at: [8.3, 264, -5.0833], out: [0, 0, -1], hinge: -1 }, { n: 'Stairway B, B6', at: [22.6, 242, 10.7913], out: [0, 0, -1], hinge: -1 },
   { n: 'Stairway J-4, B6', at: [79.9, 242, -94.083], out: [0, 0, -1], hinge: -1 }, { n: 'Stairway J-4, B5', at: [75.6, 253, -94.083], out: [0, 0, -1], hinge: -1 }, { n: 'Stairway J-4, B4', at: [75.6, 264, -94.083], out: [0, 0, -1], hinge: -1 },
+  { n: 'Stairway B, B3', at: [8.3, 274, -5.0833], out: [0, 0, -1], hinge: -1 }, { n: 'Stairway J-4, B3', at: [77, 274, -94.083], out: [0, 0, -1], hinge: -1 },      // (v2.21.10, the user: "both stairwells at B3 lack fire extinguisher cabinets")
 ];
 export const EXT = { r: i(3.5), h: i(24.5), w: i(15.6), H: i(28), d: i(8.2), up: 3 };
 
@@ -77,43 +78,40 @@ function cabinet(w: World, c: Cab) {
   w.doors.push({ leaf: m.parts[0].s, hinge: p, closedYaw: 0, swing: -s, open: 0, target: 0, label: `the fire extinguishers' cabinet, ${c.n}`, locked: '', reach: Wd, movers: [m], parts: m.parts });
 }
 
-/** the conduits: each from its box to its box; x, El, z */
+/** the conduits: each from its box to its box, its ends on the box, the light's housing or the telephone they serve (v2.21.10, the user: "conduits must properly and completely connect to the fixture"; tools/plans/ends_check.ts looks at every one); x, El, z */
 function conduits(w: World, errors: string[]): number {
-  let n = 0; const E1 = 'ASSUMED: the stair lights\' conduit, down the shaft\'s corner and along its walls (the user, 2026-12-29)', E2 = `${PH}: a conduit down behind the floor sign`, E3 = 'ASSUMED: the fire alarm\'s conduit';
-  const run = (sys: 'elec' | 'fa', lv: string, name: string, pts: number[][], src: string, o: { hang?: number; clip?: boolean } = {}) => { n++; conduitRun(w, { name, size: '0.75', pts }, `${src}: ${name}`, `${sys}:${lv}:${sys === 'fa' ? 'conduit' : 'wire'}:${name.replace(/[^\w-]+/g, '_')}`, `${sys}:${lv}:${sys === 'fa' ? 'conduit' : 'wire'}`, { hang: 10, clip: true, ...o }, errors); };
+  let n = 0; const E1 = 'ASSUMED: the stair lights\' conduit, down the shaft\'s corner and along its walls (the user, 2026-12-29)', E3 = 'ASSUMED: the fire alarm\'s conduit';
+  const run = (sys: 'elec' | 'fa', lv: string, name: string, pts: number[][], src: string, o: { hang?: number; clip?: boolean; size?: string; bare?: boolean } = {}) => { n++; conduitRun(w, { name, size: o.size ?? '0.75', pts }, `${src}: ${name}`, `${sys}:${lv}:${sys === 'fa' ? 'conduit' : 'wire'}:${name.replace(/[^\w-]+/g, '_')}`, `${sys}:${lv}:${sys === 'fa' ? 'conduit' : 'wire'}`, { hang: 10, clip: true, ...o }, errors); };
   const box = (sys: 'elec' | 'fa', lv: string, x: number, el: number, z: number, src: string, h = i(2)) => { const K = new Kit(w, { o: [x, yOf(el), z], z: [1, 0, 0], y: UP, d: [0, 0, 1] }, src, `${sys}:${lv}:${sys === 'fa' ? 'box' : 'wire'}`); K.box(-h, -h, -h, h, h, h, sys === 'fa' ? 'fa_red' : 'conduit_paint', 'a box where the ways part', 'box'); };
-  // ---- Stairway B: the southeast corner from B3's floor down to B6's flight; at each light's height a box, from it along the walls
-  const X = 25.4163 - i(2.05), Z = 10.6667 - i(2.05), b = i(2);
-  /** an elbow with a cover: a conduit from over it (up: 1) or under it (-1) goes into the wall; p: on the wall's face, its middle */
-  const elbow = (lv: string, p: number[], out: V3, up: 1 | -1, src: string) => { const L = front(w, [p[0], yOf(p[1]), p[2]], out, `${src}: its elbow with a cover, into the wall`, 'wire', `elec:${lv}`), q = (a: number, b: number): [number, number] => [Math.min(up * a, up * b), Math.max(up * a, up * b)], [a0, a1] = q(-i(2.1), i(1.6)), [c0, c1] = q(-i(1.9), i(1.4));
-    L.box(-i(0.62), a0, 0.002, i(0.62), a1, i(1.62), 'conduit_paint', 'its body', 'box'); L.box(-i(0.55), c0, i(1.62), i(0.55), c1, i(1.7), 'conduit_paint', 'its cover', 'box'); for (const e of [-1.65, 1.15]) L.slotted([0, up * i(e), i(1.7)], 1, i(0.13), 'satin_chrome', 'its cover\'s screw', 'box'); };
-  box('elec', 'b4', X, 272.15, Z, E1); box('elec', 'b6', X, 262.95, Z, E1);
-  run('elec', 'b4', 'Stairway B: from B3 down to B4', [[X, 273.57, Z], [X, 272.15 + b, Z]], `${E1}: out of B3's slab, cast in from closet C (v2.21.7: it had stood out of B3's floor)`); run('elec', 'b4', 'Stairway B: from B4 down to the flights', [[X, 272.15 - b, Z], [X, 262.95 + b, Z]], E1);
-  run('elec', 'b4', "Stairway B: to the landing's light, B4", [[X, 272.15, Z - b], [X, 272.15, -6.9], [22.0, 272.15, -6.9], [22.0, 272.15, -8.72]], E1);
+  // ---- Stairway B: the southeast corner from B3's floor down to B6's flight; at each light's height a box, from it along the walls, to the middle of the housing's end or side
+  const X = 25.4163 - i(2.05), Z = 10.6667 - i(2.05), b = i(2), LB = 272.2565, SB = 262.7, NB = 256.4143;
+  box('elec', 'b4', X, LB, Z, E1); box('elec', 'b6', X, SB, Z, E1);
+  run('elec', 'b4', 'Stairway B: from B3 down to B4', [[X, 273.57, Z], [X, LB + b, Z]], `${E1}: out of B3's slab, cast in from closet C (v2.21.7: it had stood out of B3's floor)`); run('elec', 'b4', 'Stairway B: from B4 down to the flights', [[X, LB - b, Z], [X, SB + b, Z]], E1);
+  run('elec', 'b4', "Stairway B: to the landing's light, B4", [[X, LB, Z - b], [X, LB, -8.9167], [22.2763, LB, -8.9167]], E1);
   // (v2.21.7: B3's three: under B3's landing on from the light beside it; under B2's landing from a box on the south wall, closet C's side; on the north wall from a box beside it: each box fed out of the wall behind it)
-  run('elec', 'b4', "Stairway B: on to the light under B3's floor", [[18.13, 272.25, -8.917], [12, 272.25, -8.917], [12, 273.25, -8.917], [10.61, 273.25, -8.917]], E1);
-  { const C = 103.583, zs = C - 108 - 8 / 12 - b - 0.002, zn = C - 126.71 + b + 0.002; box('elec', 'b3', 8.583, 283.16, zs, E1); run('elec', 'b3', "Stairway B: to the light under B2's landing", [[8.583, 283.16, zs - b], [8.583, 283.16, -8.9]], E1);
+  run('elec', 'b4', "Stairway B: on to the light under B3's floor", [[18.2299, LB, -8.9167], [12, LB, -8.9167], [12, 273.25, -8.9167], [10.6063, 273.25, -8.9167]], E1);
+  { const C = 103.583, zs = C - 108 - 8 / 12 - b - 0.002, zn = C - 126.71 + b + 0.002; box('elec', 'b3', 8.583, 283.16, zs, E1); run('elec', 'b3', "Stairway B: to the light under B2's landing", [[8.583, 283.2497, zs - b], [8.583, 283.2497, -8.907]], E1);
     box('elec', 'b3', 5.9, 276.5, zn, E1); run('elec', 'b3', 'Stairway B: to the light on the north wall, B3', [[5.9 + b, 276.5, zn], [6.555, 276.5, zn]], E1); }
-  box('elec', 'b6', 22.95, 262.95, Z, E1); run('elec', 'b6', 'Stairway B: along the south wall', [[X - b, 262.95, Z], [22.95 + b, 262.95, Z]], E1); run('elec', 'b6', 'Stairway B: to the light on the south wall', [[22.95 - b, 262.95, Z], [22.5, 262.95, Z]], E1);
+  run('elec', 'b6', 'Stairway B: along the south wall to its light', [[X - b, SB, 10.5833], [22.4813, SB, 10.5833]], E1);
   // (down in the corner, along the east wall under the landing's beams, down in the other corner)
-  run('elec', 'b6', 'Stairway B: to the light on the north wall', [[X, 262.95 - b, Z], [X, 260.4, Z], [X, 260.4, -5.95], [X, 256.6, -5.95], [22.52, 256.6, -5.95]], E1);
-  // (the landing at El 255 fills the corner: into the wall over it, out of the wall under it, across to the light's stem)
-  run('elec', 'b6', "Stairway B: to B6's light, down to the landing", [[22.95, 262.95 - b, Z], [22.95, 257.6 + i(1.63), Z]], E1); elbow('b6', [22.95, 257.6, 10.6667], [0, 0, -1], 1, E1);
-  { const zw = 10.7913; box('elec', 'b6', 21.75, 253.7, zw - b - 0.002, E1); run('elec', 'b6', "Stairway B: to B6's light", [[21.75, 253.7, zw - 2 * b - 0.002], [21.75, 253.7, 8.56]], E1); }
-  // ---- Stairway J-4: along the south wall beside the standpipe, a box under each ceiling, from it along the wall to the light's end, on from light to light
-  { const x = 72.9, z = -94.42 /* clear of B5's encased beam, which stands out of the wall */, h = b, J = 'Stairway J-4', E = [273.2, 262.62, 252.49]; for (const [k, e] of E.entries()) box('elec', k ? 'b6' : 'b4', x, k === 2 ? e - 0.29 : e - 0.06, z, E1, h);
-    box('elec', 'b3', 75.6833, 283.2, z, E1, h); run('elec', 'b4', `${J}: from B3 down to B4`, [[75.6833, 283.2 - h, z], [75.6833, 275.7, z], [x, 275.7, z], [x, E[0] + h, z]], `${E1}: under the hose rack, beside it up to the light`); run('elec', 'b3', `${J}: to the stair's light, B3`, [[75.6833, 283.2, z - h], [75.6833, 283.2, -95.99]], E1); run('elec', 'b4', `${J}: from B4 down to B5`, [[x, E[0] - 0.06 - h, z], [x, E[1] - 0.06 + h, z]], E1); run('elec', 'b6', `${J}: from B5 down to B6`, [[x, E[1] - 0.06 - h, z], [x, E[2] - 0.29 + h, z]], E1);
+  run('elec', 'b6', 'Stairway B: to the light on the north wall', [[X, SB - b, Z], [X, 260.4, Z], [X, 260.4, -6.0004], [X, NB, -6.0004], [22.503, NB, -6.0004]], E1);
+  // (B6's light under the landing at El 255: a box on the south wall, fed out of the wall behind it, across to the box its stem hangs from; v2.21.10: no drop over the landing any more)
+  { const zw = 10.7913; box('elec', 'b6', 19.75, 254.31, zw - b - 0.002, E1); run('elec', 'b6', "Stairway B: to B6's light", [[19.75, 254.31, zw - 2 * b - 0.002], [19.75, 254.31, 9.6], [19.75, 254.885, 9.6], [19.75, 254.885, 8.715]], E1); }
+  // ---- Stairway J-4: along the south wall beside the standpipe, a box under each ceiling and at each flight's wall light, from it along the wall to the light's end, on from light to light
+  { const x = 72.9, z = -94.42 /* clear of B5's encased beam, which stands out of the wall */, h = b, J = 'Stairway J-4', L4 = 273.25, L5 = 262.6667, L6 = 252.5417, B4 = L4 - 0.09, B5 = L5 - 0.09, B6 = L6 - 0.1, M3 = 276.5058, M4 = 266.3235, M5 = 254.6765, x3 = 75.6833, B3 = 283.24 /* (under the beam's concrete) */;
+    box('elec', 'b3', x3, B3, z, E1, h); box('elec', 'b4', x3, M3, z, E1, h); box('elec', 'b4', x, B4, z, E1, h); box('elec', 'b6', x, M4, z, E1, h); box('elec', 'b6', x, B5, z, E1, h); box('elec', 'b6', x, M5, z, E1, h); box('elec', 'b6', x, B6, z, E1, h);
+    const under = `${E1}: under the hose rack, beside it up to the light`; run('elec', 'b4', `${J}: from B3 down to the flight's light over B4`, [[x3, B3 - h, z], [x3, M3 + h, z]], E1); run('elec', 'b4', `${J}: on down to B4`, [[x3, M3 - h, z], [x3, 275.7, z], [x, 275.7, z], [x, B4 + h, z]], under); run('elec', 'b3', `${J}: to the stair's light, B3`, [[75.5833, 283.3, z - h], [75.5833, 283.3, -95.2], [75.5833, 283.5, -95.4], [75.5833, 283.5, -95.9937]], E1);
+    run('elec', 'b6', `${J}: from B4 down to the flight's light`, [[x, B4 - h, z], [x, M4 + h, z]], E1); run('elec', 'b6', `${J}: on down to B5`, [[x, M4 - h, z], [x, B5 + h, z]], E1); run('elec', 'b6', `${J}: from B5 down to the flight's light`, [[x, B5 - h, z], [x, M5 + h, z]], E1); run('elec', 'b6', `${J}: on down to B6`, [[x, M5 - h, z], [x, B6 + h, z]], E1);
+    for (const [lv, e, from] of [['b4', M3, x3], ['b6', M4, x], ['b6', M5, x]] as [string, number, number][]) run('elec', lv, `${J}: along the walls to the flight's light at El ${e.toFixed(1)}`, [[from + h, e, z], [89.4164, e, z], [89.4164, e, -95.917]], `${E1} (v2.21.10, the user: J-4's mid-landing lights all lacked their conduit)`);
     for (const y of [253, 264]) openLater(w, { k: 1, c: [x, yOf(y), z], from: yOf(y - 0.3), to: yOf(y + 0.3), rect: [0.09, 0.09], on: q => q.tag === 'arch:stair:J4:coat' });   // (the stair's paint)
-    run('elec', 'b4', `${J}: to the stair's light, B4`, [[x + h, E[0], z], [75.6833, E[0], z], [75.6833, E[0], -95.99]], E1); run('elec', 'b4', `${J}: on to the vestibule's light, B4`, [[75.49, E[0], -98], [72.3, E[0], -98], [72.3, 272.25, -98], [68.9, 272.25, -98], [68.9, E[0], -98], [66.53, E[0], -98]], E1);
-    run('elec', 'b6', `${J}: to the stair's light, B5`, [[x + h, E[1], z], [75.85, E[1], z], [75.85, E[1], -95.81]], E1); run('elec', 'b6', `${J}: on to the vestibule's light, B5`, [[75.66, E[1], -98.4], [72.65, E[1], -98.4], [72.65, 260.74, -98.4], [68.2, 260.74, -98.4], [68.2, E[1], -98.4], [68.2, E[1], -99.42]], E1);
-    run('elec', 'b6', `${J}: to the vestibule's lights, B6`, [[x + h, E[2] - 0.29, -94.5], [74.01, E[2] - 0.29, -94.5]], E1);
-    run('elec', 'b6', `${J}: from one of the vestibule's lights to the other, B6`, [[74.04, E[2], -98.39], [74.04, E[2], -98.88]], E1, { hang: undefined });
-    run('elec', 'b6', `${J}: through the wall to the stair's light, B6`, [[74.39, E[2], -95.1], [75.1, E[2], -95.1], [75.1, 251.72, -95.1], [78.55, 251.72, -95.1], [78.55, 251.72, -95.75]], E1); }
-  // ---- the floor signs' boxes: two conduits from over the ceiling down behind the sign, out under it and into the wall
-  { const xs = 3.6663 + i(1.02); for (const [k, zs] of [[1, -10.42], [2, -9.92]] as [number, number][]) { run('elec', 'b4', `the floor sign's, Stairway B, ${k}, over it`, [[xs, 275.2, zs], [xs, 269.4063, zs]], E2); run('elec', 'b4', `the floor sign's, Stairway B, ${k}, under it`, [[xs, 268.5937, zs], [xs, 267.76, zs]], E2);
-    elbow('b4', [3.6663, 267.62, zs], [1, 0, 0], 1, E2); } }
-  // ---- the alarm on B4: the telephone in Stairway B up to the floor over it; the station by Stair J-4 down to B6's pull box 6j, which has that stair's loop already
-  run('fa', 'b4', "the fire line's telephone in Stairway B, up to B3", [[25.4163 - i(0.8), 269.08, -7.7], [25.4163 - i(0.8), 275.2, -7.7]], E3);
-  run('fa', 'b4', 'the station by Stair J-4 to the pull box 6j', [[67.1, 267.69, -93.5837 + i(1)], [67.1, 262.3, -93.5837 + i(1)], [67.1, 262.3, -94.75], [69, 262.3, -94.75], [69, 260.82, -94.75]], E3);
+    run('elec', 'b4', `${J}: to the stair's light, B4`, [[x + h, L4, z], [75.6833, L4, z], [75.6833, L4, -95.9937]], E1); run('elec', 'b4', `${J}: on to the vestibule's light, B4`, [[75.5063, L4, -98], [72.3, L4, -98], [72.3, 272.25, -98], [68.9, 272.25, -98], [68.9, L4, -98], [66.51, L4, -98]], E1);
+    run('elec', 'b6', `${J}: to the stair's light, B5`, [[x + h, L5, z], [75.85, L5, z], [75.85, L5, -95.817]], E1); run('elec', 'b6', `${J}: on to the vestibule's light, B5`, [[75.673, L5, -98.4], [72.65, L5, -98.4], [72.65, 260.74, -98.4], [68.2, 260.74, -98.4], [68.2, L5, -98.4], [68.2, L5, -99.443]], E1);
+    run('elec', 'b6', `${J}: to the vestibule's lights, B6`, [[x + h, L6, -94.5], [73.863, L6, -94.5]], E1);
+    run('elec', 'b6', `${J}: from one of the vestibule's lights to the other, B6`, [[74.04, L6, -98.3936], [74.04, L6, -98.877]], E1, { hang: undefined });
+    run('elec', 'b6', `${J}: through the wall to the stair's light, B6`, [[74.217, L6, -95.1], [75.1, L6, -95.1], [75.1, 251.75, -95.1], [78.55, 251.75, -95.1], [78.55, 251.75, -95.757]], E1); }
+  // ---- the fire line's telephones: E-A-98 rev 1: one riser, 7 wires in 1", from Sub-level 5's past Sub-level 3's up to the main pump room on B2: from B4's telephone down into its floor (cast in from B6's cabinet) and up, under B3's slab to the stair's
+  //   east wall (B3's stairwell is narrower) and up it into B2's slab, where B2's work takes it on (v2.21.10: it had come up through the floor of B3's storage and stopped); its way ASSUMED
+  { const xp = 25.4163 - i(0.9), xe = 13.5, zp = -7.7, E98 = "E-A-98 rev 1, fire communication riser: 7 wires in 1\", from Sub-level 5's telephone past Sub-level 3's to the pump room on B2; its way ASSUMED"; run('fa', 'b4', "the fire line's riser, from B4's floor to the telephone in Stairway B", [[xp, 263.6, zp], [xp, 267.92, zp]], E98, { size: '1', bare: true });
+    run('fa', 'b4', "the fire line's riser, on up to B2", [[xp, 269.08, zp], [xp, 272.03, zp], [xe, 272.03, zp], [xe, 283.7, zp]], E98, { size: '1' }); for (const [px, y] of [[xe, 274], [xp, 264]]) openLater(w, { k: 1, c: [px, yOf(y), zp], from: yOf(y - 0.05), to: yOf(y + 0.05), rect: [0.09, 0.09], on: q => q.tag === 'arch:stair:3:coat' }); }
   return n;
 }

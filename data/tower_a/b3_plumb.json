@@ -1542,7 +1542,8 @@
    ],
    "valves": [],
    "red": [],
-   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED"
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.2
   },
   {
    "name": "4\" soil, the women's second closet",
@@ -1745,13 +1746,13 @@
     ],
     [
      64.383,
-     270.84,
-     -20.417
+     270.835,
+     -21.417
     ],
     [
      63.523,
-     270.68248,
-     -21.277
+     270.6773,
+     -22.277
     ]
    ],
    "valves": [],
@@ -1902,12 +1903,12 @@
     [
      91.35,
      280.45,
-     -73.447
+     -73.61
     ],
     [
      72.633,
      280.45,
-     -73.447
+     -73.61
     ],
     [
      72.633,

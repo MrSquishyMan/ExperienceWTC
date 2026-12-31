@@ -9,7 +9,7 @@ import { Kit } from '../gen/kit';
 
 const i = (v: number) => v / 12, WHITE = 'enamel', AGED: V3 = [1.0, 1.0, 0.84];   // (v2.20.7: old cool white tubes behind lenses gone yellow; the other levels' are [0.98, 1, 1.06])
 export interface CeilingData { zones: { name: string; h: number; src: string; tiles: number[][]; edge: number[][]; carriers: number[][]; hangers: number[][]; run: number[][]; web: number[][]; cross: number[][] }[]; fixtures: number[][]; floor: number[][]; ramps: unknown[]; steps: unknown[]; saddles: unknown[] }
-export interface CeilingOf { /** its solids' tag */ T: string; name: string; FL: number; /** the sheets of its steps, of its lights */ step: string; light: string; /** the circuit of the light at x, z */ lamps: (x: number, z: number) => string; /** v2.21.2: another floor than vinyl asbestos tile: its material, its source */ floor?: [mat: string, src: string] }
+export interface CeilingOf { /** its solids' tag */ T: string; name: string; FL: number; /** the sheets of its steps, of its lights */ step: string; light: string; /** the circuit of the light at x, z */ lamps: (x: number, z: number) => string; /** v2.21.2: another floor than vinyl asbestos tile: its material, its source */ floor?: [mat: string, src: string]; /** the glazed block's rounded corners (b6_walls.ts, Paint.round): the tile goes in to them */ round?: { r: number; at: [number, number, number, number][] } }
 export function buildCorridorCeiling(w: World, D: CeilingData, O: CeilingOf): { notes: string[] } {
   const T = O.T;
   const box = (x0: number, e0: number, z0: number, x1: number, e1: number, z1: number, mat: string, src: string, tag: string, collide = false, seams?: number) =>
@@ -34,13 +34,20 @@ export function buildCorridorCeiling(w: World, D: CeilingData, O: CeilingOf): { 
   for (const [x0, z0, x1, z1, h, d] of D.fixtures as number[][]) {
     const src = O.light, f = i(0.75), y = yOf(h), at = w.solids.length;
     for (const [a0, b0, a1, b1] of [[x0, z0, x1, z0 + f], [x0, z1 - f, x1, z1], [x0, z0 + f, x0 + f, z1 - f], [x1 - f, z0 + f, x1, z1 - f]]) box(a0, h - i(0.09), b0, a1, h + i(0.8), b1, WHITE, `${src}: its frame`, 'arch:light:frame');
-    for (const [a, b, m] of [[-5.25, -3.25, '_e'], [-3.25, -1.5, '_m'], [-1.5, 1.5, ''], [1.5, 3.25, '_m'], [3.25, 5.25, '_e']] as [number, number, string][]) box(x0 + f, h + i(0.15), (z0 + z1) / 2 + i(a), x1 - f, h + i(0.35), (z0 + z1) / 2 + i(b), 'lamp_lens' + m, `${src}: its lens, brightest under its one tube`, 'arch:light:lens', false, 63);
+    // (v2.21.10, the user: "smoother, not like 4 shaded rectangular lines": one lens; its light fades from the tube to its sides in the game's material (unreal/scripts/build_ways.py M_LampLens))
+    box(x0 + f, h + i(0.15), (z0 + z1) / 2 - i(5.25), x1 - f, h + i(0.35), (z0 + z1) / 2 + i(5.25), 'lamp_lens', `${src}: its lens, brightest under its one tube`, 'arch:light:lens', false, 63);
      box(x0 + i(0.1), h + i(0.8), z0 + i(0.1), x1 - i(0.1), h + i(d), z1 - i(0.1), WHITE, `${src}: its housing`, 'arch:light:housing');
     if (w.solids.length > at) w.emitter({ c: [(x0 + x1) / 2, y + i(0.1), (z0 + z1) / 2], u: [(x1 - x0) / 2 - f, 0, 0], v: [0, 0, (z1 - z0) / 2 - f], n: [0, -1, 0], lumens: 950, color: AGED, circuit: O.lamps((x0 + x1) / 2, (z0 + z1) / 2), src: `${src}; 950 lm ASSUMED` });   // (v2.20.7, the user: "it still just feels too bright for a basement floor ... a tinge more grimey/dark": an old tube, 70% of its 3150 lm left, behind a yellowed, dusty lens that passes 43% of it: 950 lm; before that 1600: v2.20.6, the user: "the lights are def too bright": two new lamps' whole light, 3600 lm, before; now one 40 W lamp, 3150 lm, some 85% of it left as it ages, 60% of that through a lensed box a foot wide)
   }
   // the floor
   const FT = i(0.125), [FM, F] = O.floor ?? ['vinyl_tile', `A-A-4 rev 19, El ${O.FL}: corridor: vinyl asbestos tile, 1/8"`];
   for (const [x0, z0, x1, z1, e] of D.floor as number[][]) box(x0, e, z0, x1, e + FT, z1, FM, F, `${T}:floor`, true);
+  // v2.21.10 (the user: "clean up the rounded corridor corner"): the bit of tile between a rounded corner and its square, in three triangles to the block's three facets
+  for (const [cx, cz, sx, sz] of O.round?.at ?? []) {
+    const r = O.round!.r, q = (D.floor as number[][]).find(b => cx + sx * 0.05 > b[0] && cx + sx * 0.05 < b[2] && cz + sz * 0.05 > b[1] && cz + sz * 0.05 < b[3]); if (!q) continue;
+    const A = [0, 22.5, 45, 67.5, 90].map(a => a * Math.PI / 180), P = A.slice(1).map((b, k): [number, number] => { const a = A[k], d = Math.sin(b - a); return [r * (Math.sin(b) - Math.sin(a)) / d, r * (Math.cos(a) - Math.cos(b)) / d]; }), ox = cx - sx * r, oz = cz - sz * r, at = ([u, v]: [number, number]): [number, number] => [ox + sx * u, oz + sz * v];
+    for (let k = 0; k < 3; k++) { const K = new Kit(w, { o: [0, 0, 0], z: [1, 0, 0], y: [0, 1, 0], d: [0, 0, 1] }, `${F}, cut to the block's rounded corner`, T), g = (P[k][0] + P[k + 1][0] + r) / 3, h = (P[k][1] + P[k + 1][1] + r) / 3, in_ = ([u, v]: [number, number]): [number, number] => at([u + (g - u) * 0.01, v + (h - v) * 0.01]); K.collide = false; K.prism([0, yOf(q[4]), 0], [1, 0, 0], [0, 0, 1], [0, 1, 0], [in_(P[k]), in_(P[k + 1]), in_([r, r])], 0, FT, FM, 'the corner', 'floor'); }
+  }
   // v2.20.5: an aluminum strip under the leaf where the tile ends at bare concrete
   for (const [axis, n, m, wide, name, el] of D.saddles as [string, number, number, number, string, number?][]) {
     const K = new Kit(w, { o: [0, yOf(el ?? O.FL), 0], z: [1, 0, 0], y: [0, 1, 0], d: [0, 0, 1] }, `no sheet draws one (the user, 2026-12-28: "just to cover the change between floor types"): ${name}'s door`, T), A: V3 = axis === 'z' ? [1, 0, 0] : [0, 0, 1], L: V3 = axis === 'z' ? [0, 0, 1] : [-1, 0, 0]; K.collide = false;

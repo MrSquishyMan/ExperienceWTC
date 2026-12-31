@@ -37,4 +37,5 @@ for (x0, x1, z0, z1), what in (((s(106, 7), s(100, 7), -101.9997, s(193, 5)), 'S
     D['boxes'].append(dict(x0=x0, z0=z0, x1=x1, z1=z1, bot=274.0, top=274.5, tag='pad', mat='slab', src=what))
 # (v2.21.4) SCA-5's 8" opening east of 2693's casing, in the janitor's closet's floor: no pipe, duct or conduit of M-A-10, P-A-6, E-A-5 or E-A-4 goes through it: closed with concrete, flush (ASSUMED)
 for o in [o for o in D['openings'] if abs(o['x0'] - s(125, 9)) < .01 and abs(o['z0'] - s(82, .5)) < .01]: fill(o['x0'], o['x1'], o['z0'], o['z1'], 5 / 12); D['openings'].remove(o); print('the closet floor\'s 8" opening closed')
+for o in [o for o in D['openings'] if abs(o['x0'] - 11.4163) < .01 and abs(o['z0'] - 2.2913) < .01]: fill(o['x0'], o['x1'], o['z0'], o['z1'], 5 / 12)      # (v2.21.10, the user: Electric Closet C's floor is cast shut round its conduits, as B4's; b2_concrete.json has the same, 4 1/2")
 json.dump(D, open(P, 'w', newline='\n'), indent=0)

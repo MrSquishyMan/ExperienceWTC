@@ -26,4 +26,7 @@
 {"kind":"room","lines":["REFRIGERATION","PLANT"],"on":"door","door":"the refrigeration plant","base":264,"m":-16.29183,"side":-1},
 {"kind":"room","lines":["ELEVATOR PIT"],"on":"door","door":"the pit of elevators 16 and 17","base":264,"m":-12.167,"side":-1},
 {"kind":"room","lines":["ELEVATOR PIT"],"on":"door","door":"the pit of elevators 7 and 6","base":264,"m":-12.20867,"side":-1},
-{"kind":"room","lines":["ELEVATOR PIT"],"on":"door","door":"the pit of elevator 5","base":264,"m":21.25013,"side":-1}]}
+{"kind":"room","lines":["ELEVATOR PIT"],"on":"door","door":"the pit of elevator 5","base":264,"m":21.25013,"side":-1},
+{"kind":"room","lines":["ELEVATOR PIT"],"on":"door","door":"the pit of Freight Elevator 5","base":264,"m":79.99967,"side":1},
+{"kind":"room","lines":["ELEVATOR PIT"],"on":"door","door":"the pit of Freight Elevator 5","base":264,"m":78.24967,"side":-1},
+{"kind":"room","lines":["ELEVATOR","MACHINE ROOM"],"on":"door","door":"Freight Elevator 5's machine room","base":264,"m":68.24967,"side":1}]}

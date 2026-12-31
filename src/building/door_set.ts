@@ -18,7 +18,7 @@ export interface DoorSet {
   o: V3; along: V3; into: V3;
   w: number; h: number; deep: number; sill: boolean; gasket: boolean; lip: number;
   leaves: 1 | 2; /** which end the hinges are at (+1: along) */ hinge: number;
-  louvre: boolean; exit: boolean; closer: '' | 'pull' | 'push'; /** v2.15.23: the side its key cylinder is on, the room's outside (without it: the pull side) */ key?: 'pull' | 'push'; /** v2.20.6 (the user: "on doors that have dead-bolt locks, there needs to be another keyhole or thumbturn on the other side of it"): what the lock has on its other face: a room's inside a thumbturn, a second cylinder where both sides are open to many (no sheet tells: A-A-6's hardware sets are numbers only); v2.20.8 (the user): none on the side of an exit device's bar */ back?: 'turn' | 'key'; /** v2.20.8 (the user): it stands locked to the side of its knob: a stair's door on a floor of no re-entry */ keyed?: boolean; /** a wall stands at its hinge jamb: the closer's elbow stays inside the opening */ tight?: boolean; label: string; src: string;
+  /** v2.21.10 (the user: all restroom doors): 'toilet': A-A-6's note under type C: "all toilet doors to have 2'-0" wide x 1'-6" high 50% free area louver and 3/4" undercut" */ louvre: boolean | 'toilet'; exit: boolean; closer: '' | 'pull' | 'push'; /** v2.15.23: the side its key cylinder is on, the room's outside (without it: the pull side) */ key?: 'pull' | 'push'; /** v2.20.6 (the user: "on doors that have dead-bolt locks, there needs to be another keyhole or thumbturn on the other side of it"): what the lock has on its other face: a room's inside a thumbturn, a second cylinder where both sides are open to many (no sheet tells: A-A-6's hardware sets are numbers only); v2.20.8 (the user): none on the side of an exit device's bar */ back?: 'turn' | 'key'; /** v2.20.8 (the user): it stands locked to the side of its knob: a stair's door on a floor of no re-entry */ keyed?: boolean; /** a wall stands at its hinge jamb: the closer's elbow stays inside the opening */ tight?: boolean; label: string; src: string;
   /** signs on the leaf (v2.15.14; of a pair on the leaf that opens first): what to put there, given the leaf's own world, the middle of its place on that face, its axis and the way in; on the pull or the push side,
    *  its middle `y` over the buck's foot; w: its width, set 2 1/2" from the latch edge (without it: in the leaf's middle) */
   signs?: { side: 'pull' | 'push'; y: number; w?: number; put: (w: World, o: V3, z: V3, into: V3) => void }[];
@@ -37,7 +37,7 @@ const less = (b: B6, holes: B6[]): B6[] => holes.reduce<B6[]>((R, h) => R.flatMa
 const scale = (v: V3, k: number): V3 => [v[0] * k, v[1] * k, v[2] * k];
 
 export function doorSet(w: World, q: DoorSet): Door[] {
-  const W = q.w / 2, T = q.h, g = i(q.deep >= i(9) || q.w > 4 ? 0.0747 : 0.0598), sillTop = q.sill ? i(1.25) : 0, under = q.sill ? i(0.625) : i(3 / 8);
+  const W = q.w / 2, T = q.h, g = i(q.deep >= i(9) || q.w > 4 ? 0.0747 : 0.0598), sillTop = q.sill ? i(1.25) : 0, under = q.sill ? i(0.625) : q.louvre === 'toilet' ? i(3 / 4) : i(3 / 8);
   const F: Frame = { o: q.o, z: q.along, y: [0, 1, 0], d: q.into }, K = new Kit(w, F, q.src, 'arch:door:buck'), lipJ = i(1.25), lipH = Math.min(q.lip, lipJ);
   const H = T - under - i(1 / 8), LW = q.leaves === 2 ? W - GAP - MEET / 2 : q.w - 2 * GAP;                       // a leaf
   const nh = H < 5 ? 2 : H < 7.5 ? 3 : 4, hy = Array.from({ length: nh }, (_, k) => i(12.25) + (H - i(12.25) - i(7.25)) * k / (nh - 1)), ky = (T < 5 ? 2 : i(38)) - under;   // hinges' and knob's heights on the leaf
@@ -84,7 +84,7 @@ export function doorSet(w: World, q: DoorSet): Door[] {
     }
     // the leaf round what is let into it
     const holes: B6[] = hy.map((y): B6 => [0, y - i(2.25), 0, HM, y + i(2.25), i(1.5)]), dm = TH / 2, FR = i(3 / 32), ly = ky + i(0.6);
-    const LV: B6 = [i(6), 1 - under, 0, LW - i(6), 2 - under, TH]; if (q.louvre) holes.push(LV);
+    const WC = q.louvre === 'toilet', LV: B6 = [WC ? LW / 2 - 1 : i(6), 1 - under, 0, WC ? LW / 2 + 1 : LW - i(6), (WC ? 2.5 : 2) - under, TH]; if (q.louvre) holes.push(LV);
     if (active) holes.push([LW - FR, ly - i(4), dm - i(0.625), LW, ly + i(4), dm + i(0.625)]);
     else { holes.push([LW - FR, ly - i(2.4375), dm - i(0.625), LW, ly + i(2.4375), dm + i(0.625)], [LW - i(0.44), ly - i(1.5), dm - i(0.4), LW - FR, ly + i(2), dm + i(0.4)]); for (const y of [i(12), H - i(12)]) holes.push([LW - FR, y - i(3.375), dm - i(0.5), LW, y + i(3.375), dm + i(0.5)]); }
     L.collide = true; const body = less([0, 0, 0, LW, H, TH], holes);
@@ -99,7 +99,7 @@ export function doorSet(w: World, q: DoorSet): Door[] {
     L.box(-i(0.055), H - i(17), i(0.4), 0, H - i(14.6), i(1.15), 'aluminum', 'its fire label, 1 1/2 hour (A-A-6; its look ASSUMED)', 'label'); for (const k of [0, 1, 2]) L.box(-i(0.1), H - i(16.6 - 0.5 * k), i(0.5), -i(0.055), H - i(16.45 - 0.5 * k), i(1.05), DARK, 'its fire label: the lettering', 'label');
     // the louvre: a liner, a flange on both faces, inverted V blades nobody sees through
     if (q.louvre) {
-      const [z0, y0, , z1, y1] = LV, t = i(0.05), fl = i(0.75), LT = 'its louvre (A-A-6 type C: 1\'-0" high, 6" from the sides, 1\'-0" over the floor; the blades\' make ASSUMED)', nb = 12, pitch = (y1 - y0 - i(1.16)) / (nb - 1);
+      const [z0, y0, , z1, y1] = LV, t = i(0.05), fl = i(0.75), LT = WC ? 'its louvre (A-A-6, note 1 of type C: "all toilet doors to have 2\'-0" wide x 1\'-6" high 50% free area louver and 3/4" undercut"; the blades\' make ASSUMED)' : 'its louvre (A-A-6 type C: 1\'-0" high, 6" from the sides, 1\'-0" over the floor; the blades\' make ASSUMED)', nb = WC ? 18 : 12, pitch = (y1 - y0 - i(1.16)) / (nb - 1);
       L.box(z0, y0, 0, z0 + t, y1, TH, PAINT, LT, 'louvre'); L.box(z1 - t, y0, 0, z1, y1, TH, PAINT, LT, 'louvre'); L.box(z0 + t, y0, 0, z1 - t, y0 + t, TH, PAINT, LT, 'louvre'); L.box(z0 + t, y1 - t, 0, z1 - t, y1, TH, PAINT, LT, 'louvre');
       for (const [a, b] of [[-t, 0], [TH, TH + t]]) {
         const A: V3 = [1, 0, 0], B: V3 = [0, 1, 0], D: V3 = [0, 0, 1], q0: V3 = [0, 0, 0];

@@ -101,7 +101,8 @@ def by_col(c, side, far, z0, z1, what, ns): L.box(c, side, far, z0, z1, what, SB
 W('Pipe shaft by 501, east wall', 'z', E(164, 8), E(164, 2), N(146, 2), N(142, 1), 0, s=SB + ' (3\'-6" clear)')
 by_col('502', 'E', E(144, 1), N(146, 2), s5, 'A.C. shaft', 'S'); W('Steam shaft by 503, east wall', 'z', E(118, 3), E(117, 9), N(146, 2), N(142, 1), 0, s=SB + ' (8\'-10" clear)'); W('Pipe shaft by 504, west wall', 'z', E(110, 10), E(110, 4), N(146, 2), N(142, 1), 0, s=SB + ' (1\'-0" clear)')
 by_col('506', 'W', E(84, 10), N(146, 2), s5, 'A.C. shaft', 'S'); by_col('507', 'W', E(65, 7), N(146, 2), s5, 'A.C. shaft', 'S'); by_col('508', 'W', E(42, 6), N(146, 2), s5, 'Pipe and steam shaft', 'S')
-W('Pipe and steam shaft by 508, division', 'z', E(41, 6), E(41), N(146, 2), N(142, 1), 0, s=SB + ' (as B4\'s: E 41\'-6" / 41\'-0")'); W('Pipe and steam shaft by 508, division of the west part', 'x', N(144, 3), N(143, 9), E(42, 6), E(41, 6), 0, s=SB + ' (over the floor\'s 8" strip)')
+# (v2.21.10, the user: the sheet's wall goes round the steam shaft only, an L at the shaft's south-west corner; the rest is one pipe shaft)
+W('Pipe and steam shaft by 508, division', 'z', E(41, 6), E(41), N(144, 3), N(142, 1), 0, s=SB + ' (as B4\'s: E 41\'-6" / 41\'-0")'); W('Pipe and steam shaft by 508, division of the west part', 'x', N(144, 3), N(143, 9), E(42, 6), E(41, 6), 0, s=SB + ' (over the floor\'s 8" strip)')
 by_col('608', 'E', E(33, 5), U('608', 'N'), S6, 'A.C. shaft', 'NS')
 DB = f'{A13}: 6" block round the ducts beside the band'
 def nook(what, x0, x1, zf, far):
@@ -161,8 +162,8 @@ DWO, DME = E(57, 5), E(43, 1); H8 = 6 + 8 * IN; V1, V2 = by(XB, -1), by(E(50, 6)
 W('Women\'s toilet, south wall', 'x', N(115, 2), N(114, 8), XA, XB, 0, s=T6, holes=[dr(DWO, 2 + 8 * IN, H8)]); W('Men\'s toilet, south wall', 'x', N(111, 2), N(110, 8), E(50, 8), XD, 0, s=T6, holes=[dr(DME, 3, H8)])
 W('Toilets\' vestibules, wall between', 'z', XB, E(50, 6), N(110, 8), N(103, 8), 0, s=T6)
 W('Women\'s vestibule, south wall', 'x', N(104, 2), N(103, 8), E(55, 5), XB, 0, s=T6, holes=[dr(V1, 3, H8)]); W('Men\'s vestibule, south wall', 'x', N(104, 2), N(103, 8), E(50, 6), E(45, 2), 0, s=T6, holes=[dr(V2, 3, H8)])
-door('Women\'s Toilet', 'x', N(115, 2), N(114, 8), DWO, 2 + 8 * IN, H8, -1, 1, 'A-2 / R, 11', TL + 'its doors as the storages\''); door('Men\'s Toilet', 'x', N(111, 2), N(110, 8), DME, 3, H8, 1, 1, 'A-2 / R, 11', TL + 'its doors as the storages\'')
-door('Women\'s Vestibule', 'x', N(104, 2), N(103, 8), V1, 3, 6 + 8 / 12, 1, -1, 'A-2 / R, 11', TL + 'its doors as the storages\''); door('Men\'s Vestibule', 'x', N(104, 2), N(103, 8), V2, 3, 6 + 8 / 12, -1, -1, 'A-2 / R, 11', TL + 'its doors as the storages\'')
+door('Women\'s Toilet', 'x', N(115, 2), N(114, 8), DWO, 2 + 8 * IN, H8, -1, 1, 'C-2 / R, 11', TL + 'its doors as the storages\'', louvre=2); door('Men\'s Toilet', 'x', N(111, 2), N(110, 8), DME, 3, H8, 1, 1, 'C-2 / R, 11', TL + 'its doors as the storages\'', louvre=2)
+door('Women\'s Vestibule', 'x', N(104, 2), N(103, 8), V1, 3, 6 + 8 / 12, 1, -1, 'C-2 / R, 11', TL + 'its doors as the storages\'', louvre=2); door('Men\'s Vestibule', 'x', N(104, 2), N(103, 8), V2, 3, 6 + 8 / 12, -1, -1, 'C-2 / R, 11', TL + 'its doors as the storages\'', louvre=2)
 
 # ------------------------------------------------------------------------------------------------ 7. the core south of the wide corridor
 JC = f'{A13}: the janitor\'s closet, 6" block'
@@ -237,13 +238,12 @@ for r in ('109 112 115', '121 124', '127 130', '133 136', '145 148 151', '201 20
     for a, b in zip(r, r[1:]): L.skin(a, b, IF, SK, 8 * IN if a in ('145', '148') else .5)
 L.diagonal(-1, U('301', 'E'), IF, 'southeast', f'{A12}: the 6" wall across the southeast corner, from 301 to 259, up to the floor over it')
 
-# ------------------------------------------------------------------------------------------------ 10b. the second freight elevator's hoistway and the lobby before it (v2.21.6: the user; docs/readings/b3_pits.md)
-F2 = 'the later plans of B3 (the lease exhibit, the REOA plan, WTC-581 M-3)'; F2N, F2S, F2W, F2E = N(122.906), N(114.26), E(28, 4), E(15, 8); FP = f'{F2}: the second freight elevator\'s hoistway: 8" block (ASSUMED), over its pit\'s walls'; FB = f'{F2}: the lobby before it; 6" block (ASSUMED)'
-FE2D = (E(26, 6), E(17, 6), FL, FL + 8, 1)            # its freight doors: 9'-0" x 8'-0" (the width as drawn; the height ASSUMED)
-W('Second freight elevator\'s hoistway, south wall', 'x', F2S, F2S + 8 * IN, E(29), E(15), 0, s=FP, holes=[FE2D]); W('Second freight elevator\'s hoistway, north wall', 'x', F2N - 8 * IN, F2N, E(29), E(15), 0, s=FP)
-W('Second freight elevator\'s hoistway, west wall', 'z', E(29), F2W, F2N, F2S, 0, s=FP); W('Second freight elevator\'s hoistway, east wall', 'z', F2E, E(15), F2N, F2S, 0, s=FP)
-W('Second freight elevator\'s lobby, east wall', 'z', E(15, 6), E(15), F2S + 8 * IN, N(103, 6), 0, s=FB, holes=[dr(N(107, 6), 5.)]); W('Second freight elevator\'s lobby, south wall', 'x', N(104), N(103, 6), E(29), E(15, 6), 0, s=FB)
-door('the freight elevator\'s lobby', 'z', E(15, 6), E(15), N(107, 6), 5, 7, 0, -1, 'B-2 / R, 13', F2 + ' (its mark ASSUMED)', leaves=2)
+# ------------------------------------------------------------------------------------------------ 10b. Freight Elevator 5's hoistway and the lobby before it (v2.21.6: the user; docs/readings/b3_pits.md)
+F2 = 'the later plans of B3 (the lease exhibit, the REOA plan, WTC-581 M-3)'; F2N, F2S, F2W, F2E = N(122.906), N(114.26), E(28, 4), E(15, 8); FP = f'{F2}: Freight Elevator 5\'s hoistway: 8" block (ASSUMED), over its pit\'s walls'; FB = f'{F2}: the lobby before it; 6" block (ASSUMED)'
+FE5D = (E(27), E(17), FL, FL + 8, 1)            # its freight doors: 10'-0" x 8'-0" (the width as the survey plan of B2, S-002wtc_284, has it: v2.21.10; the height ASSUMED)
+W('Freight Elevator 5\'s hoistway, south wall', 'x', F2S, F2S + 8 * IN, E(29), E(15), 0, s=FP, holes=[FE5D]); W('Freight Elevator 5\'s hoistway, north wall', 'x', F2N - 8 * IN, F2N, E(29), E(15), 0, s=FP)
+W('Freight Elevator 5\'s hoistway, west wall', 'z', E(29), F2W, F2N, F2S, 0, s=FP); W('Freight Elevator 5\'s hoistway, east wall', 'z', F2E, E(15), F2N, F2S, 0, s=FP)
+# (v2.21.10, the user: "the extra walls round F.E. 5 are not needed yet": the lobby before it, 6" block with a pair of doors in its east wall, came with a later contract: E 15'-6" / 15'-0" and N 104'-0" / 103'-6" of the later plans)
 
 # ------------------------------------------------------------------------------------------------ 11. where the floor is open to the sub-grade, which is not built: open, nothing before it (RULES 175)
 S = L.stop

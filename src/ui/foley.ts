@@ -79,8 +79,34 @@ function step(S: Sole, gait: Gait, sr: number, r: Rnd): Float32Array {
   for (let k = 0, m = Math.round(vary(n, 0.25)); k < m; k++) { const i0 = Math.floor((0.004 + late * r() ** 1.6) * sr), w = Math.max(2, Math.round((0.05 + 0.4 * r() ** 2) / 1000 * sr)), a = top * level * (0.1 + 0.9 * r() ** 3) * (r() < 0.5 ? -1 : 1); for (let i = 0; i < 3 * w && i0 + i < d.length; i++) d[i0 + i] += a * Math.exp(-i / w) * (r() * 2 - 1); }
   return d;
 }
+// v2.21.10 (the user: "footsteps still too crunchy, like im walking on the bedrock outside"; "on concrete or vinyl tile: clear, paced, concise", "right depth, volume and pitch"): a hard, even floor has no grains, so nothing of the
+// scattered contacts above is heard on it: the heel comes down once, a short knock with weight under it, gone in a few hundredths of a second; then the ball of the foot, softer and duller; no more.  Each is three things: the weight
+// (a low push that falls in pitch and dies within a cycle or two: no note), the sole on the floor (smooth noise about as high as a leather and rubber heel), the edge of it (a thin tick).
+interface Hard { /** the weight's pitch, Hz, and how long it takes to go, s */ low: number; weight: number; /** the sole's band, Hz, and its time */ from: number; to: number; sole: number; /** the edge's level */ edge: number; dba: number }
+const HARDS: Partial<Record<Ground, Hard>> = {
+  concrete: { low: 92, weight: 0.021, from: 170, to: 1150, sole: 0.0105, edge: 0.12, dba: -37.5 },
+  stone: { low: 98, weight: 0.018, from: 200, to: 1500, sole: 0.0095, edge: 0.16, dba: -37.5 },
+  tile: { low: 104, weight: 0.018, from: 220, to: 1750, sole: 0.0085, edge: 0.2, dba: -37 },
+  wood: { low: 118, weight: 0.034, from: 150, to: 900, sole: 0.014, edge: 0.07, dba: -37 },
+};
+/** where in a step the foot meets the floor: [when, how loud, how dull (its times drawn out, its top let down)] */
+const MEETS: Record<Gait, { hits: [number, number, number][]; dur: number }> = {
+  walk: { hits: [[0, 1, 1], [0.098, 0.42, 1.5]], dur: 0.36 }, run: { hits: [[0, 1, 0.95], [0.052, 0.6, 1.25]], dur: 0.32 },
+  soft: { hits: [[0, 0.8, 1.9], [0.11, 0.5, 2.1]], dur: 0.38 }, land: { hits: [[0, 1, 1.15], [0.03, 0.85, 1.3]], dur: 0.44 },
+};
+function knock(d: Float32Array, sr: number, H: Hard, at: number, g: number, dull: number, r: Rnd) {
+  const n = d.length, i0 = Math.round(at * sr), hp = new Biquad('hp', sr, H.from, 0.6), lp = new Biquad('lp', sr, H.to / dull, 0.6), lp2 = new Biquad('lp', sr, H.to * 1.6 / dull, 0.6), eh = new Biquad('hp', sr, 2300, 0.7), el = new Biquad('lp', sr, 5200, 0.6), tw = H.weight * dull ** 0.5, ts = H.sole * dull, f0 = H.low * (0.94 + 0.12 * r()), ph0 = 0.2;
+  let ph = ph0, eS = 0; const sole = new Float32Array(Math.min(n - i0, Math.round(0.16 * sr))); for (let i = 0; i < sole.length; i++) { const t = i / sr; sole[i] = lp2.run(lp.run(hp.run(r() * 2 - 1))) * (1 - Math.exp(-t / (0.0011 * dull))) * Math.exp(-t / ts); eS += sole[i] ** 2; } const kS = 1 / Math.sqrt(eS || 1);
+  let eW = 0; const w = new Float32Array(sole.length); for (let i = 0; i < w.length; i++) { const t = i / sr; ph += TAU * f0 * (1 + 0.9 * Math.exp(-t / 0.006)) / sr; w[i] = Math.sin(ph) * (1 - Math.exp(-t / 0.0022)) * Math.exp(-t / tw); eW += w[i] ** 2; } const kW = 1.15 / Math.sqrt(eW || 1);
+  let eE = 0; const e = new Float32Array(sole.length); for (let i = 0; i < e.length; i++) { const t = i / sr; e[i] = el.run(eh.run(r() * 2 - 1)) * (1 - Math.exp(-t / 0.0004)) * Math.exp(-t / 0.0024); eE += e[i] ** 2; } const kE = H.edge / dull ** 2 / Math.sqrt(eE || 1);
+  for (let i = 0; i < sole.length; i++) d[i0 + i] += g * (sole[i] * kS + w[i] * kW + e[i] * kE);
+}
+function hardStep(H: Hard, gait: Gait, sr: number, r: Rnd): Float32Array {
+  const M = MEETS[gait], d = new Float32Array(Math.ceil(M.dur * sr)); for (const [t, g, dull] of M.hits) knock(d, sr, H, t * (0.93 + 0.14 * r()), g * (0.88 + 0.24 * r()), dull, r); return d;
+}
 /** one take at the rate sr, at its loudness */
 export function groundStep(kind: Ground, gait: Gait, sr: number, seed: number): Float32Array {
+  const hard = HARDS[kind]; if (hard) { const r = rng(seed * 97 + kind.length * 13 + kind.charCodeAt(0) + gait.charCodeAt(0) * 7), d = hardStep(hard, gait, sr, r); room(d, sr, 0.28, r); finish(d, 0.5, sr); return toLoudness(d, sr, hard.dba + FEET[gait].db, 0.8); }
   const S = SOLES[kind], r = rng(seed * 97 + kind.length * 13 + kind.charCodeAt(0) + gait.charCodeAt(0) * 7), d = step(S, gait, sr, r); room(d, sr, 0.5, r); finish(d, 0.5, sr); return toLoudness(d, sr, S.dba + FEET[gait].db, 0.7);
 }
 /** a take to its peak, its loudest moments a little rounded (as a microphone's would be), its end let down to nothing */
@@ -110,25 +136,24 @@ export function toLoudness<T extends Float32Array | Float64Array>(d: T, sr: numb
 }
 
 // ------------------------------------------------------------------------------------------------------------------------------------- on metal
-interface Plate { from: number; to: number; /** how long its lowest rings, s (the higher the shorter) */ rings: number; /** its share against the foot */ share: number; /** loose parts that tick after it */ ticks: number; dba: number }
+// v2.21.10 (the user: "footsteps on metal sound like normal steps: they lost their clanky resonance"): the sheet itself is heard now: a dozen uneven modes of its own that ring on for a tenth of a second or two, struck by the heel and once
+// more by the ball, a bar or a clip that knocks after them; between the notes of the first ones and the mere colour of the last.  Every take is struck in another place: which modes speak changes from step to step, none leads.
+interface Plate { /** its modes, Hz: the lowest, the highest */ from: number; to: number; /** how long the lowest rings, s (the higher the shorter) */ rings: number; /** its share against the foot */ share: number; /** loose parts that knock after it */ ticks: number; dba: number }
 const PLATES: Record<Underfoot, Plate> = {
-  grate: { from: 380, to: 5200, rings: 0.030, share: 0.5, ticks: 7, dba: -38 },    // thin bars: high, very short, some ticks on its ledgers
-  stair: { from: 210, to: 3400, rings: 0.045, share: 0.5, ticks: 2, dba: -38 },    // a pan with its concrete fill
-  plate: { from: 160, to: 2800, rings: 0.050, share: 0.5, ticks: 3, dba: -38 },    // a checkered plate on its gaskets
-  steel: { from: 260, to: 2600, rings: 0.020, share: 0.22, ticks: 0, dba: -39 },   // a heavy beam: hardly anything
-  rung: { from: 420, to: 4200, rings: 0.040, share: 0.45, ticks: 1, dba: -39 },
+  grate: { from: 340, to: 4300, rings: 0.085, share: 1.8, ticks: 3, dba: -36.5 },   // thin bars: high, short, its ends knock on the ledgers
+  stair: { from: 190, to: 2900, rings: 0.115, share: 1.5, ticks: 1, dba: -36.5 },  // a pan with its concrete fill
+  plate: { from: 145, to: 2500, rings: 0.15, share: 1.7, ticks: 2, dba: -36.5 },   // a checkered plate on its gaskets: a boom and a clank
+  steel: { from: 230, to: 2300, rings: 0.045, share: 0.7, ticks: 0, dba: -37.5 },   // a heavy beam: a dull ring
+  rung: { from: 410, to: 3900, rings: 0.09, share: 1.2, ticks: 1, dba: -37 },
 };
-const ON_STEEL: Sole = { sharp: [0.14, 1.1], low: 165, high: 2755, many: 380, pat: 0.22, grit: [3, 0.05, 0.18], dba: 0 };
+const ON_STEEL: Hard = { low: 105, weight: 0.016, from: 220, to: 1700, sole: 0.0075, edge: 0.22, dba: 0 };
 /** one take, at the rate sr (seed: its own small differences); exported for the sound check */
 export function metalStep(kind: Underfoot, sr: number, seed: number, gait: Gait = 'walk'): Float32Array {
-  const V = PLATES[kind], r = rng(seed * 89 + kind.length * 17 + kind.charCodeAt(1) + gait.charCodeAt(0) * 5), d = step(ON_STEEL, gait, sr, r), n = d.length, m = new Float32Array(n);
-  // (some forty modes, close together and uneven, struck by the foot's own contacts: what comes of them is a colour, not a note)
-  for (let k = 0; k < 42; k++) {
-    const f = V.from * (V.to / V.from) ** ((k + r()) / 42), tau = V.rings * (V.from / f) ** 0.45 * (0.6 + 0.8 * r()), g = (0.4 + 0.6 * r()) * (V.from / f) ** 0.35 / (tau * sr), c = 2 * Math.exp(-1 / (tau * sr)) * Math.cos(TAU * f / sr), q = Math.exp(-2 / (tau * sr)), s = r() < 0.5 ? -1 : 1; let y1 = 0, y2 = 0;
-    for (let i = 0; i < n; i++) { const y = d[i] + c * y1 - q * y2; y2 = y1; y1 = y; m[i] += s * g * y; }
-  }
-  let e = 0, em = 0; for (let i = 0; i < n; i++) { e += d[i] * d[i]; em += m[i] * m[i]; } const a = V.share * Math.sqrt(e / (em || 1)); for (let i = 0; i < n; i++) d[i] += a * m[i];
-  let top = 0; for (const v of d) top = Math.max(top, Math.abs(v));
-  if (gait !== 'soft') for (let k = 0; k < V.ticks; k++) { const i0 = Math.floor((0.02 + 0.16 * r()) * sr), f = V.to * (0.35 + 0.5 * r()), w = 0.0022 * sr, g = top * 0.10 * (0.3 + 0.7 * r()), ph = TAU * r(); for (let i = 0; i < 7 * w && i0 + i < n; i++) d[i0 + i] += g * Math.exp(-i / w) * (0.5 * Math.sin(TAU * f * i / sr + ph) + 0.5 * (r() * 2 - 1)); }
-  room(d, sr, 0.55, r); finish(d, 0.5, sr); return toLoudness(d, sr, V.dba + FEET[gait].db, 0.7);
+  const V = PLATES[kind], r = rng(seed * 89 + kind.length * 17 + kind.charCodeAt(1) + gait.charCodeAt(0) * 5), M = MEETS[gait], d = new Float32Array(Math.ceil((M.dur + 0.16) * sr)), n = d.length, m = new Float32Array(n), hits = M.hits.map(([t, g, dull]) => [t * (0.93 + 0.14 * r()), g * (0.88 + 0.24 * r()), dull] as const);
+  for (const [t, g, dull] of hits) knock(d, sr, ON_STEEL, t, g, dull, r);
+  const N = 13, mode = Array.from({ length: N }, (_, k) => { const f = V.from * (V.to / V.from) ** ((k + 0.15 + 0.7 * r()) / N); return { f, tau: V.rings * (V.from / f) ** 0.62 * (0.75 + 0.5 * r()), split: 1 + 0.006 * r() }; });
+  for (const [t, g, dull] of hits) for (const q of mode) { const a = g * (0.25 + 0.75 * r()) * (V.from / q.f) ** (0.12 + 0.3 * (dull - 1)) * (r() < 0.5 ? -1 : 1), i0 = Math.round(t * sr), ph = TAU * r() * 0.1; for (let i = i0; i < n; i++) { const s = (i - i0) / sr, e = Math.exp(-s / q.tau); if (e < 0.001) break; m[i] += a * e * (1 - Math.exp(-s / 0.0007)) * (Math.sin(TAU * q.f * s + ph) + 0.6 * Math.sin(TAU * q.f * q.split * s)); } }
+  if (gait !== 'soft') for (let k = 0; k < V.ticks; k++) { const i0 = Math.round((0.018 + 0.07 * r() + 0.045 * k) * sr), f = V.from * (3.2 + 4 * r()), a = 0.5 * (0.35 + 0.5 * r()); for (let i = i0; i < n; i++) { const s = (i - i0) / sr, e = Math.exp(-s / 0.012); if (e < 0.002) break; m[i] += a * e * (Math.sin(TAU * f * s) + 0.6 * Math.sin(TAU * f * 1.47 * s)); } }
+  let e = 0, em = 0; for (let i = 0; i < n; i++) { e += d[i] * d[i]; em += m[i] * m[i]; } const a = V.share * (gait === 'soft' ? 0.6 : 1) * Math.sqrt(e / (em || 1)); for (let i = 0; i < n; i++) d[i] += a * m[i];
+  room(d, sr, 0.35, r); finish(d, 0.5, sr); return toLoudness(d, sr, V.dba + FEET[gait].db, 0.8);
 }

@@ -83,10 +83,10 @@ TROUGH = [dict(x=[X(295), X(322)], y=[Y(568), Y(285)]), dict(x=[X(322), X(462)],
 ZC = (BK + FR) / 2; bad = hits(X(295), 242.02, BK, X(1212), 248.95, FR + 1.5); print('the cabinets', X(295), X(1212), 'in the way:', sorted(bad))
 MINE.append([X(265), 242, BK, X(1212), 248.95, FR + .1])
 # their own 2" conduits (elevation A-A): between the cabinets in front, the network's risers behind them, up to B4's slab
-ZN, ZR, SLAB, ON = -101.58, -101.835, 262.75, 265.2; x_ = lambda *q: [[X(a), y if y in (SLAB, ON) else Y(y), z] for a, y, z in q]   # (ON: on up through B4's opening for E-S5-8's ducts, as those)
+ZN, ZR, SLAB, ON = -101.58, -101.835, 262.75, 283.9; x_ = lambda *q: [[X(a), y if y in (SLAB, ON) else Y(y), z] for a, y, z in q]   # (ON: on up through B4's and B3's openings for E-S5-8's ducts, into B2's slab: v2.21.10)
 OWN = [dict(name=n, size='2', pts=r) for n, r in (('XL3-3 to XNET-1, upper', x_((685, 383, ZN), (730, 383, ZN))), ('XL3-3 to XNET-1, lower', x_((685, 470, ZN), (730, 470, ZN))), ('XNET-2 to the interface cabinet', x_((985, 350, ZN), (1093, 350, ZN))),
        ('wireway to wireway 1', x_((590, 638, ZN), (1062, 638, ZN))), ('wireway to wireway 2', x_((590, 656, ZN), (1062, 656, ZN))), ('NTC-X4 to XNET-1', x_((800, 528, ZN), (800, 518, ZN))), ('XNET-1 to XNET-2', x_((852, 420, ZN), (865, 420, ZN))),
-       ('NTC-X4 up, west', x_((741, 573, ZR), (706, 573, ZR)) + [[X(706), 248.3, ZR], [40.52, 248.3, ZR], [40.52, SLAB, ZR]]), ('NTC-X4 up, east 1', x_((838, 563, ZR), (1012, 563, ZR), (1012, ON, ZR))), ('NTC-X4 up, east 2', x_((838, 611, ZR), (1032, 611, ZR), (1032, ON, ZR))))]
+       ('NTC-X4 up, west', x_((741, 573, ZR), (706, 573, ZR)) + [[X(706), 248.3, ZR], [40.95, 248.3, ZR], [40.95, ON, ZR]]), ('NTC-X4 up, east 1', x_((838, 563, ZR), (1012, 563, ZR), (1012, ON, ZR))), ('NTC-X4 up, east 2', x_((838, 611, ZR), (1032, 611, ZR), (1032, ON, ZR))))]
 for q in OWN:
     if 'up' in q['name']:
         a = q['pts'][-1]; bad = hits(a[0] - .1, 249, a[2] - .1, a[0] + .1, a[1], a[2] + .1); MINE.append([a[0] - .1, 248.9, a[2] - .1, a[0] + .1, a[1], a[2] + .1])
@@ -158,7 +158,7 @@ def on_face(want, y, w, h, d, like, reach=4.0, axis=None, sign=None):
     if best: MINE.append(best[2]); print('on a wall', want, 'off by %.1f' % best[0], best[1]); return best[1]
     print('NO PLACE on a wall for', want)
 WALLS = '^arch:(b6w|wall|b5w)|^arch:fdn:wall|^fdn:wall'; F0 = EL['fire']; mid = lambda q: [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2]
-ON = dict(panel=on_face(mid(F0['smoke_panel']), 246.6, 3.0, 3.2, .6, '^wall:south', 3), terminals=on_face(mid(F0['terminal_cabinet']), 246.6, 1.1, 2.0, .5, '^wall:south', 3), horns=[dict(n=h['n'], **(on_face(h['horn'], 250.2, .7, .7, .7, WALLS, 5) or {})) for h in F0['horns']],
+ON = dict(panel=on_face(mid(F0['smoke_panel']), 246.6, 3.0, 3.2, .6, '^wall:south', 3), terminals=on_face(mid(F0['terminal_cabinet']), 246.6, 1.1, 2.0, .5, '^wall:south', 3), horns=[dict(n=h['n'], **(on_face(h['horn'], 249.2 if h['n'] == 'corridor' else 250.2, .7, .7, .7, WALLS, 5) or {})) for h in F0['horns']],
           station=on_face(F0['station'], 246.6, .75, 1.0, .4, WALLS, 5), phone=on_face(F0['phone'], 246.6, .7, .9, .4, WALLS, 5), td=on_face([13.3, 46.0], 246.6, .52, .52, .35, WALLS, 6), fuse=on_face([PW['closet']['erpc']['x'][0], sum(PW['closet']['erpc']['z']) / 2], 246.8, .5, .7, .35, WALLS, 9))
 # v2.19.8 (the user's 89; NIST NCSTAR 1-4C 3.7: "Manual stations located at every stairway entrance"): a pull station beside each stair's door and the core's, 4'-0" up (their places ASSUMED)
 PULLS = []      # (v2.20.18, the user: the new alarm's manual stations had not come to the subgrade: 1-4C, 1.3)

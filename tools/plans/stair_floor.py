@@ -45,7 +45,7 @@ for name, el, seed, R, lines in ROOMS:
     y = el - 302; S = [q for q in SOL if q[0][0] < R[2] and q[1][0] > R[0] and q[0][2] < R[3] and q[1][2] > R[1]]
     tops = sorted({round(q[1][1] + 302, 3) for q in S if q[0][0] < seed[0] < q[1][0] and q[0][2] < seed[1] < q[1][2]}); print(name, 'tops under the point:', [v for v in tops if abs(v - el) < 1])
     if el == 242: S.append(([R[0], -61, R[1]], [R[2], 242 - 302, R[3]], 'fdn:slab', '')); tops = [242]   # (the foundation's slab, all of it)
-    y = min(tops, key=lambda v: abs(v - el)) - 302; assert abs(y + 302 - el) < .05, (name, 'no slab at its El'); slab = [q for q in S if not q[2].endswith((':mark', ':coat', ':line')) and abs(q[1][1] - y) < .004]; stand = [q for q in S if q[0][1] < y + .45 and q[1][1] > y + .002 and not q[2].endswith((':coat', ':line', ':sign'))]
+    y = min(tops, key=lambda v: abs(v - el)) - 302; assert abs(y + 302 - el) < .05, (name, 'no slab at its El'); slab = [q for q in S if not q[2].endswith((':mark', ':coat', ':line')) and abs(q[1][1] - y) < .004]; stand = [q for q in S if not q[2].startswith('brace:') and q[0][1] < y + .45 and q[1][1] > y + .002 and not q[2].endswith((':coat', ':line', ':sign'))]
     xs = sorted({min(max(v, R[0]), R[2]) for q in slab + stand for v in (q[0][0], q[1][0])} | {R[0], R[2]}); zs = sorted({min(max(v, R[1]), R[3]) for q in slab + stand for v in (q[0][2], q[1][2])} | {R[1], R[3]})
     thin = lambda L: [L[0]] + [b for a, b in zip(L, L[1:]) if b - a > 1e-4]; xs, zs = thin(xs), thin(zs); nx, nz = len(xs) - 1, len(zs) - 1; fine = xs, zs
     free = np.zeros((nx, nz), bool); X = (np.array(xs[1:]) + xs[:-1]) / 2; Z = (np.array(zs[1:]) + zs[:-1]) / 2
@@ -57,6 +57,7 @@ for name, el, seed, R, lines in ROOMS:
         i, j = st.pop()
         for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
             if 0 <= a < nx and 0 <= b < nz and free[a, b] and not seen[a, b]: seen[a, b] = True; st.append((a, b))
+    # (v2.21.10: no brace stands on a stair's floor: the box round G109A's plates had kept the paint out of the alcove before J-4's north door on B3)
     # (the steps of round feet and the like, under 1/8", evened out: the paint ends at the nearer of them, never under what stands there)
     def even(L):
         G = [[L[0]]]

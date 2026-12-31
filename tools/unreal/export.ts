@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { buildSite, BENCH_SPAWN, SITE_EXTENT, gradeEl } from '../../src/scenes/site';
 import { lockOf } from '../../src/gen/door';
-import { moveOf } from '../../src/gen/lift';
+import { moveOf, TRAVEL } from '../../src/gen/lift';
 import { INK, textQuads } from '../../src/gen/lettering';
 import { dirToWorld, FACE_UV, solidAABB, faceMat, type Solid } from '../../src/world/world';
 import { solidFace } from '../../src/world/cutgeom';
@@ -63,7 +63,7 @@ const PBR: Record<string, { base: V3; rough: number; metal?: number; alpha?: num
   // v2.18.0: the machine rooms' paints, after the photographs (docs/readings/b6_b5_mep.md)
   lens_amber: { base: [0.11, 0.024, 0.012], rough: 0.3 }, lens_milk: { base: [0.27, 0.262, 0.235], rough: 0.25 },   // (v2.19.1: white plexiglas with its lamp out)
   chw_green: { base: [0.022, 0.235, 0.115], rough: 0.45 }, steam_red: { base: [0.5, 0.085, 0.04], rough: 0.5 }, casing_cream: { base: [0.56, 0.46, 0.285], rough: 0.5 }, equip_blue: { base: [0.105, 0.145, 0.225], rough: 0.5 }, conduit_paint: { base: [0.27, 0.28, 0.285], rough: 0.42 },
-  equip_paint: { base: [0.225, 0.27, 0.255], rough: 0.5 }, equip_dark: { base: [0.1, 0.125, 0.135], rough: 0.5 }, belt_guard: { base: [0.62, 0.3, 0.04], rough: 0.55 }, galv_sheet: { base: [0.42, 0.435, 0.45], rough: 0.5 }, duct_canvas: { base: [0.52, 0.48, 0.4], rough: 0.95 }, valve_iron: { base: [0.075, 0.075, 0.08], rough: 0.65 }, valve_wheel: { base: [0.4, 0.05, 0.03], rough: 0.5 }, filter_blue: { base: [0.16, 0.3, 0.42], rough: 0.9 }, filter_media: { base: [0.66, 0.64, 0.56], rough: 0.98 }, coil_fins: { base: [0.6, 0.61, 0.62], rough: 0.5, metal: 1 }, coil_tube: { base: [0.62, 0.3, 0.18], rough: 0.45, metal: 1 }, jacket_white: { base: [0.68, 0.68, 0.65], rough: 0.85 }, jacket_canvas: { base: [0.6, 0.55, 0.44], rough: 0.95 }, pipe_black: { base: [0.04, 0.04, 0.043], rough: 0.6 }, copper: { base: [0.62, 0.3, 0.18], rough: 0.4, metal: 1 }, pipe_galv: { base: [0.4, 0.41, 0.42], rough: 0.55 }, cast_iron: { base: [0.055, 0.052, 0.05], rough: 0.8 }, panel_grey: { base: [0.32, 0.35, 0.36], rough: 0.45 }, conduit: { base: [0.45, 0.46, 0.47], rough: 0.45 }, breaker: { base: [0.03, 0.03, 0.032], rough: 0.4 }, gauge_face: { base: [0.82, 0.82, 0.79], rough: 0.4 }, band_green: { base: [0.03, 0.26, 0.1], rough: 0.5 }, band_yellow: { base: [0.75, 0.52, 0.03], rough: 0.5 }, band_orange: { base: [0.72, 0.22, 0.03], rough: 0.5 }, fa_red: { base: [0.5, 0.02, 0.02], rough: 0.4 },
+  equip_paint: { base: [0.225, 0.27, 0.255], rough: 0.5 }, equip_dark: { base: [0.1, 0.125, 0.135], rough: 0.5 }, belt_guard: { base: [0.62, 0.3, 0.04], rough: 0.55 }, galv_sheet: { base: [0.42, 0.435, 0.45], rough: 0.5 }, duct_canvas: { base: [0.52, 0.48, 0.4], rough: 0.95 }, valve_iron: { base: [0.075, 0.075, 0.08], rough: 0.65 }, valve_wheel: { base: [0.4, 0.05, 0.03], rough: 0.5 }, filter_blue: { base: [0.16, 0.3, 0.42], rough: 0.9 }, filter_media: { base: [0.66, 0.64, 0.56], rough: 0.98 }, coil_fins: { base: [0.6, 0.61, 0.62], rough: 0.5, metal: 1 }, coil_tube: { base: [0.62, 0.3, 0.18], rough: 0.45, metal: 1 }, jacket_white: { base: [0.68, 0.68, 0.65], rough: 0.85 }, jacket_canvas: { base: [0.6, 0.55, 0.44], rough: 0.95 }, pipe_black: { base: [0.04, 0.04, 0.043], rough: 0.6 }, copper: { base: [0.62, 0.3, 0.18], rough: 0.4, metal: 1 }, pipe_galv: { base: [0.4, 0.41, 0.42], rough: 0.55 }, cast_iron: { base: [0.055, 0.052, 0.05], rough: 0.8 }, panel_grey: { base: [0.32, 0.35, 0.36], rough: 0.45 }, conduit: { base: [0.45, 0.46, 0.47], rough: 0.45 }, breaker: { base: [0.03, 0.03, 0.032], rough: 0.4 }, gauge_face: { base: [0.82, 0.82, 0.79], rough: 0.4 }, straw: { base: [0.5, 0.34, 0.12], rough: 0.85 }, china: { base: [0.82, 0.82, 0.79], rough: 0.12 }, mirror: { base: [0.86, 0.87, 0.86], rough: 0.02, metal: 1 }, black_gloss: { base: [0.02, 0.02, 0.021], rough: 0.22 }, glass_dark: { base: [0.04, 0.045, 0.05], rough: 0.1 }, paper_white: { base: [0.78, 0.77, 0.74], rough: 0.9 }, paper_brown: { base: [0.45, 0.31, 0.16], rough: 0.9 }, label_green: { base: [0.012, 0.075, 0.045], rough: 0.45 }, band_green: { base: [0.03, 0.26, 0.1], rough: 0.5 }, band_yellow: { base: [0.75, 0.52, 0.03], rough: 0.5 }, band_orange: { base: [0.72, 0.22, 0.03], rough: 0.5 }, fa_red: { base: [0.5, 0.02, 0.02], rough: 0.4 },
 };
 const FALLBACK = { base: [0.5, 0.5, 0.5] as V3, rough: 0.8 };
 /** v2.7.5: the ground beyond the site (ASSUMED: the city around is not modelled; a plain, rough, grey-brown ground in its place) */
@@ -197,6 +197,7 @@ function addSolid(B: Grow, s: Solid, faces = s.faces, mat = s.mat) {
   }
   const smooth = onGrade(s), top = s.c[1] + s.h[1]; if (smooth) smoothed++;
   const cf = s.cuts.length ? Array.from({ length: 6 + s.cuts.length }, (_, k) => solidFace(s.h, s.cuts, k)) : null;
+  const lens = s.mat === 'lamp_lens' ? (s.h[0] < s.h[2] ? 0 : 2) : -1;   // (v2.21.10: a lens's light by how far from its middle line: U -1 .. 1 across it)
   const rings = s.prof ? null : ringOf(s); if (rings || s.smooth || s.prof) rounded++;
   for (let k = 0; k < 6 + s.cuts.length; k++) {
     if (!((faces >> k) & 1)) continue;
@@ -221,7 +222,7 @@ function addSolid(B: Grow, s: Solid, faces = s.faces, mat = s.mat) {
         const off = (j: number, n: V3) => { void j; let d = 0; if (s.cuts.length) { const c = s.cuts.find(q => q[0] === n[0] && q[1] === n[1] && q[2] === n[2]); d = c ? c[3] : Math.abs(n[0]) * s.h[0] + Math.abs(n[1]) * s.h[1] + Math.abs(n[2]) * s.h[2]; } return Math.abs(dot(n, l) - d); };
         const q = near.filter((n, j) => off(j, n) < 1e-5 * (1 + Math.max(...s.h))); if (q.length) Nv = dirToWorld(s, unit([nL[0] + q[0][0], nL[1] + q[0][1], nL[2] + q[0][2]]));
       }
-      ids.push(B.vert(P, Nv, ring ? ring(P) : [dot(P, T), dot(P, Bt)]));   // metres along the face's axes, from the world's origin
+      ids.push(B.vert(P, Nv, lens >= 0 ? [w[lens] / s.h[lens], 0] : ring ? ring(P) : [dot(P, T), dot(P, Bt)]));   // metres along the face's axes, from the world's origin
     }
     for (let i = 1; i + 1 < ids.length; i++) B.tri(ids[0], ids[i], ids[i + 1]);
   }
@@ -244,7 +245,7 @@ const circuitOf = (s: Solid): string => { const own = /:glow:([^:]+)$/.exec(s.ta
 const blockKey = (s: Solid, b: number) => `${nameOf(s.tag)}__${s.mat}__${Math.floor(s.c[0] / b)}_${Math.floor(s.c[1] / b)}_${Math.floor(s.c[2] / b)}${circuitOf(s)}`;
 // v2.15.15: the doors (WTCDoor): each group of pieces that moves as one (a leaf with all that is fixed to it, a closer's two arms) a mesh for each of its materials, about its own
 // pivot; where that pivot is and how it is turned at 24 steps of the opening, in Unreal's centimetres, axes and degrees
-const STEPS = 24, onDoors = new Set<Solid>(), doors: { label: string; layer: string; hinge: V3; reach: number; closer: boolean; locked: string; mate: number; lift: boolean; lock: { at: V3; out: V3; back: V3; bar: boolean } | null; keyed: boolean; valve: { axis: V3; turns: number; rest: number; push: number } | null; start: boolean; plant: { id: string; kind: string; system: string; normal: boolean } | null; movers: { meshes: string[]; solid: boolean; at: V3[]; yaw: number[]; press: number; roll: number; key: number; car: boolean }[] }[] = [];
+const STEPS = 24, onDoors = new Set<Solid>(), doors: { label: string; layer: string; hinge: V3; reach: number; closer: boolean; rate: number; locked: string; mate: number; lift: boolean; lock: { at: V3; out: V3; back: V3; bar: boolean } | null; keyed: boolean; valve: { axis: V3; turns: number; rest: number; push: number } | null; start: boolean; plant: { id: string; kind: string; system: string; normal: boolean } | null; movers: { meshes: string[]; solid: boolean; at: V3[]; yaw: number[]; press: number; roll: number; key: number; car: boolean }[] }[] = [];
 const doorMeshes: { mesh: string; c: V3; yaw: number; leaf: boolean }[] = [], toUE = (p: V3): V3 => [p[0] * 30.48, p[2] * 30.48, p[1] * 30.48];
 w.doors.forEach((d, i) => {
   const k = d.lock ? lockOf(d) : null;
@@ -253,9 +254,9 @@ w.doors.forEach((d, i) => {
     for (const q of m.parts) { onDoors.add(q.s); if (!q.s.faces) continue; if (!PBR[q.s.mat]) unknown.add(q.s.mat); let B = by.get(q.s.mat); if (!B) by.set(q.s.mat, (B = new Grow())); addSolid(B, { ...q.s, c: q.o, basis: q.s.own }); }
     for (let k = 0; k <= STEPS; k++) { const a = m.at(k / STEPS); let y = -a.yaw * 180 / Math.PI; if (k) while (Math.abs(y - yaw[k - 1]) > 180) y += y > yaw[k - 1] ? -360 : 360; at.push(toUE(a.p)); yaw.push(y); }
     const meshes = [...by].map(([mat, B]) => { const mesh = `${nameOf(d.leaf.tag)}__${mat}__door_${String(i).padStart(2, '0')}_${j}`, p = m.at(0).p; groups.set(mesh, B); doorMeshes.push({ mesh, c: [p[0] * FT, p[1] * FT, p[2] * FT], yaw: yaw[0], leaf: j === 0 }); return mesh; });
-    return { meshes, solid: j === 0, at, yaw, press: (m.press ?? 0) * 180 / Math.PI, roll: (m.roll ?? 0) * 180 / Math.PI, key: (m.key ?? 0) * 180 / Math.PI, car: /^elev:fe50:car:/.test(m.parts[0]?.s.tag ?? ''), cord: m.cord ? toUE(m.cord.b) : [0, 0, 0] };
+    return { meshes, solid: j === 0, at, yaw, press: (m.press ?? 0) * 180 / Math.PI, roll: (m.roll ?? 0) * 180 / Math.PI, key: (m.key ?? 0) * 180 / Math.PI, car: /^elev:fe\d+:car:/.test(m.parts[0]?.s.tag ?? ''), cord: m.cord ? toUE(m.cord.b) : [0, 0, 0], ...(m.snap ? { snap: { axis: [m.snap.axis[0], m.snap.axis[2], m.snap.axis[1]], turns: m.snap.turns, from: m.snap.from, drop: m.snap.drop ? toUE(m.snap.drop) : [0, 0, 0] } } : {}) /* (v2.21.10) */ };
   });
-  doors.push({ label: d.label, layer: nameOf(d.leaf.tag), hinge: toUE(d.hinge), reach: (d.reach ?? 3) * 30.48, closer: !!d.closer, locked: d.locked, mate: d.mate ? w.doors.indexOf(d.mate) : -1, lift: !!d.lift, movers,
+  doors.push({ label: d.label, layer: nameOf(d.leaf.tag), hinge: toUE(d.hinge), reach: (d.reach ?? 3) * 30.48, closer: !!d.closer, rate: d.rate ?? 0.9, locked: d.locked, mate: d.mate ? w.doors.indexOf(d.mate) : -1, lift: !!d.lift, movers,
     // v2.15.23: the key cylinder (the leaf shut) and the valves' wheels
     lock: k ? { at: toUE(k.at), out: [k.out[0], k.out[2], k.out[1]], back: k.back ? toUE(k.back) : [0, 0, 0], bar: !!d.lock!.bar } : null, keyed: !!d.keyed, valve: d.valve ? { axis: [d.valve.axis[0], d.valve.axis[2], d.valve.axis[1]], turns: d.valve.turns, rest: d.valve.rest ?? 0, push: (d.valve.push ?? 0) * 30.48 } : null,
     // v2.17.0: how it stands at the start; its place in the plant (WTCPlant)
@@ -273,23 +274,23 @@ const lifts = w.lifts.map((l, i) => {
   // v2.19.1: (the emergency exit bears the body, shut or open); a telephone's cord, about its fixed end; what turns with the car, about its axis
   l.controls.forEach((c, j) => { for (const s of c.parts) put(s, j, of.get(s) ?? '', c.at, '', undefined, !!c.swing); });
   const cords = l.controls.map((c, j) => { const L: { mesh: string }[] = []; for (const s of c.cord?.parts ?? []) put(s, j, '', c.cord!.a, `cord_${j}`, L, false); return L.map(q => q.mesh); });
-  const spins = l.spins.map((q, j) => { const L: { mesh: string }[] = []; for (const s of q.parts) put(s, -1, '', q.at, `spin_${j}`, L, false); return { meshes: L.map(p => p.mesh), axis: [q.axis[0], q.axis[2], q.axis[1]], r: q.r * 30.48 }; });
+  const spins = l.spins.map((q, j) => { const L: { mesh: string }[] = []; for (const s of q.parts) put(s, -1, '', q.at, `spin_${j}`, L, false); return { meshes: L.map(p => p.mesh), axis: [q.axis[0], q.axis[2], q.axis[1]], r: q.r * 30.48, up: !!q.up }; });
   for (const [s, name] of of) put(s, -1, name, l.controls[0].at);
-  for (const s of w.solids) if (/^elev:fe50:car:light:tube/.test(s.tag)) put(s, -1, 'tubes', l.controls[0].at);
+  const CAR = `${l.tag}:car:`; for (const s of w.solids) if (s.tag.startsWith(`${CAR}light:tube`)) put(s, -1, 'tubes', l.controls[0].at);
   // v2.18.0: the car's own parts, each a mesh by itself: Lumen keeps the lamps' light on a mesh's faces in at most 12 flat pictures of it, and in the merged blocks of 96 ft the car's ceiling had none:
   // the light it throws back was missing, and the car went dark as one looked down (the user).  They are also what moves when the car travels
   // (v2.18.4: what is between the car and something that stays is stretched: a, b: how much of the car's way its foot and its head go: the hoist ropes, the compensating ropes under it, the travelling
   // cables, whose loop goes half as far)
-  const WAY: Record<string, [number, number]> = { hoistrope: [1, 0], carrope: [0, 1], cablea: [0.5, 0], cableb: [0.5, 1], cableloop: [0.5, 0.5] }, span = new Map<string, [number, number]>();
+  const WAY: Record<string, [number, number]> = { hoistrope: [1, 0], carrope: [0, 1], cablea: [0.5, 0], cableb: [0.5, 1], cableloop: [0.5, 0.5], cabler: [0.5, 1e-4], plunger: [0, 1], plungerb: [0, 0.5] /* (as src/render/lift_view.ts) */ }, span = new Map<string, [number, number]>();
   for (const s of w.solids) {
-    const m = /^elev:fe50:car:(\w+)/.exec(s.tag), own = /:hitch:rope$/.test(s.tag) ? 'hoistrope' : /:(carrope|cablea|cableb|cableloop)$/.exec(s.tag)?.[1] ?? (/^elev:fe50:governor:arm/.test(s.tag) ? 'governorarm' : m?.[1]); if (!own || onDoors.has(s)) continue;
+    if (!s.tag.startsWith(`${l.tag}:`)) continue; const m = s.tag.startsWith(CAR) ? /^\w+/.exec(s.tag.slice(CAR.length))?.[0] : undefined, own = /:hitch:rope$/.test(s.tag) ? 'hoistrope' : /:(carrope|cablea|cabler|cableb|cableloop|plungerb?)$/.exec(s.tag)?.[1] ?? (s.tag.startsWith(`${l.tag}:governor:arm`) ? 'governorarm' : m); if (!own || onDoors.has(s)) continue;
     put(s, -1, '', l.controls[0].at, own); if (WAY[own]) { const b = solidAABB(s), q = span.get(own) ?? [1e9, -1e9]; span.set(own, [Math.min(q[0], b.min[1]), Math.max(q[1], b.max[1])]); }
   }
   // v2.20.18: the counterweight, as it hangs with the car at its highest floor: its body; what is stretched: the compensating ropes under it, the hoist ropes over it (as far as the shaft is built)
   const weight: { mesh: string }[] = [], under: { mesh: string }[] = [], over: { mesh: string }[] = [], C = l.weight;
   if (C) { for (const s of w.solids) if (/^elev:fe50:cwrope$/.test(s.tag)) put(s, -1, '', l.controls[0].at, 'cwunder', under, false); for (const s of C.w.solids) /:cwhoist$/.test(s.tag) ? put(s, -1, '', l.controls[0].at, 'cwover', over, false) : put(s, -1, '', l.controls[0].at, 'cweight', weight, true); }
   const way = (mesh: string) => { const n = /_car_(\w+)$/.exec(mesh)![1], [a, b] = WAY[n] ?? [1, 1], [z0, z1] = span.get(n) ?? [0, 1]; return { mesh, a, b, z0: z0 * 30.48, z1: z1 * 30.48 }; };
-  return { name: l.name, circuit: l.circuit, doors: l.doors.map(d => w.doors.indexOf(d)), spins, controls: l.controls.map((c, j) => ({ id: c.id, label: c.label, move: moveOf(c.id), at: toUE(c.at), out: [c.out[0], c.out[2], c.out[1]], r: c.r * 30.48, way: (c.way ?? 0.067) * 2.54, far: (c.far ?? 5) * 30.48, both: !!c.both, slide: toUE(c.slide ?? [0, 0, 0]),
+  return { name: l.name, circuit: l.circuit, fast: l.fast ?? TRAVEL.fast, power: l.power ?? '', lights: l.lights ?? '', pump: l.pump ? toUE(l.pump) : null, half: (l.doors[0].reach ?? 2.25) + 0.35, doors: l.doors.map(d => w.doors.indexOf(d)), spins, controls: l.controls.map((c, j) => ({ id: c.id, label: c.label, move: moveOf(c.id), at: toUE(c.at), out: [c.out[0], c.out[2], c.out[1]], r: c.r * 30.48, way: (c.way ?? 0.067) * 2.54, far: (c.far ?? 5) * 30.48, both: !!c.both, slide: toUE(c.slide ?? [0, 0, 0]),
     pivot: toUE(c.swing?.pivot ?? [0, 0, 0]), axis: c.swing ? [c.swing.axis[0], c.swing.axis[2], c.swing.axis[1]] : [0, 0, 0], swing: (c.swing?.angle ?? 0) * 180 / Math.PI, cord: cords[j], cord_a: toUE(c.cord?.a ?? [0, 0, 0]), cord_b: toUE(c.cord?.b ?? [0, 0, 0]), through: (c.way3 ?? []).map(toUE), rides: c.rides ?? '' })), pieces, car: car.map(p => way(p.mesh)), weight: C ? { meshes: weight.map(p => p.mesh), under: under.map(p => p.mesh), over: over.map(p => p.mesh), low: C.low * 30.48, foot: C.foot * 30.48, head: C.head * 30.48, top: C.top * 30.48 } : null, floors: l.floors, landings: l.landings.map(q => ({ floor: q.floor, doors: q.doors.map(d => w.doors.indexOf(d)) })) };
 });
 // v2.17.0: the fans' and pumps' turning parts (WTCPlant): a mesh for each material, about a point of its shaft; and the air at the grilles and registers
@@ -316,7 +317,7 @@ const lines = [...(DUCTS.ducts as unknown as { name: string; pts: V3[]; size: nu
   ...(NET.lines as unknown as [number, string, number, string, V3[]][]).map(([node, kind, size, name, pts]) => ({ kind, unit: name, layer: nameOf(`mech:pipe:${name.replace(/["' ,.]+/g, '_')}`), size, node, pts: pts.map(q => toUE([q[0], q[1] - 302, q[2]])) /* (theirs are elevations) */ }))];   // (v2.19.13: stretch by stretch of the pipes' net)
 const zones = ZONES.zones.map(z => ({ kind: z.kind, min: toUE([z.x0, z.y0 - 302, z.z0]), max: toUE([z.x1, z.y1 - 302, z.z1]) }));
 // (v2.19.8, the user's 13a: the dust at a grille, the water at a bibb are shown and hidden with their own unit)
-const vents = w.vents.map(v => ({ unit: v.unit, layer: nameOf(/^HB-/.test(v.unit) ? 'plumb:b6:hb' : /-JAN$/.test(v.unit) ? 'plumb:b4:faucet' : /^SV-/.test(v.unit) ? 'mech:pipe:3_vent' : `mech:duct:${v.unit}`), at: toUE(v.at), out: [v.out[0], v.out[2], v.out[1]], side: [v.side[0], v.side[2], v.side[1]], half: v.half.map(h => h * 30.48), speed: v.v * 30.48 }));
+const vents = w.vents.map(v => ({ unit: v.unit, layer: nameOf(/^HB-/.test(v.unit) ? 'plumb:b6:hb' : /-JAN$/.test(v.unit) ? 'plumb:b4:faucet' : /^SV-/.test(v.unit) ? 'mech:pipe:3_vent' : `mech:duct:${v.unit}`), at: toUE(v.at), out: [v.out[0], v.out[2], v.out[1]], side: [v.side[0], v.side[2], v.side[1]], half: v.half.map(h => h * 30.48), speed: v.v * 30.48, drain: v.drain ? toUE(v.drain) : [0, 0, 0] }));
 /** pieces that move as one about a point: a mesh for each material of each of them */
 const pieces = (name: string, home: V3, parts: { s: Solid; o: V3; role: string }[]) => {
   const by = new Map<string, Grow>(), roles: string[] = [];

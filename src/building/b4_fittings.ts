@@ -5,11 +5,11 @@
 //   as normal ones": a molded basin, 36" x 24" x 10" high, a rolled rim, an apron on four short feet, its sides leaning in, its floor falling to a strainer.  Its faucet and drain pipe come with the plumbing.
 import type { World } from '../world/world';
 import { louver, mopBasin } from './level_fittings';
-import { mopBucket } from './mop_bucket';
+import { broom, mopBucket } from './mop_bucket';
 
 const i = (v: number) => v / 12, C = 103.583;
 export function buildB4Fittings(w: World): { notes: string[] } {
   const n = louver(w, { x: C - 14 - i(1), z0: C - 194 - i(8), len: 9, foot: 264 + 8 / 12, head: 272.4167, src: 'A-A-10 rev 14: "louver", 9\'-0" long, "top of louver frame to underside of beam above"', tag: 'arch:b4c' });
   mopBasin(w, { x: C - 128 - i(8), z: C - 85 - i(6.5), el: 264, src: 'A-A-11: "M.R.", 3\'-0" x 2\'-0"; the user: "the same white fiberglass as normal ones"', tag: 'arch:b4c' });
-  return { notes: [`B4: the fan room's louver, ${n} blades; the janitor's mop basin; ${mopBucket(w, [-20.6, 264, 22.55])}`] };
+  return { notes: [`B4: the fan room's louver, ${n} blades; the janitor's mop basin; ${mopBucket(w, [-20.6, 264, 22.55], 'b4', [C - 128 - i(8), C - 85 - i(6.5)])}, ${broom(w, [-18.3, 264, 22.93], [-18.3, 23.5417], 'b4')}`] };
 }

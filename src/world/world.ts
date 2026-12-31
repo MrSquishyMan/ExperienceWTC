@@ -126,12 +126,12 @@ export class World {
   readonly rotors: { label: string; unit: string; parts: Solid[]; at: V3; axis: V3; rpm: number; reach: number; /** v2.19.2: no voice of its own (a motor's sheave: its fan is heard) */ quiet?: boolean }[] = [];
   /** v2.17.0: where air comes out of a duct's grille or register, or goes into one (v under 0): its middle, the way it faces, a way along it, its half sizes along that and across (ft), the air's
    *  speed through it (ft a second), whose fan's: in the game dust shows it (WTCPlant) */
-  readonly vents: { unit: string; at: V3; out: V3; side: V3; half: [number, number]; v: number }[] = [];
+  readonly vents: { unit: string; at: V3; out: V3; side: V3; half: [number, number]; v: number; /** v2.21.11: a basin's faucet: the middle of its strainer, where its water goes down (the game: it pools there while it runs) */ drain?: V3 }[] = [];
   /** v2.20.15: a sprinkler head that can be set off: its deflector, the way it throws, where that falls on the floor, the valves before it */
   readonly heads: { at: V3; dir: V3; land: V3; needs: string[]; label: string; tag: string; /** v2.20.18: a concealed one's pieces that move when it is set off: its cover, its link, its deflector on two pins; home: where their own points are about */ home?: V3; parts?: { s: Solid; o: V3; role: string }[] }[] = [];
   /** v2.20.16: what one can take in hand (a fire extinguisher, a mop): its pieces, where it hangs or stands at rest and the way it faces there, how much it holds (gallons), how near one must look, its height;
    *  each piece's part in it (`role`: a hose, a nozzle, a lever, moved by themselves), points and ways of it about its foot (`marks`), pieces seen only while it is in use (`aside`: the game's only) */
-  readonly items: { kind: 'extinguisher' | 'mop'; name: string; home: V3; out: V3; parts: { s: Solid; o: V3; role: string }[]; aside?: { role: string; w: World }[]; marks: Record<string, V3>; holds: number; reach: number; height: number; tag: string }[] = [];
+  readonly items: { kind: 'extinguisher' | 'mop' | 'broom'; name: string; home: V3; out: V3; parts: { s: Solid; o: V3; role: string }[]; aside?: { role: string; w: World }[]; marks: Record<string, V3>; holds: number; reach: number; height: number; tag: string }[] = [];
   /** v2.20.16: where water leaves a floor (src/world/water.ts): the floor drains; the pits' sump pumps, by their running lamp */
   readonly drains: V3[] = []; readonly sumps: { unit: string; at: V3; gpm: number }[] = [];
   /** v2.17.0: what feeds what (motors by their unit's name, breakers and switches by their ids: gen/door.ts `plant`) */
@@ -141,7 +141,7 @@ export class World {
   /** v2.18.2: a gauge's pointer: whose, what it shows (temp, air, chw, stm, main: WTCPlant), its pieces standing at the middle of the scale, a point of its pivot, the way it faces */
   readonly needles: { unit: string; reads: string; parts: Solid[]; at: V3; axis: V3 }[] = [];
   /** v2.18.2: what sounds, and where: a horn, the fire alarm panel's buzzer, water out of a bibb (of: its circuit) */
-  readonly sounders: { kind: 'horn' | 'panel' | 'water' | 'blow' | 'intake' | 'hum'; of: string; at: V3; /** v2.19.1: the way a horn blows */ out?: V3; /** v2.19.13: a unit's intake in the plenum's wall: its air, cfm */ size?: number }[] = [];
+  readonly sounders: { kind: 'horn' | 'panel' | 'water' | 'blow' | 'intake' | 'hum'; of: string; at: V3; /** v2.19.1: the way a horn blows */ out?: V3; /** v2.19.13: a unit's intake in the plenum's wall: its air, cfm; v2.21.10: a panel's hum: how loud against a motor control centre's */ size?: number }[] = [];
   /** v2.19.13: a display that says how the fire alarm stands (src/world/panel.ts): whose, its own words (one line; '' the panel's two lines), its middle, the way its text runs, the way it faces, its width, its signs' height, a line's height (ft), what it is shown with */
   readonly screens: { of: string; own: string; at: V3; right: V3; out: V3; w: number; h: number; line: number; tag: string }[] = [];
   sky: SkyDef | null = null;

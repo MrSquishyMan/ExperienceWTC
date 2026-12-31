@@ -25,7 +25,7 @@ for q in json.load(open(f'{ROOT}/b4_pipes.json'))['pipes']:
 # ---- the 16" chilled water lines to the Northeast Plaza Building ("DN": from it down to the machine rooms): each turns east over its riser, the return over the supply (the sheet breaks it off over the other), north by 142 and out (heights ASSUMED)
 b4 = {q['name']: q for q in json.load(open(f'{ROOT}/b4_pipes.json'))['pipes']}
 for s, el in (('CHWR-L', 281.2), ('CHWS-L', 279.2)):
-    q = b4[f'16" {s} to the {NEP} Building, B4']; p = q['pts'][-1]; pipe(f'16" {s} to the {NEP} Building, B3', s, 16, [(C - p[0], C - p[2], FROM), (None, None, el), (66.4, None, None), (None, 2 * C + 3.247, None)], ins=1.3, src=M + ': "CHWR-L S7-2, CHWS-L S7-2, dn"', end='blind')
+    q = b4[f'16" {s} to the {NEP} Building, B4']; p = q['pts'][-1]; pipe(f'16" {s} to the {NEP} Building, B3', s, 16, [(C - p[0], C - p[2], FROM), (None, None, el), (66.4, None, None), (None, 2 * C + 3.247, None)], ins=1.3, src=M + ': "CHWR-L S7-2, CHWS-L S7-2, dn"', end='blind', **({'nomark': [1]} if s == 'CHWS-L' else {}))   # (v2.21.10: the supply's first level leg lies 1/8" from the wall: no arrows about it)
 # ---- WTC-546: 10" ACWS-1 and ACWR-1, 2" expansion line "E".  In the corridor they lie on its low ceiling (+7'-1 1/2"), whose lights have shallow boxes there (b3_ceiling.py: ASSUMED)
 H = 274 + 7 + 8.5 / 12; K9 = M + ", M-K-9 rev 16 (7-31-73, WTC-546): section K-11, \"c. l. el. 7'-8 1/2\"\""; SO = -3.247; XS, XR, XE = 103.2, 101.87, 104.45
 pipe('10" ACWS-1', 'ACWS', 10, [(158.0, SO, H), (None, 11.8, None), (XS, None, None), (None, 104.6, None), (97.5, None, None), (94.7, 106.8, None), (None, None, UP)], src=K9, begin='blind', end='blind')

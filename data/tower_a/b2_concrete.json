@@ -4586,6 +4586,15 @@
 "z1": 32.7913,
 "top": 284.0,
 "t": 0.375
+},
+{
+"x0": 11.4163,
+"z0": 2.2913,
+"x1": 13.6038,
+"z1": 6.6247,
+"top": 284.0,
+"t": 0.375,
+"src": "A-A-10 rev 14 / A-A-11 rev 9, Electric Closet C: \"slab over after cond. are in place\" (RULES 163; the user, 2026-12-31, of this floor too): cast shut round the conduits, flush with the slab (ASSUMED)"
 }
 ],
 "casings": [
@@ -24042,7 +24051,7 @@
 "strings": {}
 },
 {
-"what": "the hoistway of the second freight elevator by column 708 (the lease exhibits, WTC-581 M-3; between the two beams' casings; cut into the slab later)",
+"what": "the hoistway of Freight Elevator 5 by column 708 (the lease exhibits, WTC-581 M-3; between the two beams' casings; cut into the slab later)",
 "x0": 75.2497,
 "x1": 87.9163,
 "z0": -19.323,

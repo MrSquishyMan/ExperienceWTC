@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.21 — 2026-12-30 (rounds v2.21.0 – v2.21.9) — B3: architecture, mechanical, plumbing, sprinklers, electrical, fire alarm, elevators
+## v2.21 — 2026-12-30 to 31 (rounds v2.21.0 – v2.21.10) — B3: architecture, mechanical, plumbing, sprinklers, electrical, fire alarm, elevators
 
 B3 (Sub-level 2, El 274'-0") is built in the order you gave (21.0 – 21.9), at B4's level of detail.
 
@@ -25,6 +25,18 @@ B3 (Sub-level 2, El 274'-0") is built in the order you gave (21.0 – 21.9), at 
 - **B3's floor beam 2751** stands a foot farther north; the floor beside column 704 is closed.
 - **The slit over the toilets' door frames** (in the pages of v2.21.1 – v2.21.5) is closed.
 
+### Your 61 corrections (2026-12-31)
+
+Each with its answer in `docs/history/list_2026-12-31.md`.  The building's are in v2.21.10; the sounds, the water, the LAN's permissions and the bucket's movement belong to the game (v2.21.11).
+
+- **Freight Elevator 5** is a working elevator: 7,000 lbs, 100 feet a minute, B1 to B3 (Merritt & Harris), doors that part up and down, its cab in F.E. 50's style, its machine room with tank, pump, controller and disconnect.
+- **Restrooms:** the fixtures, stalls, mirrors, towel cabinets and access doors of A-AB-214 rev 7; white supply and black sanitary lines; louvers in every restroom door; handles that open in two turns.
+- **Nothing ends in the air:** a new check follows every conduit, pipe, duct and hanger to its end; what it found is joined up or taken away.  Walls that came up through the floor above, plates and beam ends in the pits, pipes through columns: gone, each with a check of its own.
+- **Doors:** closers only on stairs, bathrooms, plenums and the first doors off a corridor; pits, shafts, plenums and single mechanical rooms start locked.
+- **Signs:** the exit path sign and the floor number in the jamb at F.E. 50 on B6, B4 and B3; pipe labels as in your photograph; the B6 horns as Simplex 4050s.
+- **Closets:** mop, bucket and broom on B4 and B3.
+- **Smaller:** extinguisher cabinets in both stairs on B3, one smooth lens on the lights, push to trip in the panels, the break-glass rod, the sheaves by bank, the condensate receiver's vent.
+
 ### Decided with you
 
 - The second freight elevator is built; the late plans' lunch room, lockers and mail room are not.
@@ -35,7 +47,8 @@ B3 (Sub-level 2, El 274'-0") is built in the order you gave (21.0 – 21.9), at 
 - **For your word** (all marked ASSUMED in the model): the second freight elevator is on no construction sheet: its place comes from the later plans, within half a foot, and its machinery is a usual make of its kind.  The heights, dip and ends of the second 10" pair.  The toilets' lights on a spare circuit, and the stairs' conduits.  Facing block over the concrete of B2's pits in the corridor's east wall.  T-S2-2's lock-out switch, 3'-7" north of where the sheet has it.
 - **The pits of elevators 24 – 47** can be looked into but not walked into: the Port Authority's sheet L-A-5 has the buffer's ladder right behind the door, 14" in.
 - **Not built:** the "HOLD" clouds of P-A-6; the contractor's sheets SP-3 and SP-4 are not in the archive.
-- **With B2 (v2.22):** the shuttles' counterweights (they never come down to B3), F.E. 48 – 50's and the second freight elevator's next landings, closet C-35's piping (M-7), the yellow tile.
+- **From the corrections:** the door schedules mark most closets and the pits as self-closing; your list was followed instead.  F.E. 5's machine room wall stands 3'-2" from its shaft (the plan's gap scales about 2').  Its opening, gate and controller are ASSUMED, as are the signs' sizes.  J-1 to J-3's lobby is not built yet: its signs come with it.
+- **With B2 (v2.22):** "Big Blue", the 1993 memorial, the shuttles' counterweights (they never come down to B3), F.E. 48 – 50's and the second freight elevator's next landings, closet C-35's piping (M-7), the yellow tile.
 - **Packaged:** `WTC1_v2.21.9.zip` in the Builds folder.
 
 ---

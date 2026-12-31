@@ -18,6 +18,7 @@ import { duplex, feed, front, toggleSwitch } from './b6_elec';
 import { wheel } from './shuttle_pits';
 import { buildCar, CAR, carLeaf, governor, TENSION } from './fe50_car';
 import { atRest, type Control } from '../gen/lift';
+import { floorNumber, pathSign } from './path_sign';
 
 const IN = 1 / 12, i = (v: number) => v * IN, UP: V3 = [0, 1, 0], HM = 'black_paint';   // v2.15.24 (the user: "elevator doors below grade are just most commonly black"; Manual No. 20, fig. 4.12: dark doors and head at B1)
 /** the walls and the pit stand on one line, 103'-7" (v2.15.18: the pit had stood 1.4" off, on 103.7: docs/readings/b6_b5_architecture.md) */
@@ -56,7 +57,7 @@ export function buildFe50(w: World): { notes: string[] } {
   const o = { x: FE50.x, front: FRONT, top: yOf(SHAFT_TOP), pit: yOf(227), comp: COMP as [number, number] }, car = buildCar(w, o); governor(w, o);
   const of = (q: RegExp) => w.solids.filter(s => q.test(s.tag)), pilot = of(/^elev:fe50:car:service:pilot$/), P = (k: number) => pilot.slice(2 * k, 2 * k + 2);   // (a pilot light: two pieces)
   for (const d of [...pair, ...b4.pair, ...b3.pair]) { d.lift = true; d.closer = false; }
-  w.lifts.push({ name: 'Freight Elevator 50', controls: [...halls, ...car.controls, ...b4.controls, ...b3.controls], doors: pair, landings: [{ floor: AT.B4.floor, doors: b4.pair }, { floor: AT.B3.floor, doors: b3.pair }], circuit: 'FE50-CAR', state: atRest(),
+  w.lifts.push({ tag: 'elev:fe50', name: 'Freight Elevator 50', controls: [...halls, ...car.controls, ...b4.controls, ...b3.controls], doors: pair, landings: [{ floor: AT.B4.floor, doors: b4.pair }, { floor: AT.B3.floor, doors: b3.pair }], circuit: 'FE50-CAR', state: atRest(),
     floors: FLOORS.filter(f => f <= 110).map(f => ({ n: f < 0 ? `B${-f}` : String(f), y: FLOOR_EL[f] - 242, stop: f <= 108 && f !== 8 && f !== -5 })),   // (v2.19.13: data/floors.ts; no door at B5 and at 8, none over 108: the manual, p. 2-23, its panel)
     // (v2.19.1, the user: "the actual components should be functioning": the compensating sheave and the governor's: with the car going up the ropes on their south side go up)
     spins: [{ parts: of(/^elev:fe50:comp:wheel$/), at: [MID, yOf(AXLE), WHEELZ], axis: [-FALL.z / Math.hypot(FALL.x, FALL.z), 0, -FALL.x / Math.hypot(FALL.x, FALL.z)], r: Math.hypot(FALL.x, FALL.z) }, { parts: of(/^elev:fe50:governor:sheave$/), at: [o.x + i(53.2), yOf(TENSION), FRONT - i(CAR.rail + 18)], axis: [-1, 0, 0], r: i(6) }], weight: { w: counterweight(), low: yOf(AXLE), foot: yOf(CWLOW), head: yOf(CWLOW) + CWH + i(6), top: yOf(SHAFT_TOP) }, glow: {
@@ -154,6 +155,8 @@ function entrance(w: World, E: Entry): { controls: Control[]; pair: Door[]; lens
     controls.push({ id: at(id), label: 'call the elevator', at: K.at(bz, y, i(0.1)), out: [0, 0, 1], r: i(1.1), parts: w.solids.slice(first) });
   }
   for (const e of [-1, 1]) K.slotted([bz, 4 + e * i(4.4), i(0.4)], -1, i(0.32), 'satin_chrome', `${bt}: a screw`, 'button');
+  // v2.21.10 (the user): over the call button the emergency exit path sign, in each jamb the floor's number
+  pathSign(w, K.at(W + i(11), 5.42, i(0.5)), [1, 0, 0], [0, 0, -1], E.name as 'B6'); for (const s of [-1, 1]) floorNumber(w, K.at(s * W, 5.2, D * 0.5), [0, 0, s], [s, 0, 0], E.name, `F.E. 50 on ${E.name}`);
   // (they go with the east leaf)
   const way: V3 = [W + i(0.95), 0, 0], hole = (id: string, d: number, out: V3): Control => ({ id: at(id), label: 'hoistway door', at: K.at(i(3.2), KEYHOLE - (id === 'hin' ? i(2.5) : 0), d), out, r: id === 'hin' ? i(3.5) : i(1), parts: [], slide: way });
   // (v2.20.16, the user: "i can't open hoistway doors in inspection mode": from the shaft, the roof or the open car one works the lock and pushes: anywhere on the leaves' backs; the point lies in the wall's depth, so that the car's

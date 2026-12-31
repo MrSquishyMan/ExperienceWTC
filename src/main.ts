@@ -143,7 +143,7 @@ async function loadScene(app: App, keepView = false) {
   detailAt = null;
   const burn = new Map<string, number>(); for (const e of world.emitters) burn.set(e.circuit, (burn.get(e.circuit) ?? 0) + 1);
   app.plant = new Plant(world, sys => settings.working[sys], c => burn.get(c) ?? 0); app.view = new PlantView(world, built, app.plant, t => !shownTag(t));
-  app.hands = new DoorView(app.doors, built); app.covers = new CoverView(world, built); app.cars = world.lifts.map(l => new LiftView(world, built, l)); app.sound = new PlantSound(world, app.plant, shownTag, at => !!app.player?.blocked(at));
+  app.hands = new DoorView(app.doors, built); app.covers = new CoverView(world, built); app.cars = world.lifts.map(l => new LiftView(world, built, l)); app.sound = new PlantSound(world, app.plant, shownTag, at => !!app.player?.blocked(at), at => app.player?.walls(at) ?? 0);
   bodyIn(app, world); const body = app.player!;
   if (was) { body.p = was.p; body.yaw = was.yaw; body.pitch = was.pitch; body.god = was.god; }
   app.layersNow = undefined; softLayers(app);
@@ -283,9 +283,10 @@ function frame(app: App, dt: number) {
     if (app.bench) benchStep(app); else player.update(dt, input);
     hint(app.bench ? '' : player.ladder ? `${input.touch ? 'stick up / down' : 'W up   ·   S down   ·   E let go'}` : player.ladderAt() ? `${input.touch ? 'USE' : 'E'}   climb the ladder` : doorHint(app));
     // v2.16.0: the elevator: a button held as long as E is down (a click or a tap: for a second and a half)
+    if (!(app.world?.lifts ?? []).some(l => l.state.held)) heldFor = 0;
     for (const l of app.world?.lifts ?? []) {
-      if (l.state.held) { heldFor += dt; if (lastPress === 'KeyE' ? !input.keys.has('KeyE') : heldFor > 1.5) release(l); } else heldFor = 0;
-      const q = l.doors[0].hinge, p = player.p; stepLift(l, dt, !app.bench && Math.abs(p[0] - q[0]) < 2.6 && Math.abs(p[2] - q[2] - 0.4) < 1.3 && Math.abs(p[1] - q[1] - (l.state.key ? l.floors[l.state.keyAt].y : l.state.cab ? l.state.pos : 0)) < 3, true);
+      l.dead = !!l.power && !!app.plant && !app.plant.isFed(l.power); l.dark = !!l.lights && !!app.plant && !app.plant.isFed(l.lights); if (l.state.held) { heldFor += dt; if (lastPress === 'KeyE' ? !input.keys.has('KeyE') : heldFor > 1.5) release(l); }
+      const q = l.doors[0].hinge, p = player.p; stepLift(l, dt, !app.bench && Math.abs(p[0] - q[0]) < (l.doors[0].reach ?? 2.25) + 0.35 && Math.abs(p[2] - q[2] - 0.4) < 1.3 && Math.abs(p[1] - q[1] - (l.state.key ? l.floors[l.state.keyAt].y : l.state.cab ? l.state.pos : 0)) < 3, true);
     }
     // (v2.20.3, the user: "the elevator cab doors stay at the floor it starts at on any trip, then when the bell rings they quickly zap back into place": the car's own leaves go with it, not only when they open or shut)
     app.cars?.forEach((v, k) => { const on = v.carries(player.p), by = v.step(dt); if (by && on) player.p[1] += by; if (by) for (const d of world.lifts[k].doors) placeDoor(d, (id, c, yaw) => world.moveSolid(id, c, yaw)); });

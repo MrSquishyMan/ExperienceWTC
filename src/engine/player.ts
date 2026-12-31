@@ -13,6 +13,8 @@ const R = 0.9, HEIGHT = 5.9, EYE = 5.4, EYE_CROUCH = 3.4, STEP = 1.25, G = 32.17
 const HEIGHT_CROUCH = 3.85;
 /** v2.1.15: the body narrows crouched (shoulders drawn in): 1'-6" across, so a 2'-0" opening is passed with room */
 const R_CROUCH = 0.75;
+/** what a wall, a slab, a door is made of (Player.walls; WTCAudio.cpp WALLS) */
+export const WALLS = new Set(['concrete', 'slab', 'slab_trowel', 'concrete_rough', 'cmu', 'cmu_yellow', 'cmu_cream', 'spray_glaze', 'glazed_blue', 'glazed_orange', 'glazed_slate', 'rock', 'fill', 'paint', 'hm_door', 'wall_tile']);
 /** v2.6.9, on a ladder: climbing speeds (ft/s) and how near the body must be to take hold (ft, level; from the line of the rungs) */
 const CLIMB = 5.2, CLIMB_FAST = 8.5, REACH = 4.5;
 /** the feet: the centre and two rings of 8 (0.4 and 0.8 ft out) */
@@ -291,6 +293,18 @@ export class Player {
   }
   /** v2.19.10: does something stand between the eye and this point (a foot short of it, that what sounds is not in its own way) */
   blocked(at: V3): boolean { const o = this.cam.position, v = [at[0] - o.x, at[1] - o.y, at[2] - o.z], d = Math.hypot(v[0], v[1], v[2]); return d > 1.5 && !!this.ray([o.x, o.y, o.z], [v[0] / d, v[1] / d, v[2] / d], d - 1.2, s => s.collide && !s.dynamic, true); }
+  /** v2.21.10 (the user: "sound should be fairly muffled through CMU walls and slabs, the more so the thicker"): what the walls, slabs and doors between the eye and this point take of a sound, dB: each by its thickness on the way (a door's
+   *  leaf 14, 6" of block 24, a foot of concrete 31, ASSUMED after the mass law), all together no more than 66 */
+  walls(at: V3): number {
+    const o = this.cam.position, v = [at[0] - o.x, at[1] - o.y, at[2] - o.z], d = Math.hypot(v[0], v[1], v[2]); if (d < 1.5) return 0; const D: V3 = [v[0] / d, v[1] / d, v[2] / d], had = new Set<Solid>(); let end = -1, thick = 0, db = 0;
+    const O: V3 = [o.x, o.y, o.z], add = () => { if (thick > 0.05) db += 6 + 9 * Math.log2(1 + thick * 6); };
+    for (let k = 0; k < 14 && db < 66; k++) {
+      const h = this.ray(O, D, d - 0.5, s => WALLS.has(s.mat) && !had.has(s)); if (!h) break; const s = h.solid; had.add(s); let tf = Infinity;
+      for (let a = 0; a < 3; a++) { const B = s.basis[a], ld = D[0] * B[0] + D[1] * B[1] + D[2] * B[2], l = (O[0] - s.c[0]) * B[0] + (O[1] - s.c[1]) * B[1] + (O[2] - s.c[2]) * B[2], q = 1 / (Math.abs(ld) < 1e-9 ? 1e-9 : ld); tf = Math.min(tf, Math.max((-s.h[a] - l) * q, (s.h[a] - l) * q)); }
+      if (h.t > end + 0.1) { add(); thick = tf - h.t; } else thick += Math.max(0, tf - Math.max(end, h.t)); end = Math.max(end, tf);      // (pieces of one wall that touch are one)
+    }
+    add(); return Math.min(66, db);
+  }
   /** the first solid a line meets; any: whichever is found first (is there one at all).  v2.19.10: through the grid's cells in the line's own order, the nearest first, and only what the line comes near is looked at */
   ray(O: V3, D: V3, reach: number, only?: (s: Solid) => boolean, any = false): { solid: Solid; t: number } | null {
     let best: { solid: Solid; t: number } | null = null;

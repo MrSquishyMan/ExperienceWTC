@@ -393,7 +393,10 @@
    "valves": [],
    "red": [],
    "src": "M-A-10 rev 9: \"CHWR-L S7-2, CHWS-L S7-2, dn\"",
-   "end": "blind"
+   "end": "blind",
+   "nomark": [
+    1
+   ]
   },
   {
    "name": "10\" ACWS-1",

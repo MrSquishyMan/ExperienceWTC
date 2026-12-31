@@ -253,6 +253,7 @@ def lay(o):
             P = P[::-1]
             if len(P) > 2 and P[-1][1] == P[-2][1] == P[-3][1] and 1e-6 < np.linalg.norm(np.subtract(P[-1], P[-2])) < .3 and np.linalg.norm(np.subtract(P[-2], P[-3])) > 3:
                 e = np.subtract(P[-1], P[-2]); u = np.subtract(P[-2], P[-3]); u /= np.linalg.norm(u); l = np.linalg.norm(e); vt = any(k >= 2000 and np.hypot(P[-1][0] - X[k], P[-1][2] - Z[k]) < V + .02 for k in X); h = V if vt else BOX[0]      # (a round box: into its middle)
+                if any(k >= 2000 and np.hypot(P[-2][0] - X[k], P[-2][2] - Z[k]) + R < V for k in X): P = P[:-2] + [list(np.array(P[-2]) - u * h)]; continue      # (v2.21.10: its line meets the box as it is: straight into its side, a little beside its middle)
                 off = e / l * (l + h - (0 if vt else .1)); c = np.array(P[-2]); face = c - u * h      # (the box's middle lies over the corner)
                 P = P[:-2] + [list(face - u * 1.45), list(face - u * .45 + off), list(face + off)]
         return P

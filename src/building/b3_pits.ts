@@ -15,19 +15,19 @@ const IN = 1 / 12, i = (v: number) => v * IN, UP: V3 = [0, 1, 0], O: V3 = [0, 0,
 const CH = { d: 1.5, bf: i(3.95), tw: i(0.45), tf: i(0.625) }, BEAR = i(0.5), PIPE = i(4.3125), P0 = D.steel + BEAR, PT = P0 + CH.d, HI = D.top;   // MC18x42.7; an 8" pipe
 interface Pit { no: number; name: string; o: V3; u: V3; v: V3; C: number; V: number; /** half the clear between the channels */ half: number; /** the channels past the car's line, past the counterweight's */ past: [number, number];
   /** the car's rails: their noses' v; the wall's faces behind them */ rails: [number, number]; walls: [number, number]; /** the counterweight's wall, from the car's line */ back: number; /** the blocking's top */ joint: number;
-  /** where the governor's weight and the selector's tape stand: [u, v, the way to the wall] */ gov: [number, number, V3]; tape: [number, number, V3]; src: string }
+  /** where the governor's weight and the selector's tape stand: [u, v, the way to the wall] */ gov: [number, number, V3]; tape: [number, number, V3]; src: string; /** the compensating wheel's plane, turned out of the buffers' line (degrees); its radius at the ropes, where it is not L-A-5's */ turn: number; wheel?: number }
 
 export function buildB3Pits(w: World): { notes: string[] } {
   const n0 = w.solids.length, x = (e: number) => E0 - e;
   for (const c of D.pe) {
     const [e, n] = c.car, s = Math.sign(c.car[0] - c.cw[0]), nose = 4.0625 + i(1.25), m = c.mid - n, a = c.ends[1] - n, b = c.ends[0] - n;   // (the platform 8'-1 1/2" long, L-A-3)
     pit(w, { no: c.no, name: `elevator ${c.no}`, o: [x(e), 0, x(n)], u: [s, 0, 0], v: [0, 0, -1], C: Math.abs(c.cw[0] - e), V: c.cw[1] - n, half: 0.896, past: [0.85, 0.52], rails: [m - nose, m + nose], walls: [b, a], back: Math.abs(c.wall - e), joint: 279.6,
-      gov: [c.no === 29 ? -1.5 : -1.62 /* (29: its wall is nearer) */, a - i(7), [0, 0, 1]], tape: [-1.95, b + i(4), [0, 0, -1]], src: 'L-A-2 rev 2, L-A-5 rev 2' });
+      gov: [c.no === 29 ? -1.5 : -1.62 /* (29: its wall is nearer) */, a - i(7), [0, 0, 1]], tape: [-1.95, b + i(4), [0, 0, -1]], src: 'L-A-2 rev 2, L-A-5 rev 2', turn: c.no === 35 ? 18 : 0 });
   }
   for (const c of D.fe) {
     const [e, n] = c.car, v = (q: number) => e - q, w48 = c.no === 48, W = v(c.ends[1]), E = v(c.ends[0]);   // (v: east)
     pit(w, { no: c.no, name: `freight elevator ${c.no}`, o: [x(e), 0, x(n)], u: [0, 0, 1], v: [1, 0, 0], C: n - c.cw[1], V: 0, half: 1.083, past: [1.08, 0.52], rails: [-c.reach[0] - i(1.25), c.reach[1] + i(1.25)], walls: [W, E], back: n - c.wall, joint: 282.3,
-      gov: w48 ? [2.0, W + i(7), [0, 0, -1]] : [-1.75, W + i(7), [0, 0, -1]], tape: w48 ? [2.6, E - i(4), [0, 0, 1]] : [-1.9, E - i(4), [0, 0, 1]], src: `L-A-2 rev 2, L-A-14 rev 3 section ${w48 ? '17-17' : '18-18'}` });
+      gov: w48 ? [2.0, W + i(7), [0, 0, -1]] : [-1.75, W + i(7), [0, 0, -1]], tape: w48 ? [2.6, E - i(4), [0, 0, 1]] : [-1.9, E - i(4), [0, 0, 1]], src: `L-A-2 rev 2, L-A-14 rev 3 section ${w48 ? '17-17' : '18-18'}`, turn: w48 ? 29 : 27, wheel: (n - c.cw[1]) / 2 });
   }
   return { notes: [`B3's elevator pits: ${[...D.pe, ...D.fe].map(c => c.no).join(', ')}: tie-down channels, buffers, rails, compensating wheels, weights, ladders (${w.solids.length - n0} solids)`] };
 }
@@ -72,8 +72,10 @@ function pit(w: World, p: Pit) {
     for (const e of LV) { const u0 = C - i(2.5), u1 = p.back, v0 = V + s * (2.07 + i(3.5)); E(RW, u0, e, v0, u1, e + i(5), v0 + s * i(0.375), BK, "a bracket's arm, back to the wall", 'bracket'); E(RW, u1 - i(0.375), e, v0 + s * i(0.375), u1, e + i(5), v0 + s * i(4), BK, "a bracket's plate on the wall", 'bracket'); }
   }
   // ---------------------------------------------------------------- the compensating wheel, between the two buffers in their own line
-  const R = Math.min(1.2, L / 2 - 0.66), off = L / 2 - R, F: V3 = T.at(l[0] * off, 0, l[1] * off);
-  wheel(w, { K: new Kit(w, { o: F, z: p.u, y: UP, d: p.v }, `${p.name}: the compensating wheel (L-A-5 "compensation sheave", 2'-5" at its ropes, its axle 4'-1" over the floor; L-A-2: the up-pull on the middle; its make as the shuttles': ASSUMED)`, tag), of: p.name, C: 2 * R * l[0], vm: 2 * R * l[1], YA: D.axle, PT, tops: [HI, HI], slant: null, reach: half + CH.bf - i(0.3), mat: BK, carTag: 'rope', cwTag: 'rope' });
+  // (v2.21.10, the user: "don't shrink those sorts of things just because you may have done it wrong. try multiple solutions": 2'-5" at all eight, as the one elevation of them has it; where the two buffers stand too close for it (35) its plane is
+  //  turned out of their line, as F.E. 50's is; the freight cars', which no sheet draws: as wide as from the car's line to the counterweight's, so that the ropes hang plumb: 48's 4'-2", 49's 4'-5")
+  const R = p.wheel ?? 14.5 / 12, f = p.turn * Math.PI / 180, c = Math.cos(f), g = Math.sin(f), a: P2 = [l[0] * c + l[1] * g, l[1] * c - l[0] * g], F: V3 = T.at(C / 2 - a[0] * R, 0, V / 2 - a[1] * R);
+  wheel(w, { K: new Kit(w, { o: F, z: p.u, y: UP, d: p.v }, `${p.name}: the compensating wheel (${p.wheel ? 'on no sheet but as "RR", the up-pull on the middle: L-A-2; its size, from the car\'s line to the counterweight\'s,' : 'L-A-5 "compensation sheave", 2\'-5" at its ropes, its axle 4\'-1" over the floor; L-A-2: the up-pull on the middle;'} its make as the shuttles': ASSUMED)`, tag), of: p.name, C: 2 * R * a[0], vm: 2 * R * a[1], YA: p.wheel ? Math.max(D.axle, PT + R + i(1.25)) : D.axle, PT, tops: [HI, HI], slant: null, reach: (half + CH.bf - i(0.3)) / c - i(4) * g / c, mat: BK, carTag: 'rope', cwTag: 'rope' });
   // ---------------------------------------------------------------- the ladder: its foot on the door's side, leaning toward the car's buffer; two bars to the joint of its pipe hold it
   const lean = 0.147, len = Math.hypot(1, lean), LL = (HI - 0.1 - 274) * len, hw = i(8.6), u0 = -2.17;
   const Q = new Kit(w, { o: T.at(u0, yOf(274), 0), z: T.dir(0, 0, 1), y: T.dir(lean / len, 1 / len, 0), d: T.dir(1 / len, -lean / len, 0) }, `${p.name}: the ladder to the car's buffer (L-A-2 note 2, "buffer steel rung ladders by others"; 1'-6" wide by L-A-2, its foot and lean by ${p.no > 47 ? 'L-A-14' : 'L-A-5'}; its iron ASSUMED)`, tag);

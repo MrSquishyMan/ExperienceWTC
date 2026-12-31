@@ -23,7 +23,7 @@ What shows the levels nearer to September 2001 than the construction sheets of 1
 ## B3, for its rounds
 - **Core (lease exhibit):** Stairway B; F.E. 50; the pits of 16, 17, 7, 6 and 5 as on B4; new at B3 the pits of 49 (north of F.E. 50; the number worn) and 48 (west of 5), and those of the local cars at the ends of their
   banks: from the west 36, 41, 42, 47, then 35, 30, 29, 24, each with a door from the side; a
-  second freight elevator in the east with its own lobby; women's and men's toilets east of Stairway B; the steam, pipe and A.C. shafts by 501 - 508 and 1001 - 1008.
+  Freight Elevator 5 in the east with its own lobby; women's and men's toilets east of Stairway B; the steam, pipe and A.C. shafts by 501 - 508 and 1001 - 1008.
 - **West:** the A.C. transfer plenum goes on, with ducts risers in the northwest and southwest corners; Stair K-1 with its vestibule and Fan Room No. 1 outside the tower.  **Northeast:** Stair J-4, an A.C. plenum in the corner; on the east side an A.C. fan room.
 - **North:** elevator lobby 1 (J-1 ... J-3) as on B4, its ramp.
 - **Who was where:** J&H Marsh McLennan's stockroom (3,360) northwest; the Port Authority's telephone switch room (4,671) northeast; Blue Cross/Blue Shield west (1,686) and south; World Trade Center stock room; P.A. mail room (2,065) east.
@@ -57,7 +57,7 @@ M-WTI-4 is B6's upper part with a new steam and chilled water supply for an info
 only WTC-546's two 4" auxiliary cooling water lines (built), 3'-9" and 4'-9" north of the columns: it neither shows the four nor stands in their way.  M-A-9's rev 7 was made for WTC-546 alone, so its silence proves nothing; P-WTI-1 was revised until May 1974.
 **Not to be built (the user, 2026-12-29).**
 
-## The second freight elevator (the user, 2026-12-30: "that should be added to the elevator round ... We did forget the pit on b4 for the hydraulic freight elevator")
+## The Freight Elevator 5 (the user, 2026-12-30: "that should be added to the elevator round ... We did forget the pit on b4 for the hydraulic freight elevator")
 - **B4:** the lease exhibit (`IMG_8507`, fitted to six core columns: half a foot) and the REOA plan (`IMG_6217`): its **pit** about E 18' - 29', N 113' - 120', "no access" on the REOA plan, a door on its north and one on its south;
   right west of it, by column 708, a room about E 30' - 40', N 113' - 123' with a door in its south wall: its **machine room** (a hydraulic elevator's: the pump and the tank; ASSUMED).
 - **B3** (the lease exhibit `IMG_8468`, REOA `IMG_8664`, M-3 of WTC-581.00, 6-20-88) and **B2** (REOA `IMG_6234`): the hoistway over the pit, about E 15' - 29', N 114' - 123', its opening to the south, a lobby before it on B3.

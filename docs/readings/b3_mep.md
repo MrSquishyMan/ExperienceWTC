@@ -45,7 +45,7 @@ Joseph R. Loring, 6-20-88 (the user, 2026-12-30): `2 - Drawings/16 - Shop Drawin
 - **Heights (ASSUMED):** "15"" to their middle under B2's slab would cut its cased steel (1'-3" deep), so they hang at 7'-8 1/8" over the floor, a third of an inch under the first pair's height; from N 81' to 60' they drop to El 278.35, under B2's elevator pits and the beam below those, of which the plan says nothing; at N 34' they dip under VS-S5-4's duct (the sheet has "drop down below duct", "rise back up to original height" at one farther on).  In the core they stand 1'-0 1/2" to 2'-4" east of the plan's place, clear of that duct, columns 1107 and 1207 and the 4" risers there.
 - **Two 1" drains** with a valve each, "run to nearest floor drain": no sheet of B3 has a floor drain near, so they end over the floor beside column 706 (ASSUMED).
 - "Contractor shall lower ceiling so as to conceal all new piping": the **women's vestibule's ceiling at 7'-0"**, its light moved, both vestibules' outer doors 6'-8" (ASSUMED).
-- **What else M-3 shows:** the men's and women's rooms of the later plans where they stand; a lunch room, lockers, a mail room (**not built: the user, 2026-12-30**); the second freight elevator (built in v2.21.6).
+- **What else M-3 shows:** the men's and women's rooms of the later plans where they stand; a lunch room, lockers, a mail room (**not built: the user, 2026-12-30**); Freight Elevator 5 (built in v2.21.6).
 - **For B2 (v2.22):** M-7: the pair at 7'-10" and 6'-8" over the floor from the stair into closet C-35, its risers 2'-2" and 1'-6" from the first pair's.
 
 ## Electrical (v2.21.5)

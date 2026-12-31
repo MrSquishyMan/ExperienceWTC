@@ -147,7 +147,7 @@ function sign(w: World, s: Sign) {
   if (s.on) return;   // (on a door's leaf: b6_walls.ts)
   const into: V3 = s.k === 0 ? [s.sg, 0, 0] : [0, 0, s.sg], stair = s.kind === 'stair', T = i(0.125), src = `the user, 2026-12-24 (${stair ? '106 Floor Stairs.png' : 'black, white letters, braille'}): sign at ${s.door}`;
   const o: V3 = s.k === 0 ? [s.face, yOf(s.y), s.at] : [s.at, yOf(s.y), s.face], z: V3 = s.k === 0 ? [0, 0, 1] : [1, 0, 0], K = new Kit(w, { o, z, y: UP, d: into }, src, 'arch:sign'), W = s.w / 2, H = s.h / 2, fl = flipped(s.k, s.sg);
-  const t = stair ? i(s.door === 'Stair 3' && s.lines[2] === 'B4' ? 2 : 0.75) /* (v2.20.16: two conduits go in behind it: stair_gear.ts; the photograph's stands as far out) */ : T, F = new Kit(w, { o: K.at(0, 0, -t), z, y: UP, d: into }, src, 'arch:sign');
+  const t = stair ? i(0.75) : T, F = new Kit(w, { o: K.at(0, 0, -t), z, y: UP, d: into }, src, 'arch:sign');
   K.box(-W, -H, -t, W, H, 0, stair ? 'sign_cream' : 'black_paint', 'its plate', 'plate');
   if (stair) {   // the photograph's: the stair's name, FLOOR small, the floor's figures large, all from one left edge; a screw at each corner
     const L0 = (fl ? 1 : -1) * (W - i(1.2)), room = s.w - i(2.4), h = Math.min(i(1.5), room / textWidth(s.lines[0]));

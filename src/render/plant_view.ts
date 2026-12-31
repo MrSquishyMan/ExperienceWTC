@@ -8,6 +8,8 @@ import type { Plant } from '../world/plant';
 import type { Solid, World } from '../world/world';
 import type { Built } from './dev_view';
 
+/** a faucet's handle, a bibb's, a flush valve's (WTCDoor.h IsTap) */
+export const TAP = /^HB-|-(TAP|JAN|FLUSH)$/;
 const WHEEL = 0.7, HANDLE = 6;            // of its way a second: a valve's wheel; a lever, a breaker's handle
 const SEEN = 30;                          // ft: a wheel farther off is not turned
 const POLE = 14, HAND = 7;                // ft: a detector is tried with the magnet on its pole
@@ -50,7 +52,8 @@ export class PlantView {
   /** the handle, the wheel, the button where it stands now */
   private place(d: Door) {
     const f = d.valve; if (!f) return; const a = v3(f.axis).normalize(), off = d.open - (f.rest ?? 0), q = new THREE.Quaternion().setFromAxisAngle(a, off * f.turns * 2 * Math.PI), into = a.clone().multiplyScalar(-(f.push ?? 0) * Math.abs(off));
-    for (const m of d.movers) if (!m.cord) this.put(this.meshOf(m.parts), m.at(0).p, q, into);
+    for (const m of d.movers) if (m.snap) { const k = Math.max(0, (Math.abs(off) - m.snap.from) / (1 - m.snap.from)); this.put(this.meshOf(m.parts), m.at(0).p, new THREE.Quaternion().setFromAxisAngle(v3(m.snap.axis).normalize(), k * m.snap.turns * 2 * Math.PI), m.snap.drop && v3(m.snap.drop).multiplyScalar(k)); }
+      else if (!m.cord) this.put(this.meshOf(m.parts), m.at(0).p, q, into);
     const hand = d.movers[0]?.at(0).p; if (!hand) return;
     for (const m of d.movers) if (m.cord) {   // (a coiled cord: its other end goes with the handset: drawn out and turned)
       const mesh = this.meshOf(m.parts), A = v3(m.at(0).p), b0 = v3(m.cord.b), b = b0.clone().sub(v3(hand)).applyQuaternion(q).add(v3(hand)).add(into); if (!mesh) continue;
@@ -79,7 +82,7 @@ export class PlantView {
 
   step(dt: number, cam: THREE.Camera) {
     this.moving = false; const eye = cam.position, P = this.plant; this.view.setFromProjectionMatrix(this.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-    for (const d of P.items) if (d.closer && d.open === 1 && d.target === 1) { d.held = (d.held ?? 0) + dt; if (d.held >= 3) { d.held = 0; d.target = 0; } } else if (d.open !== d.target) { d.open += Math.sign(d.target - d.open) * Math.min(Math.abs(d.target - d.open), dt * (Math.abs(d.valve?.turns ?? 0) < 1 ? HANDLE : WHEEL)); this.place(d); }
+    for (const d of P.items) if (d.closer && d.open === 1 && d.target === 1) { d.held = (d.held ?? 0) + dt; if (d.held >= 3) { d.held = 0; d.target = 0; } } else if (d.open !== d.target) { d.open += Math.sign(d.target - d.open) * Math.min(Math.abs(d.target - d.open), dt * (Math.abs(d.valve?.turns ?? 0) < 1 ? HANDLE : TAP.test(d.plant!.id) ? 1.25 : WHEEL)); this.place(d); }
     this.w.rotors.forEach((r, k) => {
       const v = P.speedOf(r.unit); if (v <= 0) return; this.angle[k] = (this.angle[k] + r.rpm * 6 * v * dt) % 360;
       if (eye.distanceTo(v3(r.at)) < SEEN && this.view.intersectsSphere(this.ball.set(v3(r.at), r.reach)) && !this.hidden(r.parts[0].tag)) this.put(this.built.dynamic.get(r.parts[0].id), r.at, new THREE.Quaternion().setFromAxisAngle(v3(r.axis).normalize(), this.angle[k] * Math.PI / 180));

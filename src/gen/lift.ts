@@ -14,6 +14,8 @@ export interface Control { id: string; label: string; at: V3; out: V3; r: number
   /** it can be used from both sides; from how far (feet; 5 else); how it goes with the hoistway door's leaf as that opens; where the body climbs through: below, in the opening, above */
   both?: boolean; far?: number; slide?: V3; way3?: [V3, V3, V3] }
 export interface Lift {
+  /** v2.21.10: its pieces' tag without a car's or a door's part ('elev:fe50'); how fast it goes (ft a second; else TRAVEL.fast); the switch or breaker its machine hangs on (src/world/plant.ts), and is that shut now */
+  tag: string; fast?: number; power?: string; dead?: boolean; /** what its car's light hangs on, and is that off now; where its pump stands: heard there as it goes up, its valve as it goes down (a hydraulic elevator) */ lights?: string; dark?: boolean; pump?: V3;
   name: string; controls: Control[]; doors: Door[];
   /** v2.20.3: its entrances over B6 (`doors` is B6's, with the car's own leaves): the floor's place in `floors`, its hoistway doors; its buttons and keyholes are the controls `hall@2`, `halld@2`, `hkey@2`, `hin@2` */
   landings: { floor: number; doors: Door[] }[];
@@ -22,7 +24,7 @@ export interface Lift {
   /** what lights up, by what it tells */
   glow: Record<string, Solid[]>;
   /** v2.19.1: what turns as the car goes: about a point of its axis, right-handed as the car goes up, its rope r from it (feet) */
-  spins: { parts: Solid[]; at: V3; axis: V3; r: number }[];
+  spins: { parts: Solid[]; at: V3; axis: V3; r: number; /** v2.21.10: only as the car goes up (a hydraulic elevator's pump) */ up?: boolean }[];
   /** v2.20.18: its counterweight, as it hangs with the car at its highest floor (where its compensating ropes leave their wheel, its foot, where its hoist ropes start, world y); it goes up as the car goes down; seen under `top`, as far as the shaft is built.  In a world of its own: the game's */
   weight?: { w: World; low: number; foot: number; head: number; top: number };
   /** its lamps' circuit */
@@ -77,7 +79,7 @@ type Switch = (typeof SWITCH)[number];
 
 export const bell = (s: LiftState) => s.stop || s.held === 'call';
 /** v2.19.1: nothing moves: a STOP is pushed in, the car's or its roof's; it goes by inspection, from the roof if the roof's switch is on, else from the car: +1 up, -1 down */
-export const halted = (s: LiftState) => s.stop || s.tstop;
+export const halted = (l: Lift) => l.state.stop || l.state.tstop || !!l.dead;
 const inspecting = (s: LiftState) => s.insp || s.tinsp;
 const asked = (s: LiftState) => { const [u, d] = s.tinsp ? ['tup', 'tdown'] : ['up', 'down']; return s.held === u ? 1 : s.held === d ? -1 : 0; };
 /** hall calls are answered in automatic service, and by an attendant who does not hold NONSTOP */
@@ -104,7 +106,7 @@ export function press(l: Lift, id: string) {
   const here = landingOf(id);
   if (here && here.is[1] !== 'a') {   // (v2.19.1: the hoistway door's key: its two leaves alone, the car's stay shut; the car stands still as long as they are open; v2.20.3: one landing's at a time; v2.20.16: on inspection from the open car too, by the release on its back)
     const P = pairAt(l, here.at); if (s.key) { if (s.keyAt === here.at) for (const q of P) q.target = 0; } else if ((l.doors[0].open === 0 || inspecting(s) && here.at && s.cab) && P[0]?.open === 0) { s.key = true; s.keyAt = here.at; for (const q of P) { q.only = true; q.hold = false; q.target = KEYED; } } return; }
-  if (here) { if (s.att && s.ann && !s.fire) s.buzzes++; if (answers(s) && !halted(s)) { if (here.at) { s.want = here.is === 'hall' ? 1 : -1; call(l, here.at); } else { s.b6 = true; if (Math.abs(s.pos) < 0.02) tell(l, true); } } return; }
+  if (here) { if (s.att && s.ann && !s.fire) s.buzzes++; if (answers(s) && !halted(l)) { if (here.at) { s.want = here.is === 'hall' ? 1 : -1; call(l, here.at); } else { s.b6 = true; if (Math.abs(s.pos) < 0.02) tell(l, true); } } return; }
   if (id === 'stop') { s.stop = !s.stop; return; }              // (push to stop, pull to run)
   if (id === 'speed') { s.speed = s.speed % 3 + 1; return; }
   if ((SWITCH as readonly string[]).includes(id)) {
@@ -112,7 +114,7 @@ export function press(l: Lift, id: string) {
     if (k === 'gen') tell(l, s.gen);                              // (p. 2-12: STOP shuts the door and stops the generator, START opens it and puts the car back in service)
     return;
   }
-  if (halted(s)) return;
+  if (halted(l)) return;
   if (/^fB?\d/.test(id)) { call(l, l.floors.findIndex(f => f.n === id.slice(1))); return; }
   if (id === 'b6' && !(inspecting(s) && s.pos) && !s.key) { s.b6 = true; if (s.pos) s.open = Math.max(s.open, DWELL - 2); }
   if (id === 'open' || id === 'b6' && Math.abs(s.pos) < 0.02) tell(l, true);
@@ -120,7 +122,7 @@ export function press(l: Lift, id: string) {
 }
 /** the button is let go */
 export function release(l: Lift) {
-  const s = l.state, was = s.held, q = l.doors[0].open; s.held = ''; if (halted(s)) return;
+  const s = l.state, was = s.held, q = l.doors[0].open; s.held = ''; if (halted(l)) return;
   if (was === 'open' && s.fire && q < 1) tell(l, false);          // (p. 4-1: the fireman holds OPEN until the door is fully open)
   if ((was === 'up' || was === 'down') && s.att && !s.vel && (q > 0 || !s.b6 && !s.calls.length)) tell(l, true);   // (p. 2-24: let go before the car starts, the door opens again)
 }
@@ -133,9 +135,9 @@ export function stepLift(l: Lift, dt: number, inWay: boolean, travels = false) {
 }
 function step(l: Lift, dt: number, inWay: boolean, travels: boolean) {
   const s = l.state, d = l.doors[0], shutting = d.target < 0.5 && d.open > 0;
-  for (const q of l.doors) q.hold = halted(s) && !s.key;
+  for (const q of l.doors) q.hold = halted(l) && !s.key;
   if (s.key) { const P = pairAt(l, s.keyAt), k = P[0]; if (k.target < 0.5 && k.open > 0 && inWay) for (const q of P) q.target = KEYED; else if (k.open === 0 && k.target < 0.5) { s.key = false; s.keyAt = 0; for (const q of P) q.only = false; } s.vel = 0; return; }
-  if (halted(s)) { s.vel = 0; return; }
+  if (halted(l)) { s.vel = 0; return; }
   if (travels) travel(l, dt);
   if (shutting && inWay && !s.fire) { tell(l, true); return; }    // (the door's safety shoe and light ray)
   if (d.open === 0 && d.target < 0.5) { if (s.lantern) s.want = 0; s.lantern = false; if (s.cab) { s.cab = false; for (const q of l.doors) q.cab = false; } }
@@ -154,7 +156,7 @@ function travel(l: Lift, dt: number) {
       at = best(C.filter(k => (l.floors[k].y - s.pos) * dir >= Math.max(0, need))); if (at < 0) at = best(C); if (at < 0 && standsAt(l) < 0) at = best(l.floors.map((_, k) => k).filter(k => l.floors[k].stop)); if (at >= 0) to = l.floors[at].y;
     }
   }
-  const left = to - s.pos, want = Math.abs(left) < 1e-9 ? 0 : Math.sign(left), v = want ? want * Math.min(insp ? TRAVEL.v : TRAVEL.fast, Math.sqrt(1.7 * acc * Math.abs(left)) + 0.02) : 0;
+  const left = to - s.pos, want = Math.abs(left) < 1e-9 ? 0 : Math.sign(left), v = want ? want * Math.min(insp ? TRAVEL.v : l.fast ?? TRAVEL.fast, Math.sqrt(1.7 * acc * Math.abs(left)) + 0.02) : 0;
   s.vel += Math.max(-acc * dt, Math.min(acc * dt, v - s.vel)); if (!shut || insp && !want && Math.abs(s.vel) < 1e-6) s.vel = 0; if (!s.vel) { if (at >= 0 && !want && shut) arrive(l, at); return; }
   s.dir = Math.sign(s.vel); const was = s.pos; s.pos += s.vel * dt; s.went = true;
   if (want && (to - s.pos) * want <= 0 && (to - was) * want >= 0) { s.pos = to; s.vel = 0; if (at >= 0) arrive(l, at); }
@@ -171,7 +173,7 @@ export function lit(l: Lift, name: string): boolean {
   const lan = /^lan([ud])@(\d+)$/.exec(name); if (lan) return s.lantern && s.cab && standsAt(l) === +lan[2] && onward(l) === (lan[1] === 'u' ? 1 : -1);
   switch (name) {
     case 'b6': return s.b6; case 'b6up': return s.b6 && s.pos < -0.02; case 'b6dn': return s.b6 && s.pos > 0.02; case 'lantern': return s.lantern && !s.cab; case 'up': return s.held === 'up' || s.vel > 0; case 'down': return s.held === 'down' || s.vel < 0; case 'tlamp': return s.tinsp;
-    case 'readup': return s.lantern && !s.cab || s.held === 'up' || s.vel > 0; case 'readdown': return s.held === 'down' || s.vel < 0; case 'tubes': return s.light;
+    case 'readup': return s.lantern && !s.cab || s.held === 'up' || s.vel > 0; case 'readdown': return s.held === 'down' || s.vel < 0; case 'tubes': return s.light && !l.dark; case 'lanpu': return s.vel > 0; case 'lanpd': return s.vel < 0;
     case 'pfan': return s.fan; case 'plight': return s.light; case 'pann': return s.ann; case 'patt': return s.att; case 'precall': return s.recall; default: return false;
   }
 }
@@ -184,7 +186,7 @@ export function hintOf(l: Lift, c: Control): string {
   switch (here?.is ?? c.id) {
     case 'halld': return 'call the elevator, to go down'; case 'hkey': return mine ? 'shut the hoistway door' : 'open the hoistway door with its key'; case 'hin': return mine ? 'shut the hoistway door' : "release the hoistway door's lock and push it open"; case 'climb': return 'climb through the emergency exit'; case 'fpanel': return s.fpanel ? "shut the firemen's panel" : "swing the firemen's panel open"; case 'hatch': return s.hatch ? 'shut the emergency exit' : 'open the emergency exit';
     case 'tinsp': return s.tinsp ? 'back to normal service' : 'inspection from the roof'; case 'tstop': return s.tstop ? 'pull to run' : 'push to stop'; case 'tup': return s.tinsp ? 'up (hold)' : 'up: set the switch to INSPECTION first'; case 'tdown': return s.tinsp ? 'down (hold)' : 'down: set the switch to INSPECTION first';
-    case 'hall': return here!.at ? 'call the elevator, to go up' : 'call the elevator'; case 'b6': return 'B6'; case 'stop': return s.stop ? 'pull to run' : 'push to stop'; case 'speed': return `fan speed (${s.speed} of 3)`;
+    case 'hall': return here!.at ? 'call the elevator, to go up' : 'call the elevator'; case 'b6': return c.label; case 'stop': return s.stop ? 'pull to run' : 'push to stop'; case 'speed': return `fan speed (${s.speed} of 3)`;
     case 'open': return 'open the door (hold)'; case 'close': return 'close the door'; case 'call': return 'emergency call (hold)'; case 'phone': return s.phone ? 'hang up the telephone' : 'lift the telephone';
     case 'up': case 'down': case 'nonstop': return c.label; case 'gen': return s.gen ? 'stop the generator' : 'start the generator'; case 'att': return s.att ? 'automatic service' : 'attendant service';
     default: return `${c.label}: ${(s as unknown as Record<string, boolean>)[c.id] ? 'off' : 'on'}`;

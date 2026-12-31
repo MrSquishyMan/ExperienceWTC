@@ -32,6 +32,17 @@ const RETURNS: Record<string, string[]> = { 'ACR-S5-1': ['ACS-S5-1', 'VS-S5-2'],
 /** round a duct's own corner: a conduit fitting's short turn instead of a bend */
 const TIGHT = new Set(['5d-5f', '5g-005-048']);
 
+/** v2.21.10 (the user: "the older FA system's horns were supposedly Simplex 4050s", with a photograph): a square red horn on a surface box: a frame with round corners, a grille of five bars' cells by five, the diaphragm behind it
+ *  with its boss, a cross slotted screw in each corner; 4 5/8" square, 1 3/8" deep on a 5 1/4" box (ASSUMED) */
+function horn4050(H: Kit) {
+  const B = i(2.6), D0 = i(2), a = i(2.31), b = i(1.85), ro = i(0.35), ri = i(0.5), d1 = D0 + i(0.45), d2 = D0 + i(1.35), S4 = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+  H.box(-B, -B, 0.004, B, B, D0, RED, 'its box', 'box'); H.box(-a + i(0.1), -a + i(0.1), D0, a - i(0.1), a - i(0.1), d1, RED, 'its body', 'horn');
+  const ring = (s: number, r: number) => S4.flatMap(([u, v], q) => [0, 1, 2, 3, 4].map((k): [number, number] => { const g = (q * 90 + k * 22.5) * Math.PI / 180; return [u * (s - r) + r * Math.cos(g), v * (s - r) + r * Math.sin(g)]; })), P = ring(a, ro), Q = ring(b, ri);
+  P.forEach((p, k) => { const n = (k + 1) % P.length; H.prism([0, 0, 0], [1, 0, 0], UP, [0, 0, 1], [p, P[n], Q[n], Q[k]], d1, d2, RED, 'its frame, moulded', 'horn'); });
+  const c = 2 * b / 5, g = i(0.055), r0 = d2 - i(0.28), r1 = d2 - i(0.03); for (let k = 1; k < 5; k++) { const z = -b + c * k; H.box(z - g, -b, r0, z + g, b, r1, RED, 'a bar of its grille', 'horn'); for (let j = 0; j < 5; j++) H.box(-b + c * j + (j ? g : k === 1 || k === 4 ? i(0.02) : 0), z - g, r0, -b + c * (j + 1) - (j < 4 ? g : k === 1 || k === 4 ? i(0.02) : 0), z + g, r1, RED, 'a bar of its grille', 'horn'); }
+  H.turn([0, 0, d1], 'd', [[0, i(1.62)], [i(0.07), i(1.58)], [i(0.12), i(1.2)], [i(0.12), i(0.62)]], 'equip_dark', 'its diaphragm', 'horn'); H.turn([0, 0, d1], 'd', [[i(0.121), i(0.42)], [i(0.42), i(0.36)]], RED, "its diaphragm's boss", 'horn'); H.turn([0, i(-1.15), d1], 'd', [[i(0.121), i(0.14)], [i(0.5), i(0.13)]], RED, 'its volume screw', 'horn');
+  for (const [u, v] of S4) { H.turn([u * i(2.0), v * i(2.0), d2], 'd', [[0, i(0.17)], [i(0.05), i(0.15)]], 'satin_chrome', 'a screw of its frame', 'horn'); H.slotted([u * i(2.0), v * i(2.0), d2 + i(0.05)], 1, i(0.13), 'satin_chrome', 'a screw of its frame', 'horn'); }
+}
 export function buildFire(w: World): string {
   const errors: string[] = [], returnsOf = (u: string) => Object.keys(RETURNS).filter(r => RETURNS[r].includes(u));
   for (const d of P.devices as { n: string; unit: string; kind: string; at: number[]; out?: number[]; roof?: number }[]) {
@@ -233,7 +244,7 @@ function walls(w: World) {
   }
   K = box(S.terminals, 'E-A-107: the terminal cabinet of the first smoke detection panel (its form ASSUMED)', 'terminals', 1.1, 2, 0.48, 'panel_grey', 'its box'); if (K) plate(K, 'T.S.C.', 0, 0.75, i(0.9), i(7), 0.48);
   for (const h of S.horns) {   // E-A-130: a horn on a wall bracket, its box behind
-    if (!h.at) continue; w.sounders.push({ kind: 'horn', of: 'FA-ALARM', at: at(h.at), out: h.out as V3 }); const H = front(w, at(h.at), h.out as V3, `E-A-98, E-A-130: a fire alarm horn, ${h.n} (its form ASSUMED)`, 'horn'); H.box(-i(2.6), -i(2.6), 0.004, i(2.6), i(2.6), i(2), RED, 'its box', 'box'); H.turn([0, 0, i(2)], 'd', [[0, i(1.6)], [i(1.4), i(1.6)]], RED, "its driver", 'horn'); H.turn([0, 0, i(3.4)], 'd', [[0, i(1.2)], [i(3), i(3.6)]], RED, 'its bell', 'horn'); H.turn([0, 0, i(6.4)], 'd', [[0, i(3.75)], [i(0.2), i(3.75)]], RED, "its bell's rim", 'horn'); H.turn([0, 0, i(6.6)], 'd', [[0, i(3.1)], [i(0.09), i(3.1)]], BLK, 'its mouth', 'horn');
+    if (!h.at) continue; w.sounders.push({ kind: 'horn', of: 'FA-ALARM', at: at(h.at), out: h.out as V3 }); horn4050(front(w, at(h.at), h.out as V3, `E-A-98, E-A-130: a fire alarm horn, ${h.n}: a Simplex 4050 (the user, 2026-12-31; its form after their photograph, its size ASSUMED)`, 'horn'));
   }
   if (S.station) breakGlass(w, S.station, 'b6', 'FA-STATION-B6', "the fire alarm's break-glass station, B6", true);   // (E-A-98, E-A-130; v2.20.16: its true form; on the wall, a 4\" block too thin to take it)
   // v2.19.1 (the user: "low poly ... no pick-up animation or dial sound"; "just need to look like actual phones and need cords"): a red one on its box: it is lifted off with E, and one hears the line

@@ -13,7 +13,7 @@ export const EXIT_W = i(16), EXIT_H = i(18.9);
 /** an outline from (a0, b0) to (a1, b1) with its corners round: r at the foot's and at the top's */
 const rounded = (a0: number, b0: number, a1: number, b1: number, foot: number, top: number): P2[] => ([[a1, b0, foot, -90], [a1, b1, top, 0], [a0, b1, top, 90], [a0, b0, foot, 180]] as number[][]).flatMap(([a, b, r, t]) => r ? [0, 30, 60, 90].map((u): P2 => { const g = (t + u) * Math.PI / 180, sa = a === a1 ? -1 : 1, sb = b === b1 ? -1 : 1; return [a + sa * r + r * Math.cos(g), b + sb * r + r * Math.sin(g)]; }) : [[a, b] as P2]);
 /** no smoking: a ring and a bar over a lit cigarette, r its size, seen from the frame's -d; q: which way the reader's left lies on z */
-function noSmoking(F: Kit, cx: number, cy: number, r: number, q: number, ring: string, field: string) {
+export function noSmoking(F: Kit, cx: number, cy: number, r: number, q: number, ring: string, field: string, INK = 'black_paint') {
   const R = RAISED, disc = (k: number, a: number, b: number, mat: string, what: string) => F.turn([cx, cy, 0], 'd', [[-b, r * k], [-a, r * k]], mat, what, 'mark');
   disc(1, 0, R, ring, 'no smoking: its ring'); disc(0.82, R, 2 * R, field, 'no smoking: its field');
   for (const [a, b] of [[-0.65, 0.4], [0.45, 0.52], [0.57, 0.63]]) { const z = [cx - q * a * r, cx - q * b * r]; F.box(Math.min(...z), cy - 0.17 * r, -3 * R, Math.max(...z), cy, -2 * R, INK, 'no smoking: the cigarette', 'mark'); }   // (its burning end in two strips)

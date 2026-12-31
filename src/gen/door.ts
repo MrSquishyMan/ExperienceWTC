@@ -6,7 +6,7 @@ import { turned, type World, type Solid } from '../world/world';
 /** pieces that move as one */
 /** press: v2.15.17, an exit device's crossbar on its levers: how far (radians, about the leaf's length through the group's pivot) it goes in when pushed.  The game shows it (WTCDoor); the page has it at rest */
 /** roll: v2.19.0, a pair of lever handles on their spindle: how far (radians) they turn down about the leaf's thickness (the group's own x) when the leaf is opened, from either side */
-export interface Mover { parts: { s: Solid; o: V3 }[]; at: (open: number) => { p: V3; yaw: number }; press?: number; roll?: number; /** v2.20.7 (the user: "thumb turn locks should move"): a dead bolt's thumbturn: how far (radians) it turns about the group's own x while the leaf is locked */ key?: number; /** v2.19.1: a coiled cord, its group's pivot at its fixed end a: its other end b (the building's frame) goes with the handle: it is drawn out and turned (the game; WTCDoor) */ cord?: { b: V3 }; /** v2.19.1: an elevator car's own leaf: it stays shut while the hoistway's is opened with its key (Door.only) */ car?: boolean }
+export interface Mover { parts: { s: Solid; o: V3 }[]; at: (open: number) => { p: V3; yaw: number }; press?: number; roll?: number; /** v2.20.7 (the user: "thumb turn locks should move"): a dead bolt's thumbturn: how far (radians) it turns about the group's own x while the leaf is locked */ key?: number; /** v2.19.1: a coiled cord, its group's pivot at its fixed end a: its other end b (the building's frame) goes with the handle: it is drawn out and turned (the game; WTCDoor) */ cord?: { b: V3 }; /** v2.21.10 (the user: "button and glass move as one; the button should break the glass"): a piece a button breaks: it does not go in with the button: it turns by itself (`turns` about `axis`, through its pivot) and falls by `drop`, over the last part of the button's way (from `from`, 0 .. 1) */ snap?: { axis: V3; turns: number; from: number; drop?: V3 }; /** v2.19.1: an elevator car's own leaf: it stays shut while the hoistway's is opened with its key (Door.only) */ car?: boolean }
 export interface Door {
   /** the leaf's first piece; hinge: its pivot at the leaf's foot; swing +1 / -1: which way it opens (rotation sign) */
   leaf: Solid; hinge: V3; closedYaw: number; swing: number; open: number; target: number; label: string;
@@ -23,9 +23,9 @@ export interface Door {
   /** v2.15.23: no door but a valve's handwheel: E turns it, `turns` times about `axis` from shut to open (the game; the page has it at rest) */
   valve?: { axis: V3; turns: number; /** v2.17.2: 1: it is built as it stands open (on): a switch's or a breaker's handle */ rest?: 1; /** v2.18.2: a button: how far (ft) it goes in along `axis` instead of turning */ push?: number };
   /** v2.16.0: an elevator's door: its car's controls move it (src/gen/lift.ts), no hand; hold: STOP is pushed in: it stays where it is */
-  lift?: boolean; hold?: boolean; /** v2.19.1: opened with the hoistway's key: the car's leaf stays */ only?: boolean; /** v2.19.13: the car's leaf alone goes: it stands away from this landing */ cab?: boolean;
+  lift?: boolean; /** v2.21.10: how much of its way it goes in a second (0.9 else): a freight elevator's panels and gate are slow */ rate?: number; hold?: boolean; /** v2.19.1: opened with the hoistway's key: the car's leaf stays */ only?: boolean; /** v2.19.13: the car's leaf alone goes: it stands away from this landing */ cab?: boolean;
   /** v2.17.0: a valve's or a switch's place in the plant (its state is kept by this name, so that it can act on other things: WTCPlant); normal: open (on) in ordinary running */
-  plant?: { id: string; kind: 'valve' | 'switch' | 'breaker' | 'detector' | 'station' | 'reset' | /** v2.18.2: a motor's STOP (on: not pressed, the motor may run) and START */ 'stop' | 'start' | /** v2.19.1: a telephone's handset (on: lifted off) */ 'phone' | /** v2.20.13: a duct's access door */ 'access' | /** v2.20.16: a sprinkler riser's flow alarm: only looked at */ 'flow' | /** v2.19.8: a controller's set point (each press the next), the alarm panel's ACKNOWLEDGE and SILENCE keys */ 'set' | 'ack' | 'silence' | /** v2.19.13: another of its keys (src/world/panel.ts) */ 'key'; system: string; normal: boolean };
+  plant?: { id: string; kind: 'valve' | 'switch' | 'breaker' | 'detector' | 'station' | 'reset' | /** v2.18.2: a motor's STOP (on: not pressed, the motor may run) and START */ 'stop' | 'start' | /** v2.19.1: a telephone's handset (on: lifted off) */ 'phone' | /** v2.20.13: a duct's access door */ 'access' | /** v2.20.16: a sprinkler riser's flow alarm: only looked at */ 'flow' | /** v2.19.8: a controller's set point (each press the next), the alarm panel's ACKNOWLEDGE and SILENCE keys */ 'set' | 'ack' | 'silence' | /** v2.21.10: a main breaker's PUSH TO TRIP */ 'trip' | /** v2.19.13: another of its keys (src/world/panel.ts) */ 'key'; system: string; normal: boolean };
   /** why it does not open ('' it opens) */
   locked: string;
 }
@@ -70,7 +70,7 @@ export function stepDoor(d: Door, dt: number, body: V3 | null): boolean {
     if (d.held >= CLOSER && !inWay()) { d.target = 0; d.held = 0; d.shutting = true; }
   }
   if (d.open === d.target || d.shutting && inWay()) return false;
-  d.open += Math.sign(d.target - d.open) * Math.min(Math.abs(d.target - d.open), dt * 0.9);
+  d.open += Math.sign(d.target - d.open) * Math.min(Math.abs(d.target - d.open), dt * (d.rate ?? 0.9));
   if (d.open === d.target) d.shutting = false;
   return true;
 }

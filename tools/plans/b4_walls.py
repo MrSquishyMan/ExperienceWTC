@@ -227,7 +227,8 @@ def box_(c, side, far, z0, z1, what, t=.5):
     for nm, a, b in (('north', z0, z0 + t), ('south', z1 - t, z1)): W(f'{what} by {c}, {nm} wall', 'x', a, b, x, o, FL, TOP, 0, s=BOX)
     W(f'{what} by {c}, {"east" if side == "E" else "west"} wall', 'z', *sorted((far, o)), z0 + t, z1 - t, FL, TOP, 0, s=BOX)
 box_('502', 'E', E(144, 1), n5, s5, 'A.C. shaft'); box_('507', 'W', E(65, 7), n5, s5, 'A.C. shaft'); box_('508', 'W', E(42, 6), n5, s5, 'Pipe and steam shaft')
-W('Pipe and steam shaft by 508, division', 'z', E(41, 6), E(41), N(146, 2), N(142, 1), FL, TOP, 0, s=BOX + ' (from 508: 10", 7", 7", 6", 1\'-0", 6")'); W('Pipe and steam shaft by 508, division of the west part', 'x', N(144, 3), N(143, 9), E(42, 6), E(41, 6), FL, TOP, 0, s=BOX + ' (over the floor\'s 8" strip)')
+# (v2.21.10, the user: the sheet's wall goes round the steam shaft only, an L at the shaft's south-west corner; the rest is one pipe shaft)
+W('Pipe and steam shaft by 508, division', 'z', E(41, 6), E(41), N(144, 3), N(142, 1), FL, TOP, 0, s=BOX + ' (from 508: 10", 7", 7", 6", 1\'-0", 6")'); W('Pipe and steam shaft by 508, division of the west part', 'x', N(144, 3), N(143, 9), E(42, 6), E(41, 6), FL, TOP, 0, s=BOX + ' (over the floor\'s 8" strip)')
 box_('1002', 'E', E(144, 1), N(65, 7), s10, 'A.C. shaft'); box_('1007', 'W', E(63, 1), N(65, 7), s10, 'A.C. shaft'); box_('1008', 'W', E(42, 6), N(65, 7), s10, 'Pipe shaft')
 box_('608', 'E', E(33, 5), U('608', 'N'), U('608', 'S'), 'A.C. shaft')          # (on the strings of its opening, SCA-4 and SCA-6: N 130'-9" / 127'-7 1/2", E 33'-5"; its north wall flush with the column's block, as drawn: 3" clear of the opening.  v2.20.18, the user: "col 608 shaft walls don't line up with the core column CMU walls": its south wall too, by the string it stood 3 1/2" out)
 
@@ -323,16 +324,17 @@ W('Stair J-4, south wall', 'x', N(197, 8), N(197, 2), E(42, 6), E(13, 7), FL, TO
 W('Stair J-4, vestibule, east wall', 'z', E(32, 6), E(32), -JF, N(197, 8), FL, TOP, 0, s=f'{A18}: 6" block (E 32\'-6" / 32\'-0": 9\'-6" clear)', holes=[dr(SJ)])
 door('Tenant Storage', 'x', N(197, 8), N(197, 2), VS2, 3, 7, -1, -1, 'A-2 / P, 11', A18, push=1); door('Stair J-4', 'z', E(32, 6), E(32), SJ, 3, 7, -1, 1, 'A-2 / P, 7', A18, push=1)
 
-# ------------------------------------------------------------------------------------------------ 10b. the second freight elevator's pit and its machine room (v2.21.6, the user: "that should be added to the elevator
+# ------------------------------------------------------------------------------------------------ 10b. Freight Elevator 5's pit and its machine room (v2.21.6, the user: "that should be added to the elevator
 # round ... We did forget the pit on b4 for the hydraulic freight elevator"): on no construction sheet; the lease exhibit and the REOA plan of B4 fitted to the columns (half a foot): docs/readings/b3_pits.md
 F2 = 'the later plans of B4 (the lease exhibit, the REOA plan)'; F2N, F2S, F2W, F2E = N(122.906), N(114.26), E(28, 4), E(15, 8)      # (its clear hoistway: north - south between the casings of B3's beams 5348 and 5705)
-FP = f'{F2}: the second freight elevator\'s pit: 8" block (ASSUMED), its inside faces in line with the beams\' concrete over them'; FM = f'{F2}: its machine room, right west of the pit; 6" block (ASSUMED)'
+FP = f'{F2}: Freight Elevator 5\'s pit: 8" block (ASSUMED), its inside faces in line with the beams\' concrete over them'; FM = f'{F2}: its machine room, right west of the pit; 6" block (ASSUMED)'
+NMR = -20.6771   # (v2.21.10, the user: "unusually close to that column; the plan's gap is wider": N 124'-3", under beam 5348, flush with its concrete, 3'-2" from the shaft by 608; it had stood at N 127'-1", 4" from it, to take VS-S5-4's duct in)
 FS, FN, FR = E(23, 7), E(25, 4), E(35, 4)             # the pit's south and north doors, the machine room's
-W('Second freight elevator\'s pit and machine room, south wall', 'x', F2S, F2S + 8 * IN, E(41, 2), E(15), FL, TOP, 0, s=FP, holes=[dr(FS), dr(FR)]); W('Second freight elevator\'s pit, north wall', 'x', F2N - 8 * IN, F2N, F2W, E(15), FL, TOP, 0, s=FP, holes=[dr(FN)])
-W('Second freight elevator\'s pit, west wall', 'z', F2W - 8 * IN, F2W, N(126, 7), F2S, FL, TOP, 0, s=FP); W('Second freight elevator\'s pit, east wall', 'z', F2E, F2E + 8 * IN, F2N, F2S, FL, TOP, 0, s=FP)
-W('Second freight elevator\'s machine room, north wall', 'x', N(127, 1), N(126, 7), E(41, 2), F2W, FL, TOP, 0, s=FM); W('Second freight elevator\'s machine room, west wall', 'z', E(41, 2), E(40, 8), N(126, 7), F2S, FL, TOP, 0, s=FM)
-door('the pit of the second freight elevator', 'x', F2S, F2S + 8 * IN, FS, 3, 7, 1, 1, 'A-3 / Y, 1', F2 + ' (its mark as the other pits\': ASSUMED)', sill=g); door('the pit of the second freight elevator', 'x', F2N - 8 * IN, F2N, FN, 3, 7, -1, -1, 'A-3 / Y, 1', F2 + ' (its mark as the other pits\': ASSUMED)', sill=g)
-door('the second freight elevator\'s machine room', 'x', F2S, F2S + 8 * IN, FR, 3, 7, 1, 1, 'A-4 / R, 10', F2 + ' (its mark ASSUMED)', louvre=1)
+W('Freight Elevator 5\'s pit and machine room, south wall', 'x', F2S, F2S + 8 * IN, E(41, 2), E(15), FL, TOP, 0, s=FP, holes=[dr(FS), dr(FR)]); W('Freight Elevator 5\'s pit, north wall', 'x', F2N - 8 * IN, F2N, F2W, E(15), FL, TOP, 0, s=FP, holes=[dr(FN)])
+W('Freight Elevator 5\'s pit, west wall', 'z', F2W - 8 * IN, F2W, NMR, F2S, FL, TOP, 0, s=FP); W('Freight Elevator 5\'s pit, east wall', 'z', F2E, F2E + 8 * IN, F2N, F2S, FL, TOP, 0, s=FP)
+W('Freight Elevator 5\'s machine room, north wall', 'x', NMR, NMR + .5, E(41, 2), F2W, FL, TOP, 0, s=FM); W('Freight Elevator 5\'s machine room, west wall', 'z', E(41, 2), E(40, 8), NMR + .5, F2S, FL, TOP, 0, s=FM)
+door('the pit of Freight Elevator 5', 'x', F2S, F2S + 8 * IN, FS, 3, 7, 1, 1, 'A-3 / Y, 1', F2 + ' (its mark as the other pits\': ASSUMED)', sill=g); door('the pit of Freight Elevator 5', 'x', F2N - 8 * IN, F2N, FN, 3, 7, -1, -1, 'A-3 / Y, 1', F2 + ' (its mark as the other pits\': ASSUMED)', sill=g)
+door('Freight Elevator 5\'s machine room', 'x', F2S, F2S + 8 * IN, FR, 3, 7, 1, 1, 'A-4 / R, 10', F2 + ' (its mark ASSUMED)', louvre=1)
 
 # ------------------------------------------------------------------------------------------------ 11. where the floor is open to the sub-grade, which is not built: open (v2.20.3, the user, on the plywood that stood in
 # them: "not sure what this is that youre doing at wall openings but do not": RULES 175); b4_paint.py ends the rooms' air there

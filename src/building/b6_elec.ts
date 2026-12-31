@@ -26,18 +26,18 @@ const PATHS = (n: string) => /-S5-S\d|ME-S5/.test(n);
 export const text = (K: Kit, t: string, z: number, y: number, h: number, room: number, d: number, mat = 'enamel') => { const F = new Kit(K.w, { ...K.f, o: K.at(0, 0, d + i(0.07)) }, K.src, K.tag); letter(F, t, z, y, Math.min(h, room / textWidth(t)), i(0.07), mat, 'its letters', 'text', false, false, true); };
 type Kind = NonNullable<Door['plant']>['kind'];
 /** a handle that turns by E: built standing ON about `p` in the frame `K`, it goes to OFF by `turns` about `axis` */
-export function handle(w: World, K: Kit, z: number, y: number, d: number, build: (H: Kit) => void, axis: 'd' | 'z' | V3, turns: number, label: string, id: string, kind: Kind, on: boolean, system = 'E', push = 0) {
+export function handle(w: World, K: Kit, z: number, y: number, d: number, build: (H: Kit) => void, axis: 'd' | 'z' | V3, turns: number, label: string, id: string, kind: Kind, on: boolean, system = 'E', push = 0, more: (q: Door) => void = () => {}) {
   const b = new World('handle'), H = new Kit(b, { ...K.f, o: O }, K.src, K.tag); build(H); const p = K.at(z, y, d), m = mover(w, b, () => ({ p, yaw: 0 }));
   const q: Door = { leaf: m.parts[0].s, hinge: p, closedYaw: 0, swing: 1, open: on ? 1 : 0, target: on ? 1 : 0, label, locked: '', reach: 0.2, movers: [m], parts: m.parts, valve: { axis: axis === 'd' ? K.f.d : axis === 'z' ? cross(K.f.d, K.f.y) : K.dir(...axis), turns, rest: push && !on || kind === 'station' ? undefined : 1, ...(push ? { push } : {}) }, plant: { id, kind, system, normal: on } };
-  w.doors.push(q);
+  more(q); w.doors.push(q);
 }
 /** v2.18.2: a push button: its ring stays, its cap goes in */
-const button = (w: World, K: Kit, z: number, y: number, mat: string, what: string, label: string, id: string, kind: Kind, on: boolean) => {
+export const button = (w: World, K: Kit, z: number, y: number, mat: string, what: string, label: string, id: string, kind: Kind, on: boolean) => {
   K.turn([z, y, 0], 'd', [[0, i(0.76)], [i(0.1), i(0.76)], [i(0.16), i(0.73)], [i(0.2), i(0.66)]], 'satin_chrome', `${what}'s ring`, 'button');
   handle(w, K, z, y, i(0.2), H => { H.turn(O, 'd', [[0, i(0.54)], [i(0.27), i(0.54)], [i(0.32), i(0.515)], [i(0.355), i(0.45)], [i(0.37), i(0.34)]], mat, what, 'button'); }, 'd', 0, label, id, kind, on, 'E', i(0.24));
 };
 /** v2.18.2: a little lamp that burns while `circuit` does (WTCPlant) */
-const pilot = (K: Kit, z: number, y: number, d: number, r: number, circuit: string) => { K.turn([z, y, d], 'd', [[0, r * 1.4], [i(0.14), r * 1.4], [i(0.2), r * 1.25]], 'satin_chrome', "a pilot light's bezel", 'bezel'); K.turn([z, y, d + i(0.2)], 'd', [[0, r], [r * 0.45, r * 0.86], [r * 0.7, r * 0.5]], 'exit_red', `its pilot light: it burns while ${circuit.replace(/^RUN-/, '')} runs`, `glow:${circuit}`); };
+export const pilot = (K: Kit, z: number, y: number, d: number, r: number, circuit: string) => { K.turn([z, y, d], 'd', [[0, r * 1.4], [i(0.14), r * 1.4], [i(0.2), r * 1.25]], 'satin_chrome', "a pilot light's bezel", 'bezel'); K.turn([z, y, d + i(0.2)], 'd', [[0, r], [r * 0.45, r * 0.86], [r * 0.7, r * 0.5]], 'exit_red', `its pilot light: it burns while ${circuit.replace(/^RUN-/, '')} runs`, `glow:${circuit}`); };
 /** the button or the selector between a unit of a control centre and its motor */
 const CTRL = new Map<string, string>();
 /** v2.18.4 (the user's photographs): a little frame of its own on a face, `d` out from it */
@@ -54,14 +54,14 @@ export const lever = (w: World, K: Kit, z: number, y: number, d: number, l: numb
   handle(w, K, z, y, d + i(0.13), H => { rotary(H, i(l), ON, RED, 'its handle', 'handle'); }, 'd', 0.25, label, id, 'switch', on);
 };
 /** v2.18.4: that handle on a black plate, ON over it, OFF under it */
-const switchPlate = (w: World, K: Kit, z: number, y: number, l: number, label: string, id: string, on: boolean) => {
+export const switchPlate = (w: World, K: Kit, z: number, y: number, l: number, label: string, id: string, on: boolean) => {
   K.box(z - i(1.35), y - i(2.1), 0, z + i(1.35), y + i(l + 1), i(0.1), 'breaker', "its handle's plate, black", 'plate'); for (const e of [-1, 1]) K.slotted([z + e * i(1.05), y - i(1.8), i(0.1)], 1, i(0.24), 'satin_chrome', "its plate's screw", 'plate');
   text(K, 'ON', z, y + i(l + 0.45), i(0.32), i(1.2), i(0.1)); text(K, 'OFF', z, y - i(1.85), i(0.32), i(1.2), i(0.1)); lever(w, K, z, y, i(0.1), l, label, id, on);
 };
 /** v2.20.18 (the user: "the breakers themselves could use sprucing up"), after the user's photographs of v2.18.4: a moulded case breaker of 1 - 3 poles, `t` the side its handle lies to when on (toward the panel's middle): a black
  *  case, low over its lug and high under its handle, its edges eased; two arched cheeks with the handle's round foot between them, the handle tapered, its tip rounded, its amperes in white on that; OFF and ON beside the cheeks, a label;
  *  the poles' handles tied by a bar */
-function breaker(w: World, K: Kit, z: number, y: number, d: number, wide: number, t: 1 | -1, poles: number, pitch: number, amp: number, label: string, id: string, on: boolean) {
+export function breaker(w: World, K: Kit, z: number, y: number, d: number, wide: number, t: 1 | -1, poles: number, pitch: number, amp: number, label: string, id: string, on: boolean) {
   const hb = pitch / 2 - i(0.02), S = wide / i(3.2), U = (u: number) => i(u - 1.6) * S /* (inches from its outer end) */, ys = Array.from({ length: poles }, (_, k) => ((poles - 1) / 2 - k) * pitch), q2 = Math.SQRT1_2, C = Math.cos(Math.PI / 6), D = 0.42, zc = 2.28, sh = Math.min(i(0.19), hb * 0.5), M = 'breaker', E = 0.045;
   const ease = (h: number) => [1, -1].map((e): Plane => [0, q2, e * q2, (i(h - E) + hb) * q2]);      // (its long edges, beveled)
   for (const q of ys) { const o: V3 = [z, y + q, d], cut = (P: number[][], h: number, what: string) => K.prism(o, [t, 0, 0], [0, 0, 1], UP, P.map(([u, v]): P2 => [U(u), i(v)]), -hb, hb, M, what, 'breaker', ease(h));
@@ -86,7 +86,9 @@ function mainBreaker(w: World, K: Kit, y: number, d: number, amp: number, label:
     for (const s of [-1, 1]) { K.turn([s * i(4.02), y + e * i(1.22), d + low], 'd', [[0, i(0.24)], [i(0.03), i(0.22)]], ON, 'the hole of its screw', 'breaker'); K.slotted([s * i(4.02), y + e * i(1.22), d + low + i(0.03)], 1, i(0.3), 'satin_chrome', 'its screw', 'breaker'); } }
   K.box(i(2.05), y - i(0.8), d + D, i(3.45), y + i(0.8), d + D + i(0.05), 'conduit_paint', "the maker's label", 'breaker'); text(K, `${amp} A`, i(2.75), y + i(0.36), i(0.28), i(1.1), d + D + i(0.05), ON); text(K, '3 POLE', i(2.75), y - i(0.06), i(0.17), i(1.1), d + D + i(0.05), ON); text(K, '600 VAC MAX', i(2.75), y - i(0.45), i(0.15), i(1.2), d + D + i(0.05), ON);
   text(K, 'OFF', -i(1.98), y - i(0.09), i(0.18), i(0.42), d + D); text(K, 'ON', i(1.86), y - i(0.09), i(0.18), i(0.3), d + D);
-  K.turn([-i(2.95), y, d + D], 'd', [[0, i(0.27)], [i(0.05), i(0.25)]], M, "its trip button's ring", 'breaker'); K.turn([-i(2.95), y, d + D + i(0.05)], 'd', [[0, i(0.17)], [i(0.08), i(0.16)], [i(0.11), i(0.11)]], 'fa_red', 'its trip button', 'breaker'); text(K, 'PUSH TO TRIP', -i(2.95), y - i(0.62), i(0.14), i(1), d + D);
+  K.turn([-i(2.95), y, d + D], 'd', [[0, i(0.27)], [i(0.05), i(0.25)]], M, "its trip button's ring", 'breaker'); text(K, 'PUSH TO TRIP', -i(2.95), y - i(0.62), i(0.14), i(1), d + D);
+  // (v2.21.10, the user: "push to trip does not work": a button of its own: pushed, it throws the main)
+  handle(w, K, -i(2.95), y, d + D + i(0.05), H => { H.turn(O, 'd', [[0, i(0.17)], [i(0.08), i(0.16)], [i(0.11), i(0.11)]], 'fa_red', 'its trip button', 'breaker'); }, 'd', 0, `the trip button of ${label}`, `${id}-TRIP`, 'trip', false, 'E', i(0.07));
   handle(w, K, 0, y, d + D + i(0.03), H => { const P = (a: number[][]) => a.map(([r, b]): P2 => [i(r * 0.5 + b * C), i(r * C - b * 0.5)]), n = H.dir(0.5, 0, C);
     H.prism(O, [1, 0, 0], [0, 0, 1], UP, Array.from({ length: 11 }, (_, k): P2 => { const a = Math.PI * k / 10; return [i(0.5 * Math.cos(a)), i(0.5 * Math.sin(a))]; }), -i(0.53), i(0.53), M, "the main's handle, its round foot", 'toggle');
     H.prism(O, [1, 0, 0], [0, 0, 1], UP, P([[0.3, -0.33], [0.95, -0.25], [1.12, -0.24], [1.18, -0.18], [1.18, 0.18], [1.12, 0.24], [0.95, 0.25], [0.3, 0.33]]), -i(0.5), i(0.5), M, "the main's handle", 'toggle');
@@ -145,11 +147,11 @@ export function buildElec(w: World): string {
 /** each bend's own radius in outside diameters: `most`, or what its two legs leave room for */
 const bendsOf = (L: number[], d: number, most: number) => L.slice(1).map((v, k) => { const room = (l: number, end: boolean) => (l - 0.03) / d / (end ? 1 : 2); return Math.max(1, Math.min(most, room(L[k], k === 0), room(v, k + 2 === L.length))); });
 /** a conduit with its locknut and bushing at the first end; every corner a bend (v2.19.14, the user: "im also really tired of seeing the cubes at 90deg square turns in conduits. ALL conduits are bends not sharp corners") */
-export function conduitRun(w: World, r: { name: string; size: string; pts: number[][]; tight?: number }, src: string, tag: string, short: string, o: { hang?: number; clip?: boolean; collide?: boolean; tight?: boolean; /** cast in: no locknut at its beginning */ bare?: boolean }, errors: string[]) {
+export function conduitRun(w: World, r: { name: string; size: string; pts: number[][]; tight?: number }, src: string, tag: string, short: string, o: { hang?: number; clip?: boolean; collide?: boolean; tight?: boolean; /** cast in: no locknut at its beginning */ bare?: boolean; /** through slabs and walls in a hole alone, no sleeve (conduits side by side, the slab cast round them) */ close?: boolean }, errors: string[]) {
   const pts = r.pts.map(at), n = pts.length, T = pts.slice(1).map((q, k) => unit(sub(q, pts[k]))), d = i(OD[r.size]), a = pts[0]; pts[0] = add(a, T[0], i(0.5)); const L = T.map((_, k) => len(sub(pts[k + 1], pts[k])));
   try {
     if (!o.bare && !(/^the (light of|casing's light)/.test(r.name) && T[0][1] > 0.9)) /* (v2.19.14: up through the roof's sheet from the light's box right under it: nothing of it is seen) */ mitred(w, [a, pts[0]], d * 0.6, 'conduit_paint', `${src}: its locknut and bushing`, `${short}:hub`);
-    pipeRun(w, { src, tag, size: +r.size, ins: 0, mat: 'conduit_paint', pts, rs: bendsOf(L, d, o.tight || r.tight ? 1.2 : 4.3 /* 4 1/2" for 3/4" conduit */), what: 'rigid steel conduit', hang: o.hang, clip: o.clip ?? true, collide: o.collide });
+    pipeRun(w, { src, tag, size: +r.size, ins: 0, mat: 'conduit_paint', pts, rs: bendsOf(L, d, o.tight || r.tight ? 1.2 : 4.3 /* 4 1/2" for 3/4" conduit */), what: 'rigid steel conduit', hang: o.hang, clip: o.clip ?? true, collide: o.collide, close: o.close });
   } catch (e) { errors.push(`${r.name}: ${(e as Error).message}`); }
 }
 /** v2.20.6 (the user: "outlets, switches, etc are all big things"): a sheet metal or bakelite plate with round corners r, its edge eased: z, y its middle, d the face it lies on */
@@ -363,14 +365,17 @@ function closet(w: World) {
   B.box(-hx, 0, -hz, hx, H, hz - i(0.1), 'panel_grey', 'its body', 'body'); B.collide = false;
 }
 /** v2.18.4: the circuit directory on the inside of a panelboard's door, the warning beside it (after the user's photographs; its words E-A-115's, shortened) */
-const LOADS: [RegExp, string][] = [[/^core and plenum lighting, spare/, 'SPARE'], [/^core and plenum/, 'CORE PLENUM LTG'], [/^M\.E\.R\./, 'MER LIGHTING'], [/^core and M/, 'CORE MER LTG REC'], [/^stair/, 'STAIR EXIT LTG'], [/^main transfer/, 'TRANSFER SW CTRL'], [/^smoke/, 'SMOKE DET PANEL'], [/freight elevator/, 'SUMP PUMP FE 50'], [/pump, north/, 'SUMP PUMP N'], [/pump, south/, 'SUMP PUMP S'], [/^tenant storage lighting/, 'TENANT STOR LTG'], [/^corridor lighting/, 'CORRIDOR LTG'], [/^tenant storage recept/, 'TENANT STOR REC'], [/^A\.C\. plenum/, 'AC PLENUM LTG'], [/^cleaning/, 'CLEANING REC']];
+// (v2.21.10, the user: "the panels' text may take several lines, standard text boxes": the sheet's own words, all of one size, broken into up to three lines at the left of their box; they had been shortened, or each drawn as small as its line asked for)
+const DIR_H = 0.19, wrapped = (t: string, room: number): string[] => t.split(' ').reduce<string[]>((L, q) => { const k = L.length - 1; if (k >= 0 && textWidth(`${L[k]} ${q}`) <= room) L[k] += ` ${q}`; else L.push(q); return L; }, []);
 function directory(K: Kit, name: string, C: Circuit[]) {
   const hw = i(4.4), hh = i(9.5), t = i(0.055), x0 = -hw + i(1), n = Math.max(...C.map(c => c[0])), rows = Math.ceil(n / 2), top = hh - i(2.6), rh = Math.min(i(1.25), (top + hh - i(0.5)) / rows), bot = top - rows * rh, ink = (z0: number, y0: number, z1: number, y1: number) => K.box(z0, y0, t, z1, y1, t + i(0.055), ON, 'a line of the directory', 'leaf');
   K.box(x0, -hh, 0, hw, hh, t, 'gauge_face', 'the circuit directory', 'leaf'); K.box(-hw, i(0), 0, x0, hh, t, 'fa_red', 'its warning, red', 'leaf'); K.box(-hw, -hh, 0, x0, 0, t, 'belt_guard', 'its warning, orange', 'leaf');
   const V = new Kit(K.w, { o: K.at(-hw + i(0.5), 0, t), z: K.dir(0, 1, 0), y: K.dir(-1, 0, 0), d: K.f.d }, K.src, K.tag); text(V, 'DANGER', hh / 2, -i(0.28), i(0.56), i(6), 0); text(V, 'WARNING', -hh / 2, -i(0.28), i(0.56), i(6), 0, ON);
   text(K, name, (x0 + hw) / 2, hh - i(1.15), i(0.6), i(6), t, ON); text(K, 'CIRCUIT DIRECTORY', (x0 + hw) / 2, hh - i(2), i(0.4), i(6), t, ON);
   const L = i(0.02), m = (x0 + hw) / 2, za = x0 + i(0.2), zb = hw - i(0.2); for (let k = 0; k <= rows; k++) ink(za + L, top - k * rh - L / 2, zb - L, top - k * rh + L / 2); for (const z of [za, m, zb - L]) for (let k = 0; k < rows; k++) ink(z, bot + k * rh + L / 2, z + L, bot + (k + 1) * rh - L / 2);
-  for (const [k, , , load] of C) { const e = k % 2 ? za : m, y = top - Math.ceil(k / 2) * rh + rh * 0.3, h = Math.min(i(0.34), rh * 0.45); text(K, String(k), e + i(0.32), y, h, i(0.4), t, ON); text(K, LOADS.find(q => q[0].test(load))?.[1] ?? load.toUpperCase(), e + (m - za) / 2 + i(0.22), y, h, i(2.8), t, ON); }
+  const say = new Kit(K.w, { ...K.f, o: K.at(0, 0, t + i(0.07)) }, K.src, K.tag);
+  for (const [k, , , load] of C) { const e = k % 2 ? za : m, mid = top - (Math.ceil(k / 2) - 0.5) * rh, h = i(DIR_H), L = wrapped(load.toUpperCase(), (m - za - i(0.78)) / h), step = i(0.235); if (L.length > 3) throw new Error(`the directory of ${name}: "${load}" takes ${L.length} lines`);
+    text(K, String(k), e + i(0.32), mid - i(0.13), i(0.26), i(0.42), t, ON); L.forEach((q, n) => letter(say, q, e + i(0.64), mid + ((L.length - 1) / 2 - n) * step - h * 0.36, h, i(0.07), ON, 'its letters', 'text', false, true, true)); }
 }
 export function panel(w: World, name: string, short: string, o: V3, d: V3, W: number, dep: number, C: Circuit[], volts: string, mainName: string, from: string, where: string) {
   const K = front(w, o, d, `panelboard ${name}, ${where}: ${volts} (its form ASSUMED)`, `panel:${name}`), H = 3.6, main = `${short}-MAIN`, f = dep - i(2.4), leaf = i(0.12); K.collide = true;
@@ -382,6 +387,7 @@ export function panel(w: World, name: string, short: string, o: V3, d: V3, W: nu
     for (const s of [-1, 1]) for (const e of [-1, 1]) for (let k = 0; k < 6; k++) { const c: [number, number] = [s * hx, e > 0 ? a1 : a0], q = (j: number): [number, number] => [s * (hx - r + r * Math.cos(j * Math.PI / 12)), (e > 0 ? a1 - r : a0 + r) + e * r * Math.sin(j * Math.PI / 12)]; K.prism([0, 0, 0], [1, 0, 0], UP, [0, 0, 1], [c, q(k), q(k + 1)], f, D, 'panel_grey', "the trim's round corner", 'trim'); }
     for (const e of [-1, 1]) { const y = e > 0 ? a1 - i(0.75) : a0 + i(0.75); K.box(-i(2.6), y - i(0.7), f, i(2.6), y + i(0.7), f + i(0.1), 'panel_grey', 'a tab of its dead front', 'trim'); K.turn([0, y, f + i(0.1)], 'd', [[0, i(0.36)], [i(0.18), i(0.36)], [i(0.32), i(0.2)]], 'satin_chrome', "its knob", 'trim'); }
     K.box(X - i(0.8), H / 2 - i(1), D, X - i(0.4), H / 2 + i(1), D + i(0.04), ON, "its door's keeper, a slot", 'trim'); }
+  w.sounders.push({ kind: 'hum', of: main, at: K.at(0, H / 2, dep), size: 0.09 });      // (v2.21.10, the user: "one lighting / receptacle panel hardly buzzes, several together would subtly")
   const pitch = i(1.05), top = H - i(9.4), y: [number, number] = [top, top], amps = +(/(\d+) A/.exec(mainName)?.[1] ?? 100); mainBreaker(w, K, H - i(6.1), f, amps, `${name}, ${mainName}`, main); feed(w, main, from);
   for (const [n, amp, poles, load] of C) { const c = n % 2 ? 0 : 1, h = poles * pitch, yc = y[c] - h / 2; y[c] -= h; const id = `${short}-${n}`; breaker(w, K, (c ? 1 : -1) * i(2.6), yc, f, i(3.2), c ? -1 : 1, poles, pitch, amp, `${name} ${n}, ${amp} A${poles > 1 ? `, ${poles} poles` : ''}: ${load}`, id, load !== 'spare'); feed(w, id, main); text(K, String(n), (c ? 1 : -1) * i(4.8), yc - i(0.2), i(0.4), i(0.8), f, ON); }
   for (const c of [0, 1]) for (; y[c] - pitch > top - 21.01 * pitch; y[c] -= pitch) K.box((c ? 1 : -1) * i(2.6) - i(1.6), y[c] - pitch + i(0.03), f, (c ? 1 : -1) * i(2.6) + i(1.6), y[c] - i(0.03), f + i(0.06), 'panel_grey', 'a blank plate', 'front');

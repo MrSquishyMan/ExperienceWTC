@@ -17,22 +17,22 @@ const part = (s: Solid) => s.tag.replace('arch:door:', ''), kin = (s: Solid) => 
 const one = (a: Solid, b: Solid) => kin(a) === kin(b) || [a, b].every(s => ['hinge', 'screw'].includes(kin(s))) || [a, b].every(s => ['closer', 'arm', 'screw'].includes(kin(s))) || [a, b].every(s => ['jamb', 'head'].includes(kin(s))) || [a, b].some(s => kin(s) === 'screw');
 let bad = 0;
 for (const d of w.doors.filter(q => !process.env.ONLY || new RegExp(process.env.ONLY).test(q.label))) {
-  const said = new Map<string, number>(), near = still.filter(({ b }) => Math.abs((b.min[0] + b.max[0]) / 2 - d.hinge[0]) < (b.max[0] - b.min[0]) / 2 + 7 && Math.abs((b.min[2] + b.max[2]) / 2 - d.hinge[2]) < (b.max[2] - b.min[2]) / 2 + 7 && b.max[1] > d.hinge[1] - 1 && b.min[1] < d.hinge[1] + 9);
+  const said = new Map<string, number>(), near = still.filter(({ b }) => Math.abs((b.min[0] + b.max[0]) / 2 - d.hinge[0]) < (b.max[0] - b.min[0]) / 2 + 7 && Math.abs((b.min[2] + b.max[2]) / 2 - d.hinge[2]) < (b.max[2] - b.min[2]) / 2 + 7 && b.max[1] > d.hinge[1] - (d.lift ? 6 : 1) && b.min[1] < d.hinge[1] + (d.lift ? 14 : 9));      // (v2.21.10: an elevator's panels may part up and down)
   for (const open of [0, 0.25, 0.5, 0.75, 1]) {
-    d.open = open; placeDoor(d);
+    d.open = open; placeDoor(d); if (d.lift && d.mate) { d.mate.open = open; placeDoor(d.mate); }
     d.movers.forEach((m, mi) => { for (const { s } of m.parts) { const b = box(s);
-      const others = [...near, ...d.movers.slice(mi).flatMap(x => x.parts.map(p => ({ s: p.s, b: box(p.s) }))).filter(x => x.s.id > s.id), ...(d.mate && open === 0 ? d.mate.movers.flatMap(x => x.parts.map(p => ({ s: p.s, b: box(p.s) }))) : [])];
+      const others = [...near, ...d.movers.slice(mi).flatMap(x => x.parts.map(p => ({ s: p.s, b: box(p.s) }))).filter(x => x.s.id > s.id), ...(d.mate && (open === 0 || d.lift) ? d.mate.movers.flatMap(x => x.parts.map(p => ({ s: p.s, b: box(p.s) }))) : [])];
       for (const o of others) if (hit(b, o.b) && !one(s, o.s)) { const v = solidDepth(s, o.s) * 12; if (v > TOL * 12) { const k = `${part(s)} x ${part(o.s)} at ${open}`; said.set(k, Math.max(said.get(k) ?? 0, v)); } } } });
   }
-  d.open = 0; placeDoor(d); if (said.size) bad++;
+  d.open = 0; placeDoor(d); if (d.lift && d.mate) { d.mate.open = 0; placeDoor(d.mate); } if (said.size) bad++;
   if (!SUITE || said.size) console.log(said.size ? `${SUITE}FAIL` : 'ok  ', `${d.label} (${d.hinge.map(v => v.toFixed(1)).join(', ')}), ${d.movers.reduce((n, m) => n + m.parts.length, 0)} moving pieces`, [...said].slice(0, 14).map(([k, v]) => `\n       ${k}: ${v.toFixed(3)}"`).join(''));
 }
 // v2.18.4: the elevator's car on its way (src/gen/lift.ts TRAVEL): all that goes with it, every foot up its shaft, against all that stays
 for (const l of w.lifts) if (!process.env.ONLY || /car/.test(process.env.ONLY)) {
-  const goes = (s: Solid) => /^elev:fe50:(car:|governor:arm)/.test(s.tag) && !/:(cable[ab]|cableloop|hitch:rope)$/.test(s.tag), car = w.solids.filter(goes), ends = car.map(box), lo = [0, 2].map(k => Math.min(...ends.map(b => b.min[k])) - 0.1), hi = [0, 2].map(k => Math.max(...ends.map(b => b.max[k])) + 0.1), said = new Map<string, number>();
-  const stay = w.solids.filter(s => !goes(s) && !/^elev:fe50:(car:|pit:|comp:)?.*(rope|cable[ab]|cableloop)$/.test(s.tag)).map(s => ({ s, b: box(s) })).filter(({ b }) => b.max[0] > lo[0] && b.min[0] < hi[0] && b.max[2] > lo[1] && b.min[2] < hi[1]);
+  const T = l.tag.replace(/.*:/, ''), goes = (s: Solid) => new RegExp(`^elev:${T}:(car:|governor:arm)`).test(s.tag) && !/:(cable[abr]|cableloop|hitch:rope|plungerb?)$/.test(s.tag), car = w.solids.filter(goes), ends = car.map(box), lo = [0, 2].map(k => Math.min(...ends.map(b => b.min[k])) - 0.1), hi = [0, 2].map(k => Math.max(...ends.map(b => b.max[k])) + 0.1), said = new Map<string, number>();
+  const stay = w.solids.filter(s => !goes(s) && !new RegExp(`^elev:${T}:(car:|pit:|comp:)?.*(rope|cable[abr]|cableloop|plungerb?)$`).test(s.tag)).map(s => ({ s, b: box(s) })).filter(({ b }) => b.max[0] > lo[0] && b.min[0] < hi[0] && b.max[2] > lo[1] && b.min[2] < hi[1]);
   // (v2.20.3: up to its highest entrance built; TRAVEL.top had gone in v2.19.13 and with it, unseen, every step of this; TOP=<ft>: farther)
-  const top = +(process.env.TOP ?? Math.max(...l.landings.map(q => l.floors[q.floor].y))); if (!(top > 0)) throw new Error('no way to try');
+  const top = +(process.env.TOP ?? (l.landings.length ? Math.max(...l.landings.map(q => l.floors[q.floor].y)) : 0.5));      // (none over its lowest built yet: the bit it goes on inspection) if (!(top > 0)) throw new Error('no way to try');
   for (let at = -TRAVEL.over; at <= top + TRAVEL.over + 1e-6; at += 0.5) for (const s of car) { const y = s.c[1]; s.c[1] = y + at; const b = box(s); for (const o of stay) if (hit(b, o.b)) { const v = solidDepth(s, o.s) * 12; if (v > TOL * 12) { const k = `${s.tag} x ${o.s.tag}`; if (!said.has(k)) said.set(k, at); } } s.c[1] = y; }
   if (said.size) bad++; console.log(said.size ? `${SUITE}FAIL` : `${SUITE}ok  `, `${l.name}'s car on its way: ${car.length} pieces, ${stay.length} beside them`, [...said].slice(0, 20).map(([k, v]) => `\n       ${k}: from ${v} ft`).join(''));
 }

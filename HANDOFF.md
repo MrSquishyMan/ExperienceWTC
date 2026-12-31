@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.21.9 (2026-12-30; package `WTC1_v2.21.9.zip` in the Builds folder).  Tower A's structure stands to **Floor 9, El 414**; B6, B5, B4 and **B3 are finished** (architecture, MEP, sprinklers, electrical, fire alarm, elevators' pits; B3 waits for the user's look).  The player is a person who holds, touches and crawls; water runs over the floors.  **Next: B2 (v2.22), §7.**
+**Last version:** v2.21.10 (2026-12-31; the last package is v2.21.9's in the Builds folder).  Tower A's structure stands to **Floor 9, El 414**; B6, B5, B4 and **B3 are finished**; the user's 61 corrections on v2.21.9 are being worked off (`docs/history/list_2026-12-31.md`, each with its answer): the building's are in, the game's follow (v2.21.11).  **Next: B2 (v2.22), §7.**
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -159,6 +159,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 **Next: v2.22, B2 (Sub-level 1, El 284'-0"), in B3's order (the user, 2026-12-30: "stick to base building, the color is yellow ... make sure to start a new 2.22.0 conversation following a similar order to b3"):**
    - 22.0 read; 22.1 walls, doors, floors, ceilings, lights, finishes; 22.2 signs, railings, gratings, curbs, steps; 22.3 mechanical; 22.4 plumbing and sprinklers; 22.5 electrical; 22.6 elevators; 22.7 everything on the floor looked at; 22.8 every wall, string, material, light and leak checked; 22.9 build, photographs, package.
+   - **Added by the user (2026-12-31):** contract WTC-499.18's big blue smoke detection panel ("Big Blue"; most likely in the electrical shop by column 507: the REOA plan's "CONTROL PANEL"); the 1993 memorial at column 330 (correction 27); the yellow a little less vibrant (correction 19).  Base building otherwise; the survey plans only to know what is coming, most of all at the northwest pump room.  "DETAIL IS CRITICAL"; the big optimization run comes after B1.
    - **The yellow** (Merritt & Harris, sub-grade photograph 7, "Level 2, North"): sRGB about 192, 196, 77; the band under it B4's gray slate.
    - **What B3 leaves for it:** the shuttles' counterweights (their plungers end at El 284.1: they never come down to B3); the landings of F.E. 48 - 50; the second freight elevator's B2 landing, its car, working doors and call button (no construction sheet: `later_plans_subgrade.md`, `b3_pits.md`); closet C-35's piping (WTC-581.00, M-7); the stairs' and shafts' lights, conduits, ducts and risers that end in B2's slab; daylight in the stairs and plenums till then.
    - **Raise with it:** the height limits in `src/gen/mep.ts`, `openings.ts`, `src/building/ribs.ts`.
@@ -366,6 +367,13 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.15 – v2.19 `handoff_v2.15-v2.19.md`; v2.20 `handoff_v2.20.md`; v2.21 `handoff_v2.21.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.14.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12 and v2.13.0 – v2.13.8a whole) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.21.10 (2026-12-31): the user's 61 corrections, all that is built (`docs/history/list_2026-12-31.md`).**
+  - *New for every level:* `src/building/sanitary.ts` (restrooms after A-AB-214), `path_sign.ts` (exit path sign, floor number in the jamb: a level's corridors and ways in `WAYS`), `mop_bucket.ts` (`mopBucket`, `broom` with the closet's basin), `door_set.ts` louvers, closers and locks by place in `b6_walls.ts` `door()`, pipe labels and arrows by size in `gen/mep.ts` (`strip`), `horn4050` in `b6_fire.ts`.
+  - *F.E. 5* (Merritt & Harris: 7,000 lbs, 100 fpm, B1 to B3), hydraulic: `fe5.ts` (hoistway, landings, doors that part up and down), `fe5_car.ts`, `fe5_room.ts`; `w.lifts` holds two now; `fe2.ts` is gone.
+  - *Checks made for good:* `tools/plans/ends_check.ts` (every pipe, conduit, duct and hanger that ends in the air), `b3_over_pits.py` (walls that come up through the floor above), `b3_pit_ends.py` (beams' ends, lugs and stubs in the pits), `door_check.ts` with both elevators, `item_check.ts`.
+  - *Tests:* 19 of 19 offline checks on the committed state; what was changed looked at in the page's pictures.  The game is not built from it yet (v2.21.11).
+  - *Memory:* each big job (freeze, suite, export, `scoped.mjs`) starts 10 - 14 workers of 2.3 GB: **no more than two at once** (three left 3 GB of 95).
+  - *Not regenerated:* `tools/plans/b3_wires.py` still has the old ways of a few plenum runs; `data/tower_a/b3_wires.json` is right.
 - **v2.21.9 (2026-12-30): B3 packaged; the log of v2.21 moved to `docs/history/handoff_v2.21.md`.**
   - *A flush valve comes back whoever stands before it* (`WTCDoor.cpp`: a valve has no doorway); found by the game's plant test, which now tries it.
   - *The pits of 24 - 47 can be looked into, not entered:* the buffer's ladder stands 14" behind the door, as L-A-5's composite elevation draws it (its foot by the pit door, leaning to the buffer); L-A-2's plan has it nearer the buffer.  Kept as L-A-5 has it; for the user.

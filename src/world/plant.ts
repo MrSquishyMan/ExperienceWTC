@@ -6,7 +6,7 @@ import type { Door } from '../gen/door';
 import type { World } from './world';
 
 const UP_S = 10, DOWN_S = 25;   // ASSUMED: a belted fan comes up to its speed, and runs down (v2.19.13, the user: "a touch longer": from 7 and 18)
-const SPRINGS = new Set(['reset', 'start', 'set', 'ack', 'silence', 'key']), DEPTH = 24;
+const SPRINGS = new Set(['reset', 'start', 'set', 'ack', 'silence', 'key', 'trip']), DEPTH = 24;
 type Works = (system: 'mechanical' | 'electrical' | 'firealarm') => boolean;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t, clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
@@ -161,6 +161,7 @@ export class Plant {
       const { id, kind } = d.plant!; if (!SPRINGS.has(kind) || on) this.pressed.push(d); if (!on) return;
       if (kind === 'station') this.latched.add(id);
       if (kind === 'start') { const s = this.by.get(`${id.slice(0, -5)}STOP`); if (s) s.target = 1; }
+      if (kind === 'trip') { const b = this.by.get(id.slice(0, -5)); if (b) b.target = 0; }   // (v2.21.10: the main it is on is thrown)
       if (kind === 'set') { const u = id.slice(4); this.setAt.set(u, ((this.setAt.get(u) ?? (u.startsWith('ACS') ? 1 : 2)) + 1) % 5); }
       if (kind === 'key') this.panel.key(id.slice(7));
       if (kind === 'ack') this.acked = this.countAlarms();
@@ -198,6 +199,7 @@ export class Plant {
       case 'access': return `${E}${on ? 'shut' : 'open'} the ${d.label}`;
       case 'set': return `${E}turn: ${L}`;
       case 'reset': return `${E}reset: ${L}`;
+      case 'trip': return this.isOpen(id.slice(0, -5)) ? `${E}push to trip: ${L}` : `tripped, its handle sets it again: ${L}`;
       case 'ack': case 'silence': case 'start': case 'key': return `${E}press: ${L}`;
       case 'stop': return (on ? `${E}press: ` : 'pressed in, START lets it run again: ') + L;
     }
@@ -220,7 +222,7 @@ export class Plant {
     const a = this.w.alarms.find(q => q.id === id); if (a) return on ? a.stops.map(u => this.machine(u, id)).join(', ') : '';
     if (kind === 'station' || kind === 'reset') return !n ? 'no alarm' : `${n === 1 ? '1 alarm' : `${n} alarms`}, the horns ${this.silenced >= n ? 'are silenced' : 'sound'}${kind === 'station' && this.latched.has(id) ? ', until RESET at the alarm panel' : kind === 'reset' && [...this.latched].some(s => this.isOpen(s)) ? '; a station is still pulled: set it back first' : ''}`;
     const c = this.cuts.get(id); if (c) return this.saysValve(d, id, c, on);
-    const H = [...this.hangs.get(kind === 'start' ? `${id.slice(0, -5)}STOP` : id) ?? []];
+    const H = [...this.hangs.get(kind === 'start' ? `${id.slice(0, -5)}STOP` : kind === 'trip' ? id.slice(0, -5) : id) ?? []];
     if (system === 'AIR') return on ? 'its controllers hold the temperatures' : 'no control air: springs shut the chilled water and open the steam';
     const lights = (k: string) => { const m = this.lamps(k); return m ? `${m} lights ${this.isLit(k) ? 'burn' : 'are dark'}` : ''; }, own = lights(id);
     if (!H.length) return own ? `its ${own}` : kind === 'valve' || d.label.includes('spare') ? '' : on ? 'live' : 'dead';

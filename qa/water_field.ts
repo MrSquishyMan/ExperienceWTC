@@ -24,4 +24,13 @@ for (const [what, gap, kind, through] of [['under a channel off the floor it run
   const C = new WaterField((o, d, r) => { for (let t = 0; t <= r; t += 0.05) { const x = o[0] + d[0] * t, z = o[2] + d[2] * t; if (x < 0 || x > 20 || z < 0 || z > 4) return 1; if (x > 10 && x < 10.3 && o[1] >= gap && o[1] < 1) return kind; } return 0; }, (o, r) => { const f = o[0] > 10 && o[0] < 10.3 && o[1] >= 1 ? o[1] - 1 : o[1]; return f <= r ? f : null; });
   for (let t = 0; t < 60; t += 0.05) { C.pour([3, 1, 2], 25 * GPM * 0.05); C.step(0.05); } const far = Math.max(...[...C.wet].map(k => C.x[k])); ok(what, through ? far > 15 : far < 10.3, far);
 }
+// v2.21.11: a pit 8 x 8, its floor at 0, walls round it 12 ft high with a landing 3 ft up on its east side (x 8 .. 12); in it a hole 2 x 2 x 2.5 ft: the water that falls on the pit's floor fills the hole first, then the pit, one level
+// over both, then runs out over the landing; what falls straight into the hole comes up out of it as well
+for (const [what, at] of [['on the pit\'s floor', [6, 3, 6]], ['straight into its hole', [2.75, 3, 2.75]]] as [string, V3][]) {
+  const inHole = (x: number, z: number) => x > 2 && x < 4 && z > 2 && z < 4, fl = (x: number, z: number) => x > 8 ? 3 : inHole(x, z) ? -2.5 : 0;
+  const P = new WaterField((o, d, r) => { for (let t = 0; t <= r; t += 0.05) { const x = o[0] + d[0] * t, z = o[2] + d[2] * t; if (x < 0 || x > 12 || z < 0 || z > 8 || o[1] < fl(x, z)) return 1; } return 0; }, (o, r) => { const f = o[1] - fl(o[0], o[2]); return f <= r && f >= 0 ? f : null; }), Q = 60 * GPM, go = (s: number) => { for (let t = 0; t < s; t += 0.05) { P.pour(at, Q * 0.05); P.step(0.05); } };
+  const lev = (h: boolean) => { const L = [...P.wet].filter(k => P.x[k] < 8 && inHole(P.x[k], P.z[k]) === h && P.d[k] > FILM).map(k => P.floor[k] + P.d[k]); return L.length ? [Math.min(...L), Math.max(...L)] : [-9, -9]; };
+  go(45); ok(`${what}: the hole fills first`, lev(true)[1] > -2.4 && lev(true)[1] < -0.3 && P.area() < 64, lev(true)); go(75 + 180); const a = lev(true), b = lev(false); ok('... then the pit, one level over both', b[0] > 0.2 && Math.abs(a[1] - b[1]) < 0.08 && b[1] - b[0] < 0.08, [...a, ...b]); const v = P.volume; ok('... nothing lost', Math.abs(v - 300 * Q) < 0.2, [v, 300 * Q]);
+  go(1300); ok('... up over the landing', [...P.wet].some(k => P.x[k] > 8 && P.d[k] > FILM), lev(false));
+}
 console.log(bad ? `${bad} of ${n} FAILED` : `ok     the water on the floors: all ${n} tries`); process.exitCode = bad ? 1 : 0;

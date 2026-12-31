@@ -7,6 +7,8 @@
 //   Drying (the user: "the puddles wouldn't necessarily evaporate very quickly, especially larger puddles but we're inside a building yknow"): indoors a wet film goes in some twenty minutes from a puddle's edge, a quarter as
 //   fast in the middle of one, where the air over it is damp already: a deep puddle lasts for hours, or until it is mopped (still faster than life: a pool in a still room loses 1/16" in about a day).  Water that lies still is
 //   reckoned only twice a second.
+//   v2.21.11 (the user: "with F.E. 50's sump pumps off the water should pool in that little hole and, long enough, the shaft"): water that stands in a hole reaches what is beside it as its surface comes up to it: the higher it stands the
+//   higher the way out is looked for (every 3"); over an edge it only falls while what is under the edge stands lower than it, and from there on the two are one level.
 //   The game's WTCField.cpp follows this file line by line: a change there is made here.  Feet, seconds, cubic feet.  ASSUMED: the film (1/16"), how fast it dries, the pumps' floats, the unevenness.
 import type { V3 } from '../core/math';
 import type { World } from './world';
@@ -31,7 +33,7 @@ export const gatesOf = (w: World): Gate[] => [...new Set(w.doors.concat(w.lifts.
 export class WaterField {
   /** places on the floor: their middles, how high the floor is, how deep the water */
   readonly x: number[] = []; readonly z: number[] = []; readonly floor: number[] = []; readonly bed: number[] = []; readonly d: number[] = []; private readonly to: number[] = []; private readonly asked: number[] = [];
-  private readonly drain: boolean[] = []; private readonly sump: number[] = []; private readonly doorway: number[][] = []; private readonly stood: number[] = []; private readonly inflow: number[] = [];
+  private readonly drain: boolean[] = []; private readonly sump: number[] = []; private readonly doorway: number[][] = []; private readonly stood: number[] = []; private readonly inflow: number[] = []; /** how deep it stood when the ways out were last looked for (ft) */ private readonly sought: number[] = [];
   private readonly by = new Map<number, number[]>(); readonly wet = new Set<number>(); private owed = 0; private t = 0; /** when water last ran */ private fed = 0; private quiet = 0; private damp = 0; /** how much faster than it should it dries: for the tests */ haste = 1;
   /** where water falls now: from, to, how much (cu ft a second, eased) */
   readonly falls = new Map<number, { from: V3; to: V3; q: number; way: V3 }>(); readonly pumping = new Set<string>(); stamp = 0; looks = 0;
@@ -44,7 +46,7 @@ export class WaterField {
     }
     if (!make) return -1;
     if (!L) this.by.set(key, (L = [])); const n = this.x.length, x = (ix + 0.5) * CELL, z = (iz + 0.5) * CELL, near = (p: V3, r: number, up: number) => Math.hypot(p[0] - x, p[2] - z) < r && Math.abs(p[1] - floor) < up; L.push(n);
-    this.x.push(x); this.z.push(z); this.floor.push(floor); this.bed.push(floor + uneven(x, z)); this.d.push(0); this.inflow.push(0); this.to.push(UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN); this.asked.push(0);
+    this.x.push(x); this.z.push(z); this.floor.push(floor); this.bed.push(floor + uneven(x, z)); this.d.push(0); this.inflow.push(0); this.sought.push(0); this.to.push(UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN); this.asked.push(0);
     this.drain.push(this.drains.some(p => near(p, 0.55, 0.5))); this.sump.push(this.sumps.findIndex(s => near(s.at, 2.2, 1.5))); this.doorway.push(this.doors.flatMap((p, k) => near(p.at, p.r, 1.5) ? [k] : [])); this.stood.push(this.stands(n)); return n;
   }
   private stands(n: number) { let s = 0; for (const k of this.doorway[n]) s = s * 7 + this.doors[k].open(); return s; }
@@ -57,7 +59,7 @@ export class WaterField {
   mop(p: V3, r: number, most = Infinity): number { let left = most / (CELL * CELL), got = 0; for (const n of this.wet) if (left > 0 && Math.hypot(this.x[n] - p[0], this.z[n] - p[2]) < r && Math.abs(this.floor[n] - p[1]) < 0.4) { const g = Math.min(left, this.d[n]); got += g; left -= g; this.d[n] -= g; if (this.d[n] <= 1e-6) { this.d[n] = 0; this.wet.delete(n); } this.stamp++; } if (got > 0) this.quiet = 0; return got * CELL * CELL; }
   /** what is beside a place, that way */
   private look(n: number, k: number) {
-    const [dx, dz] = WAYS[k], o: V3 = [this.x[n], this.floor[n] + OVER, this.z[n]]; let is = this.way(o, [dx, 0, dz], CELL); this.looks++;
+    const [dx, dz] = WAYS[k], o: V3 = [this.x[n], this.floor[n] + Math.max(OVER, this.d[n] + UNDER), this.z[n]]; let is = this.way(o, [dx, 0, dz], CELL); this.looks++;
     // (v2.20.17: what stands off the floor holds no water: where the way is barred, or goes up a step, the way close over the floor is tried; a door's leaf, shut, bars it whatever is under it)
     const q: V3 = [o[0] + dx * CELL, o[1], o[2] + dz * CELL]; let f = is ? null : this.down(q, DEEP), y = o[1];
     if (is === 1 || f !== null && y - f > this.floor[n] + UNDER) { const lo = this.floor[n] + UNDER, was = is; is = this.way([o[0], lo, o[2]], [dx, 0, dz], CELL); if (!is) { y = lo; f = this.down([q[0], lo, q[2]], DEEP); } else if (!was) is = 0; }
@@ -65,7 +67,7 @@ export class WaterField {
     this.to[4 * n + k] = f === null ? VOID : this.at(Math.floor(q[0] / CELL), Math.floor(q[2] / CELL), y - f);
   }
   /** the place beside one, dx and dz places on, on the same floor (-1: none known) */
-  beside(n: number, dx: number, dz: number): number { const L = this.by.get(KEY(Math.floor(this.x[n] / CELL) + dx, Math.floor(this.z[n] / CELL) + dz)); if (L) for (const m of L) if (Math.abs(this.floor[m] - this.floor[n]) < 0.25) return m; return -1; }
+  beside(n: number, dx: number, dz: number): number { const L = this.by.get(KEY(Math.floor(this.x[n] / CELL) + dx, Math.floor(this.z[n] / CELL) + dz)); if (L) for (const m of L) if (Math.abs(this.floor[m] - this.floor[n]) < 0.25 || this.d[n] > 0.1 && this.d[m] > 0 && Math.abs(this.floor[m] + this.d[m] - this.floor[n] - this.d[n]) < 0.12) return m; return -1; }
   /** how deep it is at a point of the floor (ft), 0 dry */
   depthAt(p: V3): number { const L = this.by.get(KEY(Math.floor(p[0] / CELL), Math.floor(p[2] / CELL))); if (L) for (const n of L) if (Math.abs(this.floor[n] - p[1]) < 0.35) return this.d[n]; return 0; }
   /** how much floor is wet (sq ft), about a point no farther than r (all: none given) */
@@ -83,16 +85,17 @@ export class WaterField {
     for (let j = 0; j < W.length; j++) {   // (from another place every time: only so many are looked at in a step, and all have their turn)
       const n = W[(j + from) % W.length];
       const d = D[n]; if (d <= 0) continue; if (this.t - this.asked[n] > ASK) { this.asked[n] = this.t + (this.doorway[n].length ? 0 : 3 * ASK); const s = this.stands(n), door = s !== this.stood[n]; this.stood[n] = s; for (let k = 0; k < 4; k++) { const m = T[4 * n + k]; if (m === SHUT && (door || !this.doorway[n].length) || door && (m >= 0 || m === VOID)) this.look(n, k); } }   // (a leaf may have moved)
+      if (d > OVER * 0.8 && Math.abs(d - this.sought[n]) > 0.25 && this.looks < this.most) { this.sought[n] = d; for (let k = 0; k < 4; k++) if (T[4 * n + k] === WALL) this.look(n, k); }      // (it stands higher: the way out may be over the wall of its hole)
       if (d <= FILM * 0.3) continue; const s = B[n] + d; let all = 0; const q = [0, 0, 0, 0];
       for (let k = 0; k < 4; k++) {
         let m = T[4 * n + k]; if (m === UNKNOWN) { if (d < FILM * 0.8 || this.looks >= this.most) continue; this.look(n, k); m = T[4 * n + k]; } if (m === WALL || m === UNKNOWN || m === SHUT) continue;
         // (over an edge or down a slope less clings to the floor)
-        const fall = m === VOID || this.ledge(n, m), drop = fall ? 1 : B[n] - B[m], over = d - FILM * (drop > 0.012 ? 0.35 : 1); if (over <= 0) continue; const head = fall ? 1 : s - Math.max(B[m] + D[m], B[n]); if (head <= 0) continue;
+        const fall = m === VOID || this.falling(n, m), drop = fall ? 1 : B[n] - B[m], over = d - FILM * (drop > 0.012 ? 0.35 : 1); if (over <= 0) continue; const head = fall ? 1 : s - Math.max(B[m] + D[m], B[n]); if (head <= 0) continue;
         q[k] = Math.min(over, fall ? over : head * 0.2); all += q[k];
       }
       if (all <= 0) continue; const most = Math.max(0, d - FILM * 0.35), f = all > most ? most / all : 1;
       for (let k = 0; k < 4; k++) { if (!q[k]) continue; const g = q[k] * f, m = T[4 * n + k]; I[n] -= g; if (m === VOID) continue; I[m] += g; this.wet.add(m);
-        if (this.ledge(n, m)) { const key = 4 * n + k, [dx, dz] = WAYS[k], w = this.falls.get(key) ?? { from: [this.x[n] + dx * CELL * 0.55, this.floor[n], this.z[n] + dz * CELL * 0.55] as V3, to: [this.x[m], this.floor[m], this.z[m]] as V3, way: [dx, 0, dz] as V3, q: 0 }; w.q += g * CELL * CELL / STEP * 0.06; this.falls.set(key, w); } }
+        if (this.falling(n, m)) { const key = 4 * n + k, [dx, dz] = WAYS[k], w = this.falls.get(key) ?? { from: [this.x[n] + dx * CELL * 0.55, this.floor[n], this.z[n] + dz * CELL * 0.55] as V3, to: [this.x[m], this.floor[m], this.z[m]] as V3, way: [dx, 0, dz] as V3, q: 0 }; w.q += g * CELL * CELL / STEP * 0.06; this.falls.set(key, w); } }
     }
     const pits = this.sumps.map(() => ({ n: [] as number[], deep: 0 }));
     for (const n of this.wet) {
@@ -103,5 +106,6 @@ export class WaterField {
     this.sumps.forEach((s, k) => { const p = pits[k], on = this.pumping.has(s.unit) ? p.deep > FLOAT_OFF : p.deep > FLOAT_ON; if (on && this.runs(s.unit)) { this.pumping.add(s.unit); const each = s.gpm * GPM * STEP / (CELL * CELL) / p.n.length; for (const n of p.n) D[n] = Math.max(0, D[n] - each); } else this.pumping.delete(s.unit); });
     for (const [k, f] of this.falls) if (f.q < 2e-5) this.falls.delete(k);
   }
-  private ledge(n: number, m: number) { return this.floor[n] - this.floor[m] > LEDGE; }
+  /** it falls from one to the other: a drop, and what is below stands lower than the edge */
+  private falling(n: number, m: number) { return this.floor[n] - this.floor[m] > LEDGE && this.bed[m] + this.d[m] < this.bed[n] - 0.03; }
 }

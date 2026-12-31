@@ -1,4 +1,4 @@
-# Elevator pits on B3, the shuttles above them, the second freight elevator (v2.21.6)
+# Elevator pits on B3, the shuttles above them, Freight Elevator 5 (v2.21.6)
 
 ## Sheets
 **L-A-2 rev 2** (pit plans: "part plan sub level no 2", 100 dots to the foot), **L-A-5 rev 2** (composite elevation of PE 24 – 47, 25 dots to the foot), **L-A-14 rev 3** (F.E. 48, 49, 50: sections 17-17, 18-18, 19-19), **L-A-22 rev 2** (the shuttles' sections), L-A-3 rev 2 (the cars), **A-AB-240 rev 6** (entrances), SA-5 rev 5 (the support steel), A-A-12 and A-A-13 (the pits' walls: `b3_architecture.md`).
@@ -13,7 +13,7 @@ What is laid out from them, figure by figure: `data/tower_a/b3_pits.json`, `shut
 | F.E. 49 | **N 112'-7"**, middle E 111'-11 1/2" | N 108'-2 1/4" |
 
 - The lines are SA-5's support beams (their tops 4" over the floor).  One buffer under the car, one under the counterweight, on one pair of 18" channels: straight for the freight cars, **aslant** for the passenger cars, whose counterweight's buffer stands 1'-4 1/2" farther north.
-- Heights off L-A-5: channels El 274.4 – 275.9; the pipes under the buffers to El 279.6, the cylinders to 286.3, the plungers to 292.2; the wheel 2'-5" at its ropes, its axle El 278.1.  Everything ends under B2's floor (El 283.3); B2's round takes it on.
+- Heights off L-A-5: channels El 274.4 – 275.9; the pipes under the buffers to El 279.6, the cylinders to 286.3, the plungers to 292.2; the wheel 2'-5" at its ropes, its axle El 278.1 (v2.21.10: that size at all eight, banks A to D alike: the sheet is one elevation for all of them; at 35, whose buffers stand closest, its plane is turned 18 degrees out of their line instead of the wheel made smaller; F.E. 48's and 49's are on no sheet but as "RR", the up-pull: ASSUMED as wide as from the car's line to the counterweight's, 4'-2" and 4'-5", their planes turned 29 and 27 degrees to stand clear of the buffers, as F.E. 50's).  Everything ends under B2's floor (El 283.3); B2's round takes it on.
 - L-A-2 has the passenger pits 4" farther south than A-A-12 (N 106'-3" against 106'-7"): set out from the pit's north wall, whose clear 9'-7 1/2" both sheets have.
 - **Beam 2751 corrected (`b3_framing.py`):** SA-5's string reads **112'-7"**, not 111'-7": L-A-2 has 107'-3" + 5'-4".  The beam, its casing and one sprinkler head of B4 (a foot north) moved with it.
 - **The ladders** as L-A-5's composite elevation draws them: the foot 2'-2" from the car's line, some 14" behind the pit's door, the head on the buffer: one steps from the door onto the ladder, nobody walks past it (the game's body neither).  L-A-2's plan has the ladder's face 1'-3" from the car's line (v2.21.9).
@@ -27,13 +27,13 @@ The grating at El 274 in 16 / 17's shaft is cut round each, 1/2" clear, banded. 
 ## Freight elevator 50 at B3 (`fe50.ts`, the table `AT`)
 A-AB-240's schedule, "sub-level # 1 & 2 & service level": 4'-6" x 7'-6", **sill J, jamb A** (11 1/4"), **head G**.  Its wall's face N 95'-11 1/2" (`b3_architecture.md`).  Call buttons, lantern, keyhole as at B4; the car stops there.  Rails, ropes, brackets up to B2's floor.
 
-## The second freight elevator, by column 708 (the user, 2026-12-30; `fe2.ts`, `fe2_data.py`, section 10b of `b4_walls.py` and `b3_walls.py`)
+## The Freight Elevator 5, by column 708 (the user, 2026-12-30; `fe5.ts`, `fe5_data.py`, section 10b of `b4_walls.py` and `b3_walls.py`)
 **On no construction sheet.**  Its places are read off photographs of later plans, fitted to the columns: right within half a foot.
 | | read | built |
 |---|---|---|
 | hoistway, over all | E 15' – 29', N 114' – 124' (lease exhibit El 274, REOA, WTC-581 M-3; B2's sheets the same) | clear E 28'-4" – 15'-8", N 122'-10 7/8" – 114'-3 1/8": between the concrete of beams 5348 and 5705, which stand where its walls do; 8" block |
 | B4: its pit | E 15' – 28', N 113' – 122 1/2'; a door to the south at E 23 1/2', one to the north at E 25 1/2' | under the hoistway, both doors |
-| B4: machine room | right west of it, E 28' – 41', N 113' – 125'; a door in its south wall by 708 | E 40'-8" – 29'-0", N 126'-7" – 114'-3" (its north wall a foot and a half north: VS-S5-4's duct passes under its ceiling, one register in it, another set 8 1/2" off the middle of its length of duct, clear of the west wall out of its wall) |
+| B4: machine room | right west of it, E 28' – 41', N 113' – 125'; a door in its south wall by 708 | E 40'-8" – 29'-0", N 123'-9" – 114'-3" (v2.21.10, the user: its north wall under beam 5348, flush with its concrete, 3'-2" from the shaft by 608, on the plan about 2'; before it had stood 4" from it. VS-S5-4's duct passes outside, one register through the wall) |
 | B3: lobby | south of it, to N 103 1/2'; a wall on the east with a pair of doors; open to the west | walls E 15'-6" / 15'-0", N 104'-0" / 103'-6"; the pair at N 107'-6" |
 | B3: its doors | to the south, about 9' wide | 9'-0" x 8'-0", two panels that part up and down |
 

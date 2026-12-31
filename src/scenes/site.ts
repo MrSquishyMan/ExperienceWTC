@@ -42,7 +42,7 @@ import { buildDampers } from '../building/dampers';
 import { buildFe50 } from '../building/fe50';
 import { buildShuttlePits } from '../building/shuttle_pits';
 import { buildB3Pits } from '../building/b3_pits';
-import { buildFe2 } from '../building/fe2';
+import { buildFe5 } from '../building/fe5';
 import { sprayB6 } from '../building/b6_spray';
 import { buildHoseStations } from '../building/hose_station';
 import { buildB6Mech } from '../building/b6_mech';
@@ -142,7 +142,7 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   report.notes.push(...buildFe50(w).notes);   // v2.15.8: F.E. 50's entrance and pit (A-AB-240, A-A-11, L-A-14)
   report.notes.push(...buildShuttlePits(w).notes);   // v2.20.15: the pits of elevators 5, 6, 7, 16, 17 at B4 (L-A-2, L-A-22)
   report.notes.push(...buildB3Pits(w).notes);   // v2.21.6: the ten pits on B3: PE 24 - 47, F.E. 48, 49 (L-A-2, L-A-5, L-A-14)
-  report.notes.push(...buildFe2(w).notes);   // v2.21.6: the second freight elevator by column 708: its pit and machine room on B4, its doors on B3 (the later plans)
+  report.notes.push(...buildFe5(w).notes);   // v2.21.6: Freight Elevator 5 by column 708: its pit and machine room on B4, its doors on B3 (the later plans)
   report.notes.push(...buildShaftGrating(w).notes);   // v2.6.6: the 16 / 17 shaft's grating floor, iron stair and rail (A-A-13); v2.21.6: after the pits, whose pipes and rails go up through it
   report.notes.push(...buildHoseStations(w).notes);   // v2.15.11: the standpipes' hose stations (P-A-2, P-A-3, P-A-68)
   report.notes.push(...buildB6Fence(w).notes);   // v2.18.0: the wire mesh fence by Stair J-4

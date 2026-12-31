@@ -35,10 +35,10 @@ function cord(K: Kit, P: V3[], r: number, mat: string, what: string, tag: string
 /** where things of it are, about its foot (inches: along, up, across): the mop's clamp as it stands in the wringer, the lever's pivot, its water when it is all but empty and when it is full, how far the jaw goes */
 export const MOP = { clamp: [-5.3, 18.6, 0], lean: 0.1, pivot: [-5.4, 18.7, 0], low: 4.3, full: 14.2, jaw: 2.0 } as const;
 
-const BASIN: V3 = [103.58333 - 128 + 1 - 8 / 12, yOf(264) + 10 / 12, 103.58333 - 85 + 1.5 - 6.5 / 12];
-/** at: the middle of its foot on the floor (x, El, z); the wringer stands at its -x end */
-export function mopBucket(w: World, at: V3) {
-  const Y = 'safety_yellow', home: V3 = [at[0], yOf(at[1]), at[2]], F = { o: [0, 0, 0] as V3, z: [1, 0, 0] as V3, y: UP, d: [0, 0, 1] as V3 }, kit = () => new Kit(new World('item'), F, SRC, 'arch:b4c:mop'), roles: [string, Kit][] = [];
+/** at: the middle of its foot on the floor (x, El, z); the wringer stands at its -x end; lv: its level's letters in the tags; basin: the closet's mop basin, its corner at the walls (x, z), 2' by 3' (v2.21.10: any bucket is poured out in any of them) */
+export function mopBucket(w: World, at: V3, lv: string, basin: [number, number]) {
+  const BASIN: V3 = [basin[0] + 1, yOf(at[1]) + 10 / 12, basin[1] + 1.5];
+  const Y = 'safety_yellow', home: V3 = [at[0], yOf(at[1]), at[2]], F = { o: [0, 0, 0] as V3, z: [1, 0, 0] as V3, y: UP, d: [0, 0, 1] as V3 }, kit = () => new Kit(new World('item'), F, SRC, `arch:${lv}c:mop`), roles: [string, Kit][] = [];
   const role = (name: string) => { const K = kit(); roles.push([name, K]); return K; };
 
   // ---- the bucket: a tub that narrows downward, its rolled rim, a foot with a soft bumper round it, four casters
@@ -54,8 +54,8 @@ export function mopBucket(w: World, at: V3) {
     for (const s of [-1, 1]) K.prism([W, i(1.25), d + s * i(0.54)], [1, 0, 0], UP, [0, 0, 1], [[-i(0.36), -i(0.36)], [i(0.3), -i(0.36)], [i(1.05), i(1.17)], [-i(0.1), i(1.17)]], -i(0.045), i(0.045), 'satin_chrome', `${T}: a caster's fork`, C);
   }
   for (const s of [-1, 1]) {      // (moulded words on the long sides)
-    const dY = 12.7, dA = 2.35, l = Math.hypot(dY, dA), o = K.at(0, 0, s * (i(RIM.hd) - i(inset(12.6)) + 0.0008)), S = new Kit(K.w, { o, z: [s, 0, 0], y: [0, dY / l, s * dA / l], d: [0, -s * 0 + -dA / l, s * dY / l] }, SRC, 'arch:b4c:mop');
-    const Q = new Kit(K.w, { o: S.at(0, i(12.6), 0), z: S.f.z, y: S.f.y, d: S.f.d.map(v => -v) as V3 }, SRC, 'arch:b4c:mop'), into = Q.f.d, fl = -into[2] * Q.f.z[0] + into[0] * Q.f.z[2] < 0, put = (t: string, h: number, y: number) => printed(Q, t, (fl ? 1 : -1) * textWidth(t) * i(h) / 2, i(y), i(h), 'black_paint', `${T}: its words`, 'letter', fl, true); put('CAUTION', 1.25, 0); put('WET FLOOR', 0.7, -1.05);
+    const dY = 12.7, dA = 2.35, l = Math.hypot(dY, dA), o = K.at(0, i(12.6), s * (i(RIM.hd) - i(inset(12.6)) + 0.0006)) /* (v2.21.10: at the words' own height: till then they stood 2 7/8" off the side) */, S = new Kit(K.w, { o, z: [s, 0, 0], y: [0, dY / l, s * dA / l], d: [0, -s * 0 + -dA / l, s * dY / l] }, SRC, `arch:${lv}c:mop`);
+    const Q = new Kit(K.w, { o, z: S.f.z, y: S.f.y, d: S.f.d.map(v => -v) as V3 }, SRC, `arch:${lv}c:mop`), into = Q.f.d, fl = -into[2] * Q.f.z[0] + into[0] * Q.f.z[2] < 0, put = (t: string, h: number, y: number) => printed(Q, t, (fl ? 1 : -1) * textWidth(t) * i(h) / 2, i(y), i(h), 'black_paint', `${T}: its words`, 'letter', fl, true); put('CAUTION', 1.25, 0); put('WET FLOOR', 0.7, -1.05);
   }
   { const P: V3[] = [-1, 1].flatMap(s => { const L: V3[] = [[i(7.4), i(15.9), s * i(7.75)], [i(9.9), i(14.4), s * i(6.6)], [i(10.35), i(14.1), s * i(4.6)]]; return s < 0 ? L : L.reverse(); }); cord(K, P, 0.15, 'steel_bright', `${T}: its wire handle, let down`, 'bucket'); for (const s of [-1, 1]) K.turn([i(7.4), i(15.9), s * i(7.75)], 'd', [[-i(0.3), i(0.32)], [i(0.3), i(0.32)]], Y, `${T}: the wire handle's eye`, 'bucket'); }
 
@@ -82,9 +82,22 @@ export function mopBucket(w: World, at: V3) {
   const lay = kit(), y0 = c[1] - i(5); strings(lay, (k, u, s, j) => { const a = Math.atan2(s * (0.75 + 0.25 * Math.abs(Math.sin(k * 7.7))), u * 1.25), r = 6.6 + 1.5 * j, h = 0.17 + 0.3 * ((k * 7) % 5) / 5, p = (f: number, y: number, b = 0): V3 => [c[0] + s * i(0.25) * (1 - f) + i(r) * f * Math.sin(a + b), y0 + i(y), u * i(2.4) * (1 - f) + i(r) * f * Math.cos(a + b)]; return [p(0, 4.4), p(0.22, 3.1), p(0.45, 1.3), p(0.62, h + 0.25), p(0.82, h, 0.12 * j), p(1, h, 0.3 * j)]; });
 
   const parts = roles.flatMap(([name, k]) => mover(w, k.w, () => ({ p: home, yaw: 0 })).parts.map(q => ({ ...q, role: name }))), b = inset(MOP.low) + 0.2, f = inset(MOP.full) + 0.2, V = (a: number, y: number, d = 0): V3 => [i(a), i(y), i(d)];
-  w.items.push({ kind: 'mop', name: "the janitor's mop", home, out: [0, 0, -1], parts, aside: [{ role: 'splay', w: lay.w }], holds: 1, reach: 0.85, height: 4.8, tag: 'arch:b4c:mop:mop',
+  w.items.push({ kind: 'mop', name: "the janitor's mop", home, out: [0, 0, -1], parts, aside: [{ role: 'splay', w: lay.w }], holds: 1, reach: 0.85, height: 4.8, tag: `arch:${lv}c:mop:mop`,
     marks: { clamp: c, up: D, across: X, foot: [0, i(5), 0], pivot: V(MOP.pivot[0], MOP.pivot[1]), press: V(-MOP.jaw, 0), low: V(0, MOP.low), full: V(0, MOP.full), grow: [(RIM.hz - f) / (RIM.hz - b), 1, (RIM.hd - f) / (RIM.hd - b)],
       // v2.20.18 (the user: "actually dump the mop bucket"): the lip it is poured over, where a hand takes it under each long side; the mop basin (b4_fittings.ts): the middle of its rim, half its size, the way to the wall the mop leans on
       lip: V(RIM.hz + 0.5, 16.68), hold: V(-3.5, 5.5, 5.5), basin: [BASIN[0] - home[0], BASIN[1] - home[1], BASIN[2] - home[2]], size: [1, 0, 1.5], lean: [-1, -0.9, 0] } });
   return "the janitor's mop and bucket";
+}
+/** v2.21.10 (the user: "a broom in the closet too, with a sweeping sound"): a corn broom, 4'-8" over all, 11 1/2" wide, three rows of red stitches, its straw wired on a wooden handle; it leans on the wall `to` (x, z) from its foot at `at` (x, El, z).  ASSUMED */
+export function broom(w: World, at: V3, to: [number, number], lv: string) {
+  const u = (v: number) => v / 12, home: V3 = [at[0], yOf(at[1]), at[2]], T = "the janitor's broom", dx = to[0] - at[0], dz = to[1] - at[2], far = Math.hypot(dx, dz), W: V3 = [dx / far, 0, dz / far], a = Math.asin((far - 0.045) / 4.66), D: V3 = [W[0] * Math.sin(a), Math.cos(a), W[2] * Math.sin(a)], X: V3 = [W[2], 0, -W[0]], N: V3 = [W[0] * Math.cos(a), -Math.sin(a), W[2] * Math.cos(a)];
+  const K = new Kit(new World('item'), { o: [0, 0, 0], z: [1, 0, 0], y: UP, d: [0, 0, 1] }, `${T} (the user, 2026-12-31; its make ASSUMED)`, `arch:${lv}c:broom`), O: V3 = [0, u(0.12), 0], S = 'straw', wide = (l: number) => l <= 8.6 ? 5.75 - 0.75 * l / 8.6 : l <= 11.6 ? 5 - 1.7 * (l - 8.6) / 3 : 3.3 - 2.25 * (l - 11.6) / 2.6, thick = (l: number) => l <= 8.6 ? 0.72 : l <= 11.6 ? 0.68 : 0.9;
+  const n = 26, L = [0, 8.6, 11.6, 14.2]; for (let j = 0; j < 3; j++) for (let k = 0; k < n; k++) for (const s of [-1, 1]) {      // (the straw in twenty-six stalks' bundles before and behind, uneven at the ends)
+    const e = [k, k + 1].map(q => 2 * q / n - 1), g = j ? 0 : 0.03, low = j ? L[j] : 0.28 + 0.32 * Math.sin(k * 7.3 + s * 2.1), P = ([[e[0] + g, L[j]], [e[1] - g, L[j]], [e[1], L[j + 1]], [e[0], L[j + 1]]] as P2[]).map(([f, l]): P2 => [u(f * wide(l)), u(l === L[j] ? low : l)]), t = thick(L[j]) * Math.sqrt(1 - 0.55 * ((k + 0.5) * 2 / n - 1) ** 2); K.prism(O, X, D, N, P, s < 0 ? -u(t) : 0, s < 0 ? 0 : u(t), S, `${T}: its straw`, 'straw'); }
+  for (const l of [8.9, 9.9, 10.9]) K.prism(O, X, D, N, [[-u(wide(l) + 0.06), u(l - 0.09)], [u(wide(l) + 0.06), u(l - 0.09)], [u(wide(l) + 0.06), u(l + 0.09)], [-u(wide(l) + 0.06), u(l + 0.09)]], -u(0.76), u(0.76), 'fa_red', `${T}: a row of its stitches`, 'straw');
+  for (const [l, r] of [[14.2, 1.06], [14.5, 1.1], [14.8, 1.08], [15.1, 1.02], [15.4, 0.92], [15.7, 0.8]]) K.prism(O, N, X, D, Array.from({ length: 20 }, (_, k): P2 => [u(r) * Math.cos(Math.PI * k / 10), u(r) * Math.sin(Math.PI * k / 10)]), u(l), u(l + 0.3), 'steel_bright', `${T}: the wire its straw is bound with`, 'straw');
+  const disc2 = (r: number): P2[] => Array.from({ length: 20 }, (_, k): P2 => [u(r) * Math.cos(Math.PI * k / 10), u(r) * Math.sin(Math.PI * k / 10)]); K.prism(O, N, X, D, disc2(0.46), u(16), u(55.4), 'plywood', `${T}: its handle, wood`, 'handle'); K.prism(O, N, X, D, disc2(0.36), u(55.4), u(55.8), 'plywood', `${T}: its handle, wood`, 'handle');
+  const c = [0, 1, 2].map(k => O[k] + D[k] * u(14)) as V3, parts = mover(w, K.w, () => ({ p: home, yaw: 0 })).parts.map(q => ({ ...q, role: 'handle' }));
+  w.items.push({ kind: 'broom', name: T, home, out: [-W[0], 0, -W[2]], parts, holds: 0, reach: 0.55, height: 4.6, tag: `arch:${lv}c:broom:broom`, marks: { clamp: c, up: D, across: X, foot: [0, u(14), 0] } });
+  return 'his broom';
 }

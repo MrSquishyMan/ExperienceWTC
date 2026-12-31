@@ -31,7 +31,7 @@ P.signs([
   ['Stair 3', -7.45867, -1, 'room', ['STAIR B']], ['Stair 3', -7.45867, 1, 'stair', ['STAIRWAY B', 'FLOOR', 'B3']], ['Stair 3', -7.45867, -1, 'exit', ['B3', 'B', '274'], 'door'], ['Stair 3', -7.45867, 1, 'reentry', ['B3', 'B'], 'door'],
   ['Stair J-4', -96.83367, -1, 'room', ['STAIR J-4']], ['Stair J-4', -96.83367, 1, 'stair', ['STAIRWAY J-4', 'FLOOR', 'B3'], undefined, 1.5], ['Stair J-4', -96.83367, 1, 'reentry', ['B3', 'J-4'], 'door'], ['Stair J-4', -96.83367, -1, 'exit', ['B3', 'J-4', '274'], 'door'],
   ['the vestibule', 73.583, -1, 'room', ['STAIR J-4']], ['the vestibule', 73.583, -1, 'exit', ['B3', 'J-4', '274'], 'door'], ['the vestibule', 73.583, 1, 'reentry', ['B3', 'J-4'], 'door'],
-  ['Electric Closet C', 8, 1, 'room', ['ELECTRICAL']], ['the closet', -0.542, -1, 'room', ['ELECTRICAL']], ["Janitor's Closet", 20.12467, 1, 'room', ['JANITOR']],
+  ['Electric Closet C', 8, 1, 'room', ['ELECTRICAL']], /* (the closet beside it, with WTC-581's lines, has none: the user, 2026-12-31) */ ["Janitor's Closet", 20.12467, 1, 'room', ['JANITOR']],
   ['the elevator lobby', 5, 1, 'room', ['ELEVATOR', 'LOBBY'], 'door'], ['A.C. Fan Room', 95.583, 1, 'room', ['MECHANICAL'], 'door'], ['A.C. Fan Room', 97.91633, -1, 'room', ['MECHANICAL'], 'door'],
   pit(49, -8.25033, -1), pit(48, 11.91633, -1), pit(36, DP, 1), pit(41, DP, -1), pit(42, DP, 1), pit(47, DP, -1), pit(35, DP, 1), pit(30, DP, -1), pit(29, DP, 1), pit(24, DP, -1),
   ...(['Women', 'Men'] as const).map((who): Sign => { const d = (WALLS as unknown as { doors: Dr[] }).doors.find(q => q.name === `${who}'s Vestibule`)!; return [d.name, d.m, 1, 'room', [who.toUpperCase()], 'door']; })]);
