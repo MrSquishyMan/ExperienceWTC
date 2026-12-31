@@ -794,10 +794,12 @@ void AWTCPlant::Sweep(float Dt, const FVector& Eye)
 			float Left = S.Next; FVector At = L.Pts.Last();
 			for (int32 J = 0; J + 1 < L.Pts.Num(); ++J) { const float D = FVector::Dist(L.Pts[J], L.Pts[J + 1]); if (Left <= D) { At = FMath::Lerp(L.Pts[J], L.Pts[J + 1], static_cast<double>(Left / FMath::Max(D, 1.f))); break; } Left -= D; }
 			S.Next += FMath::FRandRange(2.2f, 5.5f) * FT;
-			if (FVector::DistSquared(At, Eye) < FMath::Square(Fades.IsEmpty() ? 0.0 : UWTCAudio::ReachOf(Fades.Last())) && FMath::Abs(At.Z - Eye.Z) < 11.0 * FT && (L.Layer.IsEmpty() || UWTCSettings::Read().IsLayerShown(L.Layer)))
+			if (FVector::DistSquared(At, Eye) < FMath::Square(Fades.IsEmpty() ? 0.0 : UWTCAudio::ReachOf(Fades.Last())) && (L.Layer.IsEmpty() || UWTCSettings::Read().IsLayerShown(L.Layer)))
 				if (USoundWave* W = LoadObject<USoundWave>(nullptr, *FString::Printf(TEXT("/Game/Audio/S_Duct_Pop_%d.S_Duct_Pop_%d"), 1 + Pops % 4, 1 + Pops % 4)))
 				{
-					UGameplayStatics::PlaySoundAtLocation(this, W, At, FMath::FRandRange(0.55f, 1.f), FMath::Clamp(1.15f - L.Size / 180.f, 0.7f, 1.1f) * FMath::FRandRange(0.88f, 1.12f), 0.f, Fades.IsEmpty() ? Close.Get() : Fades.Last().Get()); ++Pops;
+					// v2.21.12: by what stands between, as all that sounds here (the duct's own sheet left out); a slab and more: not heard
+					APawn* Ear = GetWorld()->GetFirstPlayerController() ? GetWorld()->GetFirstPlayerController()->GetPawn() : nullptr; const double D = FVector::Dist(At, Eye), Own = L.Size * 1.27 + 20.0;
+					const float Db = D > Own ? UWTCAudio::Walls(GetWorld(), Eye, FMath::Lerp(Eye, At, 1.0 - Own / D), Ear) : 0.f; if (Db <= 40.f) UGameplayStatics::PlaySoundAtLocation(this, W, At, FMath::Pow(10.f, -Db / 20.f) * FMath::FRandRange(0.55f, 1.f), FMath::Clamp(1.15f - L.Size / 180.f, 0.7f, 1.1f) * FMath::FRandRange(0.88f, 1.12f), 0.f, Fades.IsEmpty() ? Close.Get() : Fades.Last().Get()); ++Pops;
 				}
 		}
 		if (S.Way > S.Length) Sweeps.RemoveAtSwap(I);

@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.21 — 2026-12-30 to 31 (rounds v2.21.0 – v2.21.11) — B3: architecture, mechanical, plumbing, sprinklers, electrical, fire alarm, elevators
+## v2.21 — 2026-12-30 to 31 (rounds v2.21.0 – v2.21.12) — B3: architecture, mechanical, plumbing, sprinklers, electrical, fire alarm, elevators
 
 B3 (Sub-level 2, El 274'-0") is built in the order you gave (21.0 – 21.9), at B4's level of detail.
 
@@ -53,7 +53,7 @@ Each with its answer in `docs/history/list_2026-12-31.md`.  The building's are i
 - **Not built:** the "HOLD" clouds of P-A-6; the contractor's sheets SP-3 and SP-4 are not in the archive.
 - **From the corrections:** the door schedules mark most closets and the pits as self-closing; your list was followed instead.  F.E. 5's machine room wall stands 3'-2" from its shaft (the plan's gap scales about 2').  Its opening, gate and controller are ASSUMED, as are the signs' sizes.  J-1 to J-3's lobby is not built yet: its signs come with it.
 - **With B2 (v2.22):** "Big Blue", the 1993 memorial, the shuttles' counterweights (they never come down to B3), F.E. 48 – 50's and the second freight elevator's next landings, closet C-35's piping (M-7), the yellow tile.
-- **Packaged:** `WTC1_v2.21.11.zip` in the Builds folder.
+- **Packaged:** `WTC1_v2.21.12.zip` in the Builds folder.
 
 ---
 

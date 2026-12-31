@@ -60,6 +60,8 @@ def pit():
 
 def plant():      # the panel's trip buttons, the smoke panel's ACK and SILENCE, a safety valve's steam: what is shut off is silent within a second
     for i in [k for k in byid if k.endswith('-TRIP')]: m = i[:-5]; on = byid[m].is_opening(); byid[i].toggle(); yield 1.5; off, back = not byid[m].is_opening(), not byid[i].is_opening(); byid[m].toggle(); yield 1.0; check(f'{i}: pushed, its main is off and the button back; the handle sets it again', on and off and back and byid[m].is_opening(), f'{on}, {off}, {back}')
+    u = 'VS-S5-2'; q = max((q for q in INFO['lines'] if q['kind'] == 'duct' and q['unit'] == u), key=lambda q: len(q['pts'])); p = V(q['pts'][2]) + unreal.Vector(0, 0, -150); view(p, p + unreal.Vector(100, 0, 0)); yield 1.0; sw = 'LOS-' + u; n0 = P.count_pops()
+    byid[sw].toggle(); yield 27.0; n1 = P.count_pops(); byid[sw].toggle(); yield 14.0; n2 = P.count_pops(); check('a duct gives along its length as its unit starts, not while it stands', n1 == n0 and n2 > n1 + 7, f'{n1 - n0}, {n2 - n1} of some 16')
     a = byid['FA-ACK'].get_editor_property('movers')[0].get_editor_property('at')[0]; view(a + unreal.Vector(0, 6 * FT, 0), a); yield 1.0; snd = lambda: (P.count_sounds('horn', True), P.count_sounds('panel', True)); s = [snd()]
     for i in ('FA-STATION-B6', 'FA-ACK', 'FA-SILENCE'): byid[i].toggle(); yield 1.2; s.append(snd())
     byid['FA-STATION-B6'].toggle(); yield 0.8; byid['FA-RESET'].toggle(); yield 1.8; s.append(snd()); check('ACK quiets the panel, SILENCE the horns', s[0] == (0, 0) and min(s[1]) > 0 and s[2][0] > 0 and s[2][1] == 0 and s[3] == (0, 0) == s[4], s)

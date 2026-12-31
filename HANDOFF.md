@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.21.11 (2026-12-31; package `WTC1_v2.21.11.zip` in the Builds folder).  Tower A's structure stands to **Floor 9, El 414**; B6, B5, B4 and **B3 are finished**; the user's 61 corrections on v2.21.9 are done but for 19 and 27, which go with B2 (`docs/history/list_2026-12-31.md`, each with its answer).  **B2 (v2.22) is under way, §7.**
+**Last version:** v2.21.12 (2026-12-31; package `WTC1_v2.21.12.zip` in the Builds folder).  Tower A's structure stands to **Floor 9, El 414**; B6, B5, B4 and **B3 are finished**; the user's 61 corrections on v2.21.9 are done but for 19 and 27, which go with B2 (`docs/history/list_2026-12-31.md`, each with its answer).  **B2 (v2.22) is under way, §7.**
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -367,6 +367,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.15 – v2.19 `handoff_v2.15-v2.19.md`; v2.20 `handoff_v2.20.md`; v2.21 `handoff_v2.21.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.14.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12 and v2.13.0 – v2.13.8a whole) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.21.12 (2026-12-31): one fault of v2.21.11 mended.**  The ducts' pops as a unit starts were cut 11 ft over and under the ear (of VS-S5-2's 63 ft in hearing 9 were left); now what stands between muffles them (`AWTCPlant::Sweep`, `UWTCAudio::Walls`), over 40 dB they are left out: 16 pops along that duct, 2 or 3 before.  The full `plant` run before it: 282 of 283, this the one; `trial` tries it now.
 - **v2.21.11 (2026-12-31): the game's part of the 61 corrections (`docs/history/list_2026-12-31.md`).**
   - *Water, two versions, one switch* (Options - Graphics - Water: Light / 3D; option `water3d`; Light to begin with).  Light: `WTCField` as before, but a hole fills to its brim before the floor beside it, and the surface runs level to the walls.  3D: `WTCFluid` (position based fluids, parcels 1/4" - 3/4" by how much comes, 9,000 at most, off the game's thread) in a box 5 ft wide where water comes down near the eyes; what comes to rest goes over to the field.  **To take 3D out:** `WTCFluid.*`, `WTCWater3D.cpp`'s second half, `Field.Caught`, the option's row.
   - *Basins* (`AWTCWater::Baths`): each faucet's vent has its `drain`; the bowl's heights are found by lines down, the pool stands round the strainer and runs off when the taps are shut.
