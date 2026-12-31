@@ -35,7 +35,7 @@ export function systemOf(tag: string): string {
     case 'electrical': return `${A}/${first(ELEC, tag, 'Other')}`;
     case 'firealarm': return `${A}/${first(FA, tag, 'Panels & Cabinets')}`;
     case 'elevators': { // (v2.20.18, the user: "CE = combination, PE = passenger, FE = freight")
-      const m = /^elev:(?:fe|pit|b3pit)(\d+)/.exec(tag), n = m ? +m[1] : 0; if (!n) return A; const kind = /^elev:fe/.test(tag) ? 'F' : ({ 5: 'C', 6: 'C', 17: 'C', 7: 'P', 16: 'P', 24: 'P', 29: 'P', 30: 'P', 35: 'P', 36: 'P', 41: 'P', 42: 'P', 47: 'P', 48: 'F', 49: 'F', 50: 'F' } as Record<number, string>)[n]; if (!kind) throw new Error(`elevator ${n}: freight, combination or passenger?`);
+      const m = /^elev:(?:fe|pit|b3pit)(\d+)/.exec(tag), n = m ? +m[1] : 0; if (!n) return A; const kind = /^elev:fe/.test(tag) ? 'F' : ({ 1: 'P', 2: 'P', 3: 'P', 4: 'P', 5: 'C', 6: 'C', 7: 'P', 8: 'P', 9: 'P', 10: 'P', 11: 'P', 12: 'P', 13: 'P', 14: 'P', 15: 'P', 16: 'P', 17: 'C', 18: 'P', 19: 'P', 20: 'P', 21: 'P', 22: 'P', 23: 'P', 24: 'P', 29: 'P', 30: 'P', 35: 'P', 36: 'P', 41: 'P', 42: 'P', 47: 'P', 48: 'F', 49: 'F', 50: 'F' } as Record<number, string>)[n]; if (!kind) throw new Error(`elevator ${n}: freight, combination or passenger?`);
       return `${A}/${{ C: 'Combination', P: 'Passenger', F: 'Freight' }[kind]}/${kind}.E. ${n}`; }
     default: return '';
   }

@@ -17,3 +17,12 @@ Data: `data/tower_a/shuttle_pits.json`; code: `src/building/shuttle_pits.ts`; F.
 **The photographs:** Roger Morse's set in the user's folder (`4 - Reports & Articles/Roger Morse – WTC Elevator Shaft Photos`), 956 pictures; pits on pages 0 - 59, the rest upper shafts.  None is in the repository.
 
 **With B3:** the buffers' upper parts, rails, ropes and ladders go on above its floor.
+
+## B2 (v2.22.6): the eighteen other shuttles' pits, and the five on up through the floor
+**Sources:** L-A-2 rev 2, "part plan sub level no 1", elevators PE 12 - 15, PE 18 - 23, PE 8 - 11, PE 1 - 4; L-A-22 rev 2, sections 20-20, 21-21, 22-22, 23-23, 24-24; the beams of the pits' floor, SA-6 rev 5 (3916, 597, 3917 - 3919, 3928 - 3940).  Nine pits, each for two cars, floor El 281'-0", 3' under B2's; a door from the corridor with a landing, a rail and steps down.
+- **The same machinery as in B4's pits, seventeen feet higher:** two rows of channels, the car's two buffers on pipes, the compensating wheel in its housing, rails with brackets to the walls, the ladder, the weights of the governor's rope and of the selector's tape.  The car's line N 134'-5 1/2" north (beam 3916) and N 72'-8 1/2" south (597); the counterweight north or south of it as L-A-2 draws each.
+- **All of them up to B1's floor:** the car's buffers' plungers out of their pipes, El 284.4, to 290.2 and a nub to 290.45 (L-A-22, scaled); what goes higher comes with B1.
+- **The counterweights are not on B2** (the notes of B3 had expected them here): with the cars at the lowest floors they serve, the Concourse or B1, the counterweights hang at the top of their shafts, as Freight Elevator 50's does.
+- **ASSUMED:** sections and thicknesses; the rails' brackets at El 292.6, clear of the sprinklers' lines; the governor's weight and the tape where the wall is free, clear of the sprinklers' ring; the tape of 8 on a post 1/2" off the wall, for a plate of the floor's steel stands out there.
+- **The sprinklers' lines down into the pits** moved up to 5" sideways (`b2_sprink.ts`): they had stood where the upper channels end at the wall.
+- **Their light (E-A-6: a switch by the door, three lampholders, one exposed line):** two lampholders on the underside of the concrete before the recess, the third on the far wall under the pits' middle beam; the conduit all at one level (ASSUMED).

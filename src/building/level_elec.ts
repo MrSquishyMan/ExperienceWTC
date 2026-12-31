@@ -12,7 +12,7 @@ const IN = 1 / 12, i = (v: number) => v * IN, UP: V3 = [0, 1, 0], O: V3 = [0, 0,
 export interface Light { x: number; z: number; /** v2.22.5: it runs north and south */ along?: 'z'; n: number; circuit: string; y: number; stems: number[][] }
 export interface Wall { kind: string; at: number[]; out: number[]; circuit: string; what: string }
 export interface ElecData { lights: Light[]; ceil: { kind: string; at: number[]; circuit: string; what: string }[]; wall: Wall[] }
-export interface WireData { box: number[]; lights: (number | null)[][]; vt: number[][]; walls: number[][]; free: number[][]; runs: [string, number[][]][]; down: [string, number[][]][] }
+export interface WireData { box: number[]; lights: (number | null)[][]; vt: number[][]; walls: number[][]; free: number[][]; /** (v2.22.5) boxes on the underside of a beam's concrete: x, El, z */ low?: number[][]; runs: [string, number[][]][]; down: [string, number[][]][] }
 export interface LevelElec {
   /** B4, B3 .. */ lv: string; /** the floor, El */ FL: number; sheet: string; D: ElecData; N: WireData; SLAB: { runs: [string, number[][]][] };
   /** the lamps by the switch they hang on, not by the breaker alone */ lamps: (circuit: string, x: number, z: number) => string;
@@ -74,13 +74,14 @@ export function levelElec(w: World, lvl: LevelElec, errors: string[]): number {
       const g = Math.abs(b[2] - a[2]), e = Math.min(i(0.7), g / 5), drop = a[1] - b[1], p: V3[] = [];
       if (drop > 0.4) {   // (a light hung lower: out of the box's bottom, down, round into the light's side)
         a[1] = yOf(b0); a[2] = uz; const l = Math.abs(b[2] - uz) - e - i(0.5), R = Math.min(0.3, l, a[1] - b[1] - e - 0.02); p.push([X, a[1] - e, uz]); for (let q = 0; q <= 6; q++) { const t = Math.PI / 12 * q; p.push([X, b[1] + R * (1 - Math.sin(t)), uz + s * R * (1 - Math.cos(t))]); }
-      } else if (drop < -0.6) {   // (v2.21.5: a light hung higher than its box: out of the box's top, up beside the hood, round over it into the light's side)
+      } else if (drop < -0.6 || T && drop < -0.1 && g < 0.45) {   // (v2.21.5: a light hung higher than its box, or right beside it: out of the box's top, up beside the hood, round over it into the light's side)
         a[1] = yOf(b1); a[2] = uz; const l = Math.abs(b[2] - uz) - e - i(0.5), R = Math.min(0.3, l, b[1] - a[1] - e - 0.02); p.push([X, a[1] + e, uz]); for (let q = 0; q <= 6; q++) { const t = Math.PI / 12 * q; p.push([X, b[1] - R * (1 - Math.sin(t)), uz + s * R * (1 - Math.cos(t))]); }
       } else { p.push([X, a[1], a[2] + s * e]); for (let q = 0; q <= 6; q++) { const t = q / 6, v = t * t * (3 - 2 * t); p.push([X, a[1] - drop * v, a[2] + s * (e + i(0.3) + (g - 2 * e - i(0.6)) * t)]); } }
       p.push([X, b[1], b[2] - s * e]);
       mitred(w, p.map(M), r, F, W, `${LAY}:wire:whip`); mitred(w, [M(a), M(p[0])], r * 1.35, 'conduit_paint', `${W}: its connector`, `${LAY}:wire:hub`); mitred(w, [M(p[p.length - 1]), M(b)], r * 1.35, 'conduit_paint', `${W}: its connector`, `${LAY}:wire:hub`);
     }
     for (const [x, z] of N.walls) box(x, z, "a box over a switch"); for (const [x, z] of N.free) box(x, z, 'a box');
+    for (const [x, y, z] of N.low ?? []) { const K = new Kit(w, { o: at([x, y, z]), z: [1, 0, 0], y: UP, d: [0, 0, 1] }, src, `${LAY}:wire`), h = i(2.04); K.box(-h, -i(2.14), -h, h, -0.002, h, 'conduit_paint', "a 4\" box on the beam's concrete, where the line parts", 'box'); K.box(-h - i(0.06), -i(2.2), -h - i(0.06), h + i(0.06), -i(2.14), h + i(0.06), 'conduit_paint', 'its cover', 'box'); }
     for (const [k, [name, pts]] of [...N.runs, ...N.down].entries()) {
       const into = (v: number[]) => N.walls.some(([x, z, n]) => { const o = D.wall[n].out; return Math.hypot(v[0] - x, v[2] - z) < 0.3 && (v[0] - x) * o[0] + (v[2] - z) * o[2] < -0.1; }); if (into(pts[0])) pts.reverse();   // (out of the back of a box on the wall, straight into the wall: no locknut to be seen)
       const wall = /into the wall/.test(name) || into(pts[pts.length - 1]), [p, q] = pts.slice(-2), l = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]), e = wall ? q : q.map((v, j) => v + (p[j] - v) / l * i(0.5));
@@ -92,8 +93,8 @@ export function levelElec(w: World, lvl: LevelElec, errors: string[]): number {
   return lamps;
 }
 /** v2.21.5: E-A-1's "recessed ceiling speaker" (its form ASSUMED: a round white baffle over the hole in the tile, its holes in rings); p: its middle on the ceiling's underside, El */
-export function speaker(w: World, p: number[], src: string, lay: string) {
-  const K = new Kit(w, { o: at(p), z: [1, 0, 0], y: UP, d: [0, 0, 1] }, `${src} (its form ASSUMED)`, `${lay}:speaker`), R = i(5.25), t = i(0.16); K.fine = true;
+export function speaker(w: World, p: number[], src: string, lay: string, out?: V3 /* (v2.22.5: in a wall, looking out along it) */) {
+  const y: V3 = out ? [-out[0], 0, -out[2]] : UP, z: V3 = out ? [Math.abs(out[2]), 0, Math.abs(out[0])] : [1, 0, 0], K = new Kit(w, { o: at(p), z, y, d: [z[1] * y[2] - z[2] * y[1], z[2] * y[0] - z[0] * y[2], z[0] * y[1] - z[1] * y[0]] }, `${src} (its form ASSUMED)`, `${lay}:speaker`), R = i(5.25), t = i(0.16); K.fine = true;
   K.turn(O, 'y', [[-t, R - i(0.3)], [-t * 0.5, R - i(0.08)], [-0.001, R]], WHITE, 'its baffle, 10 1/2" round', 'baffle'); K.fine = false;
   for (let r = 0; r <= 6; r++) for (let k = 0; k < (r ? 6 * r : 1); k++) { const u = 2 * Math.PI * k / (6 * r || 1), q = r * i(0.62), h = i(0.13); K.box(q * Math.cos(u) - h, -t - 0.0012, q * Math.sin(u) - h, q * Math.cos(u) + h, -t, q * Math.sin(u) + h, 'black_paint', "its baffle's holes", 'hole'); }
   for (let k = 0; k < 4; k++) { const u = Math.PI / 4 + Math.PI / 2 * k; K.turn([i(4.45) * Math.cos(u), 0, i(4.45) * Math.sin(u)], 'y', [[-t - i(0.07), i(0.13)], [-t, i(0.17)]], CHROME, "its baffle's screw", 'baffle'); }

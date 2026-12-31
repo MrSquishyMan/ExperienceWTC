@@ -14,10 +14,11 @@ const i = (v: number) => v / 12, UP: V3 = [0, 1, 0], WHITE = 'enamel', INK = 'bl
 type R4 = [number, number, number, number];
 /** a level's corridors as the walls stand (x0, z0, x1, z1), where the sign hangs, and the ways out from there: the last point is the stair's door */
 interface Way { floor: string; white: R4[]; here: P2; ways: { pts: P2[]; stair: string; /** the name's place from the end of its way */ name: P2 }[] }
-export const WAYS: Record<'B6' | 'B4' | 'B3', Way> = {
+export const WAYS: Record<'B6' | 'B4' | 'B3' | 'B2', Way> = {
   B6: { floor: 'B6', white: [[-12.8, 9.8, 27, 16.4], [14.3, 16.4, 20.6, 42]], here: [-6, 12.6], ways: [{ pts: [[-6, 12.6], [17.7, 12.6], [17.7, 1]], stair: 'STAIR B', name: [6, -9] }] },
   B4: { floor: 'B4', white: [[-3, -101.4, 3, 95.3], [3, -101.4, 18.7, -95.4], [-10.9, 89.3, -3, 95.3], [-14.2, 6.3, -3, 23.2]], here: [-6, 12], ways: [{ pts: [[-6, 12], [0, 12], [0, -7.5], [16, -7.5]], stair: 'STAIR B', name: [24, 0] }] },
   B3: { floor: 'B3', white: [[-3, -102, 3, 23.4], [3, -95, 30, -89.8], [30, -102, 70.9, -94.6], [-14, 7.6, -3, 23.4]], here: [-6, 12], ways: [{ pts: [[-6, 12], [0, 12], [0, -7.5], [16, -7.5]], stair: 'STAIR B', name: [24, 0] }, { pts: [[0, -7.5], [0, -92.4], [32, -92.4], [32, -98.3], [77, -98.3]], stair: 'STAIR J-4', name: [-26, 21.5] }] },
+  B2: { floor: 'B2', white: [[-3, -102, 3.3, 42], [3.3, -102, 67.9, -96], [55.8, -96, 60, -67.5], [3.3, 7, 75, 13], [-48, 7, -3, 13], [-22, 13, -3, 17], [-103, -49.5, -3, -43]], here: [-6, 12], ways: [{ pts: [[-6, 12], [0, 12], [0, -7.5], [16, -7.5]], stair: 'STAIR B', name: [24, 0] }, { pts: [[0, -7.5], [0, -99], [77, -99]], stair: 'STAIR J-4', name: [-20, 43] }] },
 };
 const rounded = (a0: number, b0: number, a1: number, b1: number, r: number): P2[] => ([[a1, b0, -90], [a1, b1, 0], [a0, b1, 90], [a0, b0, 180]] as number[][]).flatMap(([a, b, t]) => [0, 30, 60, 90].map((u): P2 => { const g = (t + u) * Math.PI / 180, sa = a === a1 ? -1 : 1, sb = b === b1 ? -1 : 1; return [a + sa * r + r * Math.cos(g), b + sb * r + r * Math.sin(g)]; }));
 /** o: the sign's middle on the wall's face; z along it to the reader's right, `into` from the reader to it */

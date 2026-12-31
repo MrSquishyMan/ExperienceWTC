@@ -16,11 +16,13 @@ const OPEN4 = new Set((HOLD as unknown as { open4?: string[] }).open4 ?? []);
 const SEEN3 = new Set((HOLD as unknown as { seen3?: string[] }).seen3 ?? []), OPEN3 = new Set([...((HOLD as unknown as { open3?: string[] }).open3 ?? []), ...SEEN3]);   // (seen3: what else can be seen from B3's rooms, counted by rays: the outer wall's struts in the open bays, the corner bays' plates)
 /** v2.22.2: B2: its bracing open to a room or a shaft (open2), and what else is seen from its floor and its pits: struts, corner bays, B1's few beams and connections without concrete (seen2: tools/plans/seen_steel.ts) */
 const SEEN2 = new Set((HOLD as unknown as { seen2?: string[] }).seen2 ?? []), OPEN2 = new Set([...((HOLD as unknown as { open2?: string[] }).open2 ?? []), ...SEEN2]);
+/** v2.22.5: beam seats' stiffeners that stand in one of B2's finished walls: no coat; the two that reach its face have the wall's paint on their edge */
+const IN_WALL: Record<string, string> = { 'str:b1:conn:3118b:stiffener@6651,-1006,706': 'cmu_cream', 'str:b1:conn:4903b:stiffener@1454,-1006,699': 'cmu_cream', 'str:b1:conn:4902b:stiffener@442,-1001,687': '', 'str:b1:conn:5829a:stiffener@-5000,-970,7190': '' };
 /** what a piece would have, before the faces against walls are taken off; null: not sprayed */
 export function sprayOf(s: Solid, seek = false /* the generator's: any bracing at B4, B3 and B2 */): { t: number; top?: number; foot?: number } | null {
   const b1 = /^str:b1:(beam|conn|bolt|plate)/.test(s.tag);
   if (!/^steel/.test(s.mat) || !SPRAYED.test(s.tag) && !b1 || NOT.test(s.tag) || Math.max(Math.abs(s.c[0]), Math.abs(s.c[2])) > 106) return null;
-  if (b1) return SEEN2.has(sprayKey(s)) ? { t: 0.5 / 12 } : null;
+  if (b1) return SEEN2.has(sprayKey(s)) && IN_WALL[sprayKey(s)] === undefined ? { t: 0.5 / 12 } : null;
   const b = solidAABB(s), br = /^(brace|strut)/.test(s.tag), k = br ? sprayKey(s) : '', o4 = br && OPEN4.has(k), o3 = br && OPEN3.has(k), o2 = br && OPEN2.has(k), low = b.min[1] <= SOFFIT, c704 = /^col:core:704:/.test(s.tag); if (b.max[1] < BOT || !low && !(c704 && b.min[1] < B1S - 1) && !(br && (o4 || o3 || o2 || seek && b.min[1] < B1S - 1))) return null;   // (the webs between a brace's plates begin over B4's floor)
   const t = (/^(brace|col)/.test(s.tag) ? 1.1875 : 0.5) / 12; if (c704) return { t, ...(b.max[1] > FLOOR ? { top: B1S } : {}) };   // (704: bare to the freight shafts up to B1)
   if (o2) return { t, ...(b.max[1] > B1S ? { top: B1S } : {}), ...(!o3 && !o4 && !low && b.min[1] < F2 ? { foot: F2 } : {}) };
@@ -28,6 +30,6 @@ export function sprayOf(s: Solid, seek = false /* the generator's: any bracing a
 }
 export function sprayB6(w: World): { notes: string[] } {
   const H = HOLD.hold as Record<string, number>; let n = 0;
-  for (const s of w.solids) { const q = sprayOf(s); if (!q) continue; const hold = H[sprayKey(s)] ?? 0; if (hold < 0) continue; s.spray = { ...q, hold }; n++; }
+  for (const s of w.solids) { if (/:stiffener$/.test(s.tag)) { const m = IN_WALL[sprayKey(s)]; if (m) s.paint = [{ mat: m, dirs: [[0, 0, 1], [1, 0, 0], [-1, 0, 0], [0, -1, 0]] }]; } const q = sprayOf(s); if (!q) continue; const hold = H[sprayKey(s)] ?? 0; if (hold < 0) continue; s.spray = { ...q, hold }; n++; }
   return { notes: [`B6 / B5 sprayed fireproofing: ${n} pieces of steel`] };
 }

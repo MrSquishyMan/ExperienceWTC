@@ -9,16 +9,50 @@
   "After the photographs: buffers on pipes between the channels with a collar of two plates on them; the wheel between car and counterweight in a housing of plates with a round opening, peaked, a guard over the rim on each side; its two guide rails; flat bars from the rails to the pipes; the governor's rope and the selector's tape each with a weight in a frame at the wall; the ladder's red primer (car 23 A)",
   "The user, 2026-12-29: the photographs are from shortly after the bombing of 1993; their soot, dirt, dust and fresh walls are not September 11, 2001: only the machinery's shapes are taken from them",
   "ASSUMED: every section and thickness; the wheel's size follows from the ropes, which hang under the car's and the counterweight's middles",
-  "L-A-22: the pit of 16 is 46'-0\" deep, the others' 30'-0\": all buffers go on above B3's floor (v2.21.6): scaled there, the car's buffer pipes to El 284.4, the counterweight's buffers: a collar 1'-1\" wide at El 273.6 - 274.1, a cylinder 11\" thick to El 279.4, a head 1'-6\" wide to 280.4, a plunger 6\" thick to 284.1; the ladder on to the head of the car's pipes.  All end under B2's floor: B2's part comes with B2"
+  "L-A-22: the pit of 16 is 46'-0\" deep, the others' 30'-0\": all buffers go on above B3's floor (v2.21.6): scaled there, the car's buffer pipes to El 284.4, the counterweight's buffers: a collar 1'-1\" wide at El 273.6 - 274.1, a cylinder 11\" thick to El 279.4, a head 1'-6\" wide to 280.4, a plunger 6\" thick to 284.1; the ladder on to the head of the car's pipes.  All end under B2's floor: B2's part comes with B2",
+  "v2.22.6, B2 (El 281, L-A-2 rev 2 \"part plan sub level no 1, elevators nos PE 12-15\", \"PE 18-23\", \"PE 8-11\", \"PE 1-4\"; L-A-22 rev 2 sections 20-20, 23-23): the same machinery seventeen feet higher; the car's line N 134'-5 1/2\" (beam 3916) and N 72'-8 1/2\" (597), the counterweights' lines on beams 3928, 3930, 3932, 3940, 3917, 3918, 3919 (SA-6 rev 5), the car's middle 4'-8\" from its counterweight's (as elevators 16 and 7: 9'-11\" clear hoistway); the counterweight north or south of the car's line as L-A-2 draws it",
+  "v2.22.6, all of them on up to B1's floor (L-A-22, sections 21-21, 22-22, 24-24, scaled): the car's buffers' plungers 7\" thick out of their pipes, El 284.4, to 290.2, a nub to 290.45; what goes higher comes with B1",
+  "v2.22.6, the counterweights: with the cars at the lowest floors they serve (the Concourse, B1) they hang at the top of their shafts, as F.E. 50's: none on B2"
  ],
  "cars": [
-  { "no": 16, "x": -18.875, "cw": -23.5417, "line": -30.875, "dv": 1, "far": 4.47, "wall": 5.455 },
-  { "no": 17, "x": -9.4583, "cw": -4.875, "line": -30.875, "dv": -1, "far": 4.47, "wall": 5.785 },
-  { "no": 6, "x": -9.4583, "cw": -4.875, "line": 30.875, "dv": 1, "far": 4.47, "wall": 5.785 },
-  { "no": 7, "x": -18.875, "cw": -23.5417, "line": 30.875, "dv": 1, "far": 4.47, "wall": 5.455 },
-  { "no": 5, "x": 18.875, "cw": 23.5417, "line": 30.875, "dv": 1, "far": 4.45, "wall": 5.43 }
+  { "no": 16, "x": -18.875, "cw": -23.5417, "line": -30.875, "dv": 1, "far": 4.47, "wall": 5.455, "hold": [[282.6, 5.453, 4.479, 5.453, 5.458], [288.0, 5.459, 0, 5.459, 5.459], [292.6, 5.563, 4.479, 5.563, 5.459]] },
+  { "no": 17, "x": -9.4583, "cw": -4.875, "line": -30.875, "dv": -1, "far": 4.47, "wall": 5.785, "hold": [[282.6, 5.791, 4.479, 5.791, 5.791], [288.0, 5.791, 0, 5.791, 5.791], [292.6, 5.791, 4.479, 5.791, 5.791]] },
+  { "no": 6, "x": -9.4583, "cw": -4.875, "line": 30.875, "dv": 1, "far": 4.47, "wall": 5.785, "hold": [[282.6, 5.791, 4.479, 5.791, 5.791], [288.0, 5.791, 0, 5.791, 5.791], [292.6, 5.791, 4.479, 5.791, 5.791]] },
+  { "no": 7, "x": -18.875, "cw": -23.5417, "line": 30.875, "dv": 1, "far": 4.47, "wall": 5.455, "hold": [[282.6, 5.453, 4.479, 5.453, 5.453], [288.0, 5.459, 0, 5.459, 5.459], [292.6, 5.563, 4.479, 5.563, 5.563]] },
+  { "no": 5, "x": 18.875, "cw": 23.5417, "line": 30.875, "dv": 1, "far": 4.45, "wall": 5.43, "hold": [[282.6, 5.453, 4.459, 5.453, 5.453], [288.0, 5.625, 0, 5.625, 5.625], [292.6, 5.562, 4.782, 5.562, 5.562]] },
+  { "no": 12, "x": -60.8753, "cw": -65.542, "line": -30.875, "dv": -1, "far": 4.47, "wall": 5.542, "wall2": 5.541, "up": 17, "end": [7.25, 7.125], "hold": [[292.6, 5.542, 4.479, 5.542, 5.542]], "gov": [3.79, -4.9, 4.375], "tape": -1.8 },
+  { "no": 13, "x": -51.4587, "cw": -46.792, "line": -30.875, "dv": -1, "far": 4.47, "wall": 5.458, "wall2": 5.541, "up": 17, "end": [7.125, 7.125], "hold": [[292.6, 5.562, 4.479, 5.562, 5.562]], "tape": -3.0575 },
+  { "no": 14, "x": -39.8753, "cw": -44.542, "line": -30.875, "dv": 1, "far": 4.47, "wall": 5.458, "wall2": 5.541, "up": 17, "end": [6.83, 6.83], "narrow": true, "hold": [[292.6, 5.562, 4.479, 5.562, 5.375]], "tape": -3.0575 },
+  { "no": 15, "x": -30.4587, "cw": -25.792, "line": -30.875, "dv": -1, "far": 4.47, "wall": 5.438, "wall2": 5.625, "up": 17, "end": [7.125, 7.125], "hold": [[292.6, 5.562, 4.479, 5.562, 5.562]], "tape": -3.0575 },
+  { "no": 18, "x": 9.2077, "cw": 4.541, "line": -30.875, "dv": -1, "far": 4.47, "wall": 5.541, "wall2": 5.541, "up": 17, "end": [7.25, 7.25], "hold": [[292.6, 5.541, 4.729, 5.541, 5.541]], "tape": -3.0575 },
+  { "no": 19, "x": 18.8743, "cw": 23.541, "line": -30.875, "dv": 1, "far": 4.47, "wall": 5.459, "wall2": 5.541, "up": 17, "end": [6.83, 6.83], "narrow": true, "hold": [[292.6, 5.563, 4.479, 5.563, 5.375]], "tape": -3.0575 },
+  { "no": 20, "x": 30.4577, "cw": 25.791, "line": -30.875, "dv": -1, "far": 4.47, "wall": 5.458, "wall2": 5.541, "up": 17, "end": [7.125, 7.125], "hold": [[292.6, 5.562, 4.479, 5.562, 5.562]], "tape": -3.0575 },
+  { "no": 21, "x": 39.8743, "cw": 44.541, "line": -30.875, "dv": 1, "far": 4.47, "wall": 5.459, "wall2": 5.541, "up": 17, "end": [6.83, 6.83], "narrow": true, "hold": [[292.6, 5.563, 4.479, 5.563, 5.376]], "tape": -3.0575 },
+  { "no": 22, "x": 51.4577, "cw": 46.791, "line": -30.875, "dv": -1, "far": 4.47, "wall": 5.458, "wall2": 5.541, "up": 17, "end": [7.125, 7.125], "hold": [[292.6, 5.562, 4.479, 5.562, 5.562]], "tape": -3.0575 },
+  { "no": 23, "x": 60.8743, "cw": 65.541, "line": -30.875, "dv": -1, "far": 4.47, "wall": 5.542, "wall2": 5.541, "up": 17, "end": [7.125, 7.125], "hold": [[292.6, 5.542, 4.479, 5.542, 5.542]], "gov": [3.79, -4.9, 4.375], "tape": -1.8 },
+  { "no": 11, "x": -60.8753, "cw": -65.542, "line": 30.875, "dv": 1, "far": 4.47, "wall": 5.542, "wall2": 5.541, "up": 17, "end": [7.25, 7.125], "hold": [[292.6, 5.542, 4.479, 5.542, 5.542]], "gov": [3.79, -4.9, 4.375], "tape": -1.8 },
+  { "no": 10, "x": -51.4587, "cw": -46.792, "line": 30.875, "dv": 1, "far": 4.47, "wall": 5.458, "wall2": 5.541, "up": 17, "end": [7.125, 7.125], "hold": [[292.6, 5.562, 4.479, 5.562, 5.562]], "tape": -3.0575 },
+  { "no": 9, "x": -39.8753, "cw": -44.542, "line": 30.875, "dv": -1, "far": 4.47, "wall": 5.458, "wall2": 5.541, "up": 17, "end": [6.83, 6.83], "narrow": true, "hold": [[292.6, 5.562, 4.479, 5.562, 5.375]], "tape": -3.0575 },
+  { "no": 8, "x": -30.4587, "cw": -25.792, "line": 30.875, "dv": 1, "far": 4.47, "wall": 5.453, "wall2": 5.625, "up": 17, "end": [6.95, 7.333], "hold": [[292.6, 5.562, 4.479, 5.562, 5.562]], "tape": -3.0575, "post": 5.41 },
+  { "no": 4, "x": 30.4577, "cw": 25.791, "line": 30.875, "dv": -1, "far": 4.47, "wall": 5.437, "wall2": 5.458, "up": 17, "end": [6.83, 6.83], "narrow": true, "hold": [[292.6, 5.562, 4.479, 5.562, 5.374]], "tape": -3.0575 },
+  { "no": 3, "x": 39.8743, "cw": 44.541, "line": 30.875, "dv": 1, "far": 4.47, "wall": 5.459, "wall2": 5.541, "up": 17, "end": [7.125, 7.125], "hold": [[292.6, 5.563, 4.479, 5.563, 5.563]], "tape": -3.0575 },
+  { "no": 2, "x": 51.4577, "cw": 46.791, "line": 30.875, "dv": -1, "far": 4.47, "wall": 5.458, "wall2": 5.541, "up": 17, "end": [6.83, 6.83], "narrow": true, "hold": [[292.6, 5.562, 4.479, 5.562, 5.374]], "tape": -3.0575 },
+  { "no": 1, "x": 60.8743, "cw": 65.541, "line": 30.875, "dv": 1, "far": 4.47, "wall": 5.542, "wall2": 5.541, "up": 17, "end": [7.125, 7.333], "hold": [[292.6, 5.542, 4.479, 5.542, 5.542]], "gov": [3.79, -4.9, 4.375], "tape": -1.8 }
  ],
- "steel": 264.3333, "end": 6.79, "upper": { "top": 273.68, "hi": 283.3 },
- "buffers": { "car": 1.8333, "cw": 1.1667, "cwMiddle": 3.75 },
+ "steel": 264.3333,
+ "end": 6.79,
+ "upper": {
+  "top": 273.68,
+  "hi": 293.3
+ },
+ "buffers": {
+  "car": 1.8333,
+  "cw": 1.1667,
+  "cwMiddle": 3.75,
+  "plunger": [
+   290.2,
+   290.45
+  ]
+ },
  "axis": 268.6
 }

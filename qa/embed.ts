@@ -49,6 +49,7 @@ export const EMBED: [RegExp, RegExp, string][] = [
   [/^arch:path:wall/, /^(arch:path:wall|arch:fdn:(enc|pier|gradebeam)|col:|fdn:(plate|grillage|anchor)|towerB:(wall|corner))/, 'the PATH side\'s walls, their columns\' bases and fireproofing, round the steel (the posts\' base angles, the perimeter\'s girders at the top) and the encasements (v2.1.10)'],
   [/^arch:path:(ballast|floor)/, /^col:/, 'the PATH side\'s fill and floor round the perimeter columns\' inner plates (v2.1.9)'],
   [/^arch:path:ballast/, /^towerB:wall/, 'the braces\' feet (El 240\'-8") in the ballast between the tracks, where the curbs were cut back (v2.1.16)'],
+  [/^elec:b2:wire:floor:/, /^arch:(b2:(slab|band|pad)|b2c:floor)$/, 'the receptacles\' conduits cast in B2\'s slab, "conduit run concealed in floor" (E-A-1, E-A-6), up through the restrooms\' tiles; never through steel (v2.22.5)'],
   [/^elec:b3:wire:floor:/, /^arch:b3:(slab|band)$/, 'the receptacles\' conduits cast in B3\'s slab, "conduit run concealed in floor" (E-A-1, E-A-5 rev 1); never through steel (v2.21.5)'],
   [/^fa:b3:conduit:riser_B_s_flow_alarm/, /^arch:b3:slab$/, 'the flow alarm\'s conduit from riser B on B3 to B4\'s cabinet, a stretch of it cast in the slab (ASSUMED; v2.21.5)'],
   [/^elec:b4:wire:floor:/, /^arch:b4:(slab|pad)$/, 'the receptacles\' conduits cast in B4\'s slab, "conduit run concealed in floor" (E-A-1, E-A-4 rev 1); never through steel (v2.20.16)'],

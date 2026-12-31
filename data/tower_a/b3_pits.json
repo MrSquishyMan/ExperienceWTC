@@ -4,8 +4,8 @@
  "readings": [
   "One buffer under the car, one under the counterweight, on one pair of 18\" tie-down channels over the support steel (its top 4\" over the floor: L-A-5, SA-5 \"(+4)\"); the two buffers' lines are SA-5's beams: 2691 under the cars, 2690 / 2708 / 2601 under the counterweights, 2736 and 2692 (F.E. 48), 2751 and 2695 (F.E. 49)",
   "The passenger cars' pair runs aslant, from the car's buffer to the counterweight's, which stands 1'-4 1/2\" farther north (L-A-2, 100 dots to the foot); 1'-9 1/2\" clear between the channels; the freight cars' runs straight north to south, 2'-2\" clear",
-  "North to south, the passenger pits: L-A-2 has them 4\" south of A-A-12's string (106'-3\" against 106'-7\"); built from the pit's north wall, whose clear 9'-7 1/2\" is on both",
-  "Heights off L-A-5 (25 dots to the foot): the channels El 274.4 - 275.9; the pipes under the buffers (\"buffer blocking\") to El 279.6, the buffers' cylinders to 286.3, their plungers to 292.2; off L-A-14: the blocking to El 282.3, the cylinders to 287.8; all end under B2's floor here, B2's round takes them up",
+  "North to south, the passenger pits: the pit's north wall 106'-7\" (A-A-12), the cars 4\" farther south than it asks for: L-A-2 sets them from 106'-3\", where the concrete of B1's beams 3101 - 3104 ends (N 106'-3 1/8\": v2.22.6; until then they had stood from the pit's wall)",
+  "Heights off L-A-5 (25 dots to the foot): the channels El 274.4 - 275.9; the pipes under the buffers (\"buffer blocking\") to El 279.6, the buffers' cylinders to 286.3, their plungers to 292.2; off L-A-14: the blocking to El 282.3, the cylinders to 287.8; F.E. 49's blocking (section 18-18) only to El 278.6, its cylinders to 286.1 (v2.22.6); the freight cars' plungers to 291.8; everything ends under B1's floor",
   "The compensating wheel (\"compensation sheave\"): 2'-5\" at the ropes (L-A-5), its axle at El 278.1, between the two buffers in their own line (the freight cars': the same, their distance 3'-7\" less the pipes: L-A-14 draws none; L-A-2 \"RR\", \"XX\": the up-pull on the middle)",
   "The ladder (\"buffer steel rung ladders by others\"): 1'-6\" wide on the car's line of buffers, its foot 2'-2\" from the car's line on the door's side, leaning on the car's buffer at its head, El 286.4",
   "F.E. 49: car 5'-4\" north of 107'-3\": N 112'-7\" (L-A-2), 2751's string on SA-5 \"112'-7\"\" (read 111'-7\" until v2.21.6: its beam moved a foot)",
@@ -16,13 +16,13 @@
    "no": 36,
    "car": [
     165.5,
-    101.923
+    101.59
    ],
    "cw": [
     169.1667,
-    103.303
+    102.97
    ],
-   "mid": 101.853,
+   "mid": 101.52,
    "wall": 170,
    "front": 162.6667,
    "ends": [
@@ -34,13 +34,13 @@
    "no": 41,
    "car": [
     148.5833,
-    101.923
+    101.59
    ],
    "cw": [
     145.1667,
-    103.303
+    102.97
    ],
-   "mid": 101.853,
+   "mid": 101.52,
    "wall": 144.1667,
    "front": 151.4167,
    "ends": [
@@ -52,13 +52,13 @@
    "no": 42,
    "car": [
     139.25,
-    101.923
+    101.59
    ],
    "cw": [
     142.6667,
-    103.303
+    102.97
    ],
-   "mid": 101.853,
+   "mid": 101.52,
    "wall": 143.6667,
    "front": 136.4167,
    "ends": [
@@ -70,13 +70,13 @@
    "no": 47,
    "car": [
     121.75,
-    101.923
+    101.59
    ],
    "cw": [
     118.3333,
-    103.303
+    102.97
    ],
-   "mid": 101.853,
+   "mid": 101.52,
    "wall": 117.25,
    "front": 124.5833,
    "ends": [
@@ -88,13 +88,13 @@
    "no": 35,
    "car": [
     85.4167,
-    101.923
+    101.59
    ],
    "cw": [
     88.5,
-    103.303
+    102.97
    ],
-   "mid": 101.853,
+   "mid": 101.52,
    "wall": 89.5,
    "front": 82.1667,
    "ends": [
@@ -106,13 +106,13 @@
    "no": 30,
    "car": [
     67.9167,
-    101.923
+    101.59
    ],
    "cw": [
     64.25,
-    103.303
+    102.97
    ],
-   "mid": 101.853,
+   "mid": 101.52,
    "wall": 63.6667,
    "front": 70.9167,
    "ends": [
@@ -124,13 +124,13 @@
    "no": 29,
    "car": [
     58.5833,
-    101.923
+    101.59
    ],
    "cw": [
     62.25,
-    103.303
+    102.97
    ],
-   "mid": 101.853,
+   "mid": 101.52,
    "wall": 63.1667,
    "front": 55.9167,
    "ends": [
@@ -142,13 +142,13 @@
    "no": 24,
    "car": [
     41.6667,
-    101.923
+    101.59
    ],
    "cw": [
     38,
-    103.303
+    102.97
    ],
-   "mid": 101.853,
+   "mid": 101.52,
    "wall": 37.1667,
    "front": 44.6667,
    "ends": [
@@ -202,6 +202,6 @@
   }
  ],
  "steel": 274.3333,
- "top": 283.3,
+ "top": 293.3,
  "axle": 278.06
 }

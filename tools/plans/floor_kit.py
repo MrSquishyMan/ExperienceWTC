@@ -1,7 +1,7 @@
 """v2.21.5: the receptacles' conduits in a level's slab ("conduit run concealed in floor", E-A-1), for every level from B3 up (b4_floor.py, which has its own copy, made this): from the panel in closet C down into the slab, from outlet to
   outlet, square to the building, as few bends as it finds (four quarters between two boxes, five or six where walls and shafts stand in the way); a circuit is a chain, each outlet's box with one conduit in and one on; order and ways ASSUMED (the sheet draws curves).  B3's slab is 4 1/2" at its
   thinnest, no room for a level to each circuit as in B4's: two levels, the circuits on one level clear of each other (tried in many orders).  A level's file (b3_floor.py ...) calls lay(o):
-  floor; elec, out (in data/tower_a); src; site (site_dump.ts's file); slab (tag); skip (tags not in the way); levels; circ [[name, the level tried first, [the outlets, by their numbers in elec's wall], (x, z) at the panel, El of its foot]]"""
+  floor; elec, out (in data/tower_a); src; site (site_dump.ts's file); slab (tag); skip (tags not in the way); levels; circ [[name, the level tried first, [the outlets, by their numbers in elec's wall], (x, z) at the panel, El of its foot, (a sixth word: on no other level)]]"""
 import itertools, json, os, re, time
 import numpy as np
 from scipy.sparse import csr_matrix
@@ -76,7 +76,7 @@ def attempt(o, D, rows, base, order, lvs):
     # (the panels' and the outlets' own drops through the slab: nothing of another circuit across them)
     face = {n: tuple(w['at'][k] + w['out'][k] * (F if w['kind'] != 'clean' else -.22) for k in (0, 2)) for n, w in enumerate(D)}; drops = [(p, i) for i, c in enumerate(o['circ']) for p in [c[3]] + [face[n] for n in c[2]]]
     for i in order:
-        name, _, W, start, foot = o['circ'][i]; at = {n: face[n] for n in W}; ends = [start, *at.values()]; others = [((p[0] - .02, p[1] - .02), (p[0] + .02, p[1] + .02)) for p, j in drops if j != i and min(np.hypot(p[0] - q[0], p[1] - q[1]) for q in ends) > .1]; chains = chain(at, start); runs = None
+        name, _, W, start, foot = o['circ'][i][:5]; at = {n: face[n] for n in W}; ends = [start, *at.values()]; others = [((p[0] - .02, p[1] - .02), (p[0] + .02, p[1] + .02)) for p, j in drops if j != i and min(np.hypot(p[0] - q[0], p[1] - q[1]) for q in ends) > .1]; chains = chain(at, start); runs = None
         for best, y in ((b, y) for b in chains for y in lvs[i]):
             q_ = 2 * R + .012; shut = [(min(u[0], v[0]) - q_, min(u[1], v[1]) - q_, max(u[0], v[0]) + q_, max(u[1], v[1]) + q_) for u, v in laid[y] + others]
             back = {m: None if D[m]['kind'] == 'clean' else [f(at[m][j] - D[m]['out'][2 * j] * v + s * abs(D[m]['out'][2 - 2 * j]) * .1 for v in (.05, .15)) for f, s in ((min, -1), (max, 1)) for j in (0, 1)] for m in W}      # (v2.21.5: none under its outlet's own wall: the bend up would come out inside the block)
@@ -123,7 +123,7 @@ def lay(o, seconds=50):
     D = json.load(open(os.path.join(ROOT, 'data/tower_a', o['elec']), encoding='utf-8'))['wall']; FL = o['floor']; rows = [l.rstrip('\n').split('\t') for l in open(o['site'], encoding='utf-8')]; rows = [(r[0], [float(v) + (302 if k in (1, 4) else 0) for k, v in enumerate(r[1:7])]) for r in rows]
     rows = [(t, b) for t, b in rows if b[1] < FL + .02 and b[4] > FL - 1.6]; Y = o['levels']; base = {y: Way(raster(rows, o, y, [])) for y in Y}; T0 = time.time(); best = None; seed = int(os.environ.get('SEED', 7)); G_ = np.random.default_rng(seed); n = len(o['circ']); t = 0
     while time.time() - T0 < seconds:
-        order = list(range(n)) if not t and seed == 7 else list(G_.permutation(n)); lvs = [[c[1]] + [y for y in Y if y != c[1]] if not t else [Y[k] for k in G_.permutation(len(Y))] for c in o['circ']]; OUT, bad = attempt(o, D, rows, base, order, lvs); t += 1; c = (len(bad), feet(OUT) + BEND * bends(OUT) + 60 * many(OUT))
+        order = list(range(n)) if not t and seed == 7 else list(G_.permutation(n)); lvs = [[c[1]] + [y for y in Y if y != c[1]] if not t else [Y[k] for k in G_.permutation(len(Y))] for c in o['circ']]; lvs = [[c[1]] if len(c) > 5 else v for c, v in zip(o['circ'], lvs)]; OUT, bad = attempt(o, D, rows, base, order, lvs); t += 1; c = (len(bad), feet(OUT) + BEND * bends(OUT) + 60 * many(OUT))
         if best is None or c < best[0]: best = (c, OUT, bad); print(t, 'without a way:', bad, f'{feet(OUT):.0f} ft, {bends(OUT)} bends', flush=True)
     _, OUT, bad = best
     if bad: print('   where:', sorted({f for f in far if f[0] in bad}))

@@ -1,7 +1,7 @@
 // TOWER A: Freight Elevator 5, by column 708 (v2.21.6; the user, 2026-12-30: "that should be added to the elevator round ... We did forget the pit on b4 for the hydraulic freight elevator").
 //   It came after the construction sheets and stands on none of them: its places are the later plans' (the lease exhibits, the REOA plans of 2002, WTC-581's M-3, the survey plan of B2, S-002wtc_284: docs/readings/b3_pits.md); its walls and
 //   doors: tools/plans/b4_walls.py, b3_walls.py; its hoistway through the slabs: fe5_data.py.  v2.21.10: Freight Elevator 5 of the Merritt & Harris inspection: B1 to B3, 7,000 lb, 100 feet a minute; its car (fe5_car.ts), working doors, its
-//   machine room in full.  Its machinery is ASSUMED: a hydraulic elevator as the trade builds them, two telescoping jacks standing in the pit, one on each side (no casing for a jack goes down through B4's floor on any plan), so that B5 and
+//   machine room in full.  v2.22.6: its landing on B2 (the lease exhibit of El 284, the REOA plan: open to the south), its rails up to B1.  Its machinery is ASSUMED: a hydraulic elevator as the trade builds them, two telescoping jacks standing in the pit, one on each side (no casing for a jack goes down through B4's floor on any plan), so that B5 and
 //   B6 have nothing of it.
 import { yOf } from '../core/units';
 import type { V3 } from '../core/math';
@@ -17,7 +17,7 @@ import { buildCar5, CAR5, gate } from './fe5_car';
 import { controller5, disconnect5 } from './fe5_room';
 import { lampholder } from './b6_lights';
 
-const IN = 1 / 12, i = (v: number) => v * IN, UP: V3 = [0, 1, 0], C = 103.583, BK = 'black_paint', ST = 'steel', HI = 283.3, HR = 284.9;      // (HR: the rails' top, just under B2's floor: the car's upper shoes run on it at B3)
+const IN = 1 / 12, i = (v: number) => v * IN, UP: V3 = [0, 1, 0], C = 103.583, BK = 'black_paint', ST = 'steel', HI = 293.3, HR = 294.9;      // (HR: the rails' top, just over B1's floor: the car's upper shoes run on it at B2)
 /** the clear hoistway (x, z), its middle, the jacks' and rails' line */
 const X0 = C - 28 - 4 / 12, X1 = C - 15 - 8 / 12, Z0 = -19.323, Z1 = -10.677, XM = (X0 + X1) / 2, ZR = C - 118.2, ZJ = ZR - 1.3;
 /** the machine room's inside faces */
@@ -30,7 +30,7 @@ export function buildFe5(w: World): { notes: string[] } {
   // ---------------------------------------------------------------- the pit (B4): a channel across its floor, on it the jacks, the rails, the buffers
   const P = kit('pit', `its pit (${A}: a hydraulic elevator's, two telescoping jacks beside the car)`), F = 264, FC = F + i(4); P.fine = true;
   for (const s of [-1, 1]) { const z = ZR + s * 0.62 - 0.1; B(P, X0 + 0.04, F, z, X1 - 0.04, FC, z + i(0.35), BK, 'a pit channel across its floor, under rails and buffers', 'channel'); for (const e of [F, FC - i(0.35)]) B(P, X0 + 0.04, e, z + (s < 0 ? i(0.35) : -i(1.6)), X1 - 0.04, e + i(0.35), z + (s < 0 ? i(1.95) : 0), BK, 'a pit channel across its floor, under rails and buffers', 'channel'); }
-  const LV = [267.4, 271.1, 275.6, 279.8], V = kit('car', `its car (${A})`);
+  const LV = [267.4, 271.1, 275.6, 279.8, 285.6, 289.8], V = kit('car', `its car (${A})`);
   for (const s of [-1, 1]) {
     const wall = s < 0 ? X0 : X1, q = (a: number) => wall - s * a, name = s < 0 ? 'the west' : 'the east';      // (a: from the wall into the shaft)
     // the rail: a T, its back to the wall on brackets, its nose toward the car
@@ -85,20 +85,21 @@ export function buildFe5(w: World): { notes: string[] } {
   { const K = front(w, [xs, yOf(268), Z1 - i(2)], [0, 0, -1], `Freight Elevator 5's pit: its switch (${A}, as the other pits')`, 'switch', 'elec:b4'); K.box(-i(1.4), -i(2.3), -i(2) + 0.002, i(1.4), i(2.3), 0.002, 'conduit_paint', 'its box, on the wall', 'box'); toggleSwitch(w, K, 0, 0, 0.002, "the light in Freight Elevator 5's pit", 'FE5-PIT-SW', true); feed(w, 'FE5-PIT', 'FE5-PIT-SW'); feed(w, 'FE5-PIT-SW', 'LPCSL3A-10'); }
   w.emitter({ c: KL.at(0, 0, -i(7.3)), u: [0, 0, i(1)], v: [0, i(1), 0], n: [1, 0, 0], lumens: 1600, color: [1.25, 0.93, 0.7], circuit: 'FE5-PIT', src: "Freight Elevator 5's pit: its light" });
   run("the light of its pit, from its switch", '0.75', [[xs, 268 + i(2.3), Z1 - i(1)], [xs, 269.2, Z1 - i(1)], [xw1, 269.2, Z1 - i(1)], [xw1, 269.2, zl], [xw1, 270.3 - i(2.04), zl]]); run('the feed of its pit\'s light, from the box of the machine room\'s', '0.75', [[X0 - 0.002, 270.3, zl], [74.0, 270.3, zl], [74.0, 272.09, zl], [C - 36.3, 272.09, zl], [C - 36.3, 272.09, -17.233 + 2 / 12]], 8, true);
-  // ---------------------------------------------------------------- B3's landing: two panels that part up and down, each hung on the other by a chain on either side; the lower one's top is the bridge to the car
-  const lift = landing(w, `Freight Elevator 5: its doors on B3 (the opening some 10' wide: the survey plan of B2; 8'-0" high; their make ${A})`), O5: V3 = [XM, yOf(274), lift.front], car = buildCar5(w, { o: O5, top: yOf(HI) }), pair = lift.pair;
+  // ---------------------------------------------------------------- the landings: two panels that part up and down, each hung on the other by a chain on either side; the lower one's top is the bridge to the car
+  const what = (n: string) => `Freight Elevator 5: its doors on ${n} (the opening some 10' wide: the survey plan of B2; 8'-0" high; their make ${A})`, lift = landing(w, what('B3'), { el: 274, name: 'B3', at: 0, top: 5.64, low: 0.4 }), b2 = landing(w, what('B2'), { el: 284, name: 'B2', at: 1, top: 10.9, low: 0.95 }), O5: V3 = [XM, yOf(274), lift.front], car = buildCar5(w, { o: O5, top: yOf(HI) }), pair = lift.pair;
   for (const k of [0, 1] as const) { const wb = new World('gate'); gate(wb, k); const rise = (k ? 53.4 : 94.6) / 12, m = mover(w, wb, open => ({ p: [O5[0], O5[1] + open * rise, O5[2]], yaw: 0 })); m.car = true; pair[k].movers.push(m); pair[k].parts!.push(...m.parts.filter(q => q.s.collide)); }
-  for (const d of pair) { d.lift = true; d.closer = false; d.rate = 0.24; placeDoor(d); w.doors.push(d); }
+  for (const d of [...pair, ...b2.pair]) { d.lift = true; d.closer = false; d.rate = 0.24; placeDoor(d); w.doors.push(d); }
   const of = (q: RegExp) => w.solids.filter(s => q.test(s.tag)), pilot = of(/^elev:fe5:car:service:pilot$/), PL = (k: number) => pilot.slice(2 * k, 2 * k + 2);
-  w.lifts.push({ tag: 'elev:fe5', name: 'Freight Elevator 5', fast: 100 / 60, power: 'FE5-MOTOR', controls: [...lift.controls, ...car.controls], doors: pair, landings: [], circuit: 'FE5-CAR', state: atRest(), floors: [-3, -2, -1].map(n => ({ n: `B${-n}`, y: FLOOR_EL[n] - FLOOR_EL[-3], stop: true })),
-    spins: [{ parts: spun, at: [tc, yOf(ax), turned(m0 + 1.89)], axis: [0, 0, 1], r: 0.04, up: true }], pump: [tc, yOf(ax), turned(m0 + 1.5)], lights: 'FE5-LIGHTS', glow: { ...car.glow, lanpu: way.up, lanpd: way.down, lantern: lift.lamp, up: of(/^elev:fe5:car:service:dirup$/), down: of(/^elev:fe5:car:service:dirdown$/), pfan: PL(0), plight: PL(1), pann: PL(2), patt: PL(3), precall: PL(4) } });
+  w.lifts.push({ tag: 'elev:fe5', name: 'Freight Elevator 5', fast: 100 / 60, power: 'FE5-MOTOR', controls: [...lift.controls, ...car.controls, ...b2.controls], doors: pair, landings: [{ floor: 1, doors: b2.pair }], circuit: 'FE5-CAR', state: atRest(), floors: [-3, -2, -1].map(n => ({ n: `B${-n}`, y: FLOOR_EL[n] - FLOOR_EL[-3], stop: true })),
+    spins: [{ parts: spun, at: [tc, yOf(ax), turned(m0 + 1.89)], axis: [0, 0, 1], r: 0.04, up: true }], pump: [tc, yOf(ax), turned(m0 + 1.5)], lights: 'FE5-LIGHTS', glow: { ...car.glow, lanpu: way.up, lanpd: way.down, lantern: lift.lamp, 'lanu@1': b2.lamp.slice(0, 1), 'land@1': b2.lamp.slice(1), up: of(/^elev:fe5:car:service:dirup$/), down: of(/^elev:fe5:car:service:dirdown$/), pfan: PL(0), plight: PL(1), pann: PL(2), patt: PL(3), precall: PL(4) } });
   if (errors.length) throw new Error(`Freight Elevator 5: ${errors.join('; ')}`);
-  return { notes: [`Freight Elevator 5: jacks, rails and buffers in its pit on B4, its machine room, its doors on B3, its car, ${car.controls.length} controls (${w.solids.length - n0} solids)`] };
+  return { notes: [`Freight Elevator 5: jacks, rails and buffers in its pit on B4, its machine room, its doors on B3 and B2, its car, ${car.controls.length} controls (${w.solids.length - n0} solids)`] };
 }
 
-/** its landing on B3: the frame, the sill, the two panels with their guides and chains, the call station west of it (left as one stands before it: the user); front: where the car's platform begins */
-function landing(w: World, src: string): { pair: Door[]; controls: Control[]; lamp: Solid[]; front: number } {
-  const FL = 274, D = new Kit(w, { o: [XM, yOf(FL), C - 113.593], z: [1, 0, 0], y: UP, d: [0, 0, -1] }, src, 'elev:fe5'), W2 = 5, H2 = 8, TW = 8 / 12, t = i(0.3), PW = W2 + i(2.2), FR = TW + i(7);
+/** its landings, B3 (v2.22.6: and B2): the frame, the sill, the two panels with their guides and chains, the call station west of it (left as one stands before it: the user); front: where the car's platform begins.  at: the floor's place in the elevator's; top: how high the panels' guides go
+ *  (B3's to where B2's begin); low: where the chains begin (B2's over B3's wheels).  B2 is between two: a button and a lamp for each way */
+function landing(w: World, src: string, q: { el: number; name: string; at: number; top: number; low: number }): { pair: Door[]; controls: Control[]; lamp: Solid[]; front: number } {
+  const FL = q.el, D = new Kit(w, { o: [XM, yOf(FL), C - 113.593], z: [1, 0, 0], y: UP, d: [0, 0, -1] }, src, 'elev:fe5'), W2 = 5, H2 = 8, TW = 8 / 12, t = i(0.3), PW = W2 + i(2.2), FR = TW + i(7);
   for (const s of [-1, 1]) { D.collide = true; D.box(s * (W2 - t), 0, -i(0.3), s * W2, H2 - t, TW, BK, 'a jamb, bent plate', 'frame'); D.collide = false; D.box(s * W2, 0, -i(0.3), s * (W2 + i(3)), H2 + i(3), -0.002, BK, 'a jamb, bent plate', 'frame'); }
   D.box(-W2, H2 - t, -i(0.3), W2, H2 - 0.001, TW, BK, 'the head, bent plate', 'frame'); D.box(-W2, H2 - 0.001, -i(0.3), W2, H2 + i(3), -0.002, BK, 'the head, bent plate', 'frame');
   D.box(-W2 + t, 0, -i(0.3), W2 - t, i(0.35), TW, ST, 'the sill, a checkered plate', 'sill'); D.box(-W2 - 0.3, -i(5), TW + 0.002, W2 + 0.3, i(0.35), TW + i(0.4), ST, "the sill, its angle on the slab's edge", 'sill');
@@ -124,21 +125,26 @@ function landing(w: World, src: string): { pair: Door[]; controls: Control[]; la
     }
     // (the upper one goes up till the opening is clear, the lower one down till its plate lies level with the sill)
     const way = up ? H2 - y0 + i(0.7) : i(0.35) - (y1 + i(0.4)), o = D.at(0, 0, 0), m = mover(w, wb, open => ({ p: [o[0], o[1] + open * way, o[2]], yaw: 0 }));
-    pair.push({ leaf: m.parts[0].s, hinge: first, closedYaw: 0, swing: up ? 1 : -1, open: 0, target: 0, label: 'Freight Elevator 5, hoistway doors', locked: '', closer: false, reach: W2, movers: [m], parts: m.parts.filter(p => p.s.collide) });
+    pair.push({ leaf: m.parts[0].s, hinge: first, closedYaw: 0, swing: up ? 1 : -1, open: 0, target: 0, label: q.at ? `Freight Elevator 5, hoistway doors, ${q.name}` : 'Freight Elevator 5, hoistway doors', locked: '', closer: false, reach: W2, movers: [m], parts: m.parts.filter(p => p.s.collide) });
   }
   pair[0].mate = pair[1]; pair[1].mate = pair[0];
   // the guides: a rail each side for the two planes, clipped to the wall; the chains over their wheels, that hang the one panel on the other
   for (const s of [-1, 1]) {
-    const x = s * (PW + i(1.55)), a = plane(true)[0] - i(0.2), b = plane(false)[2] + i(0.4), g = 'a guide rail of the panels', TP = 10.9; for (const [u, v] of [[a, a + i(0.35)], [plane(true)[2] + i(0.02), plane(false)[0] - i(0.02)], [b - i(0.35), b]]) D.box(s * (PW + i(0.45)), -4.35, u, x, TP, v, BK, g, 'guide'); D.box(x, -4.35, a, x + s * i(0.35), TP, b, BK, g, 'guide');
-    for (const y of [-3.6, 0.8, 4.6, 8.6]) D.box(x + s * i(0.35), y, TW + 0.002, x + s * i(3), y + i(4), a + i(0.6), BK, 'a clip of the guide rail, on the wall', 'guide');
+    const x = s * (PW + i(1.55)), a = plane(true)[0] - i(0.2), b = plane(false)[2] + i(0.4), g = 'a guide rail of the panels', TP = q.top; for (const [u, v] of [[a, a + i(0.35)], [plane(true)[2] + i(0.02), plane(false)[0] - i(0.02)], [b - i(0.35), b]]) D.box(s * (PW + i(0.45)), -4.35, u, x, TP, v, BK, g, 'guide'); D.box(x, -4.35, a, x + s * i(0.35), TP, b, BK, g, 'guide');
+    for (const y of [-3.6, 0.8, 4.6, 8.6]) if (y < TP - 0.4) D.box(x + s * i(0.35), y, TW + 0.002, x + s * i(3), y + i(4), a + i(0.6), BK, 'a clip of the guide rail, on the wall', 'guide');
     const xc = x + s * i(1.5), dc = TW + i(4.4), top = 10.4; D.fine = true; D.turn([xc, top, dc], 'z', [[-i(0.4), i(2.44)], [i(0.4), i(2.44)]], ST, "the wheel of the panels' chain", 'chain'); D.fine = false; D.turn([xc, top, dc], 'z', s < 0 ? [[i(0.4), i(0.5)], [i(1.15), i(0.5)]] : [[-i(1.15), i(0.5)], [-i(0.4), i(0.5)]], ST, "its pin, in the guide rail", 'chain');
-    for (const e of [-1, 1]) D.box(xc - i(0.18), 0.4, dc + e * i(2.7) - i(0.2), xc + i(0.18), top, dc + e * i(2.7) + i(0.2), BK, 'the chain that hangs the one panel on the other', 'chain'); for (let k = 0; k < 8; k++) { const h = Math.PI / 16, f = Math.PI * (k + 0.5) / 8, r = i(2.7); D.prism([xc, top, dc], [0, Math.sin(f), Math.cos(f)], [1, 0, 0], [0, Math.cos(f), -Math.sin(f)], [[r - i(0.2), -i(0.18)], [r + i(0.2), -i(0.18)], [r + i(0.2), i(0.18)], [r - i(0.2), i(0.18)]], -(r + i(0.2)) * Math.tan(h), (r + i(0.2)) * Math.tan(h), BK, 'the chain, over its wheel', 'chain', [[-Math.sin(h), 0, Math.cos(h), 0], [-Math.sin(h), 0, -Math.cos(h), 0]]); }
+    for (const e of [-1, 1]) D.box(xc - i(0.18), q.low, dc + e * i(2.7) - i(0.2), xc + i(0.18), top, dc + e * i(2.7) + i(0.2), BK, 'the chain that hangs the one panel on the other', 'chain'); for (let k = 0; k < 8; k++) { const h = Math.PI / 16, f = Math.PI * (k + 0.5) / 8, r = i(2.7); D.prism([xc, top, dc], [0, Math.sin(f), Math.cos(f)], [1, 0, 0], [0, Math.cos(f), -Math.sin(f)], [[r - i(0.2), -i(0.18)], [r + i(0.2), -i(0.18)], [r + i(0.2), i(0.18)], [r - i(0.2), i(0.18)]], -(r + i(0.2)) * Math.tan(h), (r + i(0.2)) * Math.tan(h), BK, 'the chain, over its wheel', 'chain', [[-Math.sin(h), 0, Math.cos(h), 0], [-Math.sin(h), 0, -Math.cos(h), 0]]); }
   }
   // the call station, on the wall left of the frame: a bright plate, the button, the lamp that says the car is there; a screw at each end
   const z = -W2 - 0.85, y = 4, bt = 'its call station, on the left (the user, 2026-12-31), as F.E. 50\'s', dd = -i(0.1); D.box(z - i(1.5), y - i(5), dd, z + i(1.5), y + i(5), 0, 'satin_chrome', `${bt}: its plate, 3" x 10"`, 'button');
-  D.turn([z, y - i(0.6), 0], 'd', [[dd - i(0.07), i(0.74)], [dd, i(0.78)]], BK, `${bt}: the ring round the button`, 'button'); let n = w.solids.length; D.turn([z, y - i(0.6), 0], 'd', [[dd - i(0.3), i(0.5)], [dd - i(0.22), i(0.5625)], [dd - i(0.07), i(0.5625)]], 'enamel', `${bt}: its button, 1 1/8"`, 'button'); const controls: Control[] = [{ id: 'hall', label: 'call the elevator', at: D.at(z, y - i(0.6), -i(0.4)), out: [0, 0, 1], r: i(1.2), parts: w.solids.slice(n) }];
-  n = w.solids.length; D.turn([z, y + i(1.9), 0], 'd', [[dd - i(0.25), i(0.32)], [dd - i(0.12), i(0.42)], [dd, i(0.42)]], 'lens_milk', `${bt}: its lamp, the car is there`, 'indicator'); const lamp = w.solids.slice(n); for (const e of [-1, 1]) D.slotted([z, y + e * i(4.4), dd], -1, i(0.32), 'satin_chrome', `${bt}: a screw`, 'button');
-  const way: V3 = [0, H2 - MID, 0], hole = (id: string, yy: number, d: number, out: V3): Control => ({ id, label: 'hoistway door', at: D.at(-4.6, yy, d), out, r: id === 'hin' ? i(3.5) : i(1.2), parts: [], slide: way }), U = plane(true);
-  controls.push(hole('hkey', 5.2, U[0], [0, 0, 1]), hole('hin', 4.9, U[1] + i(0.6), [0, 0, -1])); for (const x of [-3, 0, 3]) controls.push({ id: 'hin', label: 'hoistway door', at: D.at(x, 5.4, U[1] - 0.1), out: [0, 0, -1], r: 0.95, parts: [], slide: way });
+  const controls: Control[] = [], id = (k: string) => q.at ? `${k}@${q.at}` : k; let n = 0;
+  for (const [k, yb, says] of (q.at ? [['hall', y + i(1.1), 'up'], ['halld', y - i(1.6), 'down']] : [['hall', y - i(0.6), '']]) as [string, number, string][]) {
+    D.turn([z, yb, 0], 'd', [[dd - i(0.07), i(0.74)], [dd, i(0.78)]], BK, `${bt}: the ring round the button`, 'button'); n = w.solids.length; D.turn([z, yb, 0], 'd', [[dd - i(0.3), i(0.5)], [dd - i(0.22), i(0.5625)], [dd - i(0.07), i(0.5625)]], 'enamel', `${bt}: its button, ${says && `${says}, `}1 1/8"`, 'button');
+    controls.push({ id: id(k), label: 'call the elevator', at: D.at(z, yb, -i(0.4)), out: [0, 0, 1], r: i(1.2), parts: w.solids.slice(n) });
+  }
+  const lamp: Solid[] = []; for (const [x, yl, says] of (q.at ? [[-0.6, 3.1, 'the car is there and goes up'], [0.6, 3.1, 'the car is there and goes down']] : [[0, 1.9, 'the car is there']]) as [number, number, string][]) { n = w.solids.length; const g = q.at ? 0.8 : 1; D.turn([z + i(x), y + i(yl), 0], 'd', [[dd - i(0.25), i(0.32 * g)], [dd - i(0.12), i(0.42 * g)], [dd, i(0.42 * g)]], 'lens_milk', `${bt}: its lamp, ${says}`, 'indicator'); lamp.push(...w.solids.slice(n)); }
+  for (const e of [-1, 1]) D.slotted([z, y + e * i(4.4), dd], -1, i(0.32), 'satin_chrome', `${bt}: a screw`, 'button');
+  const way: V3 = [0, H2 - MID, 0], hole = (k: string, yy: number, d: number, out: V3): Control => ({ id: id(k), label: 'hoistway door', at: D.at(-4.6, yy, d), out, r: k === 'hin' ? i(3.5) : i(1.2), parts: [], slide: way }), U = plane(true);
+  controls.push(hole('hkey', 5.2, U[0], [0, 0, 1]), hole('hin', 4.9, U[1] + i(0.6), [0, 0, -1])); for (const x of [-3, 0, 3]) controls.push({ id: id('hin'), label: 'hoistway door', at: D.at(x, 5.4, U[1] - 0.1), out: [0, 0, -1], r: 0.95, parts: [], slide: way });
   return { pair, controls, lamp, front: D.at(0, 0, FR)[2] };
 }

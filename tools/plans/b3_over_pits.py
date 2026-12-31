@@ -46,5 +46,11 @@ if CX not in S:
             if b[1] >= 282.07 - 1e-6: B.remove(b)
             else: b[4] = 282.07
     box(-13.375, 282.07, 4.125, -13.084, 283.625, 6.948, 'edge', CX)
+# 5. (v2.22.6) grout round the flanges of the pits' beams, in B3's wall under the pits of 12 / 13 and 10 / 11: it ends at their floor; the strip under Freight Elevator 50's sill at B2: its saddle and grout stand there now
+FREE = lambda b: b[6] == 'grout' and any(inside(b, -59.17, -58.17, *sorted((s * 30.3, s * 31.4)), .01) for s in (1, -1))
+print("grout on the pits' floor:", drop(lambda b: FREE(b) and b[1] > PIT - 1e-3), 'boxes')
+for b in B:
+    if FREE(b) and b[1] < PIT < b[4]: b[4] = PIT
+print("F.E. 50's sill:", drop(lambda b: b[6] == 'edge' and b[1] > 283.8 and inside(b, -13.17, -3.66, 6.95, 7.17)))
 put = lambda d: json.dumps(d, separators=(',', ':'), ensure_ascii=True).replace('],[', '],\n[')      # (as wall_kit.py writes it)
 print(n0, '->', len(B)); assert put(json.loads(raw)) == raw.rstrip('\n'), 'format'; open(P, 'w', encoding='utf-8', newline='\n').write(put(D) + raw[len(raw.rstrip('\n')):])
