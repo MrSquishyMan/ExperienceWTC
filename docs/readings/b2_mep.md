@@ -24,7 +24,7 @@ The plan gives none but words: "in haunch", "up", "dn", "bottom duct down 3"", "
 - **LPS-1 (6") and LPR-1 (2 1/2")** leave shaft S7-19 westward, go north and up by N 161'-4"; the sheet draws the condensate dashed at return RA S7-10: built over the duct, so that it can drain (ASSUMED), 5" north of its place, clear of the duct.
 - **4" ACWS-3 and ACWR-3** (revision 7): up at E 24'-10", the sheet has E 24'-0", where a beam of B1's stands.
 - **ACWS-1A and ACWR-1A** (M-7: axes 7'-10" and 6'-8" over the floor, risers 2'-2" and 1'-6" apart, in line with ACWR-1): from Stairway B's landing into closet C-35, short elbows (ASSUMED).  They run at E 95'-8", 5" east of their place, so that the stair's door swings clear.  Over the landing 6'-2" stay free, as the sheet has it.
-- **PATH's 2" steam**, pitched on the sheet: along the exhaust to E 32'-8", a 1/2" line over the covering and down through the duct's top to the open head over each access door.  B3's riser now goes over to M-A-11's place under B2's slab, clear of the shaft's wall.
+- **PATH's 2" steam**, pitched on the sheet: along the exhaust to E 32'-8", a 1/2" line over the covering and down through the duct's top to the open head over each access door.  B3's riser now goes over to M-A-11's place under B2's slab, clear of the shaft's wall (v2.22.8: and at N 69.9, 10" south of the sheet's mark, clear of the shaft's access door A-28).
 
 ## Checks (v2.22.3)
 Nothing overlaps (the ducts among themselves: `tools/plans/duct_overlaps.ts`, two seconds; then `tools/scoped.mjs`); every pipe's end meets something (`ends_check.ts`); the pictures looked at against the sheet.

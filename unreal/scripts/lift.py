@@ -115,8 +115,8 @@ def steps():
         yield 9.0; lift.press('b6'); lift.press('fB4'); yield 0.3; check('from Floor 9 the arrow down burns over B6 and B4, not the one up (v2.20.4; the manual, p. 2-23)', lit('b6') and lit('b6dn') and not lit('b6up') and lit('dB4') and not lit('uB4')); shot('24b_down_to_b6'); t0 = time.time()
         while time.time() - t0 < 60 and not (pos() == 0 and o() > 0.999): yield 0.1
         check('B6 brings it back down', pos() == 0 and o() > 0.999 and str(lift.get_floor()) == 'B6', f'{pos():.2f} ft')
-    # v2.20.3: B4's entrance: ridden to, stepped out of, called from its own hall station, ridden home; v2.21.6: B3's too
-    for NO, BN, SH in ((2, 'B4', '2'), (3, 'B3', '3')):
+    # v2.20.3: B4's entrance: ridden to, stepped out of, called from its own hall station, ridden home; v2.21.6: B3's too; v2.22.6: B2's
+    for NO, BN, SH in ((2, 'B4', '2'), (3, 'B3', '3'), (4, 'B2', '4')):
         if f'hall@{NO}' not in C: continue
         up = [q['y'] for q in L['floors'] if q['n'] == BN][0]; land = lambda: lift.get_landing_open(NO); leaf = lambda: [q for q in door.get_editor_property('movers')]; k4 = up * FT
         def until(f, s):

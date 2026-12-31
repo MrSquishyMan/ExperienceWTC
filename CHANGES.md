@@ -6,6 +6,39 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
+## v2.22 — 2026-12-31 (rounds v2.22.0 – v2.22.9) — B2: architecture, mechanical, plumbing, sprinklers, electrical, "Big Blue", fire alarm, elevators, the 1993 memorial
+
+B2 (Sub-level 1, El 284'-0") is built in B3's order (22.0 – 22.9), at the level of detail of B4 and B3.  Base building only, as you asked, with contract WTC-499.18's panel and the memorial.
+
+### Added
+
+- **B2's rooms:** some 240 walls and column casings on their figures (every one checked against the figure in its note), 49 doors, corridors no. 1 to 5 in yellow glazed block over four courses of gray slate, a little less vibrant than your figure 24, their hung ceilings, the restrooms with their stalls, basins, taps and flush valves that work, the pump room with its cement floor and turn-up, the steam shaft's grating and ladder, pits with guard rails, signs (stairs lettered: Stair 3 is Stairway B), extinguisher cabinets in both stairs.
+- **"Big Blue" (WTC-499.18):** five blue leaves against the core's north wall by column 507, in the electrical shop: 878 lamps, 59 key switches, lever handles, the labels as far as your film of January 1996 can be read.
+- **The memorial to February 26, 1993,** at the south wall before columns 333, 330 and 327: dark carpet, curved white wall, flowers, the placard on the center column.  The placard is blank: nobody has its words.
+- **B2's systems:** 108 ducts with 140 registers and diffusers, PATH's exhaust with its access doors and steam, fan T-S1-1, all of B3's risers on up, the restrooms' piping, 396 sprinkler heads after the as-installed sheets of 1975, 495 lights with their boxes and conduits, switches, receptacles, panels, the telephone company's 34 conduits, the first fire alarm's stations and speakers.
+- **Elevators:** the pits of eighteen shuttles with their buffers, governors, rails and lights; the others' shafts on up to B1's floor; Freight Elevators 50 and 5 stop at B2.
+
+### Changed or corrected
+
+- **B3:** the passenger cars' line 4" farther south (L-A-2), F.E. 49's buffer joint, eight pit lights and two sprinkler heads moved clear, PATH's steam riser by the kitchen exhaust shaft, F.E. 5's motor wires, which had been missing from the picture.
+- **Steel:** the last plates between B1's beams that showed their red primer are fireproofed.
+
+### Handed on
+
+- **For your word** (all marked ASSUMED in the model; the full lists stand in `docs/readings/b2_architecture.md`, `b2_mep.md`, `b2_electrical.md`):
+  - the placard's words are not known so far (as you said): its sheet is blank until somebody finds them;
+  - "Big Blue": its place comes from the later plan's "CONTROL PANEL", set 1'-10" east so that the pit's door can open; its height (7'-0"), its blue, the words of the plates the film does not show; its terminal, printer and modem are not built;
+  - which rooms: the base building of A-A-14 and A-A-15, the corridors no. 1 to 5 of T-A-A-284 and the restrooms are built; corridors no. 6 and 7, the tenants' partitions, showers and furniture are not; the locker rooms and the police register room stand empty;
+  - where T-A-A-284 and the survey of 2001 differ, T-A-A-284 is followed; the glazed block goes up to 8'-0" with plain block over it;
+  - the shaft by columns 327 to 321 is built although A-A-14 draws the bracing's skins there;
+  - T-A-A-284 draws neither its lights' circuits nor their conduits: 123 of 495 lights stand aside of their place (up to 3'-7") for a duct, a pipe or a beam;
+  - the 3 HP compressor of the air lock doors is named on E-A-6 but drawn nowhere: not built;
+  - the memorial's sizes, lining and flowers, measured off your photographs.
+- **B1 (next):** the main pump room with its telephone and the hung platform (its steel is there already, in red primer), J-1 to J-3's lobby with its signs, the shuttles' counterweights, F.E. 48 to 50's and 5's next landings.  "White tiles with black rails at waist height, black elevator doors."
+- **Packaged:** with the last round, v2.22.9 (the game is built and tested there).
+
+---
+
 ## v2.21 — 2026-12-30 to 31 (rounds v2.21.0 – v2.21.12) — B3: architecture, mechanical, plumbing, sprinklers, electrical, fire alarm, elevators
 
 B3 (Sub-level 2, El 274'-0") is built in the order you gave (21.0 – 21.9), at B4's level of detail.

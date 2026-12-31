@@ -17,6 +17,7 @@ export interface DoorSet {
   /** the opening: its middle at the buck's foot, on the plane of the buck's face on the side the leaf opens to; along it; into the wall */
   o: V3; along: V3; into: V3;
   w: number; h: number; deep: number; sill: boolean; gasket: boolean; lip: number;
+  /** v2.22.7: an access door to a shaft (A-A-6: A-28, 2'-0" square): its buck flush inside, where the shaft's walls begin at its jambs, its lock in the leaf's middle, no knob inside */ access?: boolean;
   leaves: 1 | 2; /** which end the hinges are at (+1: along) */ hinge: number;
   /** v2.21.10 (the user: all restroom doors): 'toilet': A-A-6's note under type C: "all toilet doors to have 2'-0" wide x 1'-6" high 50% free area louver and 3/4" undercut" */ louvre: boolean | 'toilet'; exit: boolean; closer: '' | 'pull' | 'push'; /** v2.15.23: the side its key cylinder is on, the room's outside (without it: the pull side) */ key?: 'pull' | 'push'; /** v2.20.6 (the user: "on doors that have dead-bolt locks, there needs to be another keyhole or thumbturn on the other side of it"): what the lock has on its other face: a room's inside a thumbturn, a second cylinder where both sides are open to many (no sheet tells: A-A-6's hardware sets are numbers only); v2.20.8 (the user): none on the side of an exit device's bar */ back?: 'turn' | 'key'; /** v2.20.8 (the user): it stands locked to the side of its knob: a stair's door on a floor of no re-entry */ keyed?: boolean; /** a wall stands at its hinge jamb: the closer's elbow stays inside the opening */ tight?: boolean; label: string; src: string;
   /** signs on the leaf (v2.15.14; of a pair on the leaf that opens first): what to put there, given the leaf's own world, the middle of its place on that face, its axis and the way in; on the pull or the push side,
@@ -40,10 +41,10 @@ export function doorSet(w: World, q: DoorSet): Door[] {
   const W = q.w / 2, T = q.h, g = i(q.deep >= i(9) || q.w > 4 ? 0.0747 : 0.0598), sillTop = q.sill ? i(1.25) : 0, under = q.sill ? i(0.625) : q.louvre === 'toilet' ? i(3 / 4) : i(3 / 8);
   const F: Frame = { o: q.o, z: q.along, y: [0, 1, 0], d: q.into }, K = new Kit(w, F, q.src, 'arch:door:buck'), lipJ = i(1.25), lipH = Math.min(q.lip, lipJ);
   const H = T - under - i(1 / 8), LW = q.leaves === 2 ? W - GAP - MEET / 2 : q.w - 2 * GAP;                       // a leaf
-  const nh = H < 5 ? 2 : H < 7.5 ? 3 : 4, hy = Array.from({ length: nh }, (_, k) => i(12.25) + (H - i(12.25) - i(7.25)) * k / (nh - 1)), ky = (T < 5 ? 2 : i(38)) - under;   // hinges' and knob's heights on the leaf
+  const nh = H < 5 ? 2 : H < 7.5 ? 3 : 4, hy = Array.from({ length: nh }, (_, k) => i(12.25) + (H - i(12.25) - i(7.25)) * k / (nh - 1)), ky = (q.access ? T / 2 - i(2) : T < 5 ? 2 : i(38)) - under; if (q.access) hy.splice(0, hy.length, i(4.5), H - i(4.5));   // hinges' and knob's heights on the leaf
   const hingeEnds = q.leaves === 2 ? [-1, 1] : [q.hinge], gau = `No. ${q.deep >= i(9) || q.w > 4 ? 14 : 16} pressed steel`;
   // ---------------------------------------------------------------- the buck
-  const path = (lip: number): P2[] => [[lip, i(0.5)], [lip, 0], [0, 0], [0, i(2)], [-i(0.625), i(2)], [-i(0.625), i(3.75)], [0, i(3.75)], [0, q.deep], [lip, q.deep], [lip, q.deep - i(0.5)]];
+  const path = (lip: number): P2[] => [[lip, i(0.5)], [lip, 0], [0, 0], [0, i(2)], [-i(0.625), i(2)], [-i(0.625), i(3.75)], [0, i(3.75)], [0, q.deep], ...(q.access ? [] : [[lip, q.deep], [lip, q.deep - i(0.5)]] as P2[])];
   const what = `its buck, ${gau}: 1 1/4" faces 1/2" proud of the wall, a 2" rebate, a stop 5/8" x 1 3/4" (A-A-6)`;
   for (const k of [-1, 1]) {
     const isHinge = hingeEnds.includes(k), holes: Record<number, Hole[]> = {}, notch: Record<number, [number, number][]> = {};
@@ -96,7 +97,7 @@ export function doorSet(w: World, q: DoorSet): Door[] {
     }
     L.collide = false;
     // its label, on the hinge edge
-    L.box(-i(0.055), H - i(17), i(0.4), 0, H - i(14.6), i(1.15), 'aluminum', 'its fire label, 1 1/2 hour (A-A-6; its look ASSUMED)', 'label'); for (const k of [0, 1, 2]) L.box(-i(0.1), H - i(16.6 - 0.5 * k), i(0.5), -i(0.055), H - i(16.45 - 0.5 * k), i(1.05), DARK, 'its fire label: the lettering', 'label');
+    const lb = q.access ? H / 2 + i(1.2) : H - i(14.6); /* (of an access door between its two hinges) */ L.box(-i(0.055), lb - i(2.4), i(0.4), 0, lb, i(1.15), 'aluminum', 'its fire label, 1 1/2 hour (A-A-6; its look ASSUMED)', 'label'); for (const k of [0, 1, 2]) L.box(-i(0.1), lb - i(2 - 0.5 * k), i(0.5), -i(0.055), lb - i(1.85 - 0.5 * k), i(1.05), DARK, 'its fire label: the lettering', 'label');
     // the louvre: a liner, a flange on both faces, inverted V blades nobody sees through
     if (q.louvre) {
       const [z0, y0, , z1, y1] = LV, t = i(0.05), fl = i(0.75), LT = WC ? 'its louvre (A-A-6, note 1 of type C: "all toilet doors to have 2\'-0" wide x 1\'-6" high 50% free area louver and 3/4" undercut"; the blades\' make ASSUMED)' : 'its louvre (A-A-6 type C: 1\'-0" high, 6" from the sides, 1\'-0" over the floor; the blades\' make ASSUMED)', nb = WC ? 18 : 12, pitch = (y1 - y0 - i(1.16)) / (nb - 1);
@@ -119,7 +120,7 @@ export function doorSet(w: World, q: DoorSet): Door[] {
       t([[1.0, 0.66], [1.1, 0.82], [1.25, 0.95], [1.45, 1.03], [1.7, 1.06], [1.92, 1.03], [2.06, 0.95], [2.15, 0.82], [2.2, 0.6]], 'its knob');
     };
     if (active) {
-      knob(pull); if (!q.exit) knob(push);
+      knob(pull); if (!q.exit && !q.access) knob(push);
       const yc = ky + i(4), kb = ks > 0 ? 0 : TH, yb = yc + (q.exit && ks < 0 ? i(1) : 0) /* (clear of the crossbar's case) */, c = (f: number, s: number, a: P2[], what: string, mat = CHROME) => L.turn([zk, f === kf ? yc : yb, f], 'd', a.map(([x, r]): P2 => [s * i(x), i(r)]), mat, `${LK}: ${what}`, 'cylinder');
       const cylinder = (f: number, s: number, n: string) => {   // (its collar turned, the plug a hair proud, the keyway a slot with a ward's step)
         c(f, s, [[0, 0.79], [0.1, 0.79], [0.15, 0.765], [0.19, 0.72], [0.22, 0.66], [0.24, 0.58]], `its ${n}key cylinder's collar`);

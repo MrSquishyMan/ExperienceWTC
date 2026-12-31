@@ -37,7 +37,7 @@ def lift5():
     check(f"it takes its rider up to {top['n']}", abs(A.get_pos() - top['y']) < 0.02 and abs(up - A.get_pos()) < 0.2, f"{A.get_pos():.2f} of {top['y']} ft, the feet {up:.2f}"); low = min(L['floors'], key=lambda f: f['y']); A.press(low['n'].lower() if low['n'].lower() in C else 'f' + low['n']); yield from until(lambda: A.get_pos() < 0.01, 60); check('and home again', A.get_pos() < 0.01, f'{A.get_pos():.2f} ft'); yield 4.0
 
 def bath():
-    for hb, el in (('CW-B3-JAN', 274), ('CW-B4-JAN', 264), (next(k for k in sorted(byid) if k.startswith('CW-B3-') and k.endswith('-TAP')), 274)):
+    for hb, el in (('CW-B3-JAN', 274), ('CW-B4-JAN', 264), (next(k for k in sorted(byid) if k.startswith('CW-B3-') and k.endswith('-TAP')), 274), (next(k for k in sorted(byid) if k.startswith('CW-B2-') and k.endswith('-TAP')), 284)):
         v = next(q for q in INFO['vents'] if q['unit'] == hb); d = V(v['drain']); hot = hb.replace('CW', 'HW'); byid[hb].toggle(); yield 12.0; a = W.get_bath(hb); jan = 'JAN' in hb
         side = unreal.Vector(0, -1, 0) if jan else (lambda s: s * (1 / max(1e-3, s.length())))(d - V(v['at']) - unreal.Vector(0, 0, d.z - v['at'][2])); view(d + (unreal.Vector(0.6 * FT, -1.5 * FT, 2.2 * FT) if jan else side * (1.3 * FT) + unreal.Vector(0.4 * FT, 0, 1.9 * FT)), d); yield 1.0; shot(f'bath_{hb}'); yield 0.4
         two = 0.0

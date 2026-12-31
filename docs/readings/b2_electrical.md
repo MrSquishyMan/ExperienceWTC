@@ -28,6 +28,8 @@ Places `tools/plans/b2_elec_place.ts`, ways `b2_wires.ts` (its search `conduit_r
 - **The elevator pits' light:** each pair of pits has its switch with a receptacle by the door, two lampholders on the underside of the concrete before the recess and one on the far wall under the middle beam; the conduit goes up from the switch, along the recess's walls at one level right under that concrete, and from a box between the two lampholders straight on under the beam.  In the pits of 18 / 19 and 22 / 23 it passes at El 290.2 under the return duct and the 6" steam pipe that fill the recess's corner.  Heights and way ASSUMED (E-A-6 draws one exposed line).
 - **Disconnect switches feed what is on no sheet:** the first three name only their feeder.  The speaker of the lobby stands in the middle of its tile.
 - **T-S1-1's lock-out station** beside its motor, fed from MCC-MNS5-7A.
+- **Stairs (v2.22.7):** the lights over B2's landings and over the flights B3 to B2 have their conduits, clipped to the walls.  The fire line telephone's riser goes on through Stairway B into B1's slab: its telephone in the main pump room is on B1 (E-A-98, E-A-7).
+- **NTC-X4's three 2" risers** (E 62.0 to 62.6, N 205.42) end in B2's slab as on B3's sheet; they are taken to go on inside corridor no. 1's north wall (ASSUMED: nothing of them is seen on B2).
 
 ## "Big Blue" (WTC-499.18), built (v2.22.5)
 - **Place:** the lease plan of about 2001, "CONTROL PANEL" by column 507: just east of the door to the pit of 22 and 23, a foot off the core's north wall, 9'-2" x 1'-6" (scaled off a photograph of the plan; set 1'-10" east of the scaled place, so that the pit's door stays free as it does on the plan).
