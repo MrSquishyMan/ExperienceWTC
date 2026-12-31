@@ -63,17 +63,30 @@ AWAY = {'16" CHWS-L to El 310 and this room': 'El 310', '16" CHWS-L to the North
         '12" HPS riser 2': 'high pressure steam riser 2', '4" cold water main': "the building's cold water", '2 1/2" cold water to SL-3': 'cold water riser SL-3', '16" CHWR-L to the Northeast Plaza Building': 'the Northeast Plaza Building', '16" CHWR-L to the Customs building': 'the Customs building', '24" CHWR-L to the 7th floor': "the 7th floor's mechanical room"}
 for n, k, e in lone:
     if n not in sources and name(k) in AWAY: loads.append([n, '=' + AWAY[name(k)]])
-loads += [[n, i] for n, l in list(loads) if l == "=the building's cold water" for i in ('CW-B4-JAN', 'HW-B4-JAN', 'CW-B3-JAN', 'HW-B3-JAN')]   # (v2.20.11: B4's mop basin, v2.21.4: B3's: their two pipes come down from above, off this main; the hot water is heated from it (ASSUMED))
+loads += [[n, i] for n, l in list(loads) if l == "=the building's cold water" for i in ('CW-B4-JAN', 'HW-B4-JAN', 'CW-B3-JAN', 'HW-B3-JAN', 'CW-B2-JAN', 'HW-B2-JAN', 'HB-1109-B2')]   # (v2.20.11: B4's mop basin, v2.21.4: B3's: their two pipes come down from above, off this main; the hot water is heated from it (ASSUMED))
 # v2.21.7: B3's toilets behind their two branch valves (b3_plumb.json): the closets', the urinals' and the basins' water
 T3 = load('b3_plumb.json')['toilets']; main = next(n for n, l in loads if l == "=the building's cold water")
 for i, L in (('CW-B3-WC', [f'CW-B3-C{k + 1}-FLUSH' for k in range(len(T3['women']) + len(T3['men']))] + [f'CW-B3-U{k + 1}-FLUSH' for k in range(len(T3['urinals']))]), ('HW-B3-WC', [])):
     valves.append([main, seg, i]); loads += [[seg, x] for x in L + [f'{i[:2]}-B3-{a}{k + 1}-TAP' for a, q in (('W', 'basins_w'), ('M', 'basins_m')) for k in range(len(T3[q]))]]; seg += 1
+# v2.22.4: B2's restrooms (src/building/b2_sanitary.ts has the fixtures, in this order: the security toilet, the men's, secretaries', women's off corridor no. 4, the men's toilets), each behind its valves; the regulators' by-pass; the lines by column 603
+def b2(ids, L, by=None):
+    """behind the valves ids, one after the other, the loads L; by: a by-pass round them all, shut"""
+    global seg
+    a = main
+    for i in ids: valves.append([a, seg, i]); a = seg; seg += 1
+    if by: valves.append([main, a, by])
+    for x in L: loads.append([a, x])
+C2 = lambda p, a, b: [f'CW-B2-{p}{k}-FLUSH' for k in range(a, b + 1)]; T2 = lambda s, *q: [f'{s}-B2-{p}{k + 1}-TAP' for p, n in q for k in range(n)]
+b2(['CW-B2-SEC'], C2('C', 1, 3) + C2('U', 1, 3) + T2('CW', ('S', 3))); b2(['HW-B2-SEC'], T2('HW', ('S', 3)))
+b2(['CW-B2-WC'], C2('C', 4, 7) + C2('U', 4, 4) + T2('CW', ('M', 2), ('X', 1), ('W', 2))); b2(['HW-B2-WC'], T2('HW', ('M', 2), ('X', 1), ('W', 2)))
+b2(['CW-B2-MEN-1', 'CW-B2-MEN-2'], C2('C', 8, 19) + C2('U', 5, 11) + T2('CW', ('L', 17)), 'CW-B2-MEN-BY'); b2(['HW-B2-MEN'], T2('HW', ('L', 17)))
+b2(['CW-B2-603'], ["=the rooms over column 603, cold water"]); b2(['HW-B2-603'], ["=the rooms over column 603, hot water"])
 joins = sorted({tuple(j) for j in joins if j[0] != j[1]})
 # the walk, as the game does it; and that every valve that stands open has something hanging on it
 G = collections.defaultdict(list)
 for a, b in joins: G[a].append((b, None)); G[b].append((a, None))
 for a, b, i in valves: G[a].append((b, i)); G[b].append((a, i))
-normal = {v['id']: v['open'] for p in rows for v in p.get('valves') or []} | {'CW-B3-WC': True, 'HW-B3-WC': True}
+normal = {v['id']: v['open'] for p in rows for v in p.get('valves') or []} | {'CW-B3-WC': True, 'HW-B3-WC': True} | {v['id']: v['open'] for p in load('b2_plumb.json')['pipes'] for v in p['valves']}
 def live(shut=()):
     seen, todo = set(sources), list(sources)
     while todo:

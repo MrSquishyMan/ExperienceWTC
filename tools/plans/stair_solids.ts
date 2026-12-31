@@ -7,7 +7,7 @@ import type { V3 } from '../../src/core/math';
 import fs from 'node:fs';
 const out: string[] = [];
 for (const s of buildSite({ faces: false }).world.solids) {
-  const b = solidAABB(s); if (b.max[1] < 241 - 302 || b.min[1] > 276 - 302 || b.max[0] < 0 || b.min[0] > 92 || b.max[2] < -108 || b.min[2] > 14) continue;
+  const b = solidAABB(s); if (b.max[1] < 241 - 302 || b.min[1] > 286 - 302 || b.max[0] < 0 || b.min[0] > 92 || b.max[2] < -108 || b.min[2] > 14) continue;
   let lo = [...b.min], hi = [...b.max];
   if (s.cuts.length) { lo = [1e9, 1e9, 1e9]; hi = [-1e9, -1e9, -1e9]; for (let k = 0; k < 6 + s.cuts.length; k++) { const f = solidFace(s.h as V3, s.cuts as never, k); for (const p of f?.poly ?? []) { const q = dirToWorld(s, p); for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a], q[a] + s.c[a]); hi[a] = Math.max(hi[a], q[a] + s.c[a]); } } } if (lo[0] > hi[0]) continue; }
   out.push(JSON.stringify({ lo: lo.map(v => +v.toFixed(5)), hi: hi.map(v => +v.toFixed(5)), t: s.tag, m: s.mat }));

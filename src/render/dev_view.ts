@@ -137,7 +137,7 @@ function addSolid(B: Grow, s: Solid, world: boolean, lines = true, faces = s.fac
       const p = uv[i], q = uv[(i + 1) % uv.length];
       if (round && mid) {
         const j = (i + 1) % poly.length, u = round[i], v = round[j], o = dirToWorld(s, [0, 1, 2].map(x => (poly[i][x] + poly[j][x]) / 2 - mid[x]) as V3), l = Math.hypot(...o) || 1;
-        if (u && v && [u, v].every(w => (w[0] * o[0] + w[1] * o[1] + w[2] * o[2]) / l > 0.01)) continue;
+        if (u && v) { const q = [u, v].map(w => (w[0] * o[0] + w[1] * o[1] + w[2] * o[2]) / l); if (q.every(k => k > 0.01) || q.every(k => k < -0.01)) continue; }   // (v2.22.2: the hollow side of a curved wall too)
         // (on its flat cheeks: only the edge against the curved face is one; the others are joints)
         if (!u && !v) {
           const w0 = dirToWorld(s, poly[i]), w1 = dirToWorld(s, poly[j]), g = [0, 1, 2].map(x => w1[x] - w0[x]) as V3, m2 = g[0] * g[0] + g[1] * g[1] + g[2] * g[2] || 1, k1 = (o[0] * g[0] + o[1] * g[1] + o[2] * g[2]) / m2, a = o.map((x, y) => x - g[y] * k1) as V3, l1 = Math.hypot(...a) || 1, away = a.map(x => x / l1) as V3;

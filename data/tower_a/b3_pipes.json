@@ -20,8 +20,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-10 rev 9: up",
-   "end": "blind"
+   "src": "M-A-10 rev 9: up"
   },
   {
    "name": "12\" CHWS-L, B3",
@@ -42,8 +41,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-10 rev 9: up",
-   "end": "blind"
+   "src": "M-A-10 rev 9: up"
   },
   {
    "name": "24\" CHWR-L to the 7th floor, B3",
@@ -64,8 +62,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-10 rev 9: up",
-   "end": "blind"
+   "src": "M-A-10 rev 9: up"
   },
   {
    "name": "24\" CHWS-L to the 7th floor, B3",
@@ -86,8 +83,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-10 rev 9: up",
-   "end": "blind"
+   "src": "M-A-10 rev 9: up"
   },
   {
    "name": "24\" CHWR-H, B3",
@@ -108,8 +104,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-10 rev 9: up",
-   "end": "blind"
+   "src": "M-A-10 rev 9: up"
   },
   {
    "name": "24\" CHWS-H, B3",
@@ -130,8 +125,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-10 rev 9: up",
-   "end": "blind"
+   "src": "M-A-10 rev 9: up"
   },
   {
    "name": "12\" HPS riser 1, B3",
@@ -152,8 +146,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-10 rev 9: up",
-   "end": "blind"
+   "src": "M-A-10 rev 9: up"
   },
   {
    "name": "12\" HPS riser 2, B3",
@@ -174,8 +167,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-10 rev 9: up",
-   "end": "blind"
+   "src": "M-A-10 rev 9: up"
   },
   {
    "name": "4\" LPS riser LPS-2, B3",
@@ -196,8 +188,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-10 rev 9: up",
-   "end": "blind"
+   "src": "M-A-10 rev 9: up"
   },
   {
    "name": "6\" LPS riser LPS-1, B3",
@@ -218,8 +209,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-10 rev 9: up",
-   "end": "blind"
+   "src": "M-A-10 rev 9: up"
   },
   {
    "name": "2 1/2\" LPR riser LPR-2, B3",
@@ -240,8 +230,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-10 rev 9: up",
-   "end": "blind"
+   "src": "M-A-10 rev 9: up"
   },
   {
    "name": "3\" LPR riser LPR-1, B3",
@@ -262,8 +251,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-10 rev 9: up",
-   "end": "blind"
+   "src": "M-A-10 rev 9: up"
   },
   {
    "name": "12\" LPR riser LPR-1 of the steam shaft, B3",
@@ -284,8 +272,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-10 rev 9: up",
-   "end": "blind"
+   "src": "M-A-10 rev 9: up"
   },
   {
    "name": "4\" ACWS-3, B3",
@@ -306,8 +293,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-10 rev 9: up",
-   "end": "blind"
+   "src": "M-A-10 rev 9: up"
   },
   {
    "name": "4\" ACWR-3, B3",
@@ -328,8 +314,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-10 rev 9: up",
-   "end": "blind"
+   "src": "M-A-10 rev 9: up"
   },
   {
    "name": "16\" CHWR-L to the Northeast Plaza Building, B3",
@@ -443,8 +428,7 @@
    "valves": [],
    "red": [],
    "src": "M-A-10 rev 9, M-K-9 rev 16 (7-31-73, WTC-546): section K-11, \"c. l. el. 7'-8 1/2\"\"",
-   "begin": "blind",
-   "end": "blind"
+   "begin": "blind"
   },
   {
    "name": "10\" ACWR-1",
@@ -491,8 +475,7 @@
    "valves": [],
    "red": [],
    "src": "M-A-10 rev 9, M-K-9 rev 16 (7-31-73, WTC-546): section K-11, \"c. l. el. 7'-8 1/2\"\"",
-   "begin": "blind",
-   "end": "blind"
+   "begin": "blind"
   },
   {
    "name": "2\" expansion line of the auxiliary cooling water",
@@ -544,8 +527,7 @@
    "valves": [],
    "red": [],
    "src": "M-A-10 rev 9, M-K-9 rev 16 (7-31-73, WTC-546): section K-11, \"c. l. el. 7'-8 1/2\"\"; M-A-10: \"2\" expansion line\"",
-   "begin": "blind",
-   "end": "blind"
+   "begin": "blind"
   },
   {
    "name": "10\" ACWS-1A",
@@ -617,7 +599,6 @@
    "valves": [],
    "red": [],
    "src": "WTC-581.00 (6-20-88) M-3, M-7",
-   "begin": "blind",
    "end": "blind"
   },
   {
@@ -725,7 +706,6 @@
    "valves": [],
    "red": [],
    "src": "WTC-581.00 (6-20-88) M-3, M-7",
-   "begin": "blind",
    "end": "blind"
   },
   {
@@ -856,14 +836,25 @@
     ],
     [
      98.0,
+     281.3,
+     32.4
+    ],
+    [
+     96.953,
+     281.3,
+     32.4
+    ],
+    [
+     96.953,
      285.2,
      32.4
     ]
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-10 rev 9: \"2\" LPS up & dn\"",
-   "end": "blind"
+   "src": "M-A-10 rev 9: \"2\" LPS up & dn\"; over to its place on M-A-11, clear of the shaft's wall on B2",
+   "r": 1.0,
+   "close": true
   },
   {
    "name": "1/2\" low pressure steam to the nozzle in PATH's exhaust",

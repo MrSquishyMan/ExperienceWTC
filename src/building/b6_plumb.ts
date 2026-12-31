@@ -8,13 +8,14 @@ import { Kit } from '../gen/kit';
 import { mover } from '../gen/door';
 import { inch as i } from '../gen/mep';
 import D from '../../data/tower_a/b6_plumb.json';
+import B2P from '../../data/tower_a/b2_plumb.json';
 
 const O: V3 = [0, 0, 0];
 interface Sump { n: string; at: [number, number]; el: number; gpm: number; hp: string; unit: string }
-interface Bibb { n: string; at: V3; way: V3; id: string }
+interface Bibb { n: string; at: V3; way: V3; id: string; /** B6's: P-A-2 rev 4 */ sheet?: string; lv?: string }
 
 export function buildPlumb(w: World): string {
-  for (const s of D.sumps as unknown as Sump[]) sump(w, s); for (const b of D.bibbs as unknown as Bibb[]) bibb(w, b);
+  for (const s of D.sumps as unknown as Sump[]) sump(w, s); for (const b of [...D.bibbs, ...B2P.bibbs] as unknown as Bibb[]) bibb(w, b);
   // v2.20.16: all of P-J-2 rev 3's floor drains; a hole in the slab under each, its body in it, the pipe up into that (tools/plans/p_j_2.py)
   for (const s of D.sumps as unknown as Sump[]) w.sumps.push({ unit: `RUN-SUMP-${/^F/.test(s.n) ? 'FE50' : /^n/.test(s.n) ? 'north' : 'south'}`, at: [s.at[0], yOf(s.el), s.at[1]], gpm: s.gpm });
   for (const [x, el, z, kind, size] of D.drains as unknown as [number, number, number, string, number][]) {
@@ -32,7 +33,7 @@ function sump(w: World, s: Sump) {
 }
 /** a 3/4" hose bibb at the foot of its drop: a tee's nipple out of the wall's way, the faucet, a handle that turns */
 function bibb(w: World, b: Bibb) {
-  const [a, , c] = b.way, K = new Kit(w, { o: [b.at[0], yOf(b.at[1]), b.at[2]], z: b.way, y: [0, 1, 0], d: [-c, 0, a] }, `P-A-2 rev 4: 3/4" hose bibb ${b.n}`, 'plumb:b6:bibb'), M = 'brass';
+  const [a, , c] = b.way, K = new Kit(w, { o: [b.at[0], yOf(b.at[1]), b.at[2]], z: b.way, y: [0, 1, 0], d: [-c, 0, a] }, `${b.sheet ?? 'P-A-2 rev 4'}: 3/4" hose bibb ${b.n}`, `plumb:${b.lv ?? 'b6'}:bibb`), M = 'brass';
   K.turn(O, 'y', [[-i(1.3), i(0.72)], [i(0.9), i(0.72)]], M, 'its elbow', 'bibb'); K.turn(O, 'z', [[i(0.72), i(0.55)], [i(3), i(0.55)]], M, 'its nipple', 'bibb'); K.turn(O, 'z', [[i(3), i(0.85)], [i(4.6), i(0.85)]], M, 'its body', 'bibb'); K.turn(O, 'z', [[i(4.6), i(0.6)], [i(5.8), i(0.6)]], M, 'its body', 'bibb');
   K.turn([i(5.2), 0, 0], 'y', [[-i(2), i(0.62)], [-i(0.62), i(0.55)]], M, 'its hose thread', 'bibb'); K.turn([i(3.8), 0, 0], 'y', [[i(0.85), i(0.45)], [i(2.2), i(0.3)]], M, 'its bonnet', 'bibb');
   const wb = new World('wheel'), H = new Kit(wb, { ...K.f, o: O }, K.src, K.tag); H.turn(O, 'y', [[0, i(0.35)], [i(0.5), i(0.35)]], 'valve_wheel', "its handle's hub", 'wheel'); for (const [p, q] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) H.box(p ? Math.min(p * i(0.33), p * i(1.25)) : -i(0.2), i(0.08), q ? Math.min(q * i(0.33), q * i(1.25)) : -i(0.2), p ? Math.max(p * i(0.33), p * i(1.25)) : i(0.2), i(0.4), q ? Math.max(q * i(0.33), q * i(1.25)) : i(0.2), 'valve_wheel', 'its handle', 'wheel');

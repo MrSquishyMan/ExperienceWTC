@@ -1,4 +1,4 @@
-// TOWER A: the service faucets over the mop basins of B4's (v2.20.8) and B3's (v2.21.4) janitor's closets.  P-A-5 rev 5: 1" cold and hot water "up & drop to fixture"; its details' sheet P-A-17 is not at hand: ASSUMED the usual one over such a basin
+// TOWER A: the service faucets over the mop basins of B4's (v2.20.8), B3's (v2.21.4) and B2's (v2.22.4) janitor's closets.  P-A-5 rev 5: 1" cold and hot water "up & drop to fixture"; its details' sheet P-A-17 is not at hand: ASSUMED the usual one over such a basin
 //   (the user, 2026-12-28: "as normal ones"): rough chrome, two handles 8" apart, 3'-0" over the floor on the wall the lines come through, a vacuum breaker, a spout with a pail hook and a 3/4" hose thread, a brace up to the wall.
 import type { V3 } from '../core/math';
 import { yOf } from '../core/units';
@@ -9,7 +9,7 @@ import { World } from '../world/world';
 import { mitred } from './b6_elec';
 
 const i = (v: number) => v / 12, O: V3 = [0, 0, 0];
-export function buildFaucets(w: World): void { faucet(w, 'b4', 267, 21.0417, 'P-A-5 rev 5'); faucet(w, 'b3', 277, 20.708, 'P-A-6 rev 7'); }
+export function buildFaucets(w: World): void { faucet(w, 'b4', 267, 21.0417, 'P-A-5 rev 5'); faucet(w, 'b3', 277, 20.708, 'P-A-6 rev 7'); faucet(w, 'b2', 287, 20.708, 'P-A-7 rev 7'); }
 function faucet(w: World, lv: string, el: number, face: number, sheet: string): void {
   const src = `the mop basin's faucet (${sheet}; its form ASSUMED)`, M = 'satin_chrome', K = new Kit(w, { o: [-24.08, yOf(el), face], z: [-1, 0, 0], y: [0, 1, 0], d: [0, 0, -1] }, src, `plumb:${lv}:faucet`), D = i(2.4);
   for (const s of [-1, 1]) { K.turn([s * i(4), 0, 0], 'd', [[0.002, i(1.35)], [i(0.12), i(1.35)], [i(0.4), i(0.8)], [D - i(0.72), i(0.52)]], M, 'its shank, a flange on the wall', 'faucet'); K.turn([s * i(4), 0, D], 'y', [[-i(0.75), i(0.5)], [-i(0.6), i(0.72)], [i(0.6), i(0.72)], [i(0.75), i(0.5)], [i(1.3), i(0.46)], [i(1.5), i(0.3)]], M, "a valve's body and bonnet", 'faucet'); }

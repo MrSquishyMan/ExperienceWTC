@@ -44,6 +44,9 @@ for s, a, b, e, to, el in (('ACWS', (97.5, 104.6), (94.7, 106.8), 96.6, 93.6, 28
     x, y = off(a, b, e); pipe(f'3" outlet of {s}-1', s, 3, [(x, y, H), (None, None, el), (to, None, None)], src=M + ': "3""', valves=[gate(1, 1.7, N_ if s == 'ACWS' else S_, f'{s}-1-3', f'3" outlet of {s}-1, for a later connection', False)], end='blind')
 # ---- PATH's exhaust's steam: "2" LPS up & dn", "1/2" LPS to sprinkler nozzle in duct" (its height ASSUMED)
 p = b4['2" low pressure steam of PATH\'s exhaust']['pts'][0]; e, m = C - p[0], C - p[2]
-pipe('2" low pressure steam of PATH\'s exhaust, B3', 'LPS', 2, [(e, m, FROM), (None, None, UP)], ins=1, src=M + ': "2" LPS up & dn"', end='blind')
+pipe('2" low pressure steam of PATH\'s exhaust, B3', 'LPS', 2, [(e, m, FROM), (None, None, 281.3), (6.63, None, None), (None, None, UP)], ins=1, r=1.0, close=True, src=M + ': "2" LPS up & dn"; over to its place on M-A-11, clear of the shaft\'s wall on B2', end='blind')
 pipe('1/2" low pressure steam to the nozzle in PATH\'s exhaust', 'LPS', .5, [(e, m, 280.4), (None, m + .42, None), (4.4, None, None)], src=M + ': "1/2" LPS to sprinkler nozzle in duct" (its height ASSUMED)', end='spill', valves=[])
+for q in OUT:   # (v2.22.3: B2's go on from there)
+    if q['pts'][-1][1] > 283.8: q.pop('end', None)
+    if q['pts'][0][1] > 283.8: q.pop('begin', None)
 json.dump(dict(src='tools/plans/b3_pipes.py', pipes=OUT), open(f'{ROOT}/b3_pipes.json', 'w', newline='\n'), indent=1); print(len(OUT), 'pipes,', n, "of them B4's risers on up")

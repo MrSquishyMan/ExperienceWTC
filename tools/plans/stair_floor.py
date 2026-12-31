@@ -15,13 +15,15 @@ ROOMS = [
     ('Stair J-4, B6', 242, (78, -99), (75.95, -106, 90, -94), []),
     ('Stair 3, B3', 274, (9, -9), (2, -14, 16, -5.07), [[(11.12, -12.65), (11.12, -10.3), (6.12, -10.3), (6.12, -12.65)]]),      # (v2.21.1)
     ('Stair J-4, B3', 274, (76, -98), (70.5, -107, 80.2, -93.5), [[(79.95, -96.04), (77.6, -96.04), (77.6, -100.1), (79.95, -100.1)]]),
+    ('Stair 3, B2', 284, (9, -9), (2, -14, 16, -5.07), [[(11.12, -12.65), (11.12, -10.3), (6.12, -10.3), (6.12, -12.65)]]),      # (v2.22.2)
+    ('Stair J-4, B2', 284, (76, -98), (67.8, -107, 80.2, -93.5), [[(79.95, -96.04), (77.6, -96.04), (77.6, -100.1), (79.95, -100.1)]]),
 ]
 # (ONLY=B3: these rooms alone are found, the others kept as they are in the file)
 ONLY = os.environ.get('ONLY', ''); OLD = {r['name']: r for r in json.load(open(ROOT + 'stair_floor.json', encoding='utf-8'))['rooms']} if ONLY else {}
 SOL = []
 for l in open(sys.argv[1], encoding='utf-8'):
     q = json.loads(l); a, b = q['lo'], q['hi']
-    if a[1] < 274.6 - 302 and b[1] > 241.9 - 302 and a[0] < 105 and b[0] > 0 and a[2] < 13 and b[2] > -107: SOL.append((a, b, q['t'], q['m']))
+    if a[1] < 284.6 - 302 and b[1] > 241.9 - 302 and a[0] < 105 and b[0] > 0 and a[2] < 13 and b[2] > -107: SOL.append((a, b, q['t'], q['m']))
 def merge(cells, xs, zs):
     '''few rectangles: runs along x, then runs of the same span along z'''
     left, R = cells.copy(), []

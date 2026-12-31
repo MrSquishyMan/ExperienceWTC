@@ -287,7 +287,7 @@ for m in ms:
 
 # the corridor's ramps and its "(+6")" floor (SCA-8, A-A-14; 8-AB4-12.6 R-R: the slab's top 6" up, its underside as it is)
 CW, CE, ZR, ZP = s_(100, 5) - 76 * IN, s_(100, 5), s_(199, 6), s_(199, 4)
-RAMPS = [dict(x0=CW, x1=CE, z_low=s_(181, 6), z_high=ZR, bot=TOP, rise=0.5,
+RAMPS = [dict(x0=CW, x1=CE, z_low=s_(181, 6) - .0015, z_high=ZR, bot=TOP, rise=0.5,
               src='SCA-8: "Ramp up" 6" over 18\'-0", "181\'-6"" to "199\'-6"", 6\'-4" wide to "100\'-5""'),
          dict(axis='x', z0=-BANDE, z1=ZP, x_low=s_(83, 8), x_high=s_(95, 2), bot=TOP, rise=0.5,
               src='SCA-8: "Ramp up" in the passage along the north wall, 6\'-4" wide to "199\'-4"", from "(+0)" at "83\'-8"" to "(+6")" at "95\'-2""')]

@@ -105,3 +105,22 @@ wall (chase wall N 29'-8" / 29'-4"), column 1202 between them; the chases end at
 
 **What the rooms were called** (P-A-7 rev 7, 1974, and the survey): unassigned space #1 "Electrical Maint. Shop", "ELEC SHOP B2-105" (with "Big Blue"); the storage "Maintenance Storage"; unassigned space #2 "Security Lockers", later "Locksmith"; the south band "Mechanical Maint. Shop", "Maint. Schedulers", "Elev. Operators".
 **Exposed slabs and hung ceilings at the end** (survey): exposed slab everywhere but the N - S corridor, corridor #1 (7'-4" acoustic tile, 7'-2" at its foot) and the tenants' offices; corridors #3, #4 and the core's restrooms "9'-0" exposed slab" / "9'-3" exposed slab".
+
+## As built (v2.22.1, v2.22.2): what was closed or decided after the reading
+**Walls:** corridor #2's pair stands at E 143'-7"; the storage's old door in the N - S corridor is closed (T-A-A-284); the wall across the passage by Freight Elevator 50 N 99'-2" / 98'-6" (ASSUMED: the sheets draw it without a string); the pipe shaft by 1005 E 96'-4" / 95'-10"; the janitor's store's south wall N 80'-2 1/2";
+1008's north wall 3 1/2" north of B3's.  The pits' own walls run on from B3's at El 284 and stand on them.  The hoistways' gap between 42 and 47 on corridor #3 stays open.  181 walls: 134 on their strings, 3 off theirs for a known reason (the closet west of 708 and the security toilet's west wall flush with hoistway 24's block, 2";
+the south outer wall by the north's string mirrored), 44 have none.
+**Ceilings:** N - S corridor and lobby +8'-0" (F.E. 50's lobby), corridor #1 +7'-4", +7'-1" at the passage's foot; the hung ceiling's south end N 99'-2"; none in #3 - #5, the restrooms, the rooms.  The ramps' ends (N 176' and E 83'-8") are ASSUMED.  Above the hung ceiling the glazed block stops at +8'-0" and plain block goes on; before F.E. 50 that
+strip can be seen and is painted.
+**Floors:** the pump room's 2" cement finish stands on its lowered slab, with the membrane's 6" turn-up round walls and columns 1108, 1109; the restrooms have B3's ceramic tile; vinyl tile in the corridors; the stairs' landings are painted with the luminous line from flight to flight.
+**Pits' guard rails:** nine landings (502, 503, 505, 506, 507, 1002, 1003, 1006, 1007), 4'-6" from the column's block to the stair's head, the rail on down the five risers over the 6" partition.  Make, height down the stair and black paint ASSUMED (the rail of the 16 / 17 shaft).
+**Steam shaft by 503** (E 127'-1" - 118'-3", N 146'-2" - 142'-1"): "cover over shaft with 70% free area subway type grating", "iron ladder up to beam above" on its north wall about E 121'-3": both built; the grating flush with the floor on angles round the slab's edge (ASSUMED), an opening banded round every steam pipe.
+**Fireproofing** (`b6_spray.ts`): B2's bracing where a room or a shaft is open to it, the outer wall's struts and corner plates in sight, B1's few beams and connections without concrete (over the pits, the plenums, Stair J-4), column 704 on up to B1.  `tools/plans/seen_steel.ts` finds by rays what stands bare in view.
+
+## The memorial to February 26, 1993 (v2.22.2)
+The survey plan of 2001 writes "sanctuary" at the perimeter columns 333, 330 and 327, on the tower's side; the user's three figures (two photographs, a clip of the plan).  Measured off the photographs, all ASSUMED:
+- a smooth white wall, 5" thick, 8'-1" high, curved toward the core (radius 12'-6"), from the block of column 333 to the west wall of the shaft 327 - 321; an opening 4'-4" by 7'-0" in its middle;
+- inside, a smooth white lining on 3" of furring round column 330 and over the wall behind (330's front looks 3'-8" wide, its block is 3'-2"); a dark carpet;
+- the placard 2'-3" by 1'-9" on column 330: white sheet, black frame.  **Its words cannot be read: the sheet is blank until the user gives them;**
+- three black planters 4'-0" by 1'-2", 2'-0" high: red poinsettias before 330, yellow and orange flowers in the recesses.
+The white painted ceiling is left out by the user's word.

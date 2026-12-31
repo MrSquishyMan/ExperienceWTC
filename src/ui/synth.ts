@@ -14,7 +14,7 @@ export function underfootOf(s: { tag: string; mat: string }): Underfoot | null {
 /** what the shoe meets (WTCWays::UnderfootAt) */
 export function groundOf(s: { tag: string; mat: string }): string {
   const m = s.mat; if (METAL.has(m)) return underfootOf(s) ?? 'steel';
-  return m === 'rock' ? 'stone' : /^(filter_stone|ballast)$/.test(m) ? 'gravel' : /^(fill|ground|rigid_insul)$/.test(m) ? 'soil' : /^(timber|plywood)$/.test(m) ? 'wood' : /^(porcelain|glass|vinyl_tile|floor_tile|wall_tile)$/.test(m) ? 'tile' : /^(hm_door|enamel)$/.test(m) ? 'steel' : 'concrete';
+  return m === 'rock' ? 'stone' : /^(filter_stone|ballast)$/.test(m) ? 'gravel' : /^(fill|ground|rigid_insul|carpet)$/.test(m) ? 'soil' : /^(timber|plywood)$/.test(m) ? 'wood' : /^(porcelain|glass|vinyl_tile|floor_tile|wall_tile)$/.test(m) ? 'tile' : /^(hm_door|enamel)$/.test(m) ? 'steel' : 'concrete';
 }
 
 /** a transient: noise through a resonance at f (Hz, quality q), decaying with time constant tau (s), plus a sine body at fb (level body);

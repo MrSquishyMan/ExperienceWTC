@@ -1,0 +1,914 @@
+{
+ "src": "tools/plans/b2_pipes.py",
+ "pipes": [
+  {
+   "name": "12\" CHWR-L, B2",
+   "sys": "CHWR-L",
+   "size": 12,
+   "ins": 1.5,
+   "pts": [
+    [
+     -8.45,
+     285.2,
+     -100.2
+    ],
+    [
+     -8.45,
+     295.2,
+     -100.2
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7: up",
+   "end": "blind"
+  },
+  {
+   "name": "12\" CHWS-L, B2",
+   "sys": "CHWS-L",
+   "size": 12,
+   "ins": 1.5,
+   "pts": [
+    [
+     -5.3,
+     285.2,
+     -100.3
+    ],
+    [
+     -5.3,
+     295.2,
+     -100.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7: up",
+   "end": "blind"
+  },
+  {
+   "name": "24\" CHWR-L to the 7th floor, B2",
+   "sys": "CHWR-L",
+   "size": 24,
+   "ins": 1.5,
+   "pts": [
+    [
+     -19.4,
+     285.2,
+     40.12
+    ],
+    [
+     -19.4,
+     295.2,
+     40.12
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7: up",
+   "end": "blind"
+  },
+  {
+   "name": "24\" CHWS-L to the 7th floor, B2",
+   "sys": "CHWS-L",
+   "size": 24,
+   "ins": 1.5,
+   "pts": [
+    [
+     -22.1,
+     285.2,
+     40.3
+    ],
+    [
+     -22.1,
+     295.2,
+     40.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7: up",
+   "end": "blind"
+  },
+  {
+   "name": "24\" CHWR-H, B2",
+   "sys": "CHWR-H",
+   "size": 24,
+   "ins": 2,
+   "pts": [
+    [
+     7.0,
+     285.2,
+     34.8
+    ],
+    [
+     7.0,
+     295.2,
+     34.8
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7: up",
+   "end": "blind"
+  },
+  {
+   "name": "24\" CHWS-H, B2",
+   "sys": "CHWS-H",
+   "size": 24,
+   "ins": 2,
+   "pts": [
+    [
+     11.4,
+     285.2,
+     34.8
+    ],
+    [
+     11.4,
+     295.2,
+     34.8
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7: up",
+   "end": "blind"
+  },
+  {
+   "name": "12\" HPS riser 1, B2",
+   "sys": "HPS",
+   "size": 12,
+   "ins": 2.06,
+   "pts": [
+    [
+     -18.8,
+     285.2,
+     -40.3
+    ],
+    [
+     -18.8,
+     295.2,
+     -40.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7: up",
+   "end": "blind"
+  },
+  {
+   "name": "12\" HPS riser 2, B2",
+   "sys": "HPS",
+   "size": 12,
+   "ins": 2.5,
+   "pts": [
+    [
+     -16.7,
+     285.2,
+     -40.3
+    ],
+    [
+     -16.7,
+     295.2,
+     -40.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7: up",
+   "end": "blind"
+  },
+  {
+   "name": "4\" LPS riser LPS-2, B2",
+   "sys": "LPS",
+   "size": 4,
+   "ins": 1.5,
+   "pts": [
+    [
+     -22.0,
+     285.2,
+     -40.3
+    ],
+    [
+     -22.0,
+     295.2,
+     -40.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7: up",
+   "end": "blind"
+  },
+  {
+   "name": "12\" LPR riser LPR-1 of the steam shaft, B2",
+   "sys": "LPR",
+   "size": 12,
+   "ins": 1.1,
+   "pts": [
+    [
+     -20.3,
+     284.9,
+     -40.8
+    ],
+    [
+     -20.3,
+     294.9,
+     -40.8
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7: up",
+   "end": "blind"
+  },
+  {
+   "name": "10\" ACWS-1, B2",
+   "sys": "ACWS",
+   "size": 10,
+   "ins": 0,
+   "pts": [
+    [
+     8.883,
+     285.2,
+     -3.217
+    ],
+    [
+     8.883,
+     295.2,
+     -3.217
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7: up",
+   "end": "blind"
+  },
+  {
+   "name": "10\" ACWR-1, B2",
+   "sys": "ACWR",
+   "size": 10,
+   "ins": 0,
+   "pts": [
+    [
+     10.383,
+     285.2,
+     -3.217
+    ],
+    [
+     10.383,
+     295.2,
+     -3.217
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7: up",
+   "end": "blind"
+  },
+  {
+   "name": "2\" expansion line of the auxiliary cooling water, B2",
+   "sys": "EXP",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     12.083,
+     285.2,
+     -3.317
+    ],
+    [
+     12.083,
+     295.2,
+     -3.317
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7: up",
+   "end": "blind"
+  },
+  {
+   "name": "2 1/2\" LPR riser LPR-2, B2",
+   "sys": "LPR",
+   "size": 2.5,
+   "ins": 0,
+   "pts": [
+    [
+     -72.917,
+     295.2,
+     -73.667
+    ],
+    [
+     -72.917,
+     292.22,
+     -73.667
+    ],
+    [
+     -72.917,
+     292.22,
+     -53.837
+    ],
+    [
+     -72.917,
+     291.8,
+     -53.417
+    ],
+    [
+     -72.917,
+     291.8,
+     -50.917
+    ],
+    [
+     -22.87,
+     291.8,
+     -50.917
+    ],
+    [
+     -22.87,
+     291.8,
+     -40.6
+    ],
+    [
+     -22.87,
+     285.2,
+     -40.6
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7: \"2 1/2\" LPR up\"",
+   "begin": "blind"
+  },
+  {
+   "name": "6\" LPS riser LPS-1, B2",
+   "sys": "LPS",
+   "size": 6,
+   "ins": 1,
+   "pts": [
+    [
+     61.5,
+     285.2,
+     -39.03
+    ],
+    [
+     61.5,
+     291.55,
+     -39.03
+    ],
+    [
+     59.583,
+     291.55,
+     -39.03
+    ],
+    [
+     59.583,
+     291.55,
+     -57.767
+    ],
+    [
+     61.383,
+     291.55,
+     -57.767
+    ],
+    [
+     61.383,
+     294.8,
+     -57.767
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7: \"6\"\", up",
+   "r": 1.0,
+   "close": true,
+   "end": "blind"
+  },
+  {
+   "name": "2 1/2\" LPR riser LPR-1, B2",
+   "sys": "LPR",
+   "size": 2.5,
+   "ins": 0,
+   "pts": [
+    [
+     62.87,
+     285.5,
+     -39.2
+    ],
+    [
+     62.87,
+     292.14,
+     -39.2
+    ],
+    [
+     60.183,
+     292.14,
+     -39.2
+    ],
+    [
+     60.183,
+     292.14,
+     -53.017
+    ],
+    [
+     62.683,
+     292.14,
+     -53.017
+    ],
+    [
+     62.683,
+     292.14,
+     -57.767
+    ],
+    [
+     62.683,
+     294.8,
+     -57.767
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7: \"2 1/2\"\", up",
+   "end": "blind",
+   "r": 1.0,
+   "joins": "3\" LPR riser LPR-1, B3"
+  },
+  {
+   "name": "4\" ACWS-3, B2",
+   "sys": "ACWS",
+   "size": 4,
+   "ins": 1,
+   "pts": [
+    [
+     52.0,
+     285.2,
+     98.8333
+    ],
+    [
+     52.0,
+     291.72,
+     98.8333
+    ],
+    [
+     52.0,
+     291.72,
+     90.033
+    ],
+    [
+     78.783,
+     291.72,
+     90.033
+    ],
+    [
+     78.783,
+     295.2,
+     90.033
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7: \"4\" ACWS-3 & 4\" ACWR-3 up\"",
+   "end": "blind"
+  },
+  {
+   "name": "4\" ACWR-3, B2",
+   "sys": "ACWR",
+   "size": 4,
+   "ins": 1,
+   "pts": [
+    [
+     52.0,
+     285.2,
+     99.8333
+    ],
+    [
+     52.0,
+     291.72,
+     99.8333
+    ],
+    [
+     53.033,
+     291.72,
+     99.8333
+    ],
+    [
+     53.033,
+     291.72,
+     90.983
+    ],
+    [
+     78.783,
+     291.72,
+     90.983
+    ],
+    [
+     78.783,
+     295.2,
+     90.983
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7: \"4\" ACWS-3 & 4\" ACWR-3 up\"",
+   "end": "blind"
+  },
+  {
+   "name": "10\" ACWS-1A, B2",
+   "sys": "ACWS",
+   "size": 10,
+   "ins": 0,
+   "pts": [
+    [
+     12.303,
+     285.2,
+     -9.847
+    ],
+    [
+     12.303,
+     291.8333,
+     -9.847
+    ],
+    [
+     12.303,
+     291.8333,
+     -6.037
+    ],
+    [
+     7.923,
+     291.8333,
+     -6.037
+    ],
+    [
+     7.923,
+     291.8333,
+     0.4497
+    ],
+    [
+     10.383,
+     291.8333,
+     0.4497
+    ],
+    [
+     10.383,
+     295.2,
+     0.4497
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "WTC-581.00 (6-20-88) M-7: \"\u2104 7'-10\" AFF\", \"\u2104 6'-8\" AFF\", risers 2'-2\" and 1'-6\" apart (its elbows of the short radius: ASSUMED)",
+   "end": "blind",
+   "r": 1.0
+  },
+  {
+   "name": "10\" ACWR-1A, B2",
+   "sys": "ACWR",
+   "size": 10,
+   "ins": 0,
+   "pts": [
+    [
+     12.303,
+     285.2,
+     -8.317
+    ],
+    [
+     12.303,
+     290.6667,
+     -8.317
+    ],
+    [
+     12.303,
+     290.6667,
+     -6.037
+    ],
+    [
+     7.923,
+     290.6667,
+     -6.037
+    ],
+    [
+     7.923,
+     290.6667,
+     -1.0503
+    ],
+    [
+     10.383,
+     290.6667,
+     -1.0503
+    ],
+    [
+     10.383,
+     295.2,
+     -1.0503
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "WTC-581.00 (6-20-88) M-7: \"\u2104 7'-10\" AFF\", \"\u2104 6'-8\" AFF\", risers 2'-2\" and 1'-6\" apart (its elbows of the short radius: ASSUMED)",
+   "end": "blind",
+   "r": 1.0
+  },
+  {
+   "name": "2\" low pressure steam of PATH's exhaust, B2",
+   "sys": "LPS",
+   "size": 2,
+   "ins": 1,
+   "pts": [
+    [
+     96.953,
+     285.2,
+     32.4
+    ],
+    [
+     96.953,
+     291.4,
+     32.4
+    ],
+    [
+     96.133,
+     291.4,
+     32.4
+    ],
+    [
+     96.133,
+     291.4,
+     70.283
+    ],
+    [
+     90.923,
+     291.4,
+     75.493
+    ],
+    [
+     90.923,
+     291.4,
+     96.333
+    ],
+    [
+     70.883,
+     291.4,
+     96.333
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7: \"2\" LPS\"",
+   "end": "blind"
+  },
+  {
+   "name": "1/2\" low pressure steam to the head over access door 1 of PATH's exhaust",
+   "sys": "LPS",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     96.133,
+     291.4,
+     37.183
+    ],
+    [
+     96.133,
+     292.62,
+     37.183
+    ],
+    [
+     99.033,
+     292.62,
+     37.183
+    ],
+    [
+     99.033,
+     291.75,
+     37.183
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7, section 284-1: \"standard open sprinkler head in top of B.I. duct. Typical\"",
+   "end": "spill"
+  },
+  {
+   "name": "1/2\" low pressure steam to the head over access door 2 of PATH's exhaust",
+   "sys": "LPS",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     96.133,
+     291.4,
+     47.183
+    ],
+    [
+     96.133,
+     292.62,
+     47.183
+    ],
+    [
+     99.033,
+     292.62,
+     47.183
+    ],
+    [
+     99.033,
+     291.75,
+     47.183
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7, section 284-1: \"standard open sprinkler head in top of B.I. duct. Typical\"",
+   "end": "spill"
+  },
+  {
+   "name": "1/2\" low pressure steam to the head over access door 3 of PATH's exhaust",
+   "sys": "LPS",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     96.133,
+     291.4,
+     56.183
+    ],
+    [
+     96.133,
+     291.9,
+     56.183
+    ],
+    [
+     98.083,
+     291.9,
+     56.183
+    ],
+    [
+     98.083,
+     291.07,
+     56.183
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7, section 284-1: \"standard open sprinkler head in top of B.I. duct. Typical\"",
+   "end": "spill"
+  },
+  {
+   "name": "1/2\" low pressure steam to the head over access door 4 of PATH's exhaust",
+   "sys": "LPS",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     96.133,
+     291.4,
+     66.283
+    ],
+    [
+     96.133,
+     292.62,
+     66.283
+    ],
+    [
+     99.033,
+     292.62,
+     66.283
+    ],
+    [
+     99.033,
+     291.75,
+     66.283
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7, section 284-1: \"standard open sprinkler head in top of B.I. duct. Typical\"",
+   "end": "spill"
+  },
+  {
+   "name": "1/2\" low pressure steam to the head over access door 5 of PATH's exhaust",
+   "sys": "LPS",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     90.923,
+     291.4,
+     85.883
+    ],
+    [
+     90.923,
+     292.62,
+     85.883
+    ],
+    [
+     92.933,
+     292.62,
+     85.883
+    ],
+    [
+     92.933,
+     291.75,
+     85.883
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7, section 284-1: \"standard open sprinkler head in top of B.I. duct. Typical\"",
+   "end": "spill"
+  },
+  {
+   "name": "1/2\" low pressure steam to the head over access door 6 of PATH's exhaust",
+   "sys": "LPS",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     90.923,
+     291.4,
+     93.983
+    ],
+    [
+     90.923,
+     292.62,
+     93.983
+    ],
+    [
+     92.933,
+     292.62,
+     93.983
+    ],
+    [
+     92.933,
+     291.75,
+     93.983
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7, section 284-1: \"standard open sprinkler head in top of B.I. duct. Typical\"",
+   "end": "spill"
+  },
+  {
+   "name": "1/2\" low pressure steam to the head over access door 7 of PATH's exhaust",
+   "sys": "LPS",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     83.183,
+     291.4,
+     96.333
+    ],
+    [
+     83.183,
+     292.62,
+     96.333
+    ],
+    [
+     83.183,
+     292.62,
+     98.713
+    ],
+    [
+     83.183,
+     291.75,
+     98.713
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7, section 284-1: \"standard open sprinkler head in top of B.I. duct. Typical\"",
+   "end": "spill"
+  },
+  {
+   "name": "1/2\" low pressure steam to the head over access door 8 of PATH's exhaust",
+   "sys": "LPS",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     71.783,
+     291.4,
+     96.333
+    ],
+    [
+     71.783,
+     292.62,
+     96.333
+    ],
+    [
+     71.783,
+     292.62,
+     98.713
+    ],
+    [
+     71.783,
+     291.75,
+     98.713
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-11 rev 7, section 284-1: \"standard open sprinkler head in top of B.I. duct. Typical\"",
+   "end": "spill"
+  }
+ ]
+}

@@ -74,12 +74,12 @@ const runs: Run[] = [{ name: 'riser A, lower', size: 5, what: '5" riser by colum
   { name: 'riser A, feed', size: 4, what: '4" from riser A to the north main', pts: [[AX, ME, AZ], [x1, ME, AZ]], valves: [{ id: 'B3-SP-A', label: 'sprinkler control valve A, B3 (4" OS&Y gate)', leg: 0, at: 1.62, up: [0, 0, -1], open: true }], flow: [0, 3.42] },
   { name: 'riser A, on', size: 4, what: '4" to the north main', pts: [[x1, ME, AZ], [x1, ME, Z(N)]], valves: [] },
   { name: 'riser A, drain', size: 2, what: '2" main drain, onto the drain riser', pts: [[x1, ME, AZ], [x1 - 0.7, ME, AZ], [x1 - 0.7, low, AZ], [x1 - 0.7, low, -39.63], [AX, low, -39.63]], valves: [{ id: 'B3-SP-A-D', label: 'sprinkler riser A, drain valve, B3', leg: 3, at: 1.9, up: [0, -1, 0], open: false }] },
-  { name: 'riser A, drain riser', size: 2, what: '2" drain riser by riser A', pts: [[AX, low, -39.63], [AX, 275.2, -39.63]], valves: [] },
+  { name: 'riser A, drain riser', size: 2, what: '2" drain riser by riser A', pts: [[AX, low, -39.63], [AX, 275.2, -39.63]], valves: [] }, { name: 'riser A, drain riser, up', size: 2, what: '2" drain riser by riser A', pts: [[AX, low, -39.63], [AX, 285.2, -39.63]], valves: [] },
   { name: 'riser B, lower', size: 5, what: '5" riser by column 1005', pts: [[-AX, 275.2, BZ], [-AX, ME, BZ]], valves: [] }, { name: 'riser B, upper', size: 5, what: '5" riser by column 1005', pts: [[-AX, ME, BZ], [-AX, 285.2, BZ]], valves: [] },
   { name: 'riser B, feed', size: 4, what: '4" from riser B to the south main', pts: [[-AX, ME, BZ], [x2, ME, BZ]], valves: [{ id: 'B3-SP-B', label: 'sprinkler control valve B, B3 (4" OS&Y gate)', leg: 0, at: 1.62, up: [0, 0, -1], open: true }], flow: [0, 3.42] },
   { name: 'riser B, on', size: 4, what: '4" to the south main', pts: [[x2, ME, BZ], [x2, ME, Z(S)]], valves: [] },
   { name: 'riser B, drain', size: 2, what: '2" main drain, onto the drain riser', pts: [[x2, ME, BZ], [x2, ME, 40.92], [x2, low, 40.92], [-AX, low, 40.92]], valves: [{ id: 'B3-SP-B-D', label: 'sprinkler riser B, drain valve, B3', leg: 2, at: 1.2, up: [0, -1, 0], open: false }] },
-  { name: 'riser B, drain riser', size: 2, what: '2" drain riser by riser B', pts: [[-AX, low, 40.92], [-AX, 275.2, 40.92]], valves: [] }];
+  { name: 'riser B, drain riser', size: 2, what: '2" drain riser by riser B', pts: [[-AX, low, 40.92], [-AX, 275.2, 40.92]], valves: [] }, { name: 'riser B, drain riser, up', size: 2, what: '2" drain riser by riser B', pts: [[-AX, low, 40.92], [-AX, 285.2, 40.92]], valves: [] }];
 K.check(runs);
 fs.writeFileSync(process.argv[2], JSON.stringify({ src: 'tools/plans/b3_sprink.ts', pipes: K.pipes, heads, runs, hoses: [] }));
 console.log(notes.join('\n')); const n: Record<string, number> = {}; for (const h of heads) n[h.kind] = (n[h.kind] ?? 0) + 1; console.log(K.pipes.length, 'lengths', heads.length, 'heads', JSON.stringify(n));

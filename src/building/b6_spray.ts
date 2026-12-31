@@ -8,17 +8,22 @@
 import type { World, Solid } from '../world/world';
 import { solidAABB } from '../world/world';
 import HOLD from '../../data/tower_a/b6_spray.json';
-const SPRAYED = /^(str:b[45]|str:wls|str:plz|strut|brace|col:core:704):/, NOT = /:(stud|clip$)|^str:b5:post:/, BOT = 241.9 - 302, SOFFIT = 262.8 - 302, B3S = 273.3 - 302, FLOOR = 264.05 - 302, F3 = 273.9 - 302, B2S = 283.3 - 302;   // B4's slab: El 262.75 to 264; B3's to 274; B2's from 283.3
+const SPRAYED = /^(str:b[45]|str:wls|str:plz|strut|brace|col:core:704):/, NOT = /:(stud|clip$)|^str:b5:post:/, BOT = 241.9 - 302, SOFFIT = 262.8 - 302, B3S = 273.3 - 302, FLOOR = 264.05 - 302, F3 = 273.9 - 302, B2S = 283.3 - 302, F2 = 283.9 - 302, B1S = 293.62 - 302;   // B4's slab: El 262.75 to 264; B3's to 274; B2's from 283.3 to 284; B1's from 293.62
 export const sprayKey = (s: Solid) => `${s.tag}@${s.c.map(v => Math.round(v * 100)).join(',')}`;
 /** v2.20.6 (the user: "cross bracing on b4 will be needing fireproofing- only those open to the room or shafts, if they are directly enclosed by CMU on both sides then they do not"): the bracing's pieces that B4's air reaches (tools/plans/b6_spray.ts) */
 const OPEN4 = new Set((HOLD as unknown as { open4?: string[] }).open4 ?? []);
 /** v2.21.7: the same for B3 */
 const SEEN3 = new Set((HOLD as unknown as { seen3?: string[] }).seen3 ?? []), OPEN3 = new Set([...((HOLD as unknown as { open3?: string[] }).open3 ?? []), ...SEEN3]);   // (seen3: what else can be seen from B3's rooms, counted by rays: the outer wall's struts in the open bays, the corner bays' plates)
+/** v2.22.2: B2: its bracing open to a room or a shaft (open2), and what else is seen from its floor and its pits: struts, corner bays, B1's few beams and connections without concrete (seen2: tools/plans/seen_steel.ts) */
+const SEEN2 = new Set((HOLD as unknown as { seen2?: string[] }).seen2 ?? []), OPEN2 = new Set([...((HOLD as unknown as { open2?: string[] }).open2 ?? []), ...SEEN2]);
 /** what a piece would have, before the faces against walls are taken off; null: not sprayed */
-export function sprayOf(s: Solid, seek = false /* the generator's: any bracing at B4 and B3 */): { t: number; top?: number; foot?: number } | null {
-  if (!/^steel/.test(s.mat) || !SPRAYED.test(s.tag) || NOT.test(s.tag) || Math.max(Math.abs(s.c[0]), Math.abs(s.c[2])) > 106) return null;
-  const b = solidAABB(s), br = /^(brace|strut)/.test(s.tag), k = br ? sprayKey(s) : '', o4 = br && OPEN4.has(k), o3 = br && OPEN3.has(k), low = b.min[1] <= SOFFIT, c704 = /^col:core:704:/.test(s.tag); if (b.max[1] < BOT || !low && !(c704 && b.min[1] < B2S - 1) && !(br && (o4 || o3 || seek && b.min[1] < B2S - 1))) return null;   // (the webs between a brace's plates begin over B4's floor)
-  const t = (/^(brace|col)/.test(s.tag) ? 1.1875 : 0.5) / 12; if (c704) return { t, ...(b.max[1] > FLOOR ? { top: B2S } : {}) };   // (704: bare to the freight shafts up to B2)
+export function sprayOf(s: Solid, seek = false /* the generator's: any bracing at B4, B3 and B2 */): { t: number; top?: number; foot?: number } | null {
+  const b1 = /^str:b1:(beam|conn|bolt|plate)/.test(s.tag);
+  if (!/^steel/.test(s.mat) || !SPRAYED.test(s.tag) && !b1 || NOT.test(s.tag) || Math.max(Math.abs(s.c[0]), Math.abs(s.c[2])) > 106) return null;
+  if (b1) return SEEN2.has(sprayKey(s)) ? { t: 0.5 / 12 } : null;
+  const b = solidAABB(s), br = /^(brace|strut)/.test(s.tag), k = br ? sprayKey(s) : '', o4 = br && OPEN4.has(k), o3 = br && OPEN3.has(k), o2 = br && OPEN2.has(k), low = b.min[1] <= SOFFIT, c704 = /^col:core:704:/.test(s.tag); if (b.max[1] < BOT || !low && !(c704 && b.min[1] < B1S - 1) && !(br && (o4 || o3 || o2 || seek && b.min[1] < B1S - 1))) return null;   // (the webs between a brace's plates begin over B4's floor)
+  const t = (/^(brace|col)/.test(s.tag) ? 1.1875 : 0.5) / 12; if (c704) return { t, ...(b.max[1] > FLOOR ? { top: B1S } : {}) };   // (704: bare to the freight shafts up to B1)
+  if (o2) return { t, ...(b.max[1] > B1S ? { top: B1S } : {}), ...(!o3 && !o4 && !low && b.min[1] < F2 ? { foot: F2 } : {}) };
   const top = o3 && (o4 || !low || SEEN3.has(k)) ? B2S : o4 ? B3S : SOFFIT; return { t, ...(b.max[1] > (top === SOFFIT ? FLOOR : top) ? { top } : {}), ...(o3 && !o4 && !low && b.min[1] < F3 ? { foot: F3 } : {}) };
 }
 export function sprayB6(w: World): { notes: string[] } {

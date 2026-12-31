@@ -5,6 +5,7 @@
 import SIGNS from '../../data/tower_a/b6_signs.json';
 import SIGNS4 from '../../data/tower_a/b4_signs.json';
 import SIGNS3 from '../../data/tower_a/b3_signs.json';
+import SIGNS2 from '../../data/tower_a/b2_signs.json';
 import { exitSign, reentryHere, reentrySign, RE_W } from './exit_sign';
 import { roomSign } from './b6_lights';
 import { yOf } from '../core/units';
@@ -20,7 +21,7 @@ interface DoorDef { name: string; axis: string; n: number[]; m: number; w: numbe
 /** a level's walls as its generator writes them */
 export type WallData = { srcs: string[]; boxes: [number, number, number, number, number, number, string, number][]; prisms: { axis: string; n: number[]; pts: P2[]; kind: string; src: number }[]; polys: { pts: P2[]; bot: number; top: number; kind: string; src: number }[]; doors: DoorDef[] };
 /** the faces' paint (tools/plans/b6_paint.ts): two letters for each piece */
-export interface Paint { boxes: string; prisms: string; polys: string; split: unknown; /** v2.20.2: what the codes 1, 2, 3 are (B6's: yellow, cream, parging) */ mats?: [string, string, string]; /** code 1 (B4's glazed block): under `band` this material, over `top` bare block (El) */ band?: { el: number; mat: string }; top?: number; /** v2.20.5: in these rooms (x0, z0, x1, z1) what is painted (code 2) has this finish, what is parged (code 3) that one */ rooms?: { at: [number, number, number, number]; mat?: string; parge?: string }[];
+export interface Paint { boxes: string; prisms: string; polys: string; split: unknown; /** v2.20.2: what the codes 1, 2, 3 are (B6's: yellow, cream, parging) */ mats?: [string, string, string]; /** code 1 (B4's glazed block): under `band` this material, over `top` bare block (El) */ band?: { el: number; mat: string }; top?: number; /** v2.22.1: in these places (x0, z0, x1, z1), where no ceiling hangs, the block over `top` is painted (code 2), elsewhere it is bare */ over?: [number, number, number, number][]; /** v2.20.5: in these rooms (x0, z0, x1, z1) what is painted (code 2) has this finish, what is parged (code 3) that one */ rooms?: { at: [number, number, number, number]; mat?: string; parge?: string }[];
   /** v2.20.6: the glazed block's outside corners (x, z, the way out along x and z): rounded, as the photograph of the elevator lobby has them; radius in feet */ round?: { r: number; at: [number, number, number, number][] } }
 const IN = 1 / 12, MAT: Record<string, string> = { cmu: 'cmu', parge: 'concrete', insul: 'rigid_insul', concrete: 'concrete', edge: 'concrete', curb: 'concrete', lintel: 'steel_primer', grout: 'concrete', fire: 'sfrm', stop: 'plywood' };
 
@@ -38,9 +39,11 @@ export function buildWalls(w: World, D: WallData, T: string, name: string, P?: P
   const SPLIT = PAINT.split as unknown as Record<string, { ax: number; at: number[]; code: string } | undefined>;
   const parts = D.boxes.flatMap((b, i) => { const q = SPLIT[i]; if (!q) return [{ b, k: code(PAINT.boxes, i) }]; const P = [b[q.ax] as number, ...q.at, b[3 + q.ax] as number]; return P.slice(1).map((e, n) => { const p = [...b] as (number | string)[]; p[q.ax] = P[n]; p[3 + q.ax] = e; return { b: p as unknown as typeof b, k: code(q.code, n) }; }); });
   const own = (x0: number, z0: number, x1: number, z1: number, m: Paint['mats']): Paint['mats'] => (PAINT.rooms ?? []).reduce<Paint['mats']>((q, R) => (q && x0 < R.at[2] + 0.03 && x1 > R.at[0] - 0.03 && z0 < R.at[3] + 0.03 && z1 > R.at[1] - 0.03 ? [q[0], R.mat ?? q[1], R.parge ?? q[2]] : q), m);
+  // (the face on side i of a piece lies in one of the places without a ceiling)
+  const open = (b: readonly (number | string)[], i: number) => { const n = b as readonly number[], x = i === 0 ? n[3] + 0.05 : i === 2 ? n[0] - 0.05 : (n[0] + n[3]) / 2, z = i === 4 ? n[5] + 0.05 : i === 6 ? n[2] - 0.05 : (n[2] + n[5]) / 2; return (PAINT.over ?? []).some(q => x > q[0] && x < q[2] && z > q[1] && z < q[3]); };
   const M = PAINT.mats, all = parts.flatMap(({ b, k }) => {     // (the glazed block's band and its top: a piece is cut there, its courses run on)
-    const one = [0, 2, 4, 6].some(i => ((k >> i) & 3) === 1), at = [PAINT.band?.el, PAINT.top].filter((v): v is number => v !== undefined && one && v > (b[1] as number) + 1e-4 && v < (b[4] as number) - 1e-4), P = [b[1] as number, ...at, b[4] as number];
-    return P.slice(1).map((e, n) => { const p = [...b] as (number | string)[]; p[1] = P[n]; p[4] = e; const m = (P[n] + e) / 2, over = PAINT.top !== undefined && m > PAINT.top; let c = k; if (over) for (const i of [0, 2, 4, 6]) if (((c >> i) & 3) === 1) c &= ~(3 << i); return { b: p as unknown as typeof b, k: c, M: (M && PAINT.band && m < PAINT.band.el ? [PAINT.band.mat, M[1], M[2]] : M) as Paint['mats'] }; });
+    const one = [0, 2, 4, 6].some(i => ((k >> i) & 3) === 1), at = [PAINT.band?.el, PAINT.top].filter((v): v is number => v !== undefined && one && v > (b[1] as number) + 5e-3 && v < (b[4] as number) - 5e-3), P = [b[1] as number, ...at, b[4] as number];
+    return P.slice(1).map((e, n) => { const p = [...b] as (number | string)[]; p[1] = P[n]; p[4] = e; const m = (P[n] + e) / 2, over = PAINT.top !== undefined && m > PAINT.top; let c = k; if (over) for (const i of [0, 2, 4, 6]) if (((c >> i) & 3) === 1) c = (c & ~(3 << i)) | (open(b, i) ? 2 << i : 0); return { b: p as unknown as typeof b, k: c, M: (M && PAINT.band && m < PAINT.band.el ? [PAINT.band.mat, M[1], M[2]] : M) as Paint['mats'] }; });
   });
   // (the glazed corners: every piece that reaches into one is cut by the same three planes, the cuts glazed as the faces beside them; what lies wholly outside the round is left out)
   const Q = PAINT.round, bend = (x0: number, e0: number, z0: number, x1: number, e1: number, z1: number, m: Paint['mats']) => {
@@ -86,16 +89,16 @@ function door(w: World, q: DoorDef, T: string) {
     w.solid({ c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], h: [Math.abs(a[0] - b[0]) / 2, Math.abs(a[1] - b[1]) / 2, Math.abs(a[2] - b[2]) / 2], mat: 'concrete', src: `${q.src}: the concrete curb under it, ${Math.round(q.curb * 12)}" high`, tag: `${T}:curb` });
   }
   // (v2.15.22: the emergency plate, the re-entry sign inside the stairs, the rooms' names: the last in the leaf's upper third, in the middle)
-  const signs = ([...SIGNS.signs, ...SIGNS4.signs, ...SIGNS3.signs] as OnDoor[]).filter(g => g.on === 'door' && g.door === q.name && g.base === q.base && Math.abs((g.m ?? q.m) - q.m) < 0.02).map(g => ({ side: (g.side === s ? 'pull' : 'push') as 'pull' | 'push', y: g.kind === 'room' ? 5.55 : g.kind === 'reentry' ? 5.25 : 5.1, w: g.kind === 'reentry' ? RE_W : undefined,
+  const signs = ([...SIGNS.signs, ...SIGNS4.signs, ...SIGNS3.signs, ...SIGNS2.signs] as OnDoor[]).filter(g => g.on === 'door' && g.door === q.name && g.base === q.base && Math.abs((g.m ?? q.m) - q.m) < 0.02).map(g => ({ side: (g.side === s ? 'pull' : 'push') as 'pull' | 'push', y: g.kind === 'room' ? 5.55 : g.kind === 'reentry' ? 5.25 : 5.1, w: g.kind === 'reentry' ? RE_W : undefined,
     put: (b: World, o: V3, z: V3, into: V3) => (g.kind === 'room' ? roomSign : g.kind === 'reentry' ? reentrySign : exitSign)(b, o, z, into, g.lines, q.name) }));
   // (v2.20.8, the user: "stair doors should be locked on non re-entry floors": by the plate on the stair's side of the leaf)
-  const plate = ([...SIGNS.signs, ...SIGNS4.signs, ...SIGNS3.signs] as OnDoor[]).find(g => g.on === 'door' && g.kind === 'reentry' && g.door === q.name && g.base === q.base && Math.abs((g.m ?? q.m) - q.m) < 0.02), shutIn = !!plate && !reentryHere(plate.lines);
+  const plate = ([...SIGNS.signs, ...SIGNS4.signs, ...SIGNS3.signs, ...SIGNS2.signs] as OnDoor[]).find(g => g.on === 'door' && g.kind === 'reentry' && g.door === q.name && g.base === q.base && Math.abs((g.m ?? q.m) - q.m) < 0.02), shutIn = !!plate && !reentryHere(plate.lines);
   const [, type, buck] = /door (\S+) \/ (\w+)/.exec(q.src)!, plenum = buck.startsWith('Z');
   // (v2.21.10, the user: "closers on far too many doors: only stairs, bathrooms, plenums, the first doors from a floor's corridor to tenant areas; closets, elevator pits etc. not": by the doors' places.  A-A-6's column F.P.S.C., self-closing,
   // has its dot for nearly every type, the pits' A-3 and the closets' A-5, C-2, C-10 and C-13 among them; F.P. alone: A-4, B-10, C-1, C-7 - C-9, C-18)
-  const shuts = /stair|vestibule|toilet|plenum|storage|lobby|corridor|refrigeration/i.test(q.name) && !/^the space/.test(q.name) && !['C-18', 'C-8', 'A-4', 'C-1'].includes(type);
+  const shuts = /stair|vestibule|toilet|plenum|storage|lobby|corridor|refrigeration|electrical shop|lockers|unassigned|register room|east hall|the parking/i.test(q.name) && !/^the space/.test(q.name) && !['C-18', 'C-8', 'A-4', 'C-1'].includes(type);
   // (v2.21.10, the user: "certain doors start locked: elevator pits, mechanical rooms on levels that are no full-floor MER, large plenums, shaft doors")
-  const shut0 = /^the pit|fan room|machine room|plenum|A\.C\. shaft/i.test(q.name);
+  const shut0 = /^the pit|fan room|machine room|plenum|(A\.C\.|steam) shaft/i.test(q.name);
   // (the plenum's doors: the closer on the push side, its arms inside the deep buck: a beam's casing stands on the head of the one west of 501)
   doorSet(w, { o: at(0, y0, 0), along: X ? [1, 0, 0] : [0, 0, 1], into: X ? [0, 0, -s] : [-s, 0, 0], w: q.w, h: q.h, deep, sill: q.sill > 0, gasket: plenum || buck === 'Y', lip: q.lip, leaves: q.leaves as 1 | 2, hinge: q.hinge || 1,
     signs,

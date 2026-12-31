@@ -1,5 +1,5 @@
 // v2.15.10: the sprayed fireproofing's check: where its coat would come out through a wall, a slab or a casing it should be hidden in, and which steel stands bare -> data/tower_a/b6_spray.json, the faces where the coat stops (-1: a piece wholly built in).
-// usage: npx esbuild tools/plans/b6_spray.ts --bundle --platform=node --format=esm --outfile=<tmp>/spray.mjs --loader:.json=json ; node --max-old-space-size=8192 <tmp>/spray.mjs data/tower_a/b6_spray.json
+// usage: npx esbuild tools/plans/b6_spray.ts --bundle --platform=node --format=esm --outfile=<tmp>/spray.mjs --loader:.json=json ; node --max-old-space-size=8192 <tmp>/spray.mjs data/tower_a/b6_spray.json [<tmp>/seen.json]
 import { buildSite } from '../../src/scenes/site';
 import { solidAABB, dirToWorld, type Solid } from '../../src/world/world';
 import { solidFace } from '../../src/world/cutgeom';
@@ -27,7 +27,7 @@ for (const s of w.solids) {
 }
 // v2.20.6: B4's bracing (v2.21.7: and B3's, the same rule): from points down the middle of each piece between the level's floor and the next, a look into the building and out of it: where no block (nor concrete) stands within 1'-9" it is open to a room, a shaft or the sub-grade
 const open: Record<number, string[]> = {}, mk = (x: number, z: number) => Math.floor(x / CS + 64) * 256 + Math.floor(z / CS + 64);
-for (const [LV, EL, WALLS] of [[4, 264, /^arch:(b4w|b3:(slab|band|casing))/], [3, 274, /^arch:(b3w|b2:(slab|band|casing))/]] as [number, number, RegExp][]) {
+for (const [LV, EL, WALLS] of [[4, 264, /^arch:(b4w|b3:(slab|band|casing))/], [3, 274, /^arch:(b3w|b2:(slab|band|casing))/], [2, 284, /^arch:(b2w|b1:(slab|band|casing))/]] as [number, number, RegExp][]) {
 const list: string[] = open[LV] = [], bays = new Map<string, number>(), M4 = new Map<number, Solid[]>();
 for (const s of w.solids) { if (!WALLS.test(s.tag) || /door/.test(s.tag)) continue; const b = solidAABB(s); for (let i = Math.floor(b.min[0] / CS); i <= Math.floor(b.max[0] / CS); i++) for (let k = Math.floor(b.min[2] / CS); k <= Math.floor(b.max[2] / CS); k++) { const q = (i + 64) * 256 + k + 64, L = M4.get(q); if (L) L.push(s); else M4.set(q, [s]); } }
 const block = (x: number, y: number, z: number) => (M4.get(mk(x, z)) ?? []).some(s => { const b = solidAABB(s); return x > b.min[0] && x < b.max[0] && y > b.min[1] && y < b.max[1] && z > b.min[2] && z < b.max[2]; });
@@ -41,6 +41,7 @@ for (const s of w.solids) {
 console.log(`B${LV}'s bracing open to a room or a shaft: ${list.length} pieces: ${[...bays].map(([g, n]) => `${g} (${n})`).join(', ')}`);
 }
 if (new Set(w.solids.filter(s => hold[sprayKey(s)] !== undefined).map(sprayKey)).size !== Object.keys(hold).length) throw new Error('keys');
-const seen3 = (JSON.parse(fs.readFileSync(process.argv[2], 'utf8')) as { seen3?: string[] }).seen3 ?? [], keys = new Set(w.solids.map(sprayKey)); for (const k of seen3) if (!keys.has(k)) throw new Error(`seen3: no such piece ${k}`);   // (v2.21.7: kept: found by a ray count)
-fs.writeFileSync(process.argv[2], JSON.stringify({ src: 'tools/plans/b6_spray.ts: the faces of the sprayed steel that lie against a wall, a slab or a casing (bits); -1: built in all round', open4: open[4], open3: open[3], seen3, hold }).replace(/,"/g, ',\n"'));
+const seen2 = process.argv[3] ? (JSON.parse(fs.readFileSync(process.argv[3], 'utf8')) as { tag: string; key: string }[]).filter(q => !/^col:|:platform:/.test(q.tag)).map(q => q.key) : (JSON.parse(fs.readFileSync(process.argv[2], 'utf8')) as { seen2?: string[] }).seen2 ?? [];   // (v2.22.2: argv 3: what tools/plans/seen_steel.ts found on B2; without it the list is kept)
+const seen3 = (JSON.parse(fs.readFileSync(process.argv[2], 'utf8')) as { seen3?: string[] }).seen3 ?? [], keys = new Set(w.solids.map(sprayKey)); for (const k of [...seen3, ...seen2]) if (!keys.has(k)) throw new Error(`seen3: no such piece ${k}`);   // (v2.21.7: kept: found by a ray count)
+fs.writeFileSync(process.argv[2], JSON.stringify({ src: 'tools/plans/b6_spray.ts: the faces of the sprayed steel that lie against a wall, a slab or a casing (bits); -1: built in all round', open4: open[4], open3: open[3], seen3, open2: open[2], seen2, hold }).replace(/,"/g, ',\n"'));
 console.log(`${n} pieces sprayed; ${none} built in all round, ${part} with a face against a wall or a slab; coat passing the edge of something on a part of a face:`); for (const [k, v] of [...left].sort((a, b) => b[1] - a[1]).slice(0, 25)) console.log(v, k, '|', eg.get(k));

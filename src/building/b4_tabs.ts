@@ -10,8 +10,8 @@ const KEEP = 2.375 / 12, FLUSH = 0.00015;      // (FLUSH: half the speck that is
 /** the lugs' columns on B3 and the face they are cut off flush: +1 the east one */
 const LUGS: Record<string, 1 | -1> = { 603: 1, 703: 1, 803: 1, 903: 1 };
 /** level: the floor whose ceiling they hang at (the seats are the beams' of the level over it) */
-export function cutTabs(w: World, level: 'B4' | 'B3'): { notes: string[] } {
-  const up = level === 'B4' ? 'b3' : 'b2', Y = (level === 'B4' ? 270 : 280) - 302, SEAT = new RegExp(`^str:${up}:conn:\\w+:stiffener$`);
+export function cutTabs(w: World, level: 'B4' | 'B3' | 'B2'): { notes: string[] } {
+  const up = { B4: 'b3', B3: 'b2', B2: 'b1' }[level], Y = { B4: 270, B3: 280, B2: 290 }[level] - 302, SEAT = new RegExp(`^str:${up}:conn:\\w+:stiffener$`);
   const col = new Map<string, { lo: number[]; hi: number[] }>();
   for (const s of w.solids) { const m = /^col:(?:core|interior|perimeter):(\w+):/.exec(s.tag); if (!m) continue; const b = solidAABB(s); if (b.max[1] < Y || b.min[1] > Y + 1) continue; const q = col.get(m[1]) ?? { lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] }; for (let k = 0; k < 3; k++) { q.lo[k] = Math.min(q.lo[k], b.min[k]); q.hi[k] = Math.max(q.hi[k], b.max[k]); } col.set(m[1], q); }
   let n = 0, off = 0;

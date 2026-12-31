@@ -5,7 +5,7 @@ import { solidFace } from '../../src/world/cutgeom';
 import type { V3 } from '../../src/core/math';
 import fs from 'node:fs';
 /** z, [x, fixtures, circuit]..., a height of its own (ft over the floor) */
-export type Row = [z: number, xs: [x: number, n: 1 | 2, circuit: string][], high?: number];
+export type Row = [z: number, xs: [x: number, n: 1 | 2, circuit: string][], high?: number, /** v2.22.5: the row runs north and south: z is its x, the xs are zs */ along?: 'z'];
 /** kind, x, z (where it is drawn), the way it looks, height over the floor, circuit, what */
 export type W = [string, number, number, 'x' | '-x' | 'z' | '-z', number, string, string];
 export interface Places { src: string; floor: number; build: () => World; /** its own work of the run before */ own: RegExp; ownSrc: RegExp; /** the slab over it; that and its beams' concrete; what a device is fixed to */ slab: RegExp; over: RegExp; faces: RegExp; /** rows with their outlet box at the east end (1) or the west (-1) */ rows: [Row[], 1 | -1][]; vt: [number, number, string][]; rose: [number, number, string, string][]; wall: W[] }
@@ -31,15 +31,16 @@ const r4 = (v: number) => +v.toFixed(4), bad: string[] = [];
 const ring: [number, number][] = []; for (let i = -24; i <= 24; i++) for (let k = -24; k <= 24; k++) if (Math.hypot(i, k) <= 24) ring.push([i / 6, k / 6]); ring.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
 const lights: unknown[] = []; let aside = 0, low = 0;
 const canopy = (x: number, z: number, y: number, slab: boolean) => { const m = over(x, z, y); if (m.v > F + 10 || !(slab ? o.slab : o.over).test(m.tag)) return null; for (let q = 0; q < 8; q++) if (Math.abs(over(x + CAN * Math.cos(q * 0.7854), z + CAN * Math.sin(q * 0.7854), y).v - m.v) > 1e-4) return null; return clear(x - .06, y, z - .06, x + .06, m.v - .2, z + .06) && clear(x - CAN - .02, m.v - .25, z - CAN - .02, x + CAN + .02, m.v - 1e-3, z + CAN + .02) ? m.v : null; };   // (a stem goes between two pipes; its canopy needs its room at the slab only)
-for (const [rows, end] of o.rows) for (const [z0, xs, high] of rows) for (const [x0, n, circuit] of xs) {
+for (const [rows, end] of o.rows) for (const [z0, xs, high, along] of rows) for (const [x0, n, circuit] of xs) {
+  const turn = along === 'z', C6 = (a: number, b: number, c: number, d: number, e: number, f: number) => (turn ? clear(c, b, a, f, e, d) : clear(a, b, c, d, e, f)), cano = (x: number, z: number, y: number, slab: boolean) => (turn ? canopy(z, x, y, slab) : canopy(x, z, y, slab));
   const h = n * 25.3 * IN; let got: { x: number; z: number; y: number; s: number[]; t: number[] } | null = null, cost = 1e9; blame.clear();
   for (const up of [high ?? 7.5, 8, 7.75, 7.5, 7.25, 7, 6.75, 6.5]) { if (up > (high ?? 7.5)) continue;
-    for (const [dx, dz] of ring) { const c = Math.hypot(dx, dz * (Math.abs(dz) < 1 ? 0.7 : 1)) + ((high ?? 7.5) - up) * 2.2; if (c >= cost) continue; const x = x0 + dx, z = z0 + dz, y = F + up; if (!clear(x - h - .1, y - .15, z - HW - .1, x + h + .1, y + RISE + .05, z + HW + .1)) continue;
+    for (const [dx, dz] of ring) { const c = Math.hypot(dx, dz * (Math.abs(dz) < 1 ? 0.7 : 1)) + ((high ?? 7.5) - up) * 2.2; if (c >= cost) continue; const x = x0 + dx, z = z0 + dz, y = F + up; if (!C6(x - h - .1, y - .15, z - HW - .1, x + h + .1, y + RISE + .05, z + HW + .1)) continue;
       const a = n === 2 ? [3.5, 3.4, 3.3, 3.2, 3.1, 3, 2.9, 3.6, 3.7] : [1.33, 1.4, 1.45, 1.5, 1.25, 1.17]; let s = 0, t: number[] = [];
-      for (const v of a) { const p = canopy(x + end * v, z, y + RISE, true), q = p === null ? null : canopy(x - end * v, z, y + RISE, false); if (p !== null && q !== null) { s = v; t = [p, q]; break; } } if (!s) continue; got = { x, z, y, s: [end * s, -end * s], t }; cost = c; } }
-  if (!got) { bad.push(`light ${x0}, ${z0}: ${[...blame].sort((p, q) => q[1] - p[1]).slice(0, 4).join(' ')}`); continue; }
-  if (Math.hypot(got.x - x0, got.z - z0) > 0.3) aside++; if (got.y < F + (high ?? 7.5) - 0.01) low++; hung.push([got.x - h - .1, got.y - .2, got.z - HW - .1, got.x + h + .1, F + 10, got.z + HW + .1]);
-  lights.push({ x: r4(got.x), z: r4(got.z), n, circuit, y: r4(got.y + 302), stems: got.s.map((s, k) => [r4(s), r4(got!.t[k] + 302)]), drawn: [x0, z0] });
+      for (const v of a) { const p = cano(x + end * v, z, y + RISE, true), q = p === null ? null : cano(x - end * v, z, y + RISE, false); if (p !== null && q !== null) { s = v; t = [p, q]; break; } } if (!s) continue; got = { x, z, y, s: [end * s, -end * s], t }; cost = c; } }
+  if (!got) { bad.push(`light E ${(103.583 - (turn ? z0 : x0)).toFixed(1)} N ${(103.583 - (turn ? x0 : z0)).toFixed(1)}: ${[...blame].sort((p, q) => q[1] - p[1]).slice(0, 4).join(' ')}`); continue; }
+  if (Math.hypot(got.x - x0, got.z - z0) > 0.3) aside++; if (got.y < F + (high ?? 7.5) - 0.01) low++; { const b = [got.x - h - .1, got.y - .2, got.z - HW - .1, got.x + h + .1, F + 10, got.z + HW + .1]; hung.push(turn ? [b[2], b[1], b[0], b[5], b[4], b[3]] : b); }
+  lights.push({ x: r4(turn ? got.z : got.x), z: r4(turn ? got.x : got.z), ...(turn ? { along: 'z' } : {}), n, circuit, y: r4(got.y + 302), stems: got.s.map((s, k) => [r4(s), r4(got!.t[k] + 302)]), drawn: turn ? [z0, x0] : [x0, z0] });
 }
 console.log(lights.length, 'rows of lights,', (lights as { n: number }[]).reduce((s, q) => s + q.n, 0), 'fixtures;', aside, 'stand aside,', low, 'hang lower');
 const top = (x0: number, z0: number, rr: number, from: number): V3 | null => { for (const [dx, dz] of ring) { const x = x0 + dx, z = z0 + dz, m = over(x, z, from); if (m.v > F + 16 || !/^arch:/.test(m.tag)) continue; let flat = true; for (let q = 0; q < 8; q++) if (Math.abs(over(x + rr * Math.cos(q * .7854), z + rr * Math.sin(q * .7854), from).v - m.v) > 1e-4) flat = false; if (flat && clear(x - .3, m.v - .7, z - .3, x + .3, m.v - 1e-3, z + .3)) return [r4(x), r4(m.v + 302), r4(z)]; } return null; };

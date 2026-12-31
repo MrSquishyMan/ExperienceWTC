@@ -133,5 +133,10 @@ duct('transfer, 32 x 92, B3', 'transfer air from the north garage through the co
 XE, NX = 35.25, 117.0; EX = 281.72
 duct('TX S7-1, the toilets of B3', "exhaust from the two toilets (14 x 6; on no sheet: ASSUMED)", [(57.4, NX, EX), (XE, None, None), (None, 84.6, None), (None, 83.4, 280.85), (None, 79.0, None), (None, 77.8, EX), (None, MT + 21.5 * IN + .005, None)], [(0, 14, 6)], start='plain', shift=[2, 4], r=.4, square=[1], plain=[3], bare=[[0, .2, 1.8], [0, 11.6, 13.2]])
 for n_, e_ in (("women's", 56.4), ("men's", 45.0)): duct(f'TX S7-1, the {n_} toilet, B3', f"exhaust from the {n_} toilet: its register in the ceiling (ASSUMED)", [(e_, NX, EX - 3 * IN), (None, None, 280.994)], [(0, 14, 8)], side=[1, 0, 0], end='grille', hang=False, cfm='14 x 8, 400 cfm')
+# v2.22.3: B2's own ducts go on from their ends (tools/plans/b2_ducts.py): no blanks over its floor any more; VS S7-8, which turns there with all the room's height, ends in the slab
+for d in L.out:
+    if d.get('end') == 'cap' and abs(d['pts'][-1][1] + 302 - UP) < 1e-6:
+        del d['end']
+        if d['name'] == 'VS-S5-6, bottom, B3': d['pts'][-1][1] = round(283.7 - 302, 4)
 if bad: print('**', *bad, sep='\n   ')
 L.write(sys.argv[1] if len(sys.argv) > 1 else 'data/tower_a/b3_ducts.json', "M-A-10 rev 9 by tools/plans/b3_ducts.py; heights by its sections and notes, else ASSUMED under B2's steel")

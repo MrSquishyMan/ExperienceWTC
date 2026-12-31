@@ -1,0 +1,3407 @@
+{
+ "src": "tools/plans/b2_plumb.py",
+ "pipes": [
+  {
+   "name": "4\" cold water main, B2",
+   "sys": "CW",
+   "size": 4,
+   "ins": 1,
+   "pts": [
+    [
+     -6.4,
+     285.2,
+     -42.0
+    ],
+    [
+     -6.4,
+     295.2,
+     -42.0
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "2 1/2\" cold water to SL-3, B2",
+   "sys": "CW",
+   "size": 2.5,
+   "ins": 1,
+   "pts": [
+    [
+     -62.2,
+     285.2,
+     39.2
+    ],
+    [
+     -62.2,
+     295.2,
+     39.2
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "2\" cold water from SL-2, B2",
+   "sys": "CW",
+   "size": 2,
+   "ins": 1,
+   "pts": [
+    [
+     62.87,
+     285.5,
+     -41.7
+    ],
+    [
+     62.87,
+     295.2,
+     -41.7
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind",
+   "joins": "1\" cold water from SL-2, B3"
+  },
+  {
+   "name": "3/4\" cold water from SL-1, B2",
+   "sys": "CW",
+   "size": 0.75,
+   "ins": 1,
+   "pts": [
+    [
+     -62.4,
+     285.2,
+     -41.8
+    ],
+    [
+     -62.4,
+     295.2,
+     -41.8
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "3/4\" cold water from SL-3, B2",
+   "sys": "CW",
+   "size": 0.75,
+   "ins": 1,
+   "pts": [
+    [
+     -62.2,
+     285.2,
+     41.7
+    ],
+    [
+     -62.2,
+     295.2,
+     41.7
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "2\" cold water from SL-4, B2",
+   "sys": "CW",
+   "size": 2,
+   "ins": 1,
+   "pts": [
+    [
+     62.6,
+     285.5,
+     41.7
+    ],
+    [
+     62.6,
+     295.2,
+     41.7
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind",
+   "joins": "1\" cold water from SL-4, B3"
+  },
+  {
+   "name": "4\" soil stack SL-1, B2",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -63.8,
+     285.2,
+     -41.3
+    ],
+    [
+     -63.8,
+     295.2,
+     -41.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "3\" vent stack SL-1, B2",
+   "sys": "V",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -63.8,
+     285.2,
+     -39.6
+    ],
+    [
+     -63.8,
+     295.2,
+     -39.6
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "4\" soil stack SL-2, B2",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     64.17,
+     285.2,
+     -41.6
+    ],
+    [
+     64.17,
+     295.2,
+     -41.6
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "3\" vent stack SL-2, B2",
+   "sys": "V",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     64.17,
+     285.2,
+     -40.3
+    ],
+    [
+     64.17,
+     295.2,
+     -40.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "4\" soil stack SL-3, B2",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -63.8,
+     285.2,
+     40.9
+    ],
+    [
+     -63.8,
+     295.2,
+     40.9
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "3\" vent stack SL-3, B2",
+   "sys": "V",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -63.8,
+     285.2,
+     39.4
+    ],
+    [
+     -63.8,
+     295.2,
+     39.4
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "4\" soil stack SL-4, B2",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     63.9,
+     285.2,
+     41.6
+    ],
+    [
+     63.9,
+     295.2,
+     41.6
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "3\" vent stack SL-4, B2",
+   "sys": "V",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     63.9,
+     285.2,
+     40.5
+    ],
+    [
+     63.9,
+     295.2,
+     40.5
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "4\" cold water by column 1109, B2",
+   "sys": "CW",
+   "size": 4,
+   "ins": 1,
+   "pts": [
+    [
+     88.75,
+     285.2,
+     -74.05
+    ],
+    [
+     88.75,
+     295.2,
+     -74.05
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "2\" hot water by column 1109, B2",
+   "sys": "HW",
+   "size": 2,
+   "ins": 1,
+   "pts": [
+    [
+     91.35,
+     285.2,
+     -74.05
+    ],
+    [
+     91.35,
+     295.2,
+     -74.05
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "1\" hot water SL-1, B2",
+   "sys": "HW",
+   "size": 1,
+   "ins": 1,
+   "pts": [
+    [
+     -62.35,
+     285.2,
+     -40.85
+    ],
+    [
+     -62.35,
+     295.2,
+     -40.85
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "3/4\" hot water circulation SL-1, B2",
+   "sys": "HWC",
+   "size": 0.75,
+   "ins": 1,
+   "pts": [
+    [
+     -62.35,
+     285.2,
+     -40.1
+    ],
+    [
+     -62.35,
+     295.2,
+     -40.1
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "1\" hot water SL-2, B2",
+   "sys": "HW",
+   "size": 1,
+   "ins": 1,
+   "pts": [
+    [
+     62.86,
+     285.2,
+     -41.07
+    ],
+    [
+     62.86,
+     295.2,
+     -41.07
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "3/4\" hot water circulation SL-2, B2",
+   "sys": "HWC",
+   "size": 0.75,
+   "ins": 1,
+   "pts": [
+    [
+     62.8,
+     285.2,
+     -39.84
+    ],
+    [
+     62.8,
+     295.2,
+     -39.84
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "1 1/4\" hot water SL-3, B2",
+   "sys": "HW",
+   "size": 1.25,
+   "ins": 1,
+   "pts": [
+    [
+     -62.35,
+     285.5,
+     41.1
+    ],
+    [
+     -62.35,
+     295.2,
+     41.1
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind",
+   "joins": "1\" hot water SL-3, B3"
+  },
+  {
+   "name": "3/4\" hot water circulation SL-3, B2",
+   "sys": "HWC",
+   "size": 0.75,
+   "ins": 1,
+   "pts": [
+    [
+     -62.35,
+     285.2,
+     39.75
+    ],
+    [
+     -62.35,
+     295.2,
+     39.75
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "1\" hot water SL-4, B2",
+   "sys": "HW",
+   "size": 1,
+   "ins": 1,
+   "pts": [
+    [
+     62.7,
+     285.2,
+     40.15
+    ],
+    [
+     62.7,
+     295.2,
+     40.15
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "3/4\" hot water circulation SL-4, B2",
+   "sys": "HWC",
+   "size": 0.75,
+   "ins": 1,
+   "pts": [
+    [
+     62.7,
+     285.2,
+     39.3
+    ],
+    [
+     62.7,
+     295.2,
+     39.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "1 1/2\" vent of floor drain 1, B2",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     61.083,
+     285.2,
+     -73.667
+    ],
+    [
+     61.083,
+     295.2,
+     -73.667
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "1 1/2\" vent of floor drain 2, B2",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     62.183,
+     285.2,
+     -73.667
+    ],
+    [
+     62.183,
+     295.2,
+     -73.667
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "4\" fire standpipe SL-1, over to Stairway B",
+   "sys": "FSP",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -4.317,
+     290.25,
+     -22.687
+    ],
+    [
+     -4.317,
+     291.86,
+     -22.687
+    ],
+    [
+     2.503,
+     291.86,
+     -22.687
+    ],
+    [
+     2.503,
+     291.86,
+     -6.167
+    ],
+    [
+     5.383,
+     291.86,
+     -6.167
+    ],
+    [
+     5.383,
+     292.92,
+     -6.167
+    ],
+    [
+     12.283,
+     292.92,
+     -6.167
+    ],
+    [
+     12.283,
+     295.2,
+     -6.167
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"4\" F.S.P. dn.\", \"4\" F\", \"4\" F.S.P. up\"",
+   "end": "blind",
+   "r": 1.0
+  },
+  {
+   "name": "4\" fire standpipe SL-2, over to column 1005",
+   "sys": "FSP",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     5.25,
+     290.25,
+     22.67
+    ],
+    [
+     5.25,
+     291.8,
+     22.67
+    ],
+    [
+     5.25,
+     291.8,
+     20.983
+    ],
+    [
+     2.533,
+     291.8,
+     20.983
+    ],
+    [
+     2.533,
+     292.08,
+     43.383
+    ],
+    [
+     8.183,
+     292.08,
+     43.383
+    ],
+    [
+     8.183,
+     292.08,
+     39.033
+    ],
+    [
+     6.233,
+     292.08,
+     39.033
+    ],
+    [
+     6.233,
+     295.2,
+     39.033
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"4\" F.S.P. dn.\", \"4\" F\", \"4\" F.S.P. up\"",
+   "end": "blind",
+   "r": 1.0
+  },
+  {
+   "name": "4\" fire standpipe SL-3, B2",
+   "sys": "FSP",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     72.05,
+     293.4583,
+     -94.5
+    ],
+    [
+     72.05,
+     295.2,
+     -94.5
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"4\" F.S.P. up & dn. w/ 125' of 1 1/2\" hose on rack\"",
+   "end": "blind"
+  },
+  {
+   "name": "3/4\" hot water to the security toilet",
+   "sys": "HW",
+   "size": 0.75,
+   "ins": 0.5,
+   "pts": [
+    [
+     62.86,
+     292.12,
+     -41.07
+    ],
+    [
+     62.433,
+     292.12,
+     -41.497
+    ],
+    [
+     62.433,
+     292.12,
+     -47.367
+    ],
+    [
+     72.833,
+     292.12,
+     -47.367
+    ],
+    [
+     72.833,
+     292.12,
+     -18.167
+    ],
+    [
+     69.183,
+     292.12,
+     -18.167
+    ],
+    [
+     69.183,
+     287.2,
+     -18.167
+    ],
+    [
+     69.183,
+     287.2,
+     -9.617
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 1,
+     "at": 4.4,
+     "up": [
+      -1,
+      0,
+      0
+     ],
+     "id": "HW-B2-SEC",
+     "label": "hot water to the security toilet",
+     "open": true
+    }
+   ],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4",
+   "end": "plug"
+  },
+  {
+   "name": "2\" cold water to the security toilet",
+   "sys": "CW",
+   "size": 2,
+   "ins": 1,
+   "pts": [
+    [
+     62.87,
+     292.095,
+     -41.7
+    ],
+    [
+     62.87,
+     292.095,
+     -46.967
+    ],
+    [
+     72.383,
+     292.095,
+     -46.967
+    ],
+    [
+     72.383,
+     292.095,
+     -18.617
+    ],
+    [
+     69.583,
+     292.095,
+     -18.617
+    ],
+    [
+     69.583,
+     286.6,
+     -18.617
+    ],
+    [
+     69.583,
+     286.6,
+     -9.617
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 2,
+     "at": 12.4,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "CW-B2-SEC",
+     "label": "cold water to the security toilet",
+     "open": true
+    }
+   ],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4",
+   "end": "plug"
+  },
+  {
+   "name": "3/4\" hot water circulation from the security toilet",
+   "sys": "HWC",
+   "size": 0.75,
+   "ins": 0.5,
+   "pts": [
+    [
+     72.833,
+     292.12,
+     -25.417
+    ],
+    [
+     72.833,
+     292.47,
+     -25.417
+    ],
+    [
+     71.983,
+     292.47,
+     -25.417
+    ],
+    [
+     71.983,
+     292.12,
+     -25.417
+    ],
+    [
+     71.983,
+     292.12,
+     -46.567
+    ],
+    [
+     63.383,
+     292.12,
+     -46.567
+    ],
+    [
+     63.383,
+     292.12,
+     -40.417
+    ],
+    [
+     62.8,
+     292.12,
+     -39.84
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 3,
+     "at": 2.9,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "HWC-B2-SEC",
+     "label": "the security toilet's circulation",
+     "open": true
+    }
+   ],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4",
+   "fits": [
+    [
+     3,
+     1.6,
+     "check"
+    ]
+   ]
+  },
+  {
+   "name": "4\" soil of the security toilet",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     69.933,
+     284.85,
+     -22.917
+    ],
+    [
+     69.933,
+     284.85,
+     -9.417
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4",
+   "begin": "plug",
+   "end": "plug"
+  },
+  {
+   "name": "2 1/2\" vent to the security toilet",
+   "sys": "V",
+   "size": 2.5,
+   "ins": 0,
+   "pts": [
+    [
+     64.17,
+     292.12,
+     -40.3
+    ],
+    [
+     63.743,
+     292.12,
+     -40.727
+    ],
+    [
+     63.743,
+     292.12,
+     -46.217
+    ],
+    [
+     71.613,
+     292.12,
+     -46.217
+    ],
+    [
+     71.613,
+     292.12,
+     -19.167
+    ],
+    [
+     69.933,
+     292.12,
+     -19.167
+    ],
+    [
+     69.933,
+     288.6,
+     -19.167
+    ],
+    [
+     69.933,
+     288.6,
+     -9.817
+    ],
+    [
+     69.933,
+     284.85,
+     -9.817
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4",
+   "r": 1.0
+  },
+  {
+   "name": "2 1/2\" waste of the urinals of the security toilet",
+   "sys": "W",
+   "size": 2.5,
+   "ins": 0,
+   "pts": [
+    [
+     57.633,
+     284.85,
+     -22.817
+    ],
+    [
+     57.633,
+     284.85,
+     -17.417
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4",
+   "begin": "plug",
+   "end": "plug"
+  },
+  {
+   "name": "1 1/4\" cold water to the urinals of the security toilet",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     69.583,
+     291.2,
+     -18.617
+    ],
+    [
+     57.843,
+     291.2,
+     -18.617
+    ],
+    [
+     57.843,
+     287.0,
+     -18.617
+    ],
+    [
+     57.843,
+     287.0,
+     -22.317
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4",
+   "end": "plug"
+  },
+  {
+   "name": "2\" vent to the urinals of the security toilet",
+   "sys": "V",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     69.933,
+     291.2,
+     -19.167
+    ],
+    [
+     57.633,
+     291.2,
+     -19.167
+    ],
+    [
+     57.633,
+     284.85,
+     -19.167
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4"
+  },
+  {
+   "name": "2\" vent of B3's basins, on",
+   "sys": "V",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     57.633,
+     285.2,
+     -11.717
+    ],
+    [
+     57.633,
+     288.6,
+     -11.717
+    ],
+    [
+     57.633,
+     288.6,
+     -19.167
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4: the vent of B3's toilet by column 608, on up in this chase to the urinals' (ASSUMED)"
+  },
+  {
+   "name": "2 1/2\" cold water to the men's toilets",
+   "sys": "CW",
+   "size": 2.5,
+   "ins": 1,
+   "pts": [
+    [
+     -62.2,
+     291.0,
+     39.2
+    ],
+    [
+     -61.667,
+     291.0,
+     39.733
+    ],
+    [
+     -61.667,
+     291.0,
+     49.863
+    ],
+    [
+     -48.367,
+     291.0,
+     49.863
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 1,
+     "at": 4.22,
+     "up": [
+      -0.70710678,
+      0.70710678,
+      0
+     ],
+     "id": "CW-B2-MEN-1",
+     "label": "cold water to the men's toilets, before the regulators",
+     "open": true
+    },
+    {
+     "leg": 1,
+     "at": 8.36,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "CW-B2-MEN-2",
+     "label": "cold water to the men's toilets, behind the regulators",
+     "open": true
+    }
+   ],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2: \"set P.R.V. to deliver 140 g.p.m. @ 100 p.s.i.\", \"set P.R.V. to maintain 65# at max. flow of 140 g.p.m., inlet press. = 150 p.s.i.\"",
+   "r": 1.0,
+   "fits": [
+    [
+     1,
+     5.2,
+     "strainer"
+    ],
+    [
+     1,
+     6.22,
+     "prv"
+    ],
+    [
+     1,
+     7.42,
+     "prv"
+    ]
+   ]
+  },
+  {
+   "name": "2 1/2\" by-pass of the regulators, the men's toilets",
+   "sys": "CW",
+   "size": 2.5,
+   "ins": 1,
+   "pts": [
+    [
+     -61.667,
+     291.0,
+     43.383
+    ],
+    [
+     -60.867,
+     291.0,
+     43.383
+    ],
+    [
+     -60.867,
+     291.0,
+     48.683
+    ],
+    [
+     -61.667,
+     291.0,
+     48.683
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 1,
+     "at": 2.7,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "CW-B2-MEN-BY",
+     "label": "the regulators' by-pass, the men's toilets",
+     "open": false
+    }
+   ],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/4\" cold water to the lavatories of the men's toilets",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0.5,
+   "pts": [
+    [
+     -48.017,
+     291.0,
+     49.863
+    ],
+    [
+     -36.502,
+     291.0,
+     49.863
+    ],
+    [
+     -36.502,
+     286.6,
+     49.863
+    ],
+    [
+     -36.502,
+     286.6,
+     62.183
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2",
+   "end": "plug",
+   "joins": "2 1/2\" cold water to the men's toilets",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/4\" hot water to the men's toilets",
+   "sys": "HW",
+   "size": 1.25,
+   "ins": 0.5,
+   "pts": [
+    [
+     -62.35,
+     291.0,
+     41.1
+    ],
+    [
+     -62.567,
+     291.0,
+     41.323
+    ],
+    [
+     -62.567,
+     291.0,
+     50.283
+    ],
+    [
+     -36.502,
+     291.0,
+     50.283
+    ],
+    [
+     -36.502,
+     287.2,
+     50.283
+    ],
+    [
+     -36.502,
+     287.2,
+     62.183
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 1,
+     "at": 4.4,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "HW-B2-MEN",
+     "label": "hot water to the men's toilets",
+     "open": true
+    }
+   ],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2",
+   "end": "plug",
+   "r": 1.0
+  },
+  {
+   "name": "3/4\" hot water circulation from the men's toilets",
+   "sys": "HWC",
+   "size": 0.75,
+   "ins": 0.5,
+   "pts": [
+    [
+     -37.617,
+     291.0,
+     50.283
+    ],
+    [
+     -37.617,
+     291.0,
+     50.613
+    ],
+    [
+     -62.917,
+     291.0,
+     50.613
+    ],
+    [
+     -62.917,
+     291.0,
+     40.323
+    ],
+    [
+     -62.35,
+     291.0,
+     39.75
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 1,
+     "at": 2.0,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "HWC-B2-MEN",
+     "label": "the men's toilets' circulation",
+     "open": true
+    }
+   ],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2",
+   "r": 1.0,
+   "fits": [
+    [
+     1,
+     1.0,
+     "check"
+    ]
+   ]
+  },
+  {
+   "name": "4\" soil of the men's toilets, west",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -66.122,
+     284.85,
+     50.083
+    ],
+    [
+     -66.122,
+     284.85,
+     64.983
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2",
+   "begin": "plug",
+   "end": "plug"
+  },
+  {
+   "name": "4\" soil of the men's toilets, middle",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -49.472,
+     284.85,
+     50.083
+    ],
+    [
+     -49.472,
+     284.85,
+     64.983
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2",
+   "begin": "plug",
+   "end": "plug"
+  },
+  {
+   "name": "2\" waste of the men's toilets, east",
+   "sys": "W",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     -36.502,
+     284.85,
+     50.183
+    ],
+    [
+     -36.502,
+     284.85,
+     62.883
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2",
+   "begin": "plug",
+   "end": "plug"
+  },
+  {
+   "name": "2 1/2\" vent along the men's toilets",
+   "sys": "V",
+   "size": 2.5,
+   "ins": 0,
+   "pts": [
+    [
+     -66.122,
+     284.85,
+     64.633
+    ],
+    [
+     -66.122,
+     288.6,
+     64.633
+    ],
+    [
+     -66.122,
+     288.6,
+     50.963
+    ],
+    [
+     -66.122,
+     291.0,
+     50.963
+    ],
+    [
+     -38.017,
+     291.0,
+     50.963
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2",
+   "r": 1.0
+  },
+  {
+   "name": "2\" vent of the lavatories, east",
+   "sys": "V",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     -37.667,
+     291.0,
+     50.963
+    ],
+    [
+     -36.502,
+     291.0,
+     50.963
+    ],
+    [
+     -36.502,
+     288.6,
+     50.963
+    ],
+    [
+     -36.502,
+     288.6,
+     62.583
+    ],
+    [
+     -36.502,
+     284.85,
+     62.583
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2",
+   "r": 1.0,
+   "joins": "2 1/2\" vent along the men's toilets"
+  },
+  {
+   "name": "3\" vent to the men's toilets",
+   "sys": "V",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -63.8,
+     291.0,
+     39.4
+    ],
+    [
+     -63.267,
+     291.0,
+     39.933
+    ],
+    [
+     -63.267,
+     291.0,
+     49.833
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2",
+   "r": 1.0
+  },
+  {
+   "name": "2 1/2\" vent to the men's toilets, its end",
+   "sys": "V",
+   "size": 2.5,
+   "ins": 0,
+   "pts": [
+    [
+     -63.267,
+     291.0,
+     50.183
+    ],
+    [
+     -63.267,
+     291.0,
+     50.963
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2",
+   "joins": "3\" vent to the men's toilets"
+  },
+  {
+   "name": "2\" vent of the men's toilets, middle",
+   "sys": "V",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     -49.472,
+     291.0,
+     50.963
+    ],
+    [
+     -49.472,
+     288.6,
+     50.963
+    ],
+    [
+     -49.472,
+     288.6,
+     64.633
+    ],
+    [
+     -49.472,
+     284.85,
+     64.633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2",
+   "r": 1.0
+  },
+  {
+   "name": "2\" cold water to the closets, west",
+   "sys": "CW",
+   "size": 2,
+   "ins": 1,
+   "pts": [
+    [
+     -61.167,
+     291.0,
+     49.863
+    ],
+    [
+     -61.167,
+     291.46,
+     49.863
+    ],
+    [
+     -66.122,
+     291.46,
+     49.863
+    ],
+    [
+     -66.122,
+     286.6,
+     49.863
+    ],
+    [
+     -66.122,
+     286.6,
+     64.183
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2",
+   "end": "plug",
+   "r": 1.0
+  },
+  {
+   "name": "2\" cold water to the closets, middle",
+   "sys": "CW",
+   "size": 2,
+   "ins": 1,
+   "pts": [
+    [
+     -49.817,
+     291.0,
+     49.863
+    ],
+    [
+     -49.817,
+     286.6,
+     49.863
+    ],
+    [
+     -49.817,
+     286.6,
+     64.183
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2",
+   "end": "plug",
+   "r": 1.0
+  },
+  {
+   "name": "3/4\" hot water to the lavatories, middle",
+   "sys": "HW",
+   "size": 0.75,
+   "ins": 0.5,
+   "pts": [
+    [
+     -49.817,
+     291.0,
+     50.283
+    ],
+    [
+     -49.817,
+     287.2,
+     50.283
+    ],
+    [
+     -49.817,
+     287.2,
+     62.183
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2",
+   "end": "plug",
+   "r": 1.0
+  },
+  {
+   "name": "2\" waste of the urinals, south, from the west",
+   "sys": "W",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     -65.617,
+     285.1,
+     74.263
+    ],
+    [
+     -63.117,
+     285.1,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2",
+   "begin": "plug"
+  },
+  {
+   "name": "2\" waste of the urinals and lavatories, south",
+   "sys": "W",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     -38.017,
+     285.1,
+     74.263
+    ],
+    [
+     -63.117,
+     285.1,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2: \"4\" W. dn.\"",
+   "begin": "plug"
+  },
+  {
+   "name": "2\" vent to the south wall",
+   "sys": "V",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     -62.867,
+     291.0,
+     50.963
+    ],
+    [
+     -62.867,
+     291.0,
+     74.263
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2",
+   "r": 1.0
+  },
+  {
+   "name": "2\" vent along the south wall",
+   "sys": "V",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     -65.317,
+     291.0,
+     74.263
+    ],
+    [
+     -38.417,
+     291.0,
+     74.263
+    ],
+    [
+     -38.417,
+     285.1,
+     74.263
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2",
+   "begin": "plug",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" cold water to the south wall",
+   "sys": "CW",
+   "size": 1.5,
+   "ins": 0.5,
+   "pts": [
+    [
+     -60.317,
+     291.0,
+     49.863
+    ],
+    [
+     -60.317,
+     290.62,
+     49.863
+    ],
+    [
+     -60.317,
+     290.62,
+     74.263
+    ],
+    [
+     -60.317,
+     286.6,
+     74.263
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" cold water along the south wall",
+   "sys": "CW",
+   "size": 1.5,
+   "ins": 0.5,
+   "pts": [
+    [
+     -65.517,
+     286.6,
+     74.263
+    ],
+    [
+     -39.017,
+     286.6,
+     74.263
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2",
+   "begin": "plug",
+   "end": "plug"
+  },
+  {
+   "name": "3/4\" hot water to the south wall",
+   "sys": "HW",
+   "size": 0.75,
+   "ins": 0,
+   "pts": [
+    [
+     -59.867,
+     291.0,
+     50.283
+    ],
+    [
+     -59.867,
+     290.62,
+     50.283
+    ],
+    [
+     -59.867,
+     290.62,
+     74.263
+    ],
+    [
+     -59.867,
+     287.2,
+     74.263
+    ],
+    [
+     -39.017,
+     287.2,
+     74.263
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2",
+   "end": "plug",
+   "r": 1.0
+  },
+  {
+   "name": "4\" soil of the restrooms of corridor no. 4",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     46.883,
+     284.85,
+     22.893
+    ],
+    [
+     16.083,
+     284.85,
+     22.893
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\")",
+   "begin": "plug",
+   "end": "plug"
+  },
+  {
+   "name": "2 1/2\" vent to the restrooms of corridor no. 4",
+   "sys": "V",
+   "size": 2.5,
+   "ins": 0,
+   "pts": [
+    [
+     63.9,
+     292.13,
+     40.5
+    ],
+    [
+     63.433,
+     292.13,
+     40.973
+    ],
+    [
+     63.433,
+     292.13,
+     43.433
+    ],
+    [
+     75.863,
+     292.13,
+     43.433
+    ],
+    [
+     75.863,
+     292.13,
+     24.683
+    ],
+    [
+     75.863,
+     290.62,
+     23.183
+    ],
+    [
+     75.863,
+     290.62,
+     22.233
+    ],
+    [
+     49.233,
+     290.62,
+     22.233
+    ],
+    [
+     49.233,
+     290.62,
+     23.383
+    ],
+    [
+     47.283,
+     290.62,
+     23.383
+    ],
+    [
+     47.283,
+     288.6,
+     23.383
+    ],
+    [
+     16.283,
+     288.6,
+     23.383
+    ],
+    [
+     16.283,
+     285.62,
+     23.383
+    ],
+    [
+     16.283,
+     285.62,
+     22.893
+    ],
+    [
+     16.283,
+     284.85,
+     22.893
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\") (3\" on the plan, 2 1/2\" in the detail)",
+   "r": 1.0,
+   "close": true
+  },
+  {
+   "name": "3/4\" hot water to the restrooms of corridor no. 4",
+   "sys": "HW",
+   "size": 0.75,
+   "ins": 0.5,
+   "pts": [
+    [
+     62.7,
+     292.13,
+     40.15
+    ],
+    [
+     62.133,
+     292.13,
+     40.723
+    ],
+    [
+     62.133,
+     292.13,
+     44.563
+    ],
+    [
+     77.003,
+     292.13,
+     44.563
+    ],
+    [
+     77.003,
+     292.13,
+     24.683
+    ],
+    [
+     77.003,
+     290.62,
+     23.183
+    ],
+    [
+     77.003,
+     290.62,
+     20.983
+    ],
+    [
+     48.563,
+     290.62,
+     20.983
+    ],
+    [
+     48.563,
+     290.62,
+     22.723
+    ],
+    [
+     46.883,
+     290.62,
+     22.723
+    ],
+    [
+     46.883,
+     287.2,
+     22.723
+    ],
+    [
+     16.583,
+     287.2,
+     22.723
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 3,
+     "at": 3.4,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "HW-B2-WC",
+     "label": "hot water to the restrooms of corridor no. 4",
+     "open": true
+    }
+   ],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\")",
+   "end": "plug",
+   "r": 1.0,
+   "close": true
+  },
+  {
+   "name": "2\" cold water to the restrooms of corridor no. 4",
+   "sys": "CW",
+   "size": 2,
+   "ins": 1,
+   "pts": [
+    [
+     62.6,
+     292.13,
+     41.7
+    ],
+    [
+     62.6,
+     292.13,
+     44.163
+    ],
+    [
+     76.603,
+     292.13,
+     44.163
+    ],
+    [
+     76.603,
+     292.13,
+     24.683
+    ],
+    [
+     76.603,
+     290.62,
+     23.183
+    ],
+    [
+     76.603,
+     290.62,
+     21.383
+    ],
+    [
+     48.903,
+     290.62,
+     21.383
+    ],
+    [
+     48.903,
+     290.62,
+     23.053
+    ],
+    [
+     47.183,
+     290.62,
+     23.053
+    ],
+    [
+     47.183,
+     286.6,
+     23.053
+    ],
+    [
+     16.583,
+     286.6,
+     23.053
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 2,
+     "at": 2.2,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "CW-B2-WC",
+     "label": "cold water to the restrooms of corridor no. 4",
+     "open": true
+    }
+   ],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\")",
+   "end": "plug",
+   "r": 1.0,
+   "close": true
+  },
+  {
+   "name": "3/4\" hot water circulation from the restrooms of corridor no. 4",
+   "sys": "HWC",
+   "size": 0.75,
+   "ins": 0.5,
+   "pts": [
+    [
+     51.083,
+     290.62,
+     20.983
+    ],
+    [
+     51.083,
+     290.22,
+     20.983
+    ],
+    [
+     51.083,
+     290.22,
+     21.833
+    ],
+    [
+     51.083,
+     290.62,
+     21.833
+    ],
+    [
+     76.203,
+     290.62,
+     21.833
+    ],
+    [
+     76.203,
+     290.62,
+     23.183
+    ],
+    [
+     76.203,
+     292.13,
+     24.683
+    ],
+    [
+     76.203,
+     292.13,
+     43.783
+    ],
+    [
+     63.083,
+     292.13,
+     43.783
+    ],
+    [
+     63.083,
+     292.13,
+     39.683
+    ],
+    [
+     62.7,
+     292.13,
+     39.3
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 3,
+     "at": 2.7,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "HWC-B2-WC",
+     "label": "the circulation of corridor no. 4's restrooms",
+     "open": true
+    }
+   ],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\")",
+   "r": 1.0,
+   "fits": [
+    [
+     3,
+     1.6,
+     "check"
+    ]
+   ]
+  },
+  {
+   "name": "2\" cold water of the rack",
+   "sys": "CW",
+   "size": 2,
+   "ins": 1,
+   "pts": [
+    [
+     88.75,
+     292.03,
+     -74.05
+    ],
+    [
+     87.833,
+     292.03,
+     -74.05
+    ],
+    [
+     87.833,
+     292.03,
+     -61.517
+    ],
+    [
+     66.033,
+     292.03,
+     -61.517
+    ],
+    [
+     65.583,
+     291.58,
+     -61.517
+    ],
+    [
+     56.583,
+     291.58,
+     -61.517
+    ],
+    [
+     55.998,
+     292.165,
+     -61.517
+    ],
+    [
+     -3.977,
+     292.165,
+     -61.517
+    ],
+    [
+     -3.977,
+     292.165,
+     -96.417
+    ],
+    [
+     -3.977,
+     291.95,
+     -96.632
+    ],
+    [
+     -3.977,
+     291.95,
+     -106.817
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"rack piping\", \"for cont. see below grade dwgs.\"",
+   "end": "blind",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/4\" hot water of the rack",
+   "sys": "HW",
+   "size": 1.25,
+   "ins": 0.5,
+   "pts": [
+    [
+     91.35,
+     292.03,
+     -74.05
+    ],
+    [
+     91.35,
+     292.03,
+     -60.817
+    ],
+    [
+     66.033,
+     292.03,
+     -60.817
+    ],
+    [
+     65.583,
+     291.58,
+     -60.817
+    ],
+    [
+     56.583,
+     291.58,
+     -60.817
+    ],
+    [
+     55.998,
+     292.165,
+     -60.817
+    ],
+    [
+     -4.377,
+     292.165,
+     -60.817
+    ],
+    [
+     -4.377,
+     292.165,
+     -96.417
+    ],
+    [
+     -4.377,
+     291.95,
+     -96.632
+    ],
+    [
+     -4.377,
+     291.95,
+     -106.817
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"rack piping\", \"for cont. see below grade dwgs.\"",
+   "end": "blind",
+   "r": 1.0
+  },
+  {
+   "name": "4\" vent of the rack",
+   "sys": "V",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     72.783,
+     295.2,
+     -54.317
+    ],
+    [
+     72.783,
+     291.58,
+     -54.317
+    ],
+    [
+     72.783,
+     291.58,
+     -59.517
+    ],
+    [
+     56.583,
+     291.58,
+     -59.517
+    ],
+    [
+     55.998,
+     292.165,
+     -59.517
+    ],
+    [
+     -4.077,
+     292.165,
+     -59.517
+    ],
+    [
+     -4.077,
+     291.4,
+     -59.517
+    ],
+    [
+     -4.077,
+     291.4,
+     -106.817
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"rack piping\", \"for cont. see below grade dwgs.\"",
+   "end": "blind",
+   "r": 1.0
+  },
+  {
+   "name": "3/4\" hot water circulation of the rack",
+   "sys": "HWC",
+   "size": 0.75,
+   "ins": 0.5,
+   "pts": [
+    [
+     71.883,
+     295.2,
+     -54.317
+    ],
+    [
+     71.883,
+     291.58,
+     -54.317
+    ],
+    [
+     71.883,
+     291.58,
+     -58.767
+    ],
+    [
+     56.583,
+     291.58,
+     -58.767
+    ],
+    [
+     55.998,
+     292.165,
+     -58.767
+    ],
+    [
+     -4.437,
+     292.165,
+     -58.767
+    ],
+    [
+     -4.437,
+     291.4,
+     -58.767
+    ],
+    [
+     -4.437,
+     291.4,
+     -106.317
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"rack piping\", \"for cont. see below grade dwgs.\"",
+   "end": "blind",
+   "r": 1.0
+  },
+  {
+   "name": "3\" waste of B1 to SL-2",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     64.17,
+     291.585,
+     -41.6
+    ],
+    [
+     64.17,
+     291.615,
+     -48.317
+    ],
+    [
+     64.173,
+     291.915,
+     -48.717
+    ],
+    [
+     64.173,
+     292.00094,
+     -65.217
+    ],
+    [
+     65.173,
+     292.0083,
+     -66.217
+    ],
+    [
+     80.183,
+     292.08648,
+     -66.217
+    ],
+    [
+     81.183,
+     292.09385,
+     -67.217
+    ],
+    [
+     81.183,
+     292.18343,
+     -84.417
+    ],
+    [
+     82.183,
+     292.1908,
+     -85.417
+    ],
+    [
+     91.983,
+     292.24184,
+     -85.417
+    ],
+    [
+     91.983,
+     291.69184,
+     -85.417
+    ],
+    [
+     92.583,
+     291.69184,
+     -85.417
+    ],
+    [
+     92.583,
+     295.2,
+     -85.417
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"3\" W. up to F.D.\"",
+   "end": "blind",
+   "r": 1.0
+  },
+  {
+   "name": "3\" waste of B1, floor drain by 1105",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     64.173,
+     291.99625,
+     -64.317
+    ],
+    [
+     54.583,
+     292.0462,
+     -64.317
+    ],
+    [
+     53.683,
+     292.05283,
+     -65.217
+    ],
+    [
+     53.683,
+     292.0695,
+     -68.417
+    ],
+    [
+     53.683,
+     295.2,
+     -68.417
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"3\" W. up to F.D.\"",
+   "end": "blind",
+   "r": 1.0,
+   "fits": [
+    [
+     2,
+     1.6,
+     "trap"
+    ]
+   ]
+  },
+  {
+   "name": "3\" waste of B1, floor drain by 1106",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     64.173,
+     291.98219,
+     -61.617
+    ],
+    [
+     65.683,
+     291.99331,
+     -63.127
+    ],
+    [
+     67.883,
+     292.00477,
+     -63.127
+    ],
+    [
+     67.883,
+     292.01357,
+     -64.817
+    ],
+    [
+     67.883,
+     295.2,
+     -64.817
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"3\" W. up to F.D.\"",
+   "end": "blind",
+   "r": 1.0,
+   "fits": [
+    [
+     2,
+     0.85,
+     "trap"
+    ]
+   ]
+  },
+  {
+   "name": "3\" waste of B1, floor drain in the pump room, west",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     75.183,
+     292.06044,
+     -66.217
+    ],
+    [
+     75.183,
+     292.10575,
+     -74.917
+    ],
+    [
+     76.083,
+     292.11238,
+     -75.817
+    ],
+    [
+     76.083,
+     295.2,
+     -75.817
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"3\" W. up to F.D.\"",
+   "end": "blind",
+   "r": 1.0,
+   "fits": [
+    [
+     0,
+     7.7,
+     "trap"
+    ]
+   ]
+  },
+  {
+   "name": "3\" waste of B1, floor drain in the pump room, east",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     81.183,
+     292.10791,
+     -69.917
+    ],
+    [
+     87.083,
+     292.13864,
+     -69.917
+    ],
+    [
+     87.083,
+     295.2,
+     -69.917
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"3\" W. up to F.D.\"",
+   "end": "blind",
+   "r": 1.0,
+   "fits": [
+    [
+     0,
+     5.15,
+     "trap"
+    ]
+   ]
+  },
+  {
+   "name": "1 1/2\" vent of B1, the first drain",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     53.683,
+     292.06429,
+     -67.417
+    ],
+    [
+     51.383,
+     292.06429,
+     -67.417
+    ],
+    [
+     51.383,
+     292.06429,
+     -70.317
+    ],
+    [
+     51.383,
+     295.2,
+     -70.317
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"3\" W. up to F.D.\", \"1 1/2\" V. up\"",
+   "end": "blind"
+  },
+  {
+   "name": "1 1/2\" vent of B1, the second drain",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     66.083,
+     291.99539,
+     -63.127
+    ],
+    [
+     66.083,
+     292.95,
+     -63.127
+    ],
+    [
+     66.083,
+     292.95,
+     -57.117
+    ],
+    [
+     63.083,
+     292.95,
+     -57.117
+    ],
+    [
+     63.083,
+     295.2,
+     -57.117
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"3\" W. up to F.D.\", \"1 1/2\" V. up\"",
+   "end": "blind"
+  },
+  {
+   "name": "1 1/2\" vent of B1, the third drain",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     75.183,
+     292.087,
+     -71.317
+    ],
+    [
+     68.483,
+     292.087,
+     -71.317
+    ],
+    [
+     68.483,
+     295.2,
+     -71.317
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"3\" W. up to F.D.\", \"1 1/2\" V. up\"",
+   "end": "blind",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" vent of B1, the fourth drain",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     84.983,
+     292.1277,
+     -69.917
+    ],
+    [
+     84.983,
+     292.9,
+     -69.917
+    ],
+    [
+     84.983,
+     292.9,
+     -70.517
+    ],
+    [
+     85.583,
+     292.9,
+     -70.517
+    ],
+    [
+     85.583,
+     295.2,
+     -70.517
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"3\" W. up to F.D.\", \"1 1/2\" V. up\"",
+   "end": "blind",
+   "r": 1.0
+  },
+  {
+   "name": "2\" vent of B1, the last drain",
+   "sys": "V",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     90.983,
+     292.23663,
+     -85.417
+    ],
+    [
+     90.983,
+     292.23663,
+     -92.217
+    ],
+    [
+     76.283,
+     292.23663,
+     -92.217
+    ],
+    [
+     76.283,
+     292.23663,
+     -93.117
+    ],
+    [
+     76.283,
+     295.2,
+     -93.117
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"3\" W. up to F.D.\", \"2\" V. up\"",
+   "end": "blind",
+   "r": 1.0
+  },
+  {
+   "name": "3\" waste by column 903, B2",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -24.5,
+     283.9,
+     22.7
+    ],
+    [
+     -24.5,
+     290.55,
+     22.7
+    ],
+    [
+     -24.867,
+     290.55,
+     22.333
+    ],
+    [
+     -24.867,
+     290.60104,
+     12.783
+    ],
+    [
+     -28.717,
+     290.62813,
+     8.933
+    ],
+    [
+     -28.717,
+     290.72708,
+     -10.617
+    ],
+    [
+     -28.717,
+     291.6,
+     -11.517
+    ],
+    [
+     -28.717,
+     291.65,
+     -22.417
+    ],
+    [
+     -28.717,
+     295.2,
+     -22.417
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"3\" W. dn.\"",
+   "end": "blind",
+   "r": 1.0,
+   "fits": [
+    [
+     6,
+     9.9,
+     "trap"
+    ]
+   ]
+  },
+  {
+   "name": "3\" vent by column 903, B2",
+   "sys": "V",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -24.5,
+     283.9,
+     22.05
+    ],
+    [
+     -24.5,
+     290.82,
+     22.05
+    ],
+    [
+     -24.5,
+     290.82,
+     10.583
+    ],
+    [
+     -26.617,
+     290.82,
+     8.463
+    ],
+    [
+     -26.617,
+     290.82,
+     -10.617
+    ],
+    [
+     -26.617,
+     291.92,
+     -11.717
+    ],
+    [
+     -26.617,
+     291.92,
+     -17.517
+    ],
+    [
+     -31.917,
+     291.92,
+     -17.517
+    ],
+    [
+     -31.917,
+     295.2,
+     -17.517
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"3\" V., 3/4\" C.W., H.W., H.W.C. up\"",
+   "end": "blind",
+   "r": 1.0,
+   "close": true
+  },
+  {
+   "name": "1\" cold water, the janitor's closet, B2",
+   "sys": "CW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     -24.4133,
+     283.9,
+     21.68
+    ],
+    [
+     -24.4133,
+     288.0,
+     21.68
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7"
+  },
+  {
+   "name": "1\" hot water, the janitor's closet, B2",
+   "sys": "HW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     -24.8,
+     283.9,
+     21.8
+    ],
+    [
+     -24.8,
+     288.0,
+     21.8
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7"
+  },
+  {
+   "name": "3/4\" cold water to column 603",
+   "sys": "CW",
+   "size": 0.75,
+   "ins": 0.5,
+   "pts": [
+    [
+     -24.4133,
+     288.35,
+     21.68
+    ],
+    [
+     -24.4133,
+     288.8,
+     21.68
+    ],
+    [
+     -24.217,
+     288.8,
+     21.483
+    ],
+    [
+     -24.217,
+     290.55,
+     21.483
+    ],
+    [
+     -24.217,
+     290.55,
+     -19.617
+    ],
+    [
+     -29.917,
+     290.55,
+     -19.617
+    ],
+    [
+     -29.917,
+     295.2,
+     -19.617
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 3,
+     "at": 24.5,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "CW-B2-603",
+     "label": "cold water to column 603",
+     "open": true
+    }
+   ],
+   "red": [],
+   "src": "P-A-7 rev 7: \"3\" V., 3/4\" C.W., H.W., H.W.C. up\"",
+   "end": "blind",
+   "joins": "1\" cold water, the janitor's closet, B2",
+   "r": 1.0
+  },
+  {
+   "name": "3/4\" hot water to column 603",
+   "sys": "HW",
+   "size": 0.75,
+   "ins": 0.5,
+   "pts": [
+    [
+     -24.8,
+     288.35,
+     21.8
+    ],
+    [
+     -24.8,
+     289.3,
+     21.8
+    ],
+    [
+     -24.467,
+     289.3,
+     21.473
+    ],
+    [
+     -24.467,
+     290.55,
+     21.473
+    ],
+    [
+     -24.467,
+     290.55,
+     -18.617
+    ],
+    [
+     -31.217,
+     290.55,
+     -18.617
+    ],
+    [
+     -31.217,
+     295.2,
+     -18.617
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 3,
+     "at": 25.5,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "HW-B2-603",
+     "label": "hot water to column 603",
+     "open": true
+    }
+   ],
+   "red": [],
+   "src": "P-A-7 rev 7: \"3\" V., 3/4\" C.W., H.W., H.W.C. up\"",
+   "end": "blind",
+   "joins": "1\" hot water, the janitor's closet, B2",
+   "r": 1.0
+  },
+  {
+   "name": "3/4\" hot water circulation from column 603",
+   "sys": "HWC",
+   "size": 0.75,
+   "ins": 0.5,
+   "pts": [
+    [
+     -24.467,
+     290.55,
+     6.583
+    ],
+    [
+     -24.467,
+     290.88,
+     6.583
+    ],
+    [
+     -22.417,
+     290.88,
+     6.583
+    ],
+    [
+     -22.417,
+     290.88,
+     4.583
+    ],
+    [
+     -22.417,
+     290.55,
+     4.183
+    ],
+    [
+     -22.417,
+     290.55,
+     -15.417
+    ],
+    [
+     -22.417,
+     290.88,
+     -15.817
+    ],
+    [
+     -22.417,
+     290.88,
+     -16.317
+    ],
+    [
+     -31.717,
+     290.88,
+     -16.317
+    ],
+    [
+     -31.717,
+     295.2,
+     -16.317
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 4,
+     "at": 4.9,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "HWC-B2-603",
+     "label": "column 603's circulation",
+     "open": true
+    }
+   ],
+   "red": [],
+   "src": "P-A-7 rev 7: \"3\" V., 3/4\" C.W., H.W., H.W.C. up\"",
+   "end": "blind",
+   "r": 1.0,
+   "fits": [
+    [
+     4,
+     3.6,
+     "check"
+    ]
+   ]
+  },
+  {
+   "name": "1\" cold water, the mop basin of B2",
+   "sys": "CW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     -24.4133,
+     287.0,
+     21.68
+    ],
+    [
+     -24.4133,
+     287.0,
+     20.77
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7 (its details, P-A-17, not at hand: ASSUMED as B3's)",
+   "r": 1
+  },
+  {
+   "name": "1\" hot water, the mop basin of B2",
+   "sys": "HW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     -24.8,
+     286.74,
+     21.8
+    ],
+    [
+     -24.8,
+     286.74,
+     21.463
+    ],
+    [
+     -23.7467,
+     286.74,
+     21.463
+    ],
+    [
+     -23.7467,
+     287.0,
+     21.463
+    ],
+    [
+     -23.7467,
+     287.0,
+     20.77
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7 (its details, P-A-17, not at hand: ASSUMED as B3's)",
+   "r": 1
+  },
+  {
+   "name": "3\" waste of the mop basin, B2",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -24.083,
+     284.07,
+     19.208
+    ],
+    [
+     -24.083,
+     282.36,
+     19.208
+    ],
+    [
+     -24.182,
+     282.36,
+     20.183
+    ],
+    [
+     -24.182,
+     282.96,
+     20.183
+    ],
+    [
+     -24.182,
+     282.96,
+     22.382
+    ],
+    [
+     -24.5,
+     282.96,
+     22.7
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7 (its details, P-A-17, not at hand: ASSUMED as B3's)",
+   "r": 1
+  },
+  {
+   "name": "3/4\" cold water to the hose bibb by column 1109, B2",
+   "sys": "CW",
+   "size": 0.75,
+   "ins": 0,
+   "pts": [
+    [
+     88.75,
+     287.5,
+     -74.05
+    ],
+    [
+     88.75,
+     287.5,
+     -74.917
+    ],
+    [
+     88.75,
+     287.075,
+     -74.917
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"3/4\" H.B.\"",
+   "r": 1.0
+  }
+ ],
+ "bibbs": [
+  {
+   "n": "by column 1109, B2",
+   "at": [
+    88.753,
+    287.0,
+    -74.917
+   ],
+   "way": [
+    0,
+    0,
+    -1
+   ],
+   "id": "HB-1109-B2",
+   "sheet": "P-A-7 rev 7",
+   "lv": "b2"
+  }
+ ]
+}

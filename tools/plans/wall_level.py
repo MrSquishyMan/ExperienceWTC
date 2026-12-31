@@ -20,6 +20,8 @@ class Level:
         self.B, pipes, shape = [], {}, collections.defaultdict(list)
         for q in json.load(open(dump, encoding='utf-8')):
             t = q[6]
+            if t.startswith('elev:'): continue                     # (v2.22.1: the elevators' hardware is fitted to the walls)
+            if t.endswith(':ramp'): q = [q[0] + .003, q[1], q[2] + .003, q[3] - .003, q[4], q[5] - .003, *q[6:]]      # (v2.22.1: a ramp that only touches a wall's face does not cut its foot)
             if q[4] < FL - .3 or q[1] > TOP + .1 or re.search(r':(anchor|collar)(:|$)', t) or t.startswith('slurry') or re.match(rf'arch:{h}:guard', t): continue
             if t.startswith('arch:stair') and q[7] in CONC: continue
             if t.startswith('str:b5:post:pipe'): pipes.setdefault((round((q[0] + q[3]) / 2), round((q[2] + q[5]) / 2)), []).append(q[:6]); continue
@@ -89,6 +91,7 @@ class Level:
             return out
         FL, TOP, R2 = self.FL, self.TOP, 2 ** .5; s0 = (K + IF) / R2      # (measured outward across the wall: its inner face at s0, its outer at s0 + 6")
         near = lambda b: all(-sg * (b.lo[t] + b.hi[t]) / 2 > K - 1 for t in (0, 2))
+        CONC_ = lambda t: re.match(r'arch:b\d:(slab|corner|band|casing)', t)
         strut, ends = {}, K                            # (ends: how far the strut's flanges stand out of the columns' block where they turn along the columns)
         # the strut between the two corner columns, if one runs over the wall: across it, its web's and its flanges' extent, and their heights
         for b in self.B:
@@ -102,15 +105,19 @@ class Level:
         def strip(a, b, y0, y1, kind, s, K=K):
             """the wall's part from a to b across it; y1 None: up to the concrete over it, in pieces cut along that concrete's edges"""
             q = lambda t: t * R2 - K; P = [[-sg * K, -sg * q(b)], [-sg * K, -sg * q(a)], [-sg * q(a), -sg * K], [-sg * q(b), -sg * K]]; k = self.kit.src(s)
-            if y1 is not None: self.kit.polys.append({'pts': [[round(v, 4) for v in p] for p in P], 'bot': round(y0, 4), 'top': round(y1, 4), 'kind': kind, 'src': k}); return 1
             lo, hi = np.min(P, 0), np.max(P, 0); over = [o for o in self.B if not o.soft and TOP - 3 < o.lo[1] < TOP - .1 and o.lo[0] < hi[0] and o.hi[0] > lo[0] and o.lo[2] < hi[1] and o.hi[2] > lo[1]]
+            if y1 is not None: y1 = min([y1] + [float(o.lo[1]) for o in over if CONC_(o.tag)])      # (v2.22.1: the strut's top flange stands in B1's slab)
+            if y1 is not None and y1 - y0 < .004: return 0
+            if y1 is not None: self.kit.polys.append({'pts': [[round(v, 4) for v in p] for p in P], 'bot': round(y0, 4), 'top': round(y1, 4), 'kind': kind, 'src': k}); return 1
             xs, zs = (sorted({round(float(lo[t]), 4), round(float(hi[t]), 4)} | {round(float(v), 4) for o in over for v in (o.lo[2 * t], o.hi[2 * t]) if lo[t] < v < hi[t]}) for t in (0, 1)); n = 0; low = min(float(o.lo[1]) for o in over)
             for x0, x1 in zip(xs, xs[1:]):
                 for z0, z1 in zip(zs, zs[1:]):
                     c = P
                     for t, v, s_ in ((0, x0, 1), (0, x1, -1), (1, z0, 1), (1, z1, -1)): c = clip(c, t, v, s_)
                     if len(c) < 3 or abs(sum(c[i][0] * c[(i + 1) % len(c)][1] - c[(i + 1) % len(c)][0] * c[i][1] for i in range(len(c)))) / 2 < 4e-4: continue
-                    m = ((x0 + x1) / 2, (z0 + z1) / 2); tops = [float(o.lo[1]) for o in over if o.lo[0] < m[0] < o.hi[0] and o.lo[2] < m[1] < o.hi[2]]; n += 1
+                    m = ((x0 + x1) / 2, (z0 + z1) / 2); tops = [float(o.lo[1]) for o in over if o.lo[0] < m[0] < o.hi[0] and o.lo[2] < m[1] < o.hi[2]]
+                    if (min(tops) if tops else low) < y0 + .004: continue      # (v2.22.1: B2's strut reaches up into B1's slab)
+                    n += 1
                     self.kit.polys.append({'pts': [[round(v, 4) for v in p] for p in c], 'bot': round(y0, 4), 'top': round(min(tops) if tops else low, 4), 'kind': kind, 'src': k})
             return n
         if 'web' not in strut: print(what, 'corner:', strip(s0, s0 + .5, FL, None, 'cmu', s), 'pieces'); return
@@ -195,5 +202,18 @@ class Level:
             for g in list(boxes):
                 if g[6] not in ('cmu', 'parge', 'insul', 'grout') or any(g[i] >= c[i + 3] - 1e-3 or g[i + 3] <= c[i] + 1e-3 for i in range(3)): continue
                 boxes.remove(g); boxes.extend(carve(g, [max(g[i], c[i]) for i in range(3)] + [min(g[i + 3], c[i + 3]) for i in range(3)]))
-        kit.tile_over(tiled); kit.cast_skins(CASTS, tiled, src(FILLED)); boxes.extend([*[float(v) for v in q[:6]], q[6], src(FILLED)] for q in getattr(self, 'NOTCHES', [])); kit.write(ROOT + out, source)
+        kit.tile_over(tiled); kit.cast_skins(CASTS, tiled, src(FILLED)); boxes.extend([*[float(v) for v in q[:6]], q[6], src(FILLED)] for q in getattr(self, 'NOTCHES', []))
+        thin_, cm = 0, [b for b in boxes if b[6] == 'cmu']      # (v2.22.1: a hair of grout that lies in a course: the course)
+        for g in [b for b in boxes if b[6] == 'grout' and min(b[3] - b[0], b[5] - b[2]) < .0125]:
+            todo = [g]
+            for c in cm:
+                if any(g[i] >= c[i + 3] - 1e-3 or g[i + 3] <= c[i] + 1e-3 for i in range(3)): continue
+                nx = []
+                for q in todo:
+                    if any(q[i] >= c[i + 3] - 1e-3 or q[i + 3] <= c[i] + 1e-3 for i in range(3)): nx.append(q)
+                    else: nx += carve(q, [max(q[i], c[i]) for i in range(3)] + [min(q[i + 3], c[i + 3]) for i in range(3)])
+                todo = nx
+            if todo != [g]: boxes.remove(g); boxes.extend(todo); thin_ += 1
+        print('hairs of grout in a course, cut away:', thin_)
+        kit.write(ROOT + out, source)
         print(len(boxes), 'boxes', len(kit.prisms), 'cut pieces', dict(collections.Counter(b[6] for b in boxes)), len(self.doors), 'doors')

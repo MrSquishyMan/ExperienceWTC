@@ -9,7 +9,7 @@ import { keyIn } from '../gen/hardware';
 import { COOL, DIM, lampholder, reflector, stemFittings } from './b6_lights';
 
 const IN = 1 / 12, i = (v: number) => v * IN, UP: V3 = [0, 1, 0], O: V3 = [0, 0, 0], WHITE = 'enamel', CHROME = 'satin_chrome', WARM: V3 = [1.25, 0.93, 0.7];
-export interface Light { x: number; z: number; n: number; circuit: string; y: number; stems: number[][] }
+export interface Light { x: number; z: number; /** v2.22.5: it runs north and south */ along?: 'z'; n: number; circuit: string; y: number; stems: number[][] }
 export interface Wall { kind: string; at: number[]; out: number[]; circuit: string; what: string }
 export interface ElecData { lights: Light[]; ceil: { kind: string; at: number[]; circuit: string; what: string }[]; wall: Wall[] }
 export interface WireData { box: number[]; lights: (number | null)[][]; vt: number[][]; walls: number[][]; free: number[][]; runs: [string, number[][]][]; down: [string, number[][]][] }
@@ -29,11 +29,12 @@ export function levelElec(w: World, lvl: LevelElec, errors: string[]): number {
   // ---------------------------------------------------------------- the storage's lights
   for (const f of D.lights) {
     const src = `${lvl.sheet}: ${f.n === 2 ? 'a pair of fixtures' : 'a fixture'}, type F1${f.circuit.startsWith('ERPC') ? '-E, on the emergency panel' : ''}, circuit ${f.circuit}`, n0 = w.solids.length;
-    for (let k = 0; k < f.n; k++) { const K = new Kit(w, { o: [f.x + (f.n === 2 ? (k ? 1 : -1) * i(25.36) : 0), yOf(f.y), f.z], z: [1, 0, 0], y: UP, d: [0, 0, 1] }, src, 'arch:light'); reflector(K, w); lamps++; }
-    const K = new Kit(w, { o: [f.x, yOf(f.y), f.z], z: [1, 0, 0], y: UP, d: [0, 0, 1] }, src, 'arch:light');
+    const T = f.along === 'z', ax: V3 = T ? [0, 0, 1] : [1, 0, 0], sd: V3 = T ? [1, 0, 0] : [0, 0, 1];
+    for (let k = 0; k < f.n; k++) { const m = f.n === 2 ? (k ? 1 : -1) * i(25.36) : 0, K = new Kit(w, { o: [f.x + ax[0] * m, yOf(f.y), f.z + ax[2] * m], z: ax, y: UP, d: sd }, src, 'arch:light'); reflector(K, w); lamps++; }
+    const K = new Kit(w, { o: [f.x, yOf(f.y), f.z], z: ax, y: UP, d: sd }, src, 'arch:light');
     if (f.n === 2) K.box(-i(1.27), i(4), -i(1.9), i(1.27), i(5.7), i(1.9), WHITE, 'the coupling between the two housings', 'housing');
     for (const [k, [s, top]] of f.stems.entries()) { const t = yOf(top) - yOf(f.y); K.turn([s, 0, 0], 'y', [[i(6.15), i(0.34)], [t - i(1.95), i(0.34)]], WHITE, 'its stem', 'stem'); K.turn([s, 0, 0], 'y', [[t - i(1), i(1.2)], [t - i(0.4), i(2)], [t, i(2)]], WHITE, k ? "its stem's canopy" : "its stem's canopy, over the outlet box in the slab", 'stem'); stemFittings(K, s, i(5.9), t - i(1)); }
-    if (w.solids.length > n0) w.emitter({ c: K.at(0, 0, 0), u: [f.n * i(24.5), 0, 0], v: [0, 0, i(5.9)], n: [0, -1, 0], lumens: 4600 * DIM * f.n, color: COOL, circuit: lvl.lamps(f.circuit, f.x, f.z), src });
+    if (w.solids.length > n0) w.emitter({ c: K.at(0, 0, 0), u: T ? [0, 0, f.n * i(24.5)] : [f.n * i(24.5), 0, 0], v: T ? [i(5.9), 0, 0] : [0, 0, i(5.9)], n: [0, -1, 0], lumens: 4600 * DIM * f.n, color: COOL, circuit: lvl.lamps(f.circuit, f.x, f.z), src });
   }
   // ---------------------------------------------------------------- on the undersides: the plenums' vaportight lights, the closets' lampholders
   const VT = new Map(N.vt.map(v => [v[0], v]));
@@ -68,16 +69,16 @@ export function levelElec(w: World, lvl: LevelElec, errors: string[]): number {
   // ---------------------------------------------------------------- their conduits (tools/plans/b4_wires.py)
   { const [h, b0, b1] = N.box, src = `${lvl.sheet}: which light is joined to which; exposed, their ways ASSUMED`, box = (x: number, z: number, what: string) => { const K = new Kit(w, { o: [x, yOf(b0), z], z: [1, 0, 0], y: UP, d: [0, 0, 1] }, src, `${LAY}:wire`); K.box(-h, 0, -h, h, b1 - b0, h, 'conduit_paint', what, 'box'); return K; };
     for (const [k, x, z, rod] of N.lights as [number, number, number, number | null][]) {   // (v2.20.16, the user: "theyd have still been mounted to the ceiling": the box beside the light on its own rod, a whip to it)
-      const K = box(x, z, "a light's box, 4\" square"), L = D.lights[k], s = Math.sign(L.z - z), X = x + (x > L.x ? -1 : 1) * 0.108 /* (beside the conduit that leaves the same face) */, a: V3 = [X, yOf((b0 + b1) / 2), z + s * h], b: V3 = [X, yOf(L.y) + i(5), L.z - s * i(2.125)], r = i(0.4), F = 'galv_deck', W = `${lvl.sheet}: a flexible whip from its box to the light (ASSUMED)`;
+      const K = box(x, z, "a light's box, 4\" square"), L = D.lights[k], T = L.along === 'z', M = (p: V3): V3 => (T ? [p[2], p[1], p[0]] : p) /* (v2.22.5: a light that runs north and south: the same, turned) */, [ux, uz] = T ? [z, x] : [x, z], [lx, lz] = T ? [L.z, L.x] : [L.x, L.z], s = Math.sign(lz - uz), X = ux + (ux > lx ? -1 : 1) * 0.108 /* (beside the conduit that leaves the same face) */, a: V3 = [X, yOf((b0 + b1) / 2), uz + s * h], b: V3 = [X, yOf(L.y) + i(5), lz - s * i(2.125)], r = i(0.4), F = 'galv_deck', W = `${lvl.sheet}: a flexible whip from its box to the light (ASSUMED)`;
       if (rod) { K.turn(O, 'y', [[b1 - b0 + i(0.25), i(0.19)], [rod - b0, i(0.19)]], F, "a light's box's rod to the slab", 'hanger'); K.turn(O, 'y', [[b1 - b0, i(0.4)], [b1 - b0 + i(0.25), i(0.4)]], F, "its rod's nut", 'hanger'); }
       const g = Math.abs(b[2] - a[2]), e = Math.min(i(0.7), g / 5), drop = a[1] - b[1], p: V3[] = [];
       if (drop > 0.4) {   // (a light hung lower: out of the box's bottom, down, round into the light's side)
-        a[1] = yOf(b0); a[2] = z; const l = Math.abs(b[2] - z) - e - i(0.5), R = Math.min(0.3, l, a[1] - b[1] - e - 0.02); p.push([X, a[1] - e, z]); for (let q = 0; q <= 6; q++) { const t = Math.PI / 12 * q; p.push([X, b[1] + R * (1 - Math.sin(t)), z + s * R * (1 - Math.cos(t))]); }
+        a[1] = yOf(b0); a[2] = uz; const l = Math.abs(b[2] - uz) - e - i(0.5), R = Math.min(0.3, l, a[1] - b[1] - e - 0.02); p.push([X, a[1] - e, uz]); for (let q = 0; q <= 6; q++) { const t = Math.PI / 12 * q; p.push([X, b[1] + R * (1 - Math.sin(t)), uz + s * R * (1 - Math.cos(t))]); }
       } else if (drop < -0.6) {   // (v2.21.5: a light hung higher than its box: out of the box's top, up beside the hood, round over it into the light's side)
-        a[1] = yOf(b1); a[2] = z; const l = Math.abs(b[2] - z) - e - i(0.5), R = Math.min(0.3, l, b[1] - a[1] - e - 0.02); p.push([X, a[1] + e, z]); for (let q = 0; q <= 6; q++) { const t = Math.PI / 12 * q; p.push([X, b[1] - R * (1 - Math.sin(t)), z + s * R * (1 - Math.cos(t))]); }
+        a[1] = yOf(b1); a[2] = uz; const l = Math.abs(b[2] - uz) - e - i(0.5), R = Math.min(0.3, l, b[1] - a[1] - e - 0.02); p.push([X, a[1] + e, uz]); for (let q = 0; q <= 6; q++) { const t = Math.PI / 12 * q; p.push([X, b[1] - R * (1 - Math.sin(t)), uz + s * R * (1 - Math.cos(t))]); }
       } else { p.push([X, a[1], a[2] + s * e]); for (let q = 0; q <= 6; q++) { const t = q / 6, v = t * t * (3 - 2 * t); p.push([X, a[1] - drop * v, a[2] + s * (e + i(0.3) + (g - 2 * e - i(0.6)) * t)]); } }
       p.push([X, b[1], b[2] - s * e]);
-      mitred(w, p, r, F, W, `${LAY}:wire:whip`); mitred(w, [a, p[0]], r * 1.35, 'conduit_paint', `${W}: its connector`, `${LAY}:wire:hub`); mitred(w, [p[p.length - 1], b], r * 1.35, 'conduit_paint', `${W}: its connector`, `${LAY}:wire:hub`);
+      mitred(w, p.map(M), r, F, W, `${LAY}:wire:whip`); mitred(w, [M(a), M(p[0])], r * 1.35, 'conduit_paint', `${W}: its connector`, `${LAY}:wire:hub`); mitred(w, [M(p[p.length - 1]), M(b)], r * 1.35, 'conduit_paint', `${W}: its connector`, `${LAY}:wire:hub`);
     }
     for (const [x, z] of N.walls) box(x, z, "a box over a switch"); for (const [x, z] of N.free) box(x, z, 'a box');
     for (const [k, [name, pts]] of [...N.runs, ...N.down].entries()) {

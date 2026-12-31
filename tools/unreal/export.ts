@@ -54,9 +54,10 @@ const PBR: Record<string, { base: V3; rough: number; metal?: number; alpha?: num
   sfrm: { base: [0.285, 0.249, 0.2], rough: 0.98 },
   cmu_yellow: { base: [0.548, 0.394, 0.135], rough: 0.6 }, cmu_cream: { base: [0.638, 0.50, 0.27], rough: 0.6 }, spray_glaze: { base: [0.74, 0.73, 0.67], rough: 0.2 },   // (v2.20.5: spray glazed coating on block, A-A-4: a smooth, hard, shining skin; its white ASSUMED)
  
-  glazed_blue: { base: [0.045, 0.16, 0.37], rough: 0.2 }, glazed_orange: { base: [0.62, 0.12, 0.06], rough: 0.2 }, glazed_slate: { base: [0.095, 0.113, 0.132], rough: 0.2 }, vinyl_tile: { base: [0.05, 0.05, 0.056], rough: 0.35 }, wall_tile: { base: [0.68, 0.665, 0.61], rough: 0.12 }, floor_tile: { base: [0.2, 0.2, 0.195], rough: 0.5 }, acoustic_tile: { base: [0.63, 0.615, 0.555], rough: 0.95 },   // v2.20.2, B4's corridor
+  glazed_blue: { base: [0.045, 0.16, 0.37], rough: 0.2 }, glazed_orange: { base: [0.62, 0.12, 0.06], rough: 0.2 }, glazed_yellow: { base: [0.60, 0.48, 0.085], rough: 0.2 }, glazed_slate: { base: [0.095, 0.113, 0.132], rough: 0.2 }, vinyl_tile: { base: [0.05, 0.05, 0.056], rough: 0.35 }, wall_tile: { base: [0.68, 0.665, 0.61], rough: 0.12 }, floor_tile: { base: [0.2, 0.2, 0.195], rough: 0.5 }, acoustic_tile: { base: [0.63, 0.615, 0.555], rough: 0.95 },   // v2.20.2, B4's corridor
   stair_paint: { base: [0.56, 0.455, 0.27], rough: 0.4 }, stair_grey: { base: [0.088, 0.098, 0.115], rough: 0.45 }, glow_paint: { base: [0.72, 0.65, 0.32], rough: 0.5 },
   lamp: { base: [0.90, 0.91, 0.92], rough: 0.3 }, lamp_lens: { base: [0.80, 0.78, 0.66], rough: 0.4 }, lamp_lens_m: { base: [0.80, 0.78, 0.66], rough: 0.4 }, lamp_lens_e: { base: [0.76, 0.73, 0.60], rough: 0.45 }, sign_cream: { base: [0.78, 0.72, 0.50], rough: 0.5 }, sign_red: { base: [0.45, 0.02, 0.025], rough: 0.5 }, exit_red: { base: [0.45, 0.02, 0.025], rough: 0.4 },
+  carpet: { base: [0.028, 0.024, 0.042], rough: 0.97 }, petal_red: { base: [0.46, 0.022, 0.026], rough: 0.55 }, petal_gold: { base: [0.66, 0.36, 0.03], rough: 0.6 }, petal_orange: { base: [0.6, 0.17, 0.022], rough: 0.6 }, leaf_green: { base: [0.035, 0.1, 0.025], rough: 0.5 },   // v2.22.2: the memorial on B2
   rigid_insul: { base: [0.50, 0.57, 0.64], rough: 0.9 }, rail: { base: [0.30, 0.18, 0.11], rough: 0.75, metal: 0.4 },
   timber: { base: [0.12, 0.095, 0.075], rough: 0.85 }, porcelain: { base: [0.44, 0.36, 0.29], rough: 0.25 },
   glass: { base: [0.84, 0.87, 0.85], rough: 0.05, alpha: 0.15 }, water_dirty: { base: [0.085, 0.082, 0.07], rough: 0.06 },   // (v2.20.16: the grey water in a mop bucket)
@@ -84,7 +85,7 @@ const SCANS: Record<string, { scan: string; tile: number; bump?: number; rough?:
   cmu: { scan: 'cmu', relief: 'cmu_plain', tile: CMU_M, bump: 1, bias: -20, macro: 0.25, ...MATTE },
   cmu_yellow: { scan: 'cmu_paint', tile: CMU_M, bump: 1, bias: -20, macro: 0.2, tint: PAINTED(PBR.cmu_yellow.base) }, cmu_cream: { scan: 'cmu_paint', tile: CMU_M, bump: 1, bias: -20, macro: 0.2, tint: PAINTED(PBR.cmu_cream.base) }, spray_glaze: { scan: 'cmu_paint', tile: CMU_M, bump: 0.5, bias: -20, macro: 0.05, tint: PAINTED(PBR.spray_glaze.base) },
   // v2.20.2: glazed face block, near white under the glaze's own colour (GLAZE_Y: the scan's mean); the corridor's floor and ceiling tile
-  glazed_blue: { scan: 'cmu_glazed', tile: CMU_M, bump: 1, bias: -20, macro: 0.05, tint: PBR.glazed_blue.base.map(v => v / GLAZE_Y) as V3 }, glazed_orange: { scan: 'cmu_glazed', tile: CMU_M, bump: 1, bias: -20, macro: 0.05, tint: PBR.glazed_orange.base.map(v => v / GLAZE_Y) as V3 }, glazed_slate: { scan: 'cmu_glazed', tile: CMU_M, bump: 1, bias: -20, macro: 0.05, tint: PBR.glazed_slate.base.map(v => v / GLAZE_Y) as V3 },
+  glazed_blue: { scan: 'cmu_glazed', tile: CMU_M, bump: 1, bias: -20, macro: 0.05, tint: PBR.glazed_blue.base.map(v => v / GLAZE_Y) as V3 }, glazed_orange: { scan: 'cmu_glazed', tile: CMU_M, bump: 1, bias: -20, macro: 0.05, tint: PBR.glazed_orange.base.map(v => v / GLAZE_Y) as V3 }, glazed_yellow: { scan: 'cmu_glazed', tile: CMU_M, bump: 1, bias: -20, macro: 0.05, tint: PBR.glazed_yellow.base.map(v => v / GLAZE_Y) as V3 }, glazed_slate: { scan: 'cmu_glazed', tile: CMU_M, bump: 1, bias: -20, macro: 0.05, tint: PBR.glazed_slate.base.map(v => v / GLAZE_Y) as V3 },
   wall_tile: { scan: 'wall_tile', tile: 34.5 * 0.0254, bump: 1, bias: -20, macro: 0.05 }, floor_tile: { scan: 'floor_tile', tile: 25.5 * 0.0254, bump: 1, bias: -20, macro: 0.1 },   // v2.21.2: the toilets' ceramic tile (tools/materials/unreal_scans.py tile)
   vinyl_tile: { scan: 'vinyl', tile: 48 * 0.0254, bump: 1, bias: -20, macro: 0.15 }, acoustic_tile: { scan: 'acoustic', tile: 36 * 0.0254, bump: 1, macro: 0.05, ...MATTE },
   // v2.20.7 (A-AB-238 detail N: "checkered stl. pl."): the trench covers' floor plate, its lugs in the relief
@@ -153,7 +154,7 @@ function roundUV(s: Solid, N: V3): ((P: V3) => [number, number]) | null {
 }
 
 /** v2.15.15: block's texture on an upright face: along the wall level (also a wall at 45 deg), its courses by the height: 8" each, a joint on the model's zero (B6's floor is 90 courses under it) */
-const BLOCKED = new Set(['cmu', 'cmu_yellow', 'cmu_cream', 'spray_glaze', 'glazed_blue', 'glazed_orange', 'glazed_slate']), JOINT = 67 / 1024;
+const BLOCKED = new Set(['cmu', 'cmu_yellow', 'cmu_cream', 'spray_glaze', 'glazed_blue', 'glazed_orange', 'glazed_yellow', 'glazed_slate']), JOINT = 67 / 1024;
 const cmuUV = (N: V3): ((P: V3) => [number, number]) | null => { const l = Math.hypot(N[0], N[2]); if (l < 0.7) return null; const a: V3 = [N[2] / l, 0, -N[0] / l]; return P => [dot(P, a), P[1] * 80 / 64 + JOINT * CMU_M]; };
 
 /** v2.18.1: is this solid round about one of its axes: a ring of at least six faces, 46 degrees from one to the next at most (flat backs allowed)?  Then each of the ring's faces, by its number, with the

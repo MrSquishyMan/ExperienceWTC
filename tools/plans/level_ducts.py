@@ -25,7 +25,7 @@ class Level:
                 if best is None or f < best[0] - 1e-6: best = (f, i, t, (b - a) / L)
             assert best and best[0] < 1.2, (name, e, n, best); return best[1:]
         for e, n, way, w, h, cfm in regs:
-            i, t, d = on(e, n); lab = f'{w} x {h}, {cfm} cfm'
+            i, t, d = on(e, n); lab = cfm if isinstance(cfm, str) else f'{w} x {h}, {cfm} cfm'
             if way == 'B': R.append([i, round(t, 3), 'B', round(w * IN, 4), round(h * IN, 4), lab]); continue
             v = dict(N=(0, -1), S=(0, 1), E=(1, 0), W=(-1, 0))[way]; f = -d[1] * v[0] + d[0] * v[1]; assert abs(f) > .7, (name, e, n); R.append([i, round(t, 3), 'R' if f > 0 else 'L', round(w * IN, 4), round(h * IN, 4), lab])
         for q in access: i, t, _ = on(*[v for v in q if not isinstance(v, str)]); V.append([i, round(t, 3), *[v for v in q if isinstance(v, str)]])
@@ -43,5 +43,5 @@ class Level:
                 for i, (a, b) in enumerate(zip(m['pts'], m['pts'][1:])):
                     a, b = np.array(a), np.array(b); L = np.linalg.norm(b - a); t = (b - a) / L; w = [q for q in m['size'] if q[0] <= i][-1]; at = (p - a) @ t; w = w[1] / 2 if abs(t[1]) < .1 else (w[1] if abs(d[0]) > .9 else w[2]) / 2   # (a riser: its first size lies E - W)
                     if abs(t @ d) < .1 and 0 < at < L and abs(np.linalg.norm(p - a - at * t) - w) < .12: m.setdefault('bare', []).append([i, 0 if at - half < .4 else round(at - half, 3), round(at + half, 3)])
-    def write(s, file, src):
-        s.join(); open(file if ':' in file else os.path.join(ROOT, file), 'w', encoding='utf-8', newline='\n').write(json.dumps({'src': src, 'ducts': s.out}, separators=(',', ':')).replace('},{', '},\n{') + '\n'); print(len(s.out), 'ducts,', sum(len(d.get('regs', [])) for d in s.out), 'registers')
+    def write(s, file, src, **more):
+        s.join(); open(file if ':' in file else os.path.join(ROOT, file), 'w', encoding='utf-8', newline='\n').write(json.dumps({'src': src, 'ducts': s.out, **more}, separators=(',', ':')).replace('},{', '},\n{') + '\n'); print(len(s.out), 'ducts,', sum(len(d.get('regs', [])) for d in s.out), 'registers')

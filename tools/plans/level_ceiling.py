@@ -14,11 +14,14 @@ def minus(r, o, e=1e-4):
 def less(rs, obs):
     for o in obs: rs = [q for r in rs for q in minus(r, o)]
     return rs
+def origin(r, mid, z00, own):
+    """where the tiles' joints of this rectangle begin: own: its z alone, or (v2.22.1) x and z"""
+    o = own.get(tuple(r), z00); return o if isinstance(o, tuple) else (mid, o)
 def grid(rects, mid, z00, own, joint=.03125 * IN):
     """12" tiles, their joints on whole feet from `mid` (x) and from z0, cut to the rectangles; own: rectangles whose cross joints begin elsewhere"""
-    out = []
+    out = []; mid0 = mid
     for r in rects:
-        z0 = own.get(tuple(r), z00)
+        mid, z0 = origin(r, mid0, z00, own)
         for i in range(math.floor(r[0] - mid), math.ceil(r[2] - mid)):
             for j in range(math.floor(r[1] - z0), math.ceil(r[3] - z0)):
                 t = (max(r[0], mid + i + joint), max(r[1], z0 + j + joint), min(r[2], mid + i + 1 - joint), min(r[3], z0 + j + 1 - joint))
@@ -27,11 +30,11 @@ def grid(rects, mid, z00, own, joint=.03125 * IN):
 R4 = lambda v: [round(q, 4) for q in v]
 TH, ED, CL = .75 * IN, 1 * IN, .125 * IN
 def ceiling(dump, walls, out_, FL, mid, z00, zones, fixtures, own, steps, floors, ramps, src, sheet_tag, holes=(), noh=(), over=(), under=()):
-    """zones: (name, height, rectangles x0 z0 x1 z1 of the clear floor, source); fixtures: middles (x, z) of the 1'-0" x 4'-0" lights across the corridor; mid, z00: where the tiles' joints begin; own: {rectangle: its own z0};
+    """zones: (name, height, rectangles x0 z0 x1 z1 of the clear floor, source); fixtures: middles (x, z) of the 1'-0" x 4'-0" lights, long along x, or with a third figure along z (v2.22.1); mid, z00: where the tiles' joints begin; own: {rectangle: its own z0, or (x0, z0)};
     steps: (axis, n, u0, u1, s, El low, El high, t0, t1) where the ceiling steps: the board from u0 to u1, its T from t0 to t1; s: +1 the low ceiling lies toward + of n; floors: (rectangle, El); ramps: (the axis across it,
     c0, c1, the high end, the low end, El high, El low); holes: rectangles for the registers that hang in it; noh: where a duct lies over it, no strap (the carrier on the walls' angles); over: what is laid on it later, as boxes: its carriers, straps and the lights' boxes leave it room"""
-    R = [r for z in zones for r in z[2]]; X0, Z0, X1, Z1 = min(r[0] for r in R) - 6, min(r[1] for r in R) - 6, max(r[2] for r in R) + 6, max(r[3] for r in R) + 6
-    A = [s for s in json.load(open(dump)) if s[0] < X1 and s[3] > X0 and s[2] < Z1 and s[5] > Z0 and not s[6].startswith((sheet_tag, 'arch:light'))]; FW = json.load(open(ROOT + walls))
+    R = [r for z in zones for r in z[2]] or [r for r, _ in floors]; X0, Z0, X1, Z1 = min(r[0] for r in R) - 6, min(r[1] for r in R) - 6, max(r[2] for r in R) + 6, max(r[3] for r in R) + 6
+    A = [s for s in json.load(open(dump)) if s[0] is not None and s[0] < X1 and s[3] > X0 and s[2] < Z1 and s[5] > Z0 and not s[6].startswith((sheet_tag, 'arch:light', 'slurry'))]; FW = json.load(open(ROOT + walls))
     out = {'src': src, 'zones': [], 'fixtures': [], 'floor': [], 'ramps': [], 'steps': []}; doors = FW['doors']
     # (v2.21.2: concrete of the walls' own that stands out of their faces, a beam's end cased: each lump as one body)
     lumps = []
@@ -51,7 +54,7 @@ def ceiling(dump, walls, out_, FL, mid, z00, zones, fixtures, own, steps, floors
             if d['base'] + d['curb'] + d['h'] + 2.2 * IN > h - .01:
                 a = d['w'] / 2 + 2.2 * IN; f0, f1 = d['n'][0] - .7 * IN, d['n'][1] + .7 * IN; ob.append((f0, d['m'] - a, f1, d['m'] + a, 'buck ' + d['name']) if d['axis'] == 'z' else (d['m'] - a, f0, d['m'] + a, f1, 'buck ' + d['name']))
         print(f'{name}: El {h}; through it:', sorted({':'.join(o[4].split(':')[:4]) for o in ob}))
-        fx = [(x - 2, z - .5, x + 2, z + .5) for x, z in fixtures if any(r[0] <= x <= r[2] and r[1] <= z <= r[3] for r in rects)]
+        fx = [(x - 2, z - .5, x + 2, z + .5) if not k else (x - .5, z - 2, x + .5, z + 2) for x, z, *k in fixtures if any(r[0] <= x <= r[2] and r[1] <= z <= r[3] for r in rects)]
         top = lambda q, dz: max([0] + [h + dz - s[1] for s in A if s[1] < h + dz and s[4] > h and s[0] < q[2] and s[3] > q[0] and s[2] < q[3] and s[5] > q[1]])
         for q in fx:
             t = top(q, 5 * IN); print('   fixture', R4(q), 'N', round(C - (q[1] + q[3]) / 2, 2), f'** {t * 12:.1f}" of its 5" are taken' if t > 0 else ''); out['fixtures'].append([*R4(q), h, round(5 - max(0, t * 12) - (.25 if t > 0 else 0), 2)])
@@ -83,13 +86,13 @@ def ceiling(dump, walls, out_, FL, mid, z00, zones, fixtures, own, steps, floors
         # webs in the joints up to the carriers; the cross tees between them: 9/16" flanges, 1/16" thick, under the tiles
         FL2, WB = 9 / 32 * IN, .025 * IN; stop_ = [tuple(e) for e in edge] + [o[:4] for o in ob] + fx; run, web, cross = [], [], []
         for r in clear:
-            for i in range(math.floor(r[0] - mid), math.ceil(r[2] - mid) + 1):
-                x = mid + i
-                if r[0] + FL2 < x < r[2] - FL2: run += [(x - FL2, r[1], x + FL2, r[3])]; web += [(x - WB, r[1], x + WB, r[3])]
-            z0 = own.get(tuple(r), z00)
+            mx, z0 = origin(r, mid, z00, own); M_ = ED if isinstance(own.get(tuple(r)), tuple) else FL2      # (v2.22.1: no tee within an inch of a side, where the edge or the next rectangle's tee runs)
+            for i in range(math.floor(r[0] - mx), math.ceil(r[2] - mx) + 1):
+                x = mx + i
+                if r[0] + M_ < x < r[2] - M_: run += [(x - FL2, r[1], x + FL2, r[3])]; web += [(x - WB, r[1], x + WB, r[3])]
             for j in range(math.floor(r[1] - z0), math.ceil(r[3] - z0) + 1):
                 z = z0 + j
-                if r[1] + FL2 < z < r[3] - FL2: cross += [(r[0], z - FL2, r[2], z + FL2)]
+                if r[1] + M_ < z < r[3] - M_: cross += [(r[0], z - FL2, r[2], z + FL2)]
         for r in clear:                                          # (where two rectangles of a zone meet on a joint)
             for o in clear:
                 if abs(r[2] - o[0]) < 2e-3 and min(r[3], o[3]) - max(r[1], o[1]) > .1: run.append((r[2] - FL2, max(r[1], o[1]), r[2] + FL2, min(r[3], o[3])))
@@ -99,8 +102,8 @@ def ceiling(dump, walls, out_, FL, mid, z00, zones, fixtures, own, steps, floors
         # over it (seen through the walls' openings for air): carrier channels 4'-6" apart, a strap to the slab or the casing over it every 4'-0"
         car, hang = [], []; y0, y1 = h + TH, h + TH + 2 * IN; w_ = .75 * IN
         for r in clear:
-            for k in range(-24, 25):
-                x = mid + 2.25 + 4.5 * k
+            for k in range(-30, 31):
+                x = origin(r, mid, z00, own)[0] + 2.25 + 4.5 * k
                 for p in under:                                   # (v2.21.5: a pipe run along over it: the carrier beside it)
                     if p[0] < x < p[2] and min(p[3], r[3]) - max(p[1], r[1]) > .6 * (r[3] - r[1]): x = min((v for v in (p[0] - .08, p[2] + .08) if r[0] + .1 < v < r[2] - .1), key=lambda v: abs(v - x), default=x)
                 if not r[0] + .1 < x < r[2] - .1: continue
@@ -126,7 +129,10 @@ def ceiling(dump, walls, out_, FL, mid, z00, zones, fixtures, own, steps, floors
         if el not in els: els.append(el)
     for el in els:
         here = [r for r, e in floors if e == el]
-        low = less(here, feet + [(s[0], s[2], s[3], s[5]) for s in A if s[4] > el + .001 and s[1] < el + .01 and not any(k in s[6] for k in ('slab', 'ramp', ':pad'))])
+        cols = {}                                    # (v2.22.1: the columns' block that stands in a room)
+        for b in FW['boxes']:
+            if 'column ' in FW['srcs'][b[7]] and b[1] < el + .01: q = cols.setdefault(b[7], list(b[:6])); q[:] = [min(q[i], b[i]) for i in range(3)] + [max(q[i], b[i]) for i in range(3, 6)]
+        low = less(here, feet + [(q[0], q[2], q[3], q[5]) for q in cols.values()] + [(s[0], s[2], s[3], s[5]) for s in A if s[4] > el + .001 and s[1] < el + .01 and not any(k in s[6] for k in ('slab', 'ramp', ':pad'))])
         for d in doors:
             if d['base'] != el or d['curb'] or d['sill']: continue
             n0, n1 = d['n']; on = lambda n: any(r[0] < (d['m'] if d['axis'] == 'x' else n) < r[2] and r[1] < (n if d['axis'] == 'x' else d['m']) < r[3] for r in here)
@@ -138,7 +144,7 @@ def ceiling(dump, walls, out_, FL, mid, z00, zones, fixtures, own, steps, floors
             for t0, t1, w in P:
                 u, v = sorted((at(t0), at(t1))); r = (d['m'] - w / 2, u, d['m'] + w / 2, v) if d['axis'] == 'x' else (u, d['m'] - w / 2, v, d['m'] + w / 2); low.append(r)
             out['saddles'].append([d['axis'], round(at(1.), 4), round(d['m'], 4), round(d['w'] - .125 * IN, 4), d['name'], *([] if el == FL else [el])])
-        out['floor'] += [[*R4(r), el] for r in low]
+        out['floor'] += [[*R4(r), el] for r in low if min(r[2] - r[0], r[3] - r[1]) > 2e-3]      # (no splinters where two rooms' figures differ by a hair: v2.22.4)
     print(len(out['saddles']), 'strips under doors:', [s[4] for s in out['saddles']])
     out['ramps'] = [[round(float(v), 4) if k else v for k, v in enumerate(r)] for r in ramps]
     print(len(out['fixtures']), 'fixtures', len(out['floor']), 'pieces of floor'); open(out_ if ':' in out_ else ROOT + out_, 'w', encoding='utf-8', newline='\n').write(json.dumps(out, separators=(',', ':')).replace('],[', '],\n[') + '\n')

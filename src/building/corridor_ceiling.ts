@@ -35,7 +35,8 @@ export function buildCorridorCeiling(w: World, D: CeilingData, O: CeilingOf): { 
     const src = O.light, f = i(0.75), y = yOf(h), at = w.solids.length;
     for (const [a0, b0, a1, b1] of [[x0, z0, x1, z0 + f], [x0, z1 - f, x1, z1], [x0, z0 + f, x0 + f, z1 - f], [x1 - f, z0 + f, x1, z1 - f]]) box(a0, h - i(0.09), b0, a1, h + i(0.8), b1, WHITE, `${src}: its frame`, 'arch:light:frame');
     // (v2.21.10, the user: "smoother, not like 4 shaded rectangular lines": one lens; its light fades from the tube to its sides in the game's material (unreal/scripts/build_ways.py M_LampLens))
-    box(x0 + f, h + i(0.15), (z0 + z1) / 2 - i(5.25), x1 - f, h + i(0.35), (z0 + z1) / 2 + i(5.25), 'lamp_lens', `${src}: its lens, brightest under its one tube`, 'arch:light:lens', false, 63);
+    const X = x1 - x0 > z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, a = i(5.25);   // (X: long along x; v2.22.1: B2's passages have them across, long along z)
+    box(X ? x0 + f : cx - a, h + i(0.15), X ? cz - a : z0 + f, X ? x1 - f : cx + a, h + i(0.35), X ? cz + a : z1 - f, 'lamp_lens', `${src}: its lens, brightest under its one tube`, 'arch:light:lens', false, 63);
      box(x0 + i(0.1), h + i(0.8), z0 + i(0.1), x1 - i(0.1), h + i(d), z1 - i(0.1), WHITE, `${src}: its housing`, 'arch:light:housing');
     if (w.solids.length > at) w.emitter({ c: [(x0 + x1) / 2, y + i(0.1), (z0 + z1) / 2], u: [(x1 - x0) / 2 - f, 0, 0], v: [0, 0, (z1 - z0) / 2 - f], n: [0, -1, 0], lumens: 950, color: AGED, circuit: O.lamps((x0 + x1) / 2, (z0 + z1) / 2), src: `${src}; 950 lm ASSUMED` });   // (v2.20.7, the user: "it still just feels too bright for a basement floor ... a tinge more grimey/dark": an old tube, 70% of its 3150 lm left, behind a yellowed, dusty lens that passes 43% of it: 950 lm; before that 1600: v2.20.6, the user: "the lights are def too bright": two new lamps' whole light, 3600 lm, before; now one 40 W lamp, 3150 lm, some 85% of it left as it ages, 60% of that through a lensed box a foot wide)
   }
@@ -50,7 +51,7 @@ export function buildCorridorCeiling(w: World, D: CeilingData, O: CeilingOf): { 
   }
   // v2.20.5: an aluminum strip under the leaf where the tile ends at bare concrete
   for (const [axis, n, m, wide, name, el] of D.saddles as [string, number, number, number, string, number?][]) {
-    const K = new Kit(w, { o: [0, yOf(el ?? O.FL), 0], z: [1, 0, 0], y: [0, 1, 0], d: [0, 0, 1] }, `no sheet draws one (the user, 2026-12-28: "just to cover the change between floor types"): ${name}'s door`, T), A: V3 = axis === 'z' ? [1, 0, 0] : [0, 0, 1], L: V3 = axis === 'z' ? [0, 0, 1] : [-1, 0, 0]; K.collide = false;
+    const K = new Kit(w, { o: [0, yOf(el ?? O.FL), 0], z: [1, 0, 0], y: [0, 1, 0], d: [0, 0, 1] }, `no sheet draws one (the user, 2026-12-28: "just to cover the change between floor types"): ${name.startsWith('Corridor') ? name : `${name}'s door`}`, T), A: V3 = axis === 'z' ? [1, 0, 0] : [0, 0, 1], L: V3 = axis === 'z' ? [0, 0, 1] : [-1, 0, 0]; K.collide = false;
     K.prism(axis === 'z' ? [n, 0, m] : [m, 0, n], A, [0, 1, 0], L, [[-i(1), 0], [i(1), 0], [i(1), i(0.06)], [i(0.8), i(0.1875)], [-i(0.8), i(0.1875)], [-i(1), i(0.06)]], -wide / 2, wide / 2, 'aluminum', 'aluminum strip over the edge of the floor tile, 2" x 3/16" (ASSUMED)', 'saddle');
   }
   for (const [ax, c0, c1, uh, ul, eh, el] of D.ramps as [string, number, number, number, number, number, number][]) {      // (ax: the axis across it; uh, ul: its high and its low end)
