@@ -197,6 +197,33 @@ class Walls:
                         for y0, y1, v0, v1 in ((s[1], lo, s[u], s[u + 3]), (hi, s[4], s[u], s[u + 3]), (lo, hi, s[u], c[u]), (lo, hi, c[u + 3], s[u + 3])):
                             if y1 - y0 > 1e-3 and v1 - v0 > 1e-3: t = list(s); t[1], t[4], t[u], t[u + 3] = y0, y1, v0, v1; self.boxes.append(t)
         print('facing tile over the grout:', n)
+    def cast_skins(self, casts, tiled, src):
+        """v2.21.8: a skin of block under 3/8" right before a beam's or a slab's concrete is that concrete (the user, v2.15.4: not "a sliver of a texture"): what of it has concrete behind it, flush with the wall's face; not where glazed block runs"""
+        T = [((n0, n1, u0, u1) if axis == 'z' else (u0, u1, n0, n1), bot, top) for name, axis, n0, n1, u0, u1, bot, top, holes in self.walls if not name.startswith('column ') and tiled(name)]; n = 0
+        for g in [g for g in self.boxes if g[6] == 'cmu' and min(g[3] - g[0], g[5] - g[2]) < .031]:
+            k = 0 if g[3] - g[0] < g[5] - g[2] else 2; u = 2 - k; mx, mz = (g[0] + g[3]) / 2, (g[2] + g[5]) / 2
+            if any(x0 < mx < x1 and z0 < mz < z1 and b < g[4] and t > g[1] for (x0, x1, z0, z1), b, t in T): continue
+            parts = [g]
+            for b in casts:
+                if min(abs(float(b.hi[k]) - g[k]), abs(float(b.lo[k]) - g[k + 3])) > .003 or any(b.lo[i] > g[i + 3] - .01 or b.hi[i] < g[i] + .01 for i in (1, u)): continue
+                rest = []
+                for q in parts:
+                    I = list(q); ok = True
+                    for i in (1, u):
+                        I[i], I[i + 3] = max(q[i], float(b.lo[i])), min(q[i + 3], float(b.hi[i]))
+                        if I[i] - q[i] < .021: I[i] = q[i]           # (no thread of block left beside it)
+                        if q[i + 3] - I[i + 3] < .021: I[i + 3] = q[i + 3]
+                        ok = ok and I[i + 3] - I[i] > .02
+                    if not ok: rest.append(q); continue
+                    r = list(q)
+                    for i in (1, u):
+                        if I[i] - r[i] > 1e-4: c = list(r); c[i + 3] = I[i]; rest.append(c)
+                        if r[i + 3] - I[i + 3] > 1e-4: c = list(r); c[i] = I[i + 3]; rest.append(c)
+                        r[i], r[i + 3] = I[i], I[i + 3]
+                    I[6:] = ['edge', src]; self.boxes.append([round(float(v), 5) for v in I[:6]] + I[6:]); n += 1
+                parts = rest
+            if parts != [g]: self.boxes.remove(g); self.boxes.extend([round(float(v), 5) for v in q[:6]] + q[6:] for q in parts)
+        print('skins of block before concrete, now concrete:', n)
     def write(self, path, source):
         out = {'_source': source, 'srcs': self.srcs, 'boxes': self.boxes, 'prisms': self.prisms, 'polys': self.polys, 'doors': self.doors}
         if self.openings: out['openings'] = self.openings      # (along an axis at n from u to u: open to what is not built)

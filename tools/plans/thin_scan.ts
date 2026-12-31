@@ -3,11 +3,13 @@
 // own frame (zfight_scan.ts and the site check look only at the building's fixed solids).
 //   npx esbuild tools/plans/thin_scan.ts --bundle --platform=node --format=esm --outfile=<tmp>.mjs --loader:.json=json; GAP=0.045 EL='[263,275]' node <tmp>.mjs
 import { buildSite } from '../../src/scenes/site';
+import { decodeBaked } from '../../src/world/cull_baked';
+import fs from 'node:fs';
 import { clipPoly, polyArea } from '../../src/world/cutgeom';
 import { worldFaces } from '../../src/world/overlap';
 import { solidAABB, type Solid } from '../../src/world/world';
 type V3 = [number, number, number]; interface F { s: Solid; n: V3; d: number; poly: V3[]; bb: number[] }
-const GAP = Number(process.env.GAP ?? 0.045) / 12, EL = (JSON.parse(process.env.EL ?? '[238,276]') as number[]).map(e => e - 302), w = buildSite().world, said = new Map<string, { n: number; area: number; gap: number[]; at: string }>();
+const GAP = Number(process.env.GAP ?? 0.045) / 12, EL = (JSON.parse(process.env.EL ?? '[238,276]') as number[]).map(e => e - 302), BAKED = process.env.CULL ? await decodeBaked(fs.readFileSync(process.env.CULL, 'utf8')) : null /* (v2.21.8: the hidden faces as tools/baked_cull.mjs left them: minutes saved) */, w = buildSite({ baked: BAKED }).world, said = new Map<string, { n: number; area: number; gap: number[]; at: string }>();
 const T0 = Date.now(), say = (t: string) => console.error(`${((Date.now() - T0) / 1000).toFixed(0)} s: ${t}`), [PART, OF] = (process.env.SHARD ?? '0/1').split('/').map(Number); say('the site is built'); let turn = 0;
 const group = (name: string, S: Solid[], off: number[]) => {
   if (turn++ % OF !== PART) return;

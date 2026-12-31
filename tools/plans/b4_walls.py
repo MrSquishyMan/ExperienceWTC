@@ -420,5 +420,5 @@ for c in [b for b in boxes if b[6] == 'edge' and srcs[b[7]].startswith('B3\'s 18
         boxes.remove(g); boxes.extend(carve(g, [max(g[i], c[i]) for i in range(3)] + [min(g[i + 3], c[i + 3]) for i in range(3)]))
 # (v2.21.6: over the slab's strip that F.E. 50's sill on B3 lies in: the sill's own concrete, fe50.ts)
 for g in [g for g in boxes if g[1] > 273.8 and g[4] < 274.01 and g[0] > -13.2 and g[3] < -3.6 and 6.7 < (g[2] + g[5]) / 2 < 7.3]: boxes.remove(g)
-kit.cut_prisms('x', E(168, 8), lambda n: abs(n) > 100); kit.tile_over(TILED); kit.write(ROOT + 'data/tower_a/b4_walls.json', 'tools/plans/b4_walls.py (docs/readings/b4_architecture.md)')
+kit.cut_prisms('x', E(168, 8), lambda n: abs(n) > 100); kit.tile_over(TILED); kit.cast_skins(CASTS, TILED, src(FILLED)); kit.write(ROOT + 'data/tower_a/b4_walls.json', 'tools/plans/b4_walls.py (docs/readings/b4_architecture.md)')
 print(len(boxes), 'boxes', len(prisms), 'cut pieces', dict(collections.Counter(b[6] for b in boxes)), len(doors), 'doors')
