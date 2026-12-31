@@ -166,7 +166,7 @@ def steps():
         if d['label'] not in hint: unreached.append(pid); log('     ', pid, 'not looked at:', repr(hint), f'({found} places tried)'); continue
         if n < 6: shot(f'valve_{n}'); yield 0.4
         # (v2.17.3: waited by the game's own clock: a stall of the picture is no fault of the valve)
-        now = lambda: unreal.GameplayStatics.get_time_seconds(world); sw = d['plant']['kind'] != 'valve' or pid.startswith('SV-'); r0, l0 = w.get_actor_rotation(), len(lines()); pawn.use(); t_ = now(); yield 0.09 if sw else 0.4; mid = a.get_open(); spun = w.get_actor_rotation() != r0
+        now = lambda: unreal.GameplayStatics.get_time_seconds(world); sw = d['plant']['kind'] != 'valve' or pid.startswith('SV-'); r0, l0 = w.get_actor_rotation(), len(lines()); pawn.use(); t_ = now(); yield 0.09 if sw else 0.05 if pid.endswith(('-TAP', '-FLUSH')) else 0.4; mid = a.get_open(); over = pid.endswith(('-TAP', '-FLUSH')) and now() - t_ > 0.15; spun = w.get_actor_rotation() != r0
         while now() - t_ < (1.0 if sw else 6.0) and (sw or abs(a.get_open() - (0.0 if first else 1.0)) > 1e-3): yield 0.1
         yield 0.4
         turned = spun or w.get_actor_rotation() != r0; o1, s1, l1 = a.get_open(), state(pid), lines()
@@ -181,7 +181,11 @@ def steps():
         yield 0.4
         o2, s2, l2 = a.get_open(), state(pid), lines()
         e = 1.0 if first else 0.0
-        check(f'{pid}: E turns it, it is written down, E turns it back', turned and (sw or 0.05 < mid < 0.95) and abs(o1 - (1 - e)) < 1e-3 and abs(o2 - e) < 1e-3 and s1 == (not first) and s2 == first and len(l1) == l0 + 1 and len(l2) == l0 + 2 and pid in l1[-1], f'{hint!r} {e:.0f} > {mid:.2f} > {o1:.2f} > {o2:.2f}, state {s1}/{s2}, log {l0} > {len(l1)} > {len(l2)}: {l2[-1] if l2 else ""}')
+        check(f'{pid}: E turns it, it is written down, E turns it back', turned and (sw or over or 0.05 < mid < 0.95) and abs(o1 - (1 - e)) < 1e-3 and abs(o2 - e) < 1e-3 and s1 == (not first) and s2 == first and len(l1) == l0 + 1 and len(l2) == l0 + 2 and pid in l1[-1], f'{hint!r} {e:.0f} > {mid:.2f} > {o1:.2f} > {o2:.2f}, state {s1}/{s2}, log {l0} > {len(l1)} > {len(l2)}: {l2[-1] if l2 else ""}')
+        if pid.endswith('-FLUSH'):   # (v2.21.9: and left alone it shuts by itself, some three seconds on)
+            pawn.use(); yield 1.5; up = a.get_open(); t_ = now()
+            while now() - t_ < 6.0 and a.get_open() > 1e-3: yield 0.1
+            check(f'{pid}: left alone it shuts by itself', up > 0.95 and a.get_open() < 1e-3 and state(pid) == first, f'{up:.2f} > {a.get_open():.2f}, {now() - t_ + 1.5:.1f} s after E')
         if a.is_opening() != first: a.toggle(); yield 1.0 if sw else 6.0   # (a fault here is not carried into what comes after)
     check('the wheels can be looked at from beside them', len(unreached) <= len(pick) // 5, f'{len(pick) - len(unreached)} of {len(pick)}; not: {unreached}')
     if ONLY:   # (those alone; and what v2.19.13 changed: the panel's display, seen too, the fans' run-down)

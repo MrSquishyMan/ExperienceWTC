@@ -17,3 +17,8 @@ Low     2048     4.0 / 78,   4.0 / 283                 6.4,  4.9,  4.9; none dro
 
 3. As set now, read again at the corridor and b4_c: none dropped at any level.
 What is wanted grows with every level built: to be read again once B3's walls stand.
+
+4. v2.21.8, B3 built (Epic, store 8192, M texels in use / of it / levels dropped; 11 s at each):
+B4: corridor 56.5 / 88% / 0, b4_a 27.8 / 43% / 0, b4_c 37.5 / 59% / 0; b6_a 33.1 / 52% / 0
+B3: corridor (-0.4, El 279.4, -20) toward (-0.4, 278.4, 20) 55.1 / 86% / 0; (60, 279.5, 60) toward (-40, 278, -20) 25.9 / 40% / 0; (20, 279.5, -85) toward (-60, 278.5, -20) 35.8 / 56% / 0
+The corridors want some 3 M more than in v2.20.18: to be read again with B2.

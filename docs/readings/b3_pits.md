@@ -16,6 +16,7 @@ What is laid out from them, figure by figure: `data/tower_a/b3_pits.json`, `shut
 - Heights off L-A-5: channels El 274.4 – 275.9; the pipes under the buffers to El 279.6, the cylinders to 286.3, the plungers to 292.2; the wheel 2'-5" at its ropes, its axle El 278.1.  Everything ends under B2's floor (El 283.3); B2's round takes it on.
 - L-A-2 has the passenger pits 4" farther south than A-A-12 (N 106'-3" against 106'-7"): set out from the pit's north wall, whose clear 9'-7 1/2" both sheets have.
 - **Beam 2751 corrected (`b3_framing.py`):** SA-5's string reads **112'-7"**, not 111'-7": L-A-2 has 107'-3" + 5'-4".  The beam, its casing and one sprinkler head of B4 (a foot north) moved with it.
+- **The ladders** as L-A-5's composite elevation draws them: the foot 2'-2" from the car's line, some 14" behind the pit's door, the head on the buffer: one steps from the door onto the ladder, nobody walks past it (the game's body neither).  L-A-2's plan has the ladder's face 1'-3" from the car's line (v2.21.9).
 - **ASSUMED:** sections and thicknesses, the rails' sizes, the governor's weight and the selector's tape beside the car's rails, the ladders' iron.
 
 ## The shuttles through B3 (5, 6, 7, 16, 17; `shuttle_pits.ts`)

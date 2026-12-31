@@ -277,11 +277,11 @@ void AWTCDoor::Tick(float Dt)
 		// standing open: its closer (in a visitor's game the host's)
 		if (Target < 0.5f || !Closer || GetNetMode() == NM_Client) { SetActorTickEnabled(false); return; }
 		Held += Dt;
-		if (Held < SHUTS_AFTER || InWay()) return;
+		if (Held < SHUTS_AFTER || (!IsValve() && InWay())) return;   // (v2.21.9: a flush valve has no doorway: it comes back whoever stands before it)
 		Target = 0.f; Held = 0.f; bShutting = true;
 		Note();
 	}
-	if (bShutting && InWay()) return;
+	if (bShutting && !IsValve() && InWay()) return;
 	Open += FMath::Sign(Target - Open) * FMath::Min(FMath::Abs(Target - Open), Dt * (IsValve() ? (FMath::Abs(Turns) < 1.f ? HANDLE : WHEEL) : PACE));
 	if (Open == Target) { bShutting = false; if (Open == 0.f) Sound(true); }
 	Place();

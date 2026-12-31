@@ -6,6 +6,40 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
+## v2.21 — 2026-12-30 (rounds v2.21.0 – v2.21.9) — B3: architecture, mechanical, plumbing, sprinklers, electrical, fire alarm, elevators
+
+B3 (Sub-level 2, El 274'-0") is built in the order you gave (21.0 – 21.9), at B4's level of detail.
+
+### Added
+
+- **B3's rooms:** 178 walls (every wall that has a figure on the sheets stands on it, checked one by one), 33 doors, the corridor in red-orange glazed block over the gray slate band, its suspended ceiling, the toilets east of Stairway B with their stalls, basins, taps and flush valves that work, the janitor's closet, the fan rooms' louvers, signs, exit lights, the stairs' stripes.
+- **B3's systems:** 79 ducts with 58 registers, two transfer fans, 93 pipes, three hose stations, 338 sprinkler heads on SP-J-10's lines, 222 lights on their circuits with switches and conduits, receptacles, closet C's panels, the fire alarm.
+- **Your WTC-581.00 sheets:** the second pair of 10" lines from closet C-35 through Stairway B, the toilets and the core.  WTC-546's first pair and the 16" pair to the Northeast Plaza Building.
+- **Elevators:** ten new pits on B3 (P.E. 24, 29, 30, 35, 36, 41, 42, 47, F.E. 48, 49) with buffers, compensating wheels, governors, rails and ladders; the shuttles' shafts carried up through B3 with their buffers' upper halves; F.E. 50's entrance on B3; **the second freight elevator by column 708**, hydraulic: its pit and machine room on B4, its doors on B3.
+- **Fireproofing** on the bracing, the outer wall's struts and column 704 wherever B3's rooms and shafts are open to them.
+
+### Changed or corrected
+
+- **B4:** the pit of the hydraulic freight elevator, which had been forgotten; its lights, sprinklers and one register moved round the new walls.
+- **Riser IS S7-8 by column 424** had been missing from B6 to B4.
+- **B3's floor beam 2751** stands a foot farther north; the floor beside column 704 is closed.
+- **The slit over the toilets' door frames** (in the pages of v2.21.1 – v2.21.5) is closed.
+
+### Decided with you
+
+- The second freight elevator is built; the late plans' lunch room, lockers and mail room are not.
+- The orange after photo 20 of Tower 1's Merritt & Harris photographs.
+
+### Handed on
+
+- **For your word** (all marked ASSUMED in the model): the second freight elevator is on no construction sheet: its place comes from the later plans, within half a foot, and its machinery is a usual make of its kind.  The heights, dip and ends of the second 10" pair.  The toilets' lights on a spare circuit, and the stairs' conduits.  Facing block over the concrete of B2's pits in the corridor's east wall.  T-S2-2's lock-out switch, 3'-7" north of where the sheet has it.
+- **The pits of elevators 24 – 47** can be looked into but not walked into: the Port Authority's sheet L-A-5 has the buffer's ladder right behind the door, 14" in.
+- **Not built:** the "HOLD" clouds of P-A-6; the contractor's sheets SP-3 and SP-4 are not in the archive.
+- **With B2 (v2.22):** the shuttles' counterweights (they never come down to B3), F.E. 48 – 50's and the second freight elevator's next landings, closet C-35's piping (M-7), the yellow tile.
+- **Packaged:** `WTC1_v2.21.9.zip` in the Builds folder.
+
+---
+
 ## v2.20 — 2026-12-28 to 30 (rounds v2.20.0 – v2.20.18) — B4: architecture, mechanical, plumbing, electrical, sprinklers, fire alarm, pits; the player as a person; water
 
 B4 (Sub-level 3, El 264'-0") is finished: "Overall, B4 looks incredible. You made big strides" (the user, 2026-12-30, on v2.20.17, with 16 corrections, done in v2.20.18).
