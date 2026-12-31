@@ -87,7 +87,8 @@ def post_material(name, location, code, params, gbuffer=False):
     d = scene_texture(m, unreal.SceneTextureId.PPI_SCENE_DEPTH, -900, -100)
     c = scene_texture(m, unreal.SceneTextureId.PPI_POST_PROCESS_INPUT0, -900, 100)
     ins = [('Depth', (d, 'Color')), ('Color', (c, 'Color'))]
-    if gbuffer: ins += [('Base', (scene_texture(m, unreal.SceneTextureId.PPI_BASE_COLOR, -900, -300), 'Color')), ('Normal', (scene_texture(m, unreal.SceneTextureId.PPI_WORLD_NORMAL, -900, -500), 'Color'))]
+    # (v2.21.11: the base colour as it is stored: the other gives skin, whose light is reckoned apart, as white)
+    if gbuffer: ins += [('Base', (scene_texture(m, unreal.SceneTextureId.PPI_STORED_BASE_COLOR, -900, -300), 'Color')), ('Normal', (scene_texture(m, unreal.SceneTextureId.PPI_WORLD_NORMAL, -900, -500), 'Color'))]
     y = 300
     for n, v in params:
         if isinstance(v, tuple):

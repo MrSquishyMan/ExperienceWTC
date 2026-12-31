@@ -15,6 +15,7 @@
 #include "WTCAudio.h"
 #include "WTCCharacter.h"
 #include "WTCDoor.h"
+#include "WTCPlant.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogWTCLift, Log, All);
 
@@ -22,7 +23,7 @@ namespace
 {
 	constexpr float FT = 30.48f;
 	constexpr float DWELL = 6.f;          // (src/gen/lift.ts)
-	constexpr float GO = 1.25f, ACC = 1.6f, OVER = 0.5f, FAST = 20.f, GAIN = 4.f;   // (src/gen/lift.ts TRAVEL)
+	constexpr float GO = 1.25f, ACC = 1.6f, OVER = 0.5f, GAIN = 4.f;   // (src/gen/lift.ts TRAVEL)
 	constexpr float HAND = 9.f;           // a control's way, of itself a second
 
 	/** what each lamp shines like (cd/m2; ASSUMED: seen lit in a room at the eye's exposure for it) */
@@ -71,7 +72,7 @@ void AWTCLift::BeginPlay()
 	UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Lamps/M_Glow.M_Glow"));
 	UMaterialInterface* Ink = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Lamps/M_GlowInk.M_GlowInk")); if (!Ink) UE_LOG(LogWTCLift, Warning, TEXT("M_GlowInk is missing (python unreal/run.py ways)"));
 	TMap<FName, TObjectPtr<UMaterialInstanceDynamic>> Shared;   // (one material for all that shine alike)
-	auto Kin = [](FName N) { const FString T = N.ToString(); if (T.StartsWith(TEXT("lan")) && T.Contains(TEXT("@"))) return FName(T[3] == TEXT('u') ? TEXT("lantern") : TEXT("lanred")); return T.Len() == 3 && T[0] == TEXT('s') && FChar::IsDigit(T[1]) ? FName(TEXT("seg")) : T.Len() > 1 && (T[0] == TEXT('f') || T[0] == TEXT('u') || T[0] == TEXT('d')) && (FChar::IsDigit(T[1]) || (T[1] == TEXT('B') && T.Len() == 3)) ? FName(T[0] == TEXT('f') ? TEXT("b6") : TEXT("b6up")) : N == TEXT("b6dn") ? FName(TEXT("b6up")) : N; };
+	auto Kin = [](FName N) { const FString T = N.ToString(); if (T.StartsWith(TEXT("lan")) && T.Contains(TEXT("@"))) return FName(T[3] == TEXT('u') ? TEXT("lantern") : TEXT("lanred")); return T.Len() == 3 && T[0] == TEXT('s') && FChar::IsDigit(T[1]) ? FName(TEXT("seg")) : T.Len() > 1 && (T[0] == TEXT('f') || T[0] == TEXT('u') || T[0] == TEXT('d')) && (FChar::IsDigit(T[1]) || (T[1] == TEXT('B') && T.Len() == 3)) ? FName(T[0] == TEXT('f') ? TEXT("b6") : TEXT("b6up")) : N == TEXT("b6dn") || N == TEXT("lanpu") || N == TEXT("lanpd") ? FName(TEXT("b6up")) : N; };
 	if (!M) UE_LOG(LogWTCLift, Warning, TEXT("M_Glow is missing (python unreal/run.py ways)"));
 	for (const FWTCLiftGlow& G : Glows)
 	{
@@ -196,6 +197,8 @@ bool AWTCLift::IsLit(FName N) const
 	if (N == TEXT("b6")) return S.bB6;
 	if (N == TEXT("b6up") || N == TEXT("b6dn")) return S.bB6 && S.Pos * (N == TEXT("b6dn") ? 1.f : -1.f) > 0.02f;   // (v2.20.4: the way it goes to B6; orange: FE50_IMG_2028)
 	if (N == TEXT("lantern")) return S.bLantern && !S.bCab;
+	if (N == TEXT("lanpu")) return S.Vel > 0.f;   // (v2.21.10: F.E. 5's controller)
+	if (N == TEXT("lanpd")) return S.Vel < 0.f;
 	if (N == TEXT("up")) return S.Held == TEXT("up") || S.Vel > 0.f;
 	if (N == TEXT("down") || N == TEXT("readdown")) return S.Held == TEXT("down") || S.Vel < 0.f;
 	if (N == TEXT("readup")) return (S.bLantern && !S.bCab) || S.Held == TEXT("up") || S.Vel > 0.f;
@@ -274,6 +277,20 @@ void AWTCLift::Release()
 	Show(); ForceNetUpdate();
 }
 
+bool AWTCLift::Dead() const
+{
+	if (Power.IsNone()) return false;
+	const AWTCPlant* P = AWTCPlant::Of(GetWorld());
+	return P && !P->IsFed(Power);
+}
+
+bool AWTCLift::IsDark() const
+{
+	if (Lights.IsNone()) return false;
+	const AWTCPlant* P = AWTCPlant::Of(GetWorld());
+	return P && !P->IsFed(Lights);
+}
+
 bool AWTCLift::InDoorway() const
 {
 	if (Doors.IsEmpty() || !Doors[0]) return false;
@@ -281,7 +298,7 @@ bool AWTCLift::InDoorway() const
 	for (TActorIterator<AWTCCharacter> It(GetWorld()); It; ++It)
 	{
 		const FVector P = It->GetActorLocation();
-		if (FMath::Abs(P.X - Q.X) < 2.6 * FT && FMath::Abs(P.Y - Q.Y - 0.4 * FT) < 1.3 * FT && FMath::Abs(P.Z - Q.Z) < 8.0 * FT) return true;
+		if (FMath::Abs(P.X - Q.X) < Half * FT && FMath::Abs(P.Y - Q.Y - 0.4 * FT) < 1.3 * FT && FMath::Abs(P.Z - Q.Z) < 8.0 * FT) return true;
 	}
 	return false;
 }
@@ -322,8 +339,9 @@ void AWTCLift::Tick(float Dt)
 	if (const int32 At = NearestFloor(); Said != At && !Floors.IsEmpty()) { Said = At; Show(); }   // (v2.19.13: the read-outs tick at every floor it passes)
 	if (!Doors.IsEmpty() && Doors[0] && GetNetMode() == NM_Client) for (const TObjectPtr<AWTCDoor>& D : Doors) if (D) D->SetCab(S.bCab);
 	// v2.19.15 (the user: "a more mechanical vrmmmmm"): the motor comes up and runs down with the car (src/ui/plant_sound.ts)
-	Turns = FMath::FInterpTo(Turns, FMath::Sqrt(FMath::Min(1.f, FMath::Abs(S.Vel) / FAST)), Dt, 10.f);
-	if (Hum && Hum->IsPlaying()) { Hum->SetPitchMultiplier(0.55f + 0.45f * Turns); Hum->SetVolumeMultiplier(0.55f + 0.45f * Turns); }
+	Turns = FMath::FInterpTo(Turns, FMath::Sqrt(FMath::Min(1.f, FMath::Abs(S.Vel) / FMath::Max(0.1f, Fast))), Dt, 10.f);
+	if (Hum && Hum->IsPlaying()) { Hum->SetPitchMultiplier(0.55f + 0.45f * Turns); Hum->SetVolumeMultiplier((0.55f + 0.45f * Turns) * (!PumpAt.IsZero() && S.Vel < 0.f ? 0.3f : 1.f)); }
+	if (const bool bDark = IsDark(); bDark != bDarkShown) { bDarkShown = bDark; Show(); }
 	// what is heard, once each
 	const FVector Here = ChimeAt();
 	auto Once = [this, &Here](const TCHAR* Path) { if (USoundWave* W = LoadObject<USoundWave>(nullptr, Path)) UGameplayStatics::PlaySoundAtLocation(this, W, Here, 1.f, 1.f, 0.f, Around); };
@@ -380,7 +398,7 @@ void AWTCLift::Travel(float Dt)
 			if (At >= 0) To = Floors[At].Y;
 		}
 	}
-	const float Left = To - S.Pos, Want = FMath::Abs(Left) < 1.e-5f ? 0.f : FMath::Sign(Left), V = Want != 0.f ? Want * FMath::Min(bBy ? GO : FAST, FMath::Sqrt(1.7f * Acc * FMath::Abs(Left)) + 0.02f) : 0.f;
+	const float Left = To - S.Pos, Want = FMath::Abs(Left) < 1.e-5f ? 0.f : FMath::Sign(Left), V = Want != 0.f ? Want * FMath::Min(bBy ? GO : Fast, FMath::Sqrt(1.7f * Acc * FMath::Abs(Left)) + 0.02f) : 0.f;
 	S.Vel += FMath::Clamp(V - S.Vel, -Acc * Dt, Acc * Dt);
 	if (!bShut) S.Vel = 0.f;
 	if (S.Vel == 0.f) { if (At >= 0 && Want == 0.f && bShut) Arrive(At); }
@@ -420,7 +438,8 @@ void AWTCLift::Carry()
 	for (int32 K = 0; K < Lamps.Num() && K < LampAt.Num(); ++K) if (Lamps[K] && Lamps[K]->GetOwner()) Lamps[K]->GetOwner()->SetActorLocation(LampAt[K] + Up);
 	for (const TObjectPtr<AWTCDoor>& D : Doors) if (D) D->SetCarShift(H);
 	PlaceSounds();
-	for (const FWTCLiftSpin& P : Spins) { const FQuat Q(P.Axis, -H / FMath::Max(1.f, P.R)); for (const TObjectPtr<AWTCDoorPiece>& A : P.Pieces) if (A) A->SetActorRotation(Q); }
+	Gone += FMath::Max(0.0, H - GoneAt); GoneAt = H;
+	for (const FWTCLiftSpin& P : Spins) { const FQuat Q(P.Axis, -(P.bUp ? Gone : H) / FMath::Max(1.f, P.R)); for (const TObjectPtr<AWTCDoorPiece>& A : P.Pieces) if (A) A->SetActorRotation(Q); }
 	// (their own steps come after the car's)
 	for (TActorIterator<AWTCCharacter> It(GetWorld()); It; ++It) It->GetCharacterMovement()->PrimaryComponentTick.AddPrerequisite(this, PrimaryActorTick);
 }
@@ -433,7 +452,7 @@ void AWTCLift::PlaceSounds()
 {
 	const FVector Sill = Doors.IsEmpty() || !Doors[0] ? GetActorLocation() : Doors[0]->GetActorLocation() + FVector(0.0, 0.0, Shift());
 	// the run, over the riders' heads in the cab; the alarm bell, under the car; the line's tone, at the telephone
-	if (Hum) Hum->SetWorldLocation(Sill + FVector(0.0, -4.0 * FT, 7.0 * FT));
+	if (Hum) Hum->SetWorldLocation(!PumpAt.IsZero() ? PumpAt : Sill + FVector(0.0, -4.0 * FT, 7.0 * FT));
 	if (Bell) Bell->SetWorldLocation(Sill + FVector(0.0, -4.0 * FT, -1.0 * FT));
 	if (const FWTCLiftControl* C = Tone ? Controls.FindByPredicate([](const FWTCLiftControl& Q) { return Q.Id == TEXT("phone"); }) : nullptr) Tone->SetWorldLocation(C->At + FVector(0.0, 0.0, Shift()));
 }
@@ -450,11 +469,11 @@ void AWTCLift::Show()
 	if (!HasActorBegunPlay() && Lamps.IsEmpty() && Lit.IsEmpty()) return;
 	for (const TObjectPtr<AWTCDoor>& D : Doors) if (D) { D->bHold = Halted() && !S.bKey; D->SetOnly(S.bKey && S.KeyAt == 0); }
 	for (const FWTCLiftLanding& L : Landings) for (const TObjectPtr<AWTCDoor>& D : L.Doors) if (D) { D->bHold = Halted() && !S.bKey; D->SetOnly(S.bKey && S.KeyAt == L.Floor); }
-	for (int32 K = 0; K < Lamps.Num(); ++K) if (Lamps[K]) Lamps[K]->SetIntensity(S.bLight ? Lumens[K] : 0.f);
+	for (int32 K = 0; K < Lamps.Num(); ++K) if (Lamps[K]) Lamps[K]->SetIntensity(S.bLight && !bDarkShown ? Lumens[K] : 0.f);
 	for (const FWTCLiftGlow& G : Glows)
 	{
 		// (the tubes shine by the lamps' own material: theirs is swapped when they are out; the others' when they are lit)
-		const bool bSwap = G.Name == TEXT("tubes") ? !S.bLight : IsLit(G.Name);
+		const bool bSwap = G.Name == TEXT("tubes") ? !S.bLight || bDarkShown : IsLit(G.Name);
 		const TObjectPtr<UMaterialInstanceDynamic>* I = Lit.Find(G.Name); const TObjectPtr<UMaterialInstanceDynamic>* W = LitInk.Find(G.Name);
 		for (const TObjectPtr<AWTCDoorPiece>& P : G.Pieces)
 			if (const TObjectPtr<UMaterialInterface>* Own = P ? Dark.Find(P) : nullptr) P->GetStaticMeshComponent()->SetMaterial(0, bSwap && I ? static_cast<UMaterialInterface*>(W && *Own && (*Own)->GetName().StartsWith(TEXT("M_Ink")) ? *W : *I) : Own->Get());
@@ -570,7 +589,7 @@ FString AWTCLift::HintOf(const FWTCLiftControl& C) const
 	if (I == TEXT("tup")) return S.bTInsp ? TEXT("up (hold)") : TEXT("up: set the switch to INSPECTION first");
 	if (I == TEXT("tdown")) return S.bTInsp ? TEXT("down (hold)") : TEXT("down: set the switch to INSPECTION first");
 	if (I == TEXT("hall")) return Here ? TEXT("call the elevator, to go up") : TEXT("call the elevator");
-	if (I == TEXT("b6")) return TEXT("B6");
+	if (I == TEXT("b6")) return C.Label;
 	if (I == TEXT("stop")) return S.bStop ? TEXT("pull to run") : TEXT("push to stop");
 	if (I == TEXT("speed")) return FString::Printf(TEXT("fan speed (%d of 3)"), S.Speed);
 	if (I == TEXT("open")) return TEXT("open the door (hold)");

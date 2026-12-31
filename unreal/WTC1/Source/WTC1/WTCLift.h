@@ -115,6 +115,8 @@ struct FWTCLiftSpin
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<TObjectPtr<AWTCDoorPiece>> Pieces;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector Axis = FVector::ForwardVector;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float R = 30.f;
+	/** v2.21.10: only as the car goes up (a hydraulic elevator's pump) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") bool bUp = false;
 };
 
 USTRUCT()
@@ -174,6 +176,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FString Label;
 	/** its lamps' circuit: the lights that have it as a tag */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FName Circuit;
+	/** v2.21.10: how fast it goes (ft a second); the switch or breaker its machine hangs on (None: always fed); half its doorway (ft) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Fast = 20.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FName Power;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Half = 2.6f;
+	/** what its car's light hangs on (None: always fed); where its pump stands (zero: it has none): heard there as it goes up, its valve as it goes down */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FName Lights;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector PumpAt = FVector::ZeroVector;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCLiftControl> Controls;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCLiftGlow> Glows;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<TObjectPtr<AWTCDoor>> Doors;
@@ -282,7 +291,14 @@ private:
 	float Onward() const;
 	/** the landings' doors go with the car's, where it stands at one */
 	void Vane();
-	bool Halted() const { return S.bStop || S.bTStop; }
+	bool Halted() const { return S.bStop || S.bTStop || Dead(); }
+	/** v2.21.10: its disconnect is open */
+	bool Dead() const;
+	/** its car's light has no current */
+	bool IsDark() const;
+	bool bDarkShown = false;
+	/** how far the pump has turned (cm of the car's way up) */
+	double Gone = 0.0, GoneAt = 0.0;
 	bool Inspecting() const { return S.bInsp || S.bTInsp; }
 	void Key(bool bOn, int32 Floor = 0);
 	double Shift() const { return Stands * 30.48; }

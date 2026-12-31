@@ -639,6 +639,9 @@ TSharedRef<SWidget> SWTCMenu::GraphicsRows()
 	// v2.7.9: the view (the browser viewer's, src/render/dev_view.ts)
 	Add(Row(INVTEXT("View"), Seg(TEXT("view"), { { 0.f, INVTEXT("Lit") }, { 1.f, INVTEXT("True-Color") } }),
 		INVTEXT("Lit: the real light, the sun of 11 September 2001 at the hour the clock shows, bounced by Lumen. True-Color: every surface in its own colour and texture, without light or shadow, its outlines drawn: for checking what is built (the settings below do not change it).")));
+	// v2.21.11 (the user: both versions, "so we can either implement a toggle OR just throw 3d out entirely")
+	Add(Row(INVTEXT("Water"), Seg(TEXT("water3d"), { { 0.f, INVTEXT("Light") }, { 1.f, INVTEXT("3D") } }),
+		INVTEXT("Light: water spreads over the floors, fills holes and pits, runs through open doors. 3D: the same, and where it comes down near you it splashes and sloshes as a body; it asks more of the processor.")));
 	Add(Row(INVTEXT("Quality preset"), Seg(TEXT("preset"), { { 0.f, INVTEXT("Low") }, { 1.f, INVTEXT("Medium") }, { 2.f, INVTEXT("High") }, { 3.f, INVTEXT("Epic") }, { -1.f, INVTEXT("Custom"), true } }),
 		INVTEXT("sets everything below. Every preset keeps the real-time light and the shadows: the lower ones trace them coarser and draw fewer pixels. Epic is what the benchmark measures.")));
 	Add(Row(INVTEXT("Resolution"), Seg(TEXT("resolution"), { { 50.f, INVTEXT("50%") }, { 71.f, INVTEXT("71%") }, { 87.f, INVTEXT("87%") }, { 100.f, INVTEXT("100%") } }),
@@ -1018,6 +1021,31 @@ TSharedRef<SWidget> SWTCMenu::LanPage()
 				+ SHorizontalBox::Slot().AutoWidth()[TextBox(CodeBox, INVTEXT("the host's code"), 24, [Join](const FString& T, bool bEnter) { if (bEnter) Join(); })]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f, 0.f, 0.f)[FootButton(INVTEXT("Join"), Join)],
 				INVTEXT("the seven letters and figures on the host's screen."))
+		]
+	];
+	// v2.21.10 (the user: "a Visitor Permissions drop down: Key Access True / False, God Mode Access True / False"): for the host, before and while hosting
+	V->AddSlot().AutoHeight()
+	[
+		SNew(SVerticalBox).Visibility(In({ EWTCLan::Off, EWTCLan::Hosting }))
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			Row(INVTEXT("Visitor Permissions"), SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth()
+			[
+				SNew(SVoicedButton).ButtonStyle(Plain()).ContentPadding(FMargin(0.f)).IsFocusable(false).HoveredSoundOverride(Hover()).ClickedSoundOverride(Chosen()).Cursor(EMouseCursor::Hand)
+				.OnClicked_Lambda([this] { bPermits = !bPermits; return FReply::Handled(); })
+				[
+					SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0x3a, 0x3b, 0x40)).Padding(FMargin(10.f, 5.f))
+					[ SNew(SBox).WidthOverride(210.f)[ SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().FillWidth(1.f)[ SNew(STextBlock).Font(Font(TEXT("Regular"), 14.f)).ColorAndOpacity(TextC()).Text_Lambda([this] { const bool K = Get(TEXT("visitkeys")) >= 0.5f, G = Get(TEXT("visitgod")) >= 0.5f; return K && G ? INVTEXT("keys and god mode") : K ? INVTEXT("keys") : G ? INVTEXT("god mode") : INVTEXT("none"); }) ]
+						+ SHorizontalBox::Slot().AutoWidth()[ SNew(STextBlock).Font(Font(TEXT("Regular"), 14.f)).ColorAndOpacity(NavC()).Text_Lambda([this] { return bPermits ? INVTEXT("\u25B4") : INVTEXT("\u25BE"); }) ] ] ]
+				]
+			])
+		]
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			SNew(SVerticalBox).Visibility_Lambda([this] { return bPermits ? EVisibility::Visible : EVisibility::Collapsed; })
+			+ SVerticalBox::Slot().AutoHeight()[Row(INVTEXT("    Key Access"), Seg(TEXT("visitkeys"), { { 1.f, INVTEXT("True") }, { 0.f, INVTEXT("False") } }))]
+			+ SVerticalBox::Slot().AutoHeight()[Row(INVTEXT("    God Mode"), Seg(TEXT("visitgod"), { { 1.f, INVTEXT("True") }, { 0.f, INVTEXT("False") } }), INVTEXT("you yourself always have every key."))]
 		]
 	];
 	// hosting

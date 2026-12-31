@@ -62,6 +62,16 @@ struct FWTCDoorMover
 	/** v2.19.1: a coiled cord from its pivot (its fixed end) to here, where it goes with the handle: drawn out and turned as that moves (zero: none) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	FVector Cord = FVector::ZeroVector;
+
+	/** v2.21.10 (the user: "the button should break the glass"): a piece a button breaks: it does not go in with it, it turns by itself (SnapTurns about SnapAxis) and falls by SnapDrop over the last part of the button's way (zero axis: none) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	FVector SnapAxis = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	FVector SnapDrop = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	float SnapTurns = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	float SnapFrom = 0.f;
 };
 
 UCLASS()
@@ -92,6 +102,10 @@ public:
 	/** v2.16.0: an elevator's: its controls move it (AWTCLift), no hand */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	bool Lift = false;
+
+	/** v2.21.10: how much of its way it goes in a second */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	float Rate = 0.9f;
 
 	/** v2.16.0: its elevator's STOP is pushed in: it stays where it is */
 	bool bHold = false;
@@ -200,6 +214,9 @@ public:
 
 	/** the plain test door's leaf: Width x Height x Thick (cm), its hinge at a floor point, closed along Yaw (from the hinge to the latch); Swing +1 or -1: which way it opens */
 	void Setup(FVector Hinge, float Yaw, int32 Swing, float Width, float Height, float Thick);
+
+	/** v2.21.10: a faucet's handle, a bibb's, a flush valve's: smaller and quicker than a pipe's valve, with a sound of its own */
+	bool IsTap() const { const FString S = PlantId.ToString(); return S.StartsWith(TEXT("HB-")) || S.EndsWith(TEXT("-TAP")) || S.EndsWith(TEXT("-JAN")) || S.EndsWith(TEXT("-FLUSH")); }
 
 	/** open it if closed (or closing), close it if open (or opening); a pair's leaves together */
 	UFUNCTION(BlueprintCallable, Category = "WTC")

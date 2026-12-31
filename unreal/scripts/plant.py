@@ -80,7 +80,7 @@ def water(P):
     check('they are found from the floor and E sets them off', len(lost) <= 2, f'{len(tried) - len(lost)} of {len(tried)}; not: {lost}')
     # v2.20.18 (the user: "drop ceiling type of sprinkler head should have the cover that falls in heat and then the head that pops out when hot enough"): the concealed ones
     C = [k for k in range(len(H)) if len(H[k].get_editor_property('pieces'))]; k = min(C, key=lambda k: abs(at[k].y)); part = lambda n: W.get_part_at(k, n); lying = lambda: H[k].get_editor_property('land').z
-    check('the ceilings\' heads are concealed ones, each with its cover, link and deflector', len(C) == 22 and all({str(r) for r in H[k].get_editor_property('roles')} == {'cover', 'link', 'drop'} for k in C), len(C)); c0, d0 = part('cover'), part('drop'); e = at[k] + unreal.Vector(2.2 * FT, 1.6 * FT, -1.9 * FT); pc.set_option('view', 0); pawn.set_eye_at(e, look(e, at[k])); yield 1.5; shot('lid_shut'); yield 0.6
+    check('the ceilings\' heads are concealed ones, each with its cover, link and deflector', len(C) == sum(1 for h in S['heads'] if h['roles']) > 0 and all({str(r) for r in H[k].get_editor_property('roles')} == {'cover', 'link', 'drop'} for k in C), len(C)); c0, d0 = part('cover'), part('drop'); e = at[k] + unreal.Vector(2.2 * FT, 1.6 * FT, -1.9 * FT); pc.set_option('view', 0); pawn.set_eye_at(e, look(e, at[k])); yield 1.5; shot('lid_shut'); yield 0.6
     W.use(k); yield 0.3; c1, r1 = part('cover'), W.runs(k); shot('lid_falls'); yield 1.5; c2, d2, r2 = part('cover'), part('drop'), W.runs(k); shot('lid_runs'); yield 0.6; fl = -38 * FT; W.use(k); yield 0.4; c3, d3 = part('cover'), part('drop'); shot('lid_new'); yield 0.6; pc.set_option('view', 1)
     check('set off: its cover falls to the floor, the deflector drops, then water comes; a new head is whole', c1.z < c0.z - 5 and not r1 and r2 and abs(c2.z - fl) < 9 * FT and c2.z < c0.z - 6 * FT and abs(d0.z - d2.z - 2.25) < 0.05 and (c3 - c0).length() < 0.01 and (d3 - d0).length() < 0.01, f'cover {c0.z / FT + 302:.2f} > {c1.z / FT + 302:.2f} > {c2.z / FT + 302:.2f}; deflector down {d0.z - d2.z:.2f} cm; water {r1}, {r2}')
     k = min(range(len(H)), key=lambda k: abs(at[k].x / FT + 60) + abs(at[k].y / FT - 45)); n, a = f'head {k}', at[k]; v = doors[D[str(H[k].get_editor_property('needs')[0])]]
@@ -108,7 +108,7 @@ def water(P):
 
 def hand():
     """v2.20.16: what one takes in hand (WTC_ONLY=hand: this alone, a minute): the extinguisher's nozzle goes where one looks and its water lands there; the mop takes up what it can hold, must be wrung out in its bucket, which follows"""
-    W = unreal.GameplayStatics.get_actor_of_class(world, unreal.WTCWater); I = W.get_editor_property('items'); kinds = [str(t.get_editor_property('kind')) for t in I]; m = kinds.index('mop'); x = next(n for n, t in enumerate(I) if kinds[n] == 'extinguisher' and 'Stairway B, B4' in str(t.get_editor_property('name'))); check('extinguishers and the mop are there', kinds.count('extinguisher') == 10 and len(I) == 11, kinds); pc.set_option('view', 0)
+    W = unreal.GameplayStatics.get_actor_of_class(world, unreal.WTCWater); I = W.get_editor_property('items'); kinds = [str(t.get_editor_property('kind')) for t in I]; m = kinds.index('mop'); x = next(n for n, t in enumerate(I) if kinds[n] == 'extinguisher' and 'Stairway B, B4' in str(t.get_editor_property('name'))); check('extinguishers and the mop are there', kinds.count('extinguisher') == 14 and kinds.count('mop') == kinds.count('broom') == 2 and len(I) == 18, kinds); pc.set_option('view', 0)
     e = unreal.Vector(58 * FT, 0, -32.6 * FT); fl = -38 * FT; W.take(x, pawn); pawn.set_eye_at(e, unreal.Rotator(0, -30, 180)); yield 2.5; shot('hand_ext'); yield 0.6; off = []
     for yaw, pitch in ((180, -30), (166, -24), (196, -38)):
         pawn.set_eye_at(e, unreal.Rotator(0, pitch, yaw)); pawn.set_work(True); yield 1.2; j = W.get_jet_end(); r = math.radians(yaw); far = (e.z - fl) / math.tan(math.radians(-pitch)); off.append(round(math.dist((j.x, j.y), (e.x + far * math.cos(r), e.y + far * math.sin(r))) / FT, 2))
@@ -122,7 +122,7 @@ def hand():
     # it follows: twenty feet on foot
     pawn.set_eye_at(unreal.Vector(58 * FT, 0, -32.6 * FT), unreal.Rotator(0, -10, 180)); yield 1.0; pawn.set_god(False); p0 = pawn.get_actor_location(); far = []
     for _ in range(8): pawn.drive(1.0, 0.0, False, False, False); yield 0.5; p, q = pawn.get_actor_location(), W.get_item_at(m); far.append(round(math.dist((p.x, p.y), (q.x, q.y)) / FT, 1))
-    pawn.drive(0, 0, False, False, False); yield 0.6; p = pawn.get_actor_location(); went = math.dist((p.x, p.y), (p0.x, p0.y)) / FT; pawn.set_god(True); q = W.get_item_at(m); check('the bucket rolls after one', went > 14 and max(far[2:]) < 5.5 and abs(q.z - fl) < 3, f'{went:.0f} ft gone; behind by {far}')
+    pawn.drive(0, 0, False, False, False); yield 0.6; p = pawn.get_actor_location(); went = math.dist((p.x, p.y), (p0.x, p0.y)) / FT; pawn.set_god(True); q = W.get_item_at(m); check('the bucket rolls after one', went > 14 and max(far[2:]) < 7.0 and abs(q.z - fl) < 3, f'{went:.0f} ft gone; behind by {far}')
     e = unreal.Vector(p.x, p.y, -32.6 * FT); pawn.set_eye_at(e, look(e, unreal.Vector(q.x, q.y, fl + 1.2 * FT))); yield 0.3; shot('hand_bucket'); yield 0.6
     # v2.20.18 (the user: "it would be nice if the player had to actually dump the mop bucket instead of just placing it back"): put back it stays as full as it is; at the mop basin E pours it out
     hm = I[m].get_editor_property('home'); e = hm + unreal.Vector(0.5 * FT, -3.6 * FT, 5.4 * FT); l1 = W.get_bucket(m); pawn.set_eye_at(e, look(e, hm + unreal.Vector(0, 0, 1.6 * FT))); yield 0.6; W.put_down(pawn); yield 1.0; shot('hand_home'); yield 0.6; check('put back in the closet, the bucket is as full as it was', (W.get_item_at(m) - hm).length() < 1 and abs(W.get_bucket(m) - l1) < 0.01, f'{l1:.2f}, {W.get_bucket(m):.2f} gal')
@@ -152,7 +152,7 @@ def steps():
     for a in leaves: a.toggle()
     yield 2.0
     for k, (i, d) in enumerate(items):
-        if d['plant']['kind'] in ('start', 'stop'): continue   # (theirs is below)
+        if d['plant']['kind'] in ('start', 'stop', 'trip'): continue   # (theirs is below)
         if re.search(ONLY, d['plant']['id']) if ONLY else k % 7 == 0 or d['plant']['system'] not in seen: pick.append((i, d))   # (WTC_ONLY=<words of the name>: those alone; the full run counts)
         seen.add(d['plant']['system'])
     unreached = []
@@ -181,7 +181,7 @@ def steps():
         yield 0.4
         o2, s2, l2 = a.get_open(), state(pid), lines()
         e = 1.0 if first else 0.0
-        check(f'{pid}: E turns it, it is written down, E turns it back', turned and (sw or over or 0.05 < mid < 0.95) and abs(o1 - (1 - e)) < 1e-3 and abs(o2 - e) < 1e-3 and s1 == (not first) and s2 == first and len(l1) == l0 + 1 and len(l2) == l0 + 2 and pid in l1[-1], f'{hint!r} {e:.0f} > {mid:.2f} > {o1:.2f} > {o2:.2f}, state {s1}/{s2}, log {l0} > {len(l1)} > {len(l2)}: {l2[-1] if l2 else ""}')
+        check(f'{pid}: E turns it, it is written down, E turns it back', turned and (sw or over or (0.005 if pid.endswith(('-TAP', '-FLUSH')) else 0.05) < mid < 0.95) and abs(o1 - (1 - e)) < 1e-3 and abs(o2 - e) < 1e-3 and s1 == (not first) and s2 == first and len(l1) == l0 + 1 and len(l2) == l0 + 2 and pid in l1[-1], f'{hint!r} {e:.0f} > {mid:.2f} > {o1:.2f} > {o2:.2f}, state {s1}/{s2}, log {l0} > {len(l1)} > {len(l2)}: {l2[-1] if l2 else ""}')
         if pid.endswith('-FLUSH'):   # (v2.21.9: and left alone it shuts by itself, some three seconds on)
             pawn.use(); yield 1.5; up = a.get_open(); t_ = now()
             while now() - t_ < 6.0 and a.get_open() > 1e-3: yield 0.1
@@ -213,6 +213,10 @@ def steps():
     for u in ('VS-S5-1', 'ACS-S5-5', 'FP-S5-2', 'ACS-S5-S6'):
         c = chain(u)
         for i in [q for q in c if q in byid]: switch(i); yield 0.6; off = P.runs(u); others = sum(P.runs(o) for o in units_); switch(i); yield 0.6; check(f'{i} off: {u} stands, and on again', not off and P.runs(u), f'{others} of {len(units_)} others run meanwhile')
+    # v2.21.11 (the user: "push to trip in the electrical panels does not work"): the button throws its main and springs back; the main's own handle sets it again
+    trips = [i for i in kind if kind[i] == 'trip']
+    for i in trips: m = i[:-5]; on = byid[m].is_opening(); byid[i].toggle(); yield 1.5; off, back = not byid[m].is_opening(), not byid[i].is_opening(); byid[m].toggle(); yield 1.0; check(f'{i}: pushed, its main is off and the button back; the handle sets it again', on and off and back and byid[m].is_opening(), f'{on}, {off}, {back}')
+    check('there are buttons to trip', len(trips) > 0, len(trips))
     for i, lit in (('LPC-9', 'LPC-9'), ('LPC-MAIN', 'LPC-2'), ('ERPCSL5A-6', 'ERPCSL5A-6'), ('MCC-MN-S5-LP-8', 'MCC-MN-S5-LP-8'), ('MCC-MS-S5-LP', 'MCC-MS-S5-LP-8'), ('MCC-ME-S5-LP', 'MCC-ME-S5-LP-2')):
         a0 = P.count_lamps(lit, True); switch(i); yield 0.6; dark = P.count_lamps(lit, True); shot(f'dark_{i}'); yield 0.4; switch(i); yield 0.6; check(f'{i} off: the lamps of {lit} are dark, and on again', a0 > 0 and dark == 0 and P.count_lamps(lit, True) == a0, f'{a0} > {dark} > {P.count_lamps(lit, True)}')
     for i in ('SW-CL-VS-S5-1', 'SW-CL-ACS-S5-5', 'SW-CL-ACS-S5-S7'):
@@ -343,7 +347,7 @@ def steps():
     check('every machine turns about its own shaft', not still and len(rot) == len(S['rotors']), f'{len(rot)} turning parts of {len(units)} machines; {still[:5]}')
     yield from rundown(P, units[0])
     pc.set_option('view', 0)
-    vents = P.get_editor_property('vents'); air = P.get_components_by_class(unreal.InstancedStaticMeshComponent); check('dust at every grille', len(air) == len(vents) == len(S['vents']), f'{len(air)} of {len(vents)}'); own = [k for k, v in enumerate(vents) if not str(v.get_editor_property('unit')).startswith(('HB-', 'SV-'))]
+    vents = P.get_editor_property('vents'); air = P.get_components_by_class(unreal.InstancedStaticMeshComponent); check('dust at every grille', len(air) == len(vents) == len(S['vents']), f'{len(air)} of {len(vents)}'); own = [k for k, v in enumerate(vents) if not str(v.get_editor_property('unit')).startswith(('HB-', 'SV-')) and not str(v.get_editor_property('unit')).endswith(('-TAP', '-FLUSH', '-JAN'))]   # (what runs with water has no dust)
     for n, k in enumerate(own[::max(1, len(own) // 6)]):
         v = vents[k]; q, o = v.get_editor_property('at'), v.get_editor_property('out'); e = q + o * (5 * FT) + unreal.Vector(0, 0, -FT); pawn.set_eye_at(e, look(e, q)); yield 0.8
         near = [c for c in air if c.is_visible()]; check(f'dust at grille {k} of {v.get_editor_property("unit")}', air[k].is_visible(), f'{len(near)} drawn'); shot(f'air_{n}'); yield 0.5

@@ -223,6 +223,12 @@ def lift():
     with defaults(): editor(GAME, env)
     print(open(os.path.join(IMPORT, 'lift_log.txt'), encoding='utf-8').read())
 
+def trial():
+    """v2.21.11: what is new tried alone: F.E. 5, the basins, F.E. 50's sump hole and pit filling, the water in three dimensions, the mop and the broom (scripts/trial.py; WTC_ONLY=lift,bath,pit,body,hand)"""
+    env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'trial.py'}
+    with defaults(): editor(GAME, env)
+    print(open(os.path.join(IMPORT, 'trial_log.txt'), encoding='utf-8').read())
+
 def plant():
     """v2.17.0: the valves, their log, the fans and the air at the grilles (scripts/plant.py)"""
     env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'plant.py'}
@@ -464,6 +470,7 @@ if __name__ == '__main__':
     elif a[0] == 'doors': doors()
     elif a[0] == 'lift': lift()
     elif a[0] == 'plant': plant()
+    elif a[0] == 'trial': trial()
     elif a[0] == 'figure': figure('clips' if 'clips' in a else '')
     elif a[0] == 'figures': figures()
     elif a[0] == 'clock': clock()

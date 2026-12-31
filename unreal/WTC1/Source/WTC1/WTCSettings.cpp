@@ -264,6 +264,9 @@ float UWTCSettings::GetOption(const FString& InName) const
 	if (Name == TEXT("fov")) return FieldOfView;
 	if (Name == TEXT("bob")) return ViewBob;
 	if (Name == TEXT("info")) return bShowInfo ? 1.f : 0.f;
+	if (Name == TEXT("water3d")) return bWater3D ? 1.f : 0.f;
+	if (Name == TEXT("visitkeys")) return bVisitorKeys ? 1.f : 0.f;
+	if (Name == TEXT("visitgod")) return bVisitorGod ? 1.f : 0.f;
 	if (Name == TEXT("walk")) return WalkSpeed;
 	if (Name == TEXT("sensitivity")) return MouseSensitivity;
 	if (Name == TEXT("invert")) return bInvertLook ? 1.f : 0.f;
@@ -313,6 +316,9 @@ bool UWTCSettings::SetOption(const FString& InName, float Value, bool bSave)
 	else if (HostMask >= 0 && (Name.StartsWith(TEXT("show.")) || Name.StartsWith(TEXT("work.")))) return false;   // (a visitor's are the host's)
 	else if (Name == TEXT("bob")) ViewBob = Value;
 	else if (Name == TEXT("info")) bShowInfo = Value >= 0.5f;
+	else if (Name == TEXT("water3d")) bWater3D = Value >= 0.5f;
+	else if (Name == TEXT("visitkeys")) bVisitorKeys = Value >= 0.5f;
+	else if (Name == TEXT("visitgod")) bVisitorGod = Value >= 0.5f;
 	else if (Name == TEXT("walk")) WalkSpeed = Value;
 	else if (Name == TEXT("sensitivity")) MouseSensitivity = Value;
 	else if (Name == TEXT("invert")) bInvertLook = Value >= 0.5f;

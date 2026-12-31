@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.21 — 2026-12-30 to 31 (rounds v2.21.0 – v2.21.10) — B3: architecture, mechanical, plumbing, sprinklers, electrical, fire alarm, elevators
+## v2.21 — 2026-12-30 to 31 (rounds v2.21.0 – v2.21.11) — B3: architecture, mechanical, plumbing, sprinklers, electrical, fire alarm, elevators
 
 B3 (Sub-level 2, El 274'-0") is built in the order you gave (21.0 – 21.9), at B4's level of detail.
 
@@ -35,6 +35,10 @@ Each with its answer in `docs/history/list_2026-12-31.md`.  The building's are i
 - **Doors:** closers only on stairs, bathrooms, plenums and the first doors off a corridor; pits, shafts, plenums and single mechanical rooms start locked.
 - **Signs:** the exit path sign and the floor number in the jamb at F.E. 50 on B6, B4 and B3; pipe labels as in your photograph; the B6 horns as Simplex 4050s.
 - **Closets:** mop, bucket and broom on B4 and B3.
+- **Water in two versions** (Options – Graphics – Water): *Light* fills the sump hole, then the pit, level to the walls; *3D* adds streams and splashes as a moving body.  Water pools round a basin's drain while the tap runs.
+- **Sounds:** new footsteps on concrete, tile and metal, taps, broom, mop and a quieter bucket; walls and slabs muffle by their thickness.
+- **LAN:** "Visitor Permissions" for keys and god mode, both off to begin with; the character preview has its own light.
+- **The bucket** follows five feet behind, gathers way and loses it; the mop's strands hang, drag and lie; any bucket is poured out in any custodial basin.
 - **Smaller:** extinguisher cabinets in both stairs on B3, one smooth lens on the lights, push to trip in the panels, the break-glass rod, the sheaves by bank, the condensate receiver's vent.
 
 ### Decided with you
@@ -49,7 +53,7 @@ Each with its answer in `docs/history/list_2026-12-31.md`.  The building's are i
 - **Not built:** the "HOLD" clouds of P-A-6; the contractor's sheets SP-3 and SP-4 are not in the archive.
 - **From the corrections:** the door schedules mark most closets and the pits as self-closing; your list was followed instead.  F.E. 5's machine room wall stands 3'-2" from its shaft (the plan's gap scales about 2').  Its opening, gate and controller are ASSUMED, as are the signs' sizes.  J-1 to J-3's lobby is not built yet: its signs come with it.
 - **With B2 (v2.22):** "Big Blue", the 1993 memorial, the shuttles' counterweights (they never come down to B3), F.E. 48 – 50's and the second freight elevator's next landings, closet C-35's piping (M-7), the yellow tile.
-- **Packaged:** `WTC1_v2.21.9.zip` in the Builds folder.
+- **Packaged:** `WTC1_v2.21.11.zip` in the Builds folder.
 
 ---
 

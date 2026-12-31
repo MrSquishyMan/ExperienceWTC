@@ -268,7 +268,7 @@ void AWTCCharacter::Tick(float Dt)
 	const bool bKeys = !bDriven && (!WPC || WPC->IsWalking());
 	auto Down = [PC, bKeys](const FKey& K) { return bKeys && PC->IsInputKeyDown(K); };
 	const bool bMouse = bKeys && !(WPC && WPC->IsMouseFree());
-	if (bKeys && Pressed(EKeys::G)) SetGod(!bGod);
+	if (bKeys && Pressed(EKeys::G) && (bGod || AWTCGameState::May(GetWorld(), 2))) SetGod(!bGod);   // (v2.21.10: a visitor as the host has it)
 	if (bKeys && Pressed(EKeys::F)) SetTorch(!bTorch);   // v2.14.10
 	if (bKeys && Pressed(EKeys::F5)) SetPerson((Person + 1) % 3);   // v2.20.16
 	// v2.7.10: E uses what is in reach (a click too, but a click does not let go of a ladder)
@@ -348,7 +348,7 @@ void AWTCCharacter::Tick(float Dt)
 	}
 	else if (!Mv.IsSet() && LadderInReach() >= 0) Hint = TEXT("E   climb the ladder");
 	else if (AWTCLift* Elevator = nullptr; const FWTCLiftControl* Knob = LiftInView(Elevator)) Hint = TEXT("E   ") + Elevator->HintOf(*Knob);
-	else if (const AWTCDoor* Lock = LockInView()) Hint = Lock->IsKeyed() ? TEXT("E   unlock the door") : TEXT("E   lock the door");
+	else if (const AWTCDoor* Lock = LockInView()) Hint = !AWTCGameState::May(GetWorld(), 1) ? (Lock->IsKeyed() ? TEXT("locked: only the host has the keys") : TEXT("only the host has the keys")) : Lock->IsKeyed() ? TEXT("E   unlock the door") : TEXT("E   lock the door");
 	else if (const AWTCDoor* D = DoorInView()) Hint = D->IsValve() ? D->Hint() : D->IsLockedTo(GetActorLocation()) ? FString(TEXT("locked")) : !D->Locked.IsEmpty() ? TEXT("locked: ") + D->Locked : D->IsOpening() ? TEXT("E   close the door") : TEXT("E   open the door");
 	else if (const int32 Head = HeadInView(); Head >= 0) Hint = AWTCWater::Of(GetWorld())->HintOf(Head);
 	else if (const int32 Item = ItemInView(); Item >= 0) Hint = AWTCWater::Of(GetWorld())->ItemHint(Item);
@@ -458,7 +458,7 @@ void AWTCCharacter::HoldTorch(float Dt, const FVector& Eye, const FRotator& Look
 
 void AWTCCharacter::ServerDoor_Implementation(AWTCDoor* Door) { if (Door && !Door->IsLockedTo(GetActorLocation())) Door->Toggle(Door->IsLockedShut()); }
 void AWTCCharacter::ServerLift_Implementation(AWTCLift* Lift, FName Id) { if (Lift) { if (Id.IsNone()) Lift->Release(); else Lift->Press(Id); } }
-void AWTCCharacter::ServerLock_Implementation(AWTCDoor* Door, bool bOn) { if (Door) Door->SetKeyed(bOn); }
+void AWTCCharacter::ServerLock_Implementation(AWTCDoor* Door, bool bOn) { if (Door && UWTCSettings::Read().bVisitorKeys) Door->SetKeyed(bOn); }      // (on the host's computer: its own word)
 
 void AWTCCharacter::ServerCover_Implementation(AWTCCover* Cover, FVector_NetQuantize10 AtFeet, bool bFlying)
 {
@@ -581,7 +581,7 @@ bool AWTCCharacter::UseAs(bool bKeyE)
 		if (AWTCDoor* D = LadderIdx < 0 || bKeyE ? DoorInView() : nullptr)
 		{
 			// (v2.15.23: on its key cylinder: locked or unlocked)
-			FVector Seen; InView(&Seen, POLE_REACH); if (AWTCDoor* K = LadderIdx < 0 ? LockInView() : nullptr) { HandTo(Seen, false); if (GetNetMode() == NM_Client) ServerLock(K, !K->IsKeyed()); else K->SetKeyed(!K->IsKeyed()); return true; }
+			FVector Seen; InView(&Seen, POLE_REACH); if (AWTCDoor* K = LadderIdx < 0 ? LockInView() : nullptr) { if (!AWTCGameState::May(GetWorld(), 1)) return true; HandTo(Seen, false); if (GetNetMode() == NM_Client) ServerLock(K, !K->IsKeyed()); else K->SetKeyed(!K->IsKeyed()); return true; }
 			if (!D->Locked.IsEmpty() || D->IsLockedTo(GetActorLocation()) || D->PlantKind == TEXT("flow")) return false;
 			HandTo(D->HandAt(Seen), D->IsPressed()); if (GetNetMode() == NM_Client && D->Index >= 0) ServerDoor(D); else D->Toggle(D->IsLockedShut());   // (v2.20.8: by its bar)
 			return true;

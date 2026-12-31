@@ -564,6 +564,7 @@ void AWTCPlayerController::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
 	UpdateInfo(DeltaTime);
+	if (UWTCSite* Site = GetWorld()->GetSubsystem<UWTCSite>(); Site && PlayerCameraManager) Site->SeeMirrors(PlayerCameraManager->GetCameraLocation());
 	// v2.14.10: the day goes on
 	if (UWTCClock* K = GetWorld()->GetSubsystem<UWTCClock>()) K->Advance(DeltaTime * GetDaySpeed());
 	if (State == EState::Menu)

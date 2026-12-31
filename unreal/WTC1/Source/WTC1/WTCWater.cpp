@@ -29,7 +29,7 @@ namespace
 	constexpr float REACH = 14.f * FTF, HAND = 5.f * FTF, SWAB = 1.15f, THROW = 48.f * FTF;   // (THROW: out of an extinguisher's nozzle, cm a second)
 	constexpr int32 DROPS = 3400, LANDS = 1100, MISTS = 230, TILE = 64, SHOTS = 2800, DATA = 7;
 	constexpr double GAL = 7.4805, SOAKED = 1.35, TUB = 11.0, SWAB_RATE = 0.22;   // gallons: to a cubic foot, what the mop holds, what the bucket holds (44 quarts), what the mop takes up in a second at most (ASSUMED)
-	constexpr float LEASH = 3.5f * FTF, SLACK = 0.7f * FTF, PRESS0 = 0.45f, PRESS1 = 1.05f, PRESS2 = 1.5f, WRUNG = 1.95f;   // the bucket behind one; how a wringing goes, seconds: the mop is in, the lever is down, up again, the mop is out
+	constexpr float LEASH = 5.f * FTF, SLACK = 0.9f * FTF, PRESS0 = 0.45f, PRESS1 = 1.05f, PRESS2 = 1.5f, WRUNG = 1.95f;   // the bucket behind one; how a wringing goes, seconds: the mop is in, the lever is down, up again, the mop is out
 	constexpr double STOREY = 12.0;
 	constexpr float SNAP = 0.95f, GUSH = 1.05f;   // a concealed head set off, seconds: its cover falls at once, its link lets go, the water comes
 	constexpr float LIFT1 = 0.75f, TILT0 = 0.55f, TILT1 = 1.35f, POUR0 = 1.0f, POUR1 = 2.8f, BACK0 = 2.75f, BACK1 = 3.3f, POURED = 3.9f;   // the bucket poured out: lifted, tilted, how long it runs, set upright, back on the floor
@@ -58,8 +58,10 @@ void AWTCWater::BeginPlay()
 	for (const auto& P : Torch) if (P) { P->SetActorHiddenInGame(true); P->SetActorEnableCollision(false); }
 	for (const FWTCWaterPlace& P : Drains) Field.Drains.Add(ToFt(P.At));
 	for (const FWTCWaterPlace& P : Sumps) Field.Sumps.Add({ P.Unit, ToFt(P.At), P.Size });
+	for (int32 K = 0; K < Items.Num(); ++K) if (Items[K].Marks.Contains(TEXT("basin"))) Basins.Add({ Items[K].Home + Mark(K, TEXT("basin")), Mark(K, TEXT("size")), Mark(K, TEXT("lean")) });
 	for (const FWTCWaterPlace& P : Gates) Field.Gates.Add({ ToFt(P.At), P.Size / FT });
 	GateDoors.SetNum(Gates.Num()); for (TActorIterator<AWTCDoor> It(GetWorld()); It; ++It) for (int32 K = 0; K < Gates.Num(); ++K) if (FCString::Atoi(*Gates[K].Unit.ToString()) == It->Index) GateDoors[K] = *It;
+	Field.Caught = [this](const FWTCFieldFall& L, double Much) { const FVector To = L.To * FT; if (!FluidHas(To)) return false; FSource& Q = Caught.FindOrAdd(GetTypeHash(FIntVector(FMath::RoundToInt32(L.From.X * 4), FMath::RoundToInt32(L.From.Y * 4), FMath::RoundToInt32(L.From.Z * 2)))); Q.From = L.From * FT; Q.To = To; Q.Way = L.Way * (0.55 * FT); Q.Much += Much; Q.Rate = L.Q; return true; };
 	Field.Opened = [this](int32 K) { return GateDoors[K] ? static_cast<double>(GateDoors[K]->GetOpen()) : 0.0; };
 	Field.Runs = [this](FName U) { const AWTCPlant* P = AWTCPlant::Of(GetWorld()); return !P || P->IsFed(U); };
 	Field.Way = [this](const FVector& O, const FVector& D, double Reach) { FHitResult H; if (!Trace(O * FT, (O + D * Reach) * FT, false, H)) return 0; const AWTCDoorPiece* P = Cast<AWTCDoorPiece>(H.GetActor()); return P && P->Door ? 2 : 1; };
@@ -291,12 +293,13 @@ void AWTCWater::Draw()
 		for (int32 Q = 0; Q < 4; ++Q)   // (the four squares this place has a corner in)
 		{
 			const int32 Cx = -(Q & 1), Cy = -(Q >> 1); FBuild* B = Make.Find(TileOf(C, Cx, Cy)); if (!B) continue;
-			int32 L[4], First = MAX_int32; for (int32 K = 0; K < 4; ++K) { const int32 A = Cx + (K & 1), E = Cy + (K >> 1); L[K] = A || E ? F.Beside(C, A, E) : C; if (L[K] >= 0 && F.D[L[K]] >= Least) First = FMath::Min(First, L[K]); }
+			int32 L[4], First = MAX_int32; for (int32 K = 0; K < 4; ++K) { const int32 A = Cx + (K & 1), E = Cy + (K >> 1); L[K] = A || E ? F.Joined(C, A, E) : C; if (L[K] >= 0 && F.D[L[K]] >= Least) First = FMath::Min(First, L[K]); }
 			if (First != C) continue;
 			const int32 At = B->V.Num();
 			for (int32 K = 0; K < 4; ++K)
 			{
-				const int32 M = L[K]; const double Z = M < 0 ? F.Floor[C] : F.Floor[M] + FMath::Max(0.0, F.D[M] - 2.0 * FWTCField::FILM);
+				// (water that stands goes level to its wall; a film ends in nothing)
+				const bool bLevel = L[K] < 0 && F.D[C] > 0.08; const int32 M = bLevel ? C : L[K]; const double Z = M < 0 ? F.Floor[C] : F.Floor[M] + FMath::Max(0.0, F.D[M] - 2.0 * FWTCField::FILM);
 				B->V.Add(FVector(F.X[C] + (Cx + (K & 1)) * FWTCField::CELL, F.Y[C] + (Cy + (K >> 1)) * FWTCField::CELL, Z + 0.012) * FT); B->N.Add(FVector::UpVector); B->T.Add(FProcMeshTangent(1.f, 0.f, 0.f)); B->U.Add(M < 0 ? FVector2D::ZeroVector : FVector2D(FMath::Min(1.0, F.D[M] / FWTCField::FILM), F.D[M]));
 			}
 			for (const int32 K : { 0, 2, 1, 1, 2, 3 }) B->I.Add(At + K);
@@ -330,7 +333,7 @@ void AWTCWater::DrawFalls()
 	FallDrops->ClearInstances(); double All = 0.0; TArray<FTransform> At; TArray<float> Num;
 	for (int32 K = 0; K < L.Num(); ++K)
 	{
-		const FWTCFieldFall& F = *L[K]; All += F.Q; if (K >= 40) continue;
+		const FWTCFieldFall& F = *L[K]; All += F.Q; if (K >= 40 || FluidHas(F.To * FT)) continue;
 		FRandomStream R(GetTypeHash(FIntPoint(FMath::RoundToInt32(F.From.X * 4), FMath::RoundToInt32(F.From.Y * 4)))); const double H = FMath::Max(0.3, F.From.Z - F.To.Z); const FVector Side(-F.Way.Y, F.Way.X, 0.0); const float Lt = static_cast<float>(FMath::Sqrt(H / 16.1));
 		auto Put = [&](const FVector& Q, const FVector& V, float Size, float Li, float Kind) { At.Add(FTransform(FQuat::Identity, Q * FT, FVector(1.e-4))); Num.Append({ static_cast<float>(V.X * FT), static_cast<float>(V.Y * FT), static_cast<float>(V.Z * FT), R.FRand(), Size, Li, Kind }); };
 		const int32 N = FMath::Min(150, 10 + static_cast<int32>(F.Q * 22000.0));
@@ -356,7 +359,7 @@ int32 AWTCWater::ItemInView(const FVector& Eye, const FVector& Look, float Clear
 		// (the bucket whose mop one has in the hand: to wring it out there)
 		const FWTCItem& I = Items[K]; const bool bMine = States[K].By && States[K].By == Who && I.Kind == TEXT("mop"); if ((States[K].By && !bMine) || (!I.Layer.IsEmpty() && !UWTCSettings::Read().IsLayerShown(I.Layer))) continue;
 		if (bMine && AtBasin(K, Who)) return K;
-		const double Tall = bMine ? 1.7 * FT : I.Height; const FVector H = GetItemAt(K), Q = H + FVector(0, 0, Tall * 0.5) - Eye; const double T = FVector::DotProduct(Q, Look); if (T < 0.3 * FT || T > (bMine ? 7.f * FT : HAND) || (!bMine && T > Clear + I.Reach + 0.15 * FT)) continue;
+		const double Tall = bMine ? 1.7 * FT : I.Height; const FVector H = GetItemAt(K), Q = H + FVector(0, 0, Tall * 0.5) - Eye; const double T = FVector::DotProduct(Q, Look); if (T < 0.3 * FT || T > (bMine ? 8.6f * FT : HAND) || (!bMine && T > Clear + I.Reach + 0.15 * FT)) continue;
 		const FVector P = Eye + Look * T; const double D = FMath::Max(FVector::Dist2D(P, H) / I.Reach, FMath::Abs(P.Z - H.Z - Tall * 0.5) / (Tall * 0.5 + 0.15 * FT)); if (D < Off) { Off = D; Best = K; }
 	}
 	return Best;
@@ -377,6 +380,7 @@ FString AWTCWater::ItemHint(int32 Item) const
 FString AWTCWater::HandHint(const AWTCCharacter* Who) const
 {
 	const int32 K = HeldBy(Who); if (K < 0) return FString(); const FWTCItemState& S = States[K]; const bool bMop = Items[K].Kind == TEXT("mop");
+	if (Items[K].Kind == TEXT("broom")) return FString(TEXT("hold the left mouse button to sweep   \u00B7   E   ")) + (NearHome(K, Who) ? TEXT("put it back") : TEXT("set it down"));
 	const FString Does = bMop ? (S.Soak >= SOAKED - 0.01 ? FString(TEXT("the mop is soaked: look at its bucket and wring it out (E)")) : S.Soak > 0.35f ? FString::Printf(TEXT("hold the left mouse button to mop   \u00B7   the mop is %d%% full"), FMath::RoundToInt32(100.f * S.Soak / SOAKED)) : FString(TEXT("hold the left mouse button to mop")))
 		: S.Left > 0.01f ? FString::Printf(TEXT("hold the left mouse button to spray, %.1f of %.1f gallons left"), S.Left, Items[K].Holds) : FString(TEXT("empty"));
 	return Does + TEXT("   \u00B7   E   ") + (NearHome(K, Who) ? TEXT("put it back") : bMop ? TEXT("leave it in its bucket") : TEXT("set it down"));
@@ -441,17 +445,26 @@ void AWTCWater::PoseBucket(int32 Item, const FTransform& B, float Press, bool bS
 
 bool AWTCWater::IsPouring(int32 Item) const { return Here.IsValidIndex(Item) && Here[Item].Pour < POURED; }
 
-bool AWTCWater::AtBasin(int32 Item, const AWTCCharacter* Who) const
+int32 AWTCWater::BasinOf(int32 Item, const AWTCCharacter* Who) const
 {
-	if (!Who || !States.IsValidIndex(Item) || States[Item].By != Who || States[Item].Level < 0.3f || !Items[Item].Marks.Contains(TEXT("basin"))) return false;
-	FVector E; FRotator R; Who->EyeOf(E, R); const FVector C = Items[Item].Home + Mark(Item, TEXT("basin")), Half = Mark(Item, TEXT("size")), F = R.Vector(); if (F.Z > -0.05 || E.Z < C.Z || FVector::Dist2D(States[Item].At, C) > 8.0 * FT) return false;
-	const double T = (C.Z - E.Z) / F.Z; const FVector P = E + F * T; return T < 7.0 * FT && FMath::Abs(P.X - C.X) < Half.X + 0.2 * FT && FMath::Abs(P.Y - C.Y) < Half.Y + 0.2 * FT;
+	if (!Who || !States.IsValidIndex(Item) || States[Item].By != Who || States[Item].Level < 0.3f || Items[Item].Kind != TEXT("mop")) return -1;
+	FVector E; FRotator R; Who->EyeOf(E, R); const FVector F = R.Vector(); if (F.Z > -0.05) return -1;
+	for (int32 B = 0; B < Basins.Num(); ++B)
+	{
+		const FVector C = Basins[B].At, Half = Basins[B].Half; if (E.Z < C.Z || FVector::Dist2D(States[Item].At, C) > 10.0 * FT) continue;
+		const double T = (C.Z - E.Z) / F.Z; const FVector P = E + F * T; if (T < 7.0 * FT && FMath::Abs(P.X - C.X) < Half.X + 0.2 * FT && FMath::Abs(P.Y - C.Y) < Half.Y + 0.2 * FT) return B;
+	}
+	return -1;
 }
+
+bool AWTCWater::AtBasin(int32 Item, const AWTCCharacter* Who) const { return BasinOf(Item, Who) >= 0; }
 
 /** the bucket taken up from the floor, tilted over the basin's rim till it is empty, set down again; the mop stands against the wall meanwhile.  False: it is not being poured out */
 bool AWTCWater::PourOut(int32 K, float Dt)
 {
-	FWTCItemState& S = States[K]; FWTCItemHere& Q = Here[K]; const FVector C = Items[K].Home + Mark(K, TEXT("basin"));
+	FWTCItemState& S = States[K]; FWTCItemHere& Q = Here[K]; if (!Basins.Num()) return false;
+	if (Q.Poured != S.Poured) { FVector E0; FRotator R0; S.By->EyeOf(E0, R0); Q.Basin = 0; for (int32 B = 1; B < Basins.Num(); ++B) if (FVector::Dist(Basins[B].At, E0) < FVector::Dist(Basins[Q.Basin].At, E0)) Q.Basin = B; }
+	const FVector C = Basins[Q.Basin].At;
 	if (Q.Poured != S.Poured) { Q.Poured = S.Poured; Q.Pour = 0.f; Q.PourFrom = FMath::Max(S.Level, 0.5f); FVector E; FRotator R; S.By->EyeOf(E, R); const FVector D = C - E; Q.PourYaw = static_cast<float>(FMath::RadiansToDegrees(FMath::Atan2(D.Y, D.X))); }
 	if (Q.Pour >= POURED) return false;
 	Q.Pour += Dt; const float T = Q.Pour, Up = FMath::SmoothStep(0.f, LIFT1, T) * (1.f - FMath::SmoothStep(BACK1 - 0.35f, POURED, T)), Tilt = FMath::SmoothStep(TILT0, TILT1, T) * (1.f - FMath::SmoothStep(BACK0, BACK1, T)), Rad = FMath::DegreesToRadians(108.f * Tilt);
@@ -484,14 +497,81 @@ void AWTCWater::Follow(int32 Item, float Dt)
 	}
 	double Len = FVector::Dist2D(S.At, W[0]); for (int32 K = 0; K + 1 < W.Num(); ++K) Len += FVector::Dist2D(W[K], W[K + 1]);
 	Q.bRolls = Q.bRolls ? Len > LEASH + 1.0 : Len > LEASH + SLACK;
+	if (!Q.bRolls) Q.Pace = 0.f;
 	if (Q.bRolls)
-	{
-		double Go = FMath::Min(Len - LEASH, FMath::Min(6.0 * (Len - LEASH), 17.0 * FT) * Dt); Q.Speed = static_cast<float>(Go / FMath::Max(Dt, 1.e-3f)); FVector To = S.At;
+	{	// (v2.21.10, the user: "smoother animations": it gathers way and loses it, as what rolls does)
+		const float Want = static_cast<float>(FMath::Min(4.5 * (Len - LEASH), 17.0 * FT)); Q.Pace = Want > Q.Pace ? FMath::FInterpConstantTo(Q.Pace, Want, Dt, 16.f * FTF) : FMath::FInterpTo(Q.Pace, Want, Dt, 9.f); double Go = FMath::Min(Len - LEASH, static_cast<double>(Q.Pace) * Dt); Q.Speed = static_cast<float>(Go / FMath::Max(Dt, 1.e-3f)); FVector To = S.At;
 		while (Go > 0.0 && !W.IsEmpty()) { const double D = FVector::Dist2D(To, W[0]); if (D <= Go && W.Num() > 1) { Go -= D; To = W[0]; W.RemoveAt(0); continue; } if (D > 0.01) { const FVector Dir = (W[0] - To).GetSafeNormal2D(); To += Dir * FMath::Min(Go, D); To.Z = FMath::Abs(To.Z - W[0].Z) > 4.0 * FT ? W[0].Z : To.Z; } break; }
-		const FVector By = To - S.At; if (By.SizeSquared2D() > 1.e-4) S.Yaw += FMath::FindDeltaAngleDegrees(S.Yaw, static_cast<float>(FMath::RadiansToDegrees(FMath::Atan2(By.Y, By.X)))) * FMath::Min(1.f, Dt * FMath::Min(9.f, Q.Speed * 0.09f));
+		const FVector By = To - S.At; if (By.SizeSquared2D() > 1.e-4) S.Yaw += FMath::FindDeltaAngleDegrees(S.Yaw, static_cast<float>(FMath::RadiansToDegrees(FMath::Atan2(By.Y, By.X)))) * FMath::Min(1.f, Dt * FMath::Min(6.f, Q.Speed * 0.05f));
 		S.At = To;
 	}
 	FVector G; if (Ground(FVector(S.At) + FVector(0, 0, 1.3 * FT), 4.5f * FTF, G)) { FVector A = S.At; A.Z = FMath::Abs(G.Z - A.Z) > 1.2 * FT ? G.Z : FMath::FInterpTo(A.Z, G.Z, Dt, 22.0); S.At = A; }      // (the floor under it, a car's too)
+}
+
+/** one of a few takes of a sound, at a place */
+void AWTCWater::OneOf(const TCHAR* Name, int32 Takes, const FVector& At, float Volume)
+{
+	const FString N = FString(Name) + FString::FromInt(1 + Rnd.RandHelper(Takes)); if (USoundWave* W = LoadObject<USoundWave>(nullptr, *(TEXT("/Game/Audio/") + N + TEXT(".") + N), nullptr, LOAD_NoWarn | LOAD_Quiet)) UGameplayStatics::PlaySoundAtLocation(this, W, At, Volume, Rnd.FRandRange(0.94f, 1.06f));
+}
+
+FTransform AWTCWater::Wield(int32 K, float Dt, bool bWork, FVector& O)
+{
+	const FWTCItemState& S = States[K]; FWTCItemHere& Q = Here[K]; const bool bBroom = Items[K].Kind == TEXT("broom"); FVector E; FRotator R; S.By->EyeOf(E, R); const FVector F = R.Vector(), Flat = FRotator(0, R.Yaw, 0).Vector(), Side(-Flat.Y, Flat.X, 0.0), Up0 = Mark(K, TEXT("up")).GetSafeNormal(), X0 = Mark(K, TEXT("across")).GetSafeNormal(), C0 = Mark(K, TEXT("clamp")); FHitResult H; const double High = Mark(K, TEXT("foot")).Z, Far = bBroom ? 2.1 : 2.8;
+	// its foot on the floor before the feet, where one looks (a broom, short in the handle, always as near)
+	O = E + Flat * ((Far + 0.2) * FT) - FVector(0, 0, 5.4 * FT); if (!bBroom && F.Z < -0.15 && Trace(E, E + F * (6.5 * FT), true, H) && H.ImpactNormal.Z > 0.6) O = H.ImpactPoint; else if (FVector Foot; !bBroom && F.Z < -0.15 && H.bBlockingHit && Ground(H.ImpactPoint + H.ImpactNormal * 11.0, 9.f * FTF, Foot)) O = Foot; /* (looking at a wall: the floor before it) */ else if (FVector G; Ground(E + Flat * (Far * FT), 9.f * FTF, G)) O = G;
+	// (it comes after the eyes: a thing of some weight, slid over the floor)
+	if (!Q.bFoot || FVector::Dist(Q.Foot, O) > 5.0 * FT) { Q.Foot = O; Q.bFoot = true; } else { Q.Foot = FVector(FMath::Vector2DInterpTo(FVector2D(Q.Foot), FVector2D(O), Dt, 13.f), FMath::FInterpTo(Q.Foot.Z, O.Z, Dt, 20.0)); } O = Q.Foot;
+	Q.Swing = FMath::FInterpTo(Q.Swing, bWork ? 1.f : 0.f, Dt, 6.f); if (Q.Swing < 0.01f) { Q.Stroke = 0.f; Q.bStroke = bWork; } else { const float Was = Q.Stroke; Q.Stroke += Dt * (bBroom ? 5.2f : 4.0f) * Q.Swing; if (bBroom ? FMath::FloorToInt(Was / (2.f * UE_PI)) != FMath::FloorToInt(Q.Stroke / (2.f * UE_PI)) : FMath::FloorToInt(Was / UE_PI + 0.5f) != FMath::FloorToInt(Q.Stroke / UE_PI + 0.5f)) Q.bStroke = bWork; }
+	const double Ph = Q.Stroke, W = Q.Swing;
+	if (bBroom) { const double P = FMath::Fmod(Ph, 2.0 * UE_PI), Go = P < UE_PI ? FMath::Cos(P) : -FMath::Cos(P - UE_PI), Lift = P < UE_PI ? 0.0 : FMath::Sin(P - UE_PI); O += (Side * (Go * 0.72 * FT) + FVector(0, 0, Lift * 0.16 * FT)) * W; }      // (one stroke along the floor, back through the air)
+	else O += (Side * (FMath::Sin(Ph) * 0.95 * FT) + Flat * (FMath::Sin(2.0 * Ph) * 0.17 * FT)) * W;      // (an eight, as one mops)
+	{ const double Hi = bBroom ? 22.0 : 14.0, Rad = bBroom ? 13.0 : 11.0; const FVector A(E.X, E.Y, O.Z + Hi), M = O + FVector(0, 0, Hi); O += (M - A) * (Way(A, M, Rad) - 1.0); }      // (before a wall, not in it)
+	const bool bEyes = S.By->IsLocallyControlled() && S.By->GetPerson() == 0; const double Low = bBroom ? 0.45 * FT : 0.0; FVector Hand = bEyes ? E + Side * (0.36 * FT) + Flat * ((bBroom ? 1.0 : 1.22) * FT) - FVector(0, 0, 1.6 * FT + Low * 0.4) : E + Side * (0.39 * FT) + Flat * (0.66 * FT) - FVector(0, 0, 0.96 * FT + Low); Hand += Side * (FMath::Sin(Ph) * 0.10 * FT * W); { const FVector A(E.X, E.Y, Hand.Z); Hand = A + (Hand - A) * Way(A, Hand, 7.0); }
+	const FVector C = O + FVector(0, 0, High + 0.3), D = (Hand - C).GetSafeNormal(), Wide = bBroom ? Flat : Side, X = (Wide - D * FVector::DotProduct(Wide, D)).GetSafeNormal();
+	const FQuat Qh = FRotationMatrix::MakeFromXZ(X, D).ToQuat() * FRotationMatrix::MakeFromXZ(X0, Up0).ToQuat().Inverse(); return FTransform(Qh, C - Qh.RotateVector(C0));
+}
+
+void AWTCWater::CarryBroom(int32 K, float Dt)
+{
+	FWTCItemState& S = States[K]; FWTCItemHere& Q = Here[K]; FVector O; const FTransform Handle = Wield(K, Dt, S.bWork, O); Pose(K, TEXT("handle"), Handle, true, false);
+	if (S.bWork && Q.bStroke) OneOf(TEXT("S_Broom_Sweep_"), 3, O, 0.8f);
+	Q.bStroke = false; if (HasAuthority()) S.At = O;
+}
+
+/** each string a chain of eight points held at the clamp: it falls, drags on the floor, is drawn after the mop; thirty-six of them, looped cotton as thick as a pencil */
+void AWTCWater::DrawStrings(int32 K, const FTransform& Handle, double Floor, float Dt, const FTransform* Bucket, float Pressed, float Shut)
+{
+	constexpr int32 N = 64, J = 8, M = 6; constexpr double Rs = 0.42, In = 2.54 * 1.25; FWTCItemHere& Q = Here[K]; const FVector C0 = Mark(K, TEXT("clamp")), Up = Mark(K, TEXT("up")).GetSafeNormal(), X = Mark(K, TEXT("across")).GetSafeNormal(), Y = FVector::CrossProduct(Up, X);
+	auto Root = [&](int32 S) { const double U = (S % (N / 2) - (N / 2 - 1) * 0.5) / ((N / 2 - 1) * 0.5), B = S < N / 2 ? -1.0 : 1.0; return Handle.TransformPosition(C0 - Up * (0.55 * In) + X * (U * 2.35 * In) + Y * (B * 0.28 * In)); };
+	auto Out = [&](int32 S) { const double U = (S % (N / 2) - (N / 2 - 1) * 0.5) / ((N / 2 - 1) * 0.5), B = S < N / 2 ? -1.0 : 1.0; FVector D = Handle.TransformVectorNoScale(X * (U * 1.1) + Y * (B * (0.75 + 0.2 * FMath::Sin(S * 7.7)))); D.Z = 0.0; return D.GetSafeNormal(); };
+	auto Seg = [&](int32 S) { return (12.2 + 1.5 * FMath::Sin(S * 12.9898)) * In / (J - 1); }; const FVector A0 = Handle.TransformPosition(C0);
+	if (Q.Cord.Num() != N * J || FVector::Dist(Q.Cord[0], Root(0)) > 120.0) { Q.Cord.SetNum(N * J); for (int32 S = 0; S < N; ++S) for (int32 I = 0; I < J; ++I) { FVector P = Root(S) - FVector(0, 0, Seg(S) * I) + Out(S) * (0.4 * I); if (P.Z < Floor + Rs) { P += Out(S) * (Floor + Rs - P.Z); P.Z = Floor + Rs; } Q.Cord[S * J + I] = P; } Q.CordWas = Q.Cord; Q.Owed = 0.f; }
+	constexpr float H = 1.f / 120.f; Q.Owed = FMath::Min(Q.Owed + Dt, 0.05f);
+	for (; Q.Owed >= H; Q.Owed -= H) for (int32 S = 0; S < N; ++S)
+	{
+		FVector* P = &Q.Cord[S * J]; FVector* W = &Q.CordWas[S * J]; const FVector R0 = Root(S), D = Out(S); const double L = Seg(S), Lie = Floor + Rs + 0.55 * ((S * 7) % 5);
+		for (int32 I = 1; I < J; ++I)
+		{	// (wet cotton: heavy, soon at rest; on the floor it slides hard; near the clamp the loops stand off from one another a little)
+			FVector V = (P[I] - W[I]) * 0.985; if (P[I].Z <= Lie + 0.3) { V.X *= 0.55; V.Y *= 0.55; } W[I] = P[I]; P[I] += V + (FVector(0, 0, -981.0) + D * (I <= 2 ? 170.0 + 26.0 * (S % 7) : 20.0) + FVector(-D.Y, D.X, 0.0) * (80.0 * FMath::Sin(I * 0.8 + S * 2.399))) * (H * H);      // (each strand with a curl of its own, as cotton dries in)
+		}
+		P[0] = W[0] = R0; for (int32 It = 0; It < 6; ++It) for (int32 I = 1; I < J; ++I) { FVector T = P[I] - P[I - 1]; const double Len = T.Size(); if (Len < 1.e-4) { P[I] += D * 0.1; continue; } const FVector Fix = T * ((Len - L) / Len); if (I == 1) P[1] -= Fix; else { P[I] -= Fix * 0.5; P[I - 1] += Fix * 0.5; } if (I > 1) P[I] += (P[I - 1] * 2.0 - P[I - 2] - P[I]) * 0.02; if (P[I].Z < Lie) P[I].Z = Lie; }      // (a cord bends, it has no corners)
+		if (Bucket && Pressed > 0.f) for (int32 I = 1; I < J; ++I) { FVector Q1 = Bucket->InverseTransformPosition(P[I]); const double High = FMath::Clamp(Q1.Z / 25.4 - 1.0, 0.0, 1.0), Back = -2.54 * FMath::Lerp(7.05, 7.95, High), Jaw = FMath::Max(Back + 1.0, -2.54 * (FMath::Lerp(3.5, 2.7, High) + 2.0 * Shut)); Q1.X = FMath::Clamp(Q1.X, Back, Jaw); Q1.Y = FMath::Clamp(Q1.Y, -12.0, 12.0); Q1.Z = FMath::Max(Q1.Z, 27.0 + 0.5 * ((S * 7) % 5)); P[I] = FMath::Lerp(P[I], Bucket->TransformPosition(Q1), static_cast<double>(Pressed)); }      // (between the wringer's plates, not through them)
+	}
+	TObjectPtr<UProceduralMeshComponent>& Pm = Hoses.FindOrAdd(K); const bool bNew = !Pm;
+	if (bNew) { Pm = NewObject<UProceduralMeshComponent>(this); Pm->SetMobility(EComponentMobility::Movable); Pm->SetCollisionEnabled(ECollisionEnabled::NoCollision); Pm->SetupAttachment(RootComponent); Pm->SetUsingAbsoluteLocation(true); Pm->RegisterComponent(); }
+	TArray<FVector> V, Nn; TArray<int32> Ix; TArray<FVector2D> U; TArray<FColor> Cl; TArray<FProcMeshTangent> Tg; V.Reserve(N * J * (M + 1)); Nn.Reserve(N * J * (M + 1)); if (!Pm->GetRelativeLocation().Equals(A0, 1.0)) Pm->SetWorldLocation(A0);
+	for (int32 S = 0; S < N; ++S)
+	{
+		const FVector* P = &Q.Cord[S * J]; FVector Xs = FVector::CrossProduct(P[1] - P[0], FMath::Abs(Out(S).Z) < 0.9 ? FVector::UpVector : FVector::ForwardVector).GetSafeNormal(); if (Xs.IsNearlyZero()) Xs = FVector::ForwardVector;
+		for (int32 I = 0; I < J; ++I)
+		{
+			const FVector T = (P[FMath::Min(I + 1, J - 1)] - P[FMath::Max(I - 1, 0)]).GetSafeNormal(); Xs = (Xs - T * FVector::DotProduct(Xs, T)).GetSafeNormal(); const FVector Ys = FVector::CrossProduct(T, Xs); const double Rr = I == J - 1 ? Rs * 0.55 : Rs;
+			for (int32 G = 0; G <= M; ++G) { const double A = 2.0 * UE_PI * G / M; const FVector R = Xs * FMath::Cos(A) + Ys * FMath::Sin(A); V.Add(P[I] + R * Rr - A0); Nn.Add(R); U.Add(FVector2D(static_cast<double>(G) / M * 0.03, I * 0.05)); Tg.Add(FProcMeshTangent(T, false)); if (bNew && I + 1 < J && G < M) { const int32 Z = (S * J + I) * (M + 1) + G; for (const int32 Y0 : { Z, Z + M + 1, Z + 1, Z + 1, Z + M + 1, Z + M + 2 }) Ix.Add(Y0); } }
+		}
+	}
+	if (bNew) Pm->CreateMeshSection(0, V, Ix, Nn, U, Cl, Tg, false); else Pm->UpdateMeshSection(0, V, Nn, U, Cl, Tg);
+	const FWTCItem& It = Items[K]; if (!Pm->GetMaterial(0) || bNew) for (int32 I = 0; I < It.Pieces.Num(); ++I) if (It.Pieces[I] && It.Roles.IsValidIndex(I) && It.Roles[I] == TEXT("hang")) { if (const UStaticMeshComponent* Mc = It.Pieces[I]->GetStaticMeshComponent()) Pm->SetMaterial(0, Mc->GetMaterial(0)); break; }
+	if (!Pm->IsVisible()) Pm->SetVisibility(true);
 }
 
 void AWTCWater::CarryMop(int32 K, float Dt)
@@ -501,36 +581,29 @@ void AWTCWater::CarryMop(int32 K, float Dt)
 	if (Q.Wrung != S.Wrung) { Q.Wrung = S.Wrung; Q.Wring = 0.f; if (USoundWave* W = LoadObject<USoundWave>(nullptr, TEXT("/Game/Audio/S_Mop_Wring.S_Mop_Wring"))) UGameplayStatics::PlaySoundAtLocation(this, W, Q.At + FVector(0, 0, FT), 0.8f); }
 	Q.Wring += Dt; const float T = Q.Wring, Press = T >= PRESS2 ? 0.f : T < PRESS0 ? 0.f : T < PRESS1 ? FMath::SmoothStep(PRESS0, PRESS1 - 0.1f, T) : 1.f - FMath::SmoothStep(PRESS1 + 0.1f, PRESS2, T);
 	const FTransform B(FRotator(0.0, Q.Yaw, 0.0), Q.At); if (!bPours) PoseBucket(K, B, Press, false);
-	// the mop: its strings on the floor before the feet where one looks, to and fro while it works; its handle up through the hands
-	FVector E; FRotator R; S.By->EyeOf(E, R); const FVector F = R.Vector(), Flat = FRotator(0, R.Yaw, 0).Vector(), Side(-Flat.Y, Flat.X, 0.0), Up0 = Mark(K, TEXT("up")).GetSafeNormal(), X0 = Mark(K, TEXT("across")).GetSafeNormal(), C0 = Mark(K, TEXT("clamp")); FHitResult H; const double High = Mark(K, TEXT("foot")).Z;
-	FVector O = E + Flat * (3.0 * FT) - FVector(0, 0, 5.4 * FT); if (F.Z < -0.15 && Trace(E, E + F * (6.5 * FT), true, H) && H.ImpactNormal.Z > 0.6) O = H.ImpactPoint; else if (FVector Foot; F.Z < -0.15 && H.bBlockingHit && Ground(H.ImpactPoint + H.ImpactNormal * 11.0, 9.f * FTF, Foot)) O = Foot; /* (looking at a wall: the floor before it) */ else if (FVector G; Ground(E + Flat * (2.8 * FT), 9.f * FTF, G)) O = G;
-	const bool bWork = S.bWork && T > WRUNG && !bPours; const float Ph = Clock * 4.6f; if (bWork) O += Side * (FMath::Sin(Ph) * 0.75 * FT) + Flat * (FMath::Cos(2.f * Ph) * 0.14 * FT);
-	{ const FVector A(E.X, E.Y, O.Z + 14.0), M = O + FVector(0, 0, 14.0); O += (M - A) * (Way(A, M, 11.0) - 1.0); }      // (its strings before a wall, not in it)
-	const bool bEyes = S.By->IsLocallyControlled() && S.By->GetPerson() == 0; FVector Hand = bEyes ? E + Side * (0.36 * FT) + Flat * (1.22 * FT) - FVector(0, 0, 1.6 * FT) : E + Side * (0.39 * FT) + Flat * (0.66 * FT) - FVector(0, 0, 0.96 * FT); { const FVector A(E.X, E.Y, Hand.Z); Hand = A + (Hand - A) * Way(A, Hand, 7.0); }
-	const FVector C = O + FVector(0, 0, High + 0.3), D = (Hand - C).GetSafeNormal(), X = (Side - D * FVector::DotProduct(Side, D)).GetSafeNormal();
-	const FQuat Qh = FRotationMatrix::MakeFromXZ(X, D).ToQuat() * FRotationMatrix::MakeFromXZ(X0, Up0).ToQuat().Inverse(); FTransform Handle(Qh, C - Qh.RotateVector(C0));
+	const bool bWork = S.bWork && T > WRUNG && !bPours; FVector O; FTransform Handle = Wield(K, Dt, bWork, O); const FVector Up0 = Mark(K, TEXT("up")).GetSafeNormal(), X0 = Mark(K, TEXT("across")).GetSafeNormal(), C0 = Mark(K, TEXT("clamp")); const double High = Mark(K, TEXT("foot")).Z;
 	// (into the wringer and out again)
 	const float In = T >= WRUNG ? 0.f : T < PRESS0 ? FMath::SmoothStep(0.f, PRESS0, T) : T < PRESS2 ? 1.f : 1.f - FMath::SmoothStep(PRESS2, WRUNG, T);
 	if (In > 0.f) { FTransform M; M.Blend(Handle, B, In); M.AddToTranslation(FVector(0, 0, FMath::Sin(UE_PI * In) * 1.1 * FT)); Handle = M; }
 	// (while the bucket is poured out the mop leans in the basin's corner)
 	if (bPours)
 	{
-		const FVector L = Mark(K, TEXT("lean")), Wall = FVector(L.X, L.Y, 0.0), Foot = Items[K].Home + Mark(K, TEXT("basin")) + Wall * 0.2 + FVector(0.0, L.Z, -0.55 * FT + High), D1 = (Wall.GetSafeNormal() * 0.16 + FVector::UpVector).GetSafeNormal(), X1 = (FVector::YAxisVector - D1 * D1.Y).GetSafeNormal();
+		const FVector L = Basins[Q.Basin].Lean, Wall = FVector(L.X, L.Y, 0.0), Foot = Basins[Q.Basin].At + Wall * 0.2 + FVector(0.0, L.Z, -0.55 * FT + High), D1 = (Wall.GetSafeNormal() * 0.16 + FVector::UpVector).GetSafeNormal(), X1 = (FVector::YAxisVector - D1 * D1.Y).GetSafeNormal();
 		const FQuat Q1 = FRotationMatrix::MakeFromXZ(X1, D1).ToQuat() * FRotationMatrix::MakeFromXZ(X0, Up0).ToQuat().Inverse(); const float Go = FMath::SmoothStep(0.f, 0.5f, Q.Pour) * (1.f - FMath::SmoothStep(BACK1, POURED, Q.Pour)); FTransform M; M.Blend(Handle, FTransform(Q1, Foot - Q1.RotateVector(C0)), Go); Handle = M;
 	}
-	const bool bHang = In > 0.35f || bPours; Pose(K, TEXT("handle"), Handle, true, false); Pose(K, TEXT("hang"), Handle, bHang, false);
-	const double Ys = R.Yaw + (bWork ? 14.0 * FMath::Cos(Ph) : 0.0) + 90.0 - FMath::RadiansToDegrees(FMath::Atan2(X0.Y, X0.X)); const FQuat Qs(FVector::ZAxisVector, FMath::DegreesToRadians(Ys)); Pose(K, TEXT("splay"), FTransform(Qs, C - Qs.RotateVector(C0)), !bHang, false);
+	Pose(K, TEXT("handle"), Handle, true, false); Pose(K, TEXT("hang"), Handle, false, false); Pose(K, TEXT("splay"), Handle, false, false);
+	DrawStrings(K, Handle, bPours ? Basins[Q.Basin].At.Z - 0.6 * FT : FMath::Lerp(O.Z, Q.At.Z + 0.5 * FT, static_cast<double>(In)), Dt, &B, FMath::SmoothStep(0.7f, 0.95f, In), Press); FVector E; FRotator R; S.By->EyeOf(E, R); const FVector Flat = FRotator(0, R.Yaw, 0).Vector(), Side(-Flat.Y, Flat.X, 0.0);
 	if (bWork)
 	{
 		if (HasAuthority() || S.Soak < SOAKED) { const double Got = Field.Mop(ToFt(O), SWAB, FMath::Min(SWAB_RATE * Dt, FMath::Max(0.0, SOAKED - S.Soak)) / GAL); if (HasAuthority()) S.Soak = FMath::Min(SOAKED, S.Soak + Got * GAL); }
-		if (Q.Swish -= Dt; Q.Swish <= 0.f) { Q.Swish = UE_PI / 4.6f; if (USoundWave* W = LoadObject<USoundWave>(nullptr, TEXT("/Game/Audio/S_Mop_Swish.S_Mop_Swish"))) UGameplayStatics::PlaySoundAtLocation(this, W, O, 0.45f, Rnd.FRandRange(0.88f, 1.12f)); }
+		if (Q.bStroke) { Q.bStroke = false; OneOf(TEXT("S_Mop_Swish_"), 3, O, 0.8f); }
 		if (S.Soak > 0.6f && Rnd.FRand() < Dt * 14.f) Splash(O + Side * Rnd.FRandRange(-10.f, 10.f), FVector::UpVector, 1, 55.f, 0.3f);
 	}
-	else Q.Swish = 0.f;
 	if (T > PRESS0 && T < PRESS2 && Rnd.FRand() < Dt * 90.f) for (int32 N = 0; N < 2; ++N) Throw(B.TransformPosition(FVector(Rnd.FRandRange(-20.f, -12.5f), Rnd.FRandRange(-11.f, 11.f), 30.0)), FVector(0, 0, -25.0), 0.45f, 0.13f, false);      // (what is pressed out, down into the bucket)
-	// its casters on the floor
-	const bool bRoll = Q.Speed > 12.f; if (bRoll && !RollVoice) RollVoice = MakeVoice(TEXT("/Game/Audio/S_Bucket_Roll.S_Bucket_Roll"), 1.f);
-	if (RollVoice) { RollVoice->SetWorldLocation(Q.At + FVector(0, 0, 10.0)); if (bRoll) { RollVoice->SetVolumeMultiplier(FMath::Clamp(Q.Speed / 260.f, 0.15f, 0.7f)); RollVoice->SetPitchMultiplier(FMath::Clamp(0.8f + Q.Speed / 900.f, 0.8f, 1.25f)); if (!RollVoice->IsPlaying()) RollVoice->Play(); } else if (RollVoice->IsPlaying()) RollVoice->FadeOut(0.2f, 0.f); }
+	// its casters on the floor: a low rumble, no more than one hears of such a bucket (v2.21.10, the user: "rolling sound much too loud, like a fan")
+	const bool bRoll = Q.Speed > 6.f; if (bRoll && !RollVoice) RollVoice = MakeVoice(TEXT("/Game/Audio/S_Bucket_Roll.S_Bucket_Roll"), 1.f);
+	Q.RollVol = FMath::FInterpTo(Q.RollVol, bRoll ? FMath::Clamp(Q.Speed / 330.f, 0.05f, 1.f) : 0.f, Dt, bRoll ? 5.f : 9.f);
+	if (RollVoice) { RollVoice->SetWorldLocation(Q.At + FVector(0, 0, 10.0)); if (Q.RollVol > 0.02f) { RollVoice->SetVolumeMultiplier(Q.RollVol); RollVoice->SetPitchMultiplier(0.86f + 0.24f * Q.RollVol); if (!RollVoice->IsPlaying()) RollVoice->Play(); } else if (RollVoice->IsPlaying()) RollVoice->FadeOut(0.15f, 0.f); }
 }
 
 /** the way to throw from A so that it comes down on To (no farther than it goes) */
@@ -587,7 +660,7 @@ void AWTCWater::DrawHose(int32 Item, const FVector& From, const FVector& Out, co
 	for (int32 K = 0; K <= N; ++K)
 	{
 		const FVector D = (Pt[FMath::Min(K + 1, N)] - Pt[FMath::Max(K - 1, 0)]).GetSafeNormal(); X = (X - D * FVector::DotProduct(X, D)).GetSafeNormal(); const FVector Y = FVector::CrossProduct(D, X);
-		for (int32 J = 0; J <= M; ++J) { const double A = 2.0 * UE_PI * J / M; const FVector R = X * FMath::Cos(A) + Y * FMath::Sin(A); V.Add(Pt[K] + R * Rh); Nn.Add(R); U.Add(FVector2D(static_cast<double>(J) / M, K * 0.4)); T.Add(FProcMeshTangent(D, false)); if (K < N && J < M) { const int32 Q = K * (M + 1) + J; for (const int32 Z : { Q, Q + 1, Q + M + 1, Q + 1, Q + M + 2, Q + M + 1 }) I.Add(Z); } }
+		for (int32 J = 0; J <= M; ++J) { const double A = 2.0 * UE_PI * J / M; const FVector R = X * FMath::Cos(A) + Y * FMath::Sin(A); V.Add(Pt[K] + R * Rh); Nn.Add(R); U.Add(FVector2D(static_cast<double>(J) / M, K * 0.4)); T.Add(FProcMeshTangent(D, false)); if (K < N && J < M) { const int32 Q = K * (M + 1) + J; for (const int32 Z : { Q, Q + M + 1, Q + 1, Q + 1, Q + M + 1, Q + M + 2 }) I.Add(Z); } }
 	}
 	if (bNew) P->CreateMeshSection(0, V, I, Nn, U, C, T, false); else P->UpdateMeshSection(0, V, Nn, U, C, T);
 	const FWTCItem& It = Items[Item]; for (int32 K = 0; K < It.Pieces.Num(); ++K) if (It.Pieces[K] && It.Roles.IsValidIndex(K) && It.Roles[K] == TEXT("hose")) { if (const UStaticMeshComponent* Mc = It.Pieces[K]->GetStaticMeshComponent()) if (UMaterialInterface* Mt = Mc->GetMaterial(0); Mt && P->GetMaterial(0) != Mt) P->SetMaterial(0, Mt); break; }
@@ -604,13 +677,13 @@ double AWTCWater::Way(const FVector& A, const FVector& B, double R, double HalfH
 bool AWTCWater::GripsOf(const AWTCCharacter* Who, FWTCStance& S) const
 {
 	const int32 K = HeldBy(Who); if (K < 0) return false; const FWTCItem& I = Items[K]; auto Piece = [&I](FName Part) -> const AActor* { for (int32 N = 0; N < I.Pieces.Num(); ++N) if (I.Pieces[N] && I.Roles.IsValidIndex(N) && I.Roles[N] == Part) return I.Pieces[N]; return nullptr; };
-	if (I.Kind == TEXT("mop"))
+	if (I.Kind == TEXT("mop") || I.Kind == TEXT("broom"))
 	{	// both fists round the handle, thumbs up it, the right one above, at the breast, the left 11" under it (wherever the handle goes, each where the arm comes to it)
 		if (const float T = Here[K].Pour; T < POURED && T > 0.35f) if (const AActor* Bk = Piece(TEXT("bucket")))
 		{	// (the bucket poured out: a hand under each long side)
 			const FTransform X = Bk->GetActorTransform(); const FVector G = Mark(K, TEXT("hold")); S.Right = X.TransformPosition(G); S.Left = X.TransformPosition(FVector(G.X, -G.Y, G.Z)); S.Bar[0] = S.Bar[1] = X.TransformVectorNoScale(FVector::XAxisVector); S.Thick[0] = S.Thick[1] = 1.6f; S.bLeft = S.bRight = true; return true;
 		}
-		const AActor* A = Piece(TEXT("handle")); if (!A) return false; const FTransform X = A->GetActorTransform(); const FVector Up = Mark(K, TEXT("up")).GetSafeNormal(), C = Mark(K, TEXT("clamp")); FVector E; FRotator R; Who->EyeOf(E, R); const FVector Ahead = FRotator(0, R.Yaw, 0).Vector(), Breast = E + FVector(-Ahead.Y, Ahead.X, 0.0) * (0.39 * FT) + Ahead * (0.66 * FT) - FVector(0, 0, 0.96 * FT); const double At = FMath::Clamp(FVector::DotProduct(X.InverseTransformPosition(Breast) - C, Up), 2.6 * FT, 4.45 * FT); S.Right = X.TransformPosition(C + Up * At); S.Left = X.TransformPosition(C + Up * (At - 27.0)); S.Bar[0] = S.Bar[1] = X.TransformVectorNoScale(Up); S.Thick[0] = S.Thick[1] = 1.45f; S.bLeft = S.bRight = true; return true;
+		const AActor* A = Piece(TEXT("handle")); if (!A) return false; const FTransform X = A->GetActorTransform(); const FVector Up = Mark(K, TEXT("up")).GetSafeNormal(), C = Mark(K, TEXT("clamp")); FVector E; FRotator R; Who->EyeOf(E, R); const FVector Ahead = FRotator(0, R.Yaw, 0).Vector(), Breast = E + FVector(-Ahead.Y, Ahead.X, 0.0) * (0.39 * FT) + Ahead * (0.66 * FT) - FVector(0, 0, 0.96 * FT); const double At = FMath::Clamp(FVector::DotProduct(X.InverseTransformPosition(Breast) - C, Up), (I.Kind == TEXT("broom") ? 1.7 : 2.6) * FT, (I.Kind == TEXT("broom") ? 3.2 : 4.45) * FT); S.Right = X.TransformPosition(C + Up * At); S.Left = X.TransformPosition(C + Up * (At - 27.0)); S.Bar[0] = S.Bar[1] = X.TransformVectorNoScale(Up); S.Thick[0] = S.Thick[1] = 1.45f; S.bLeft = S.bRight = true; return true;
 	}
 	// the left round the carrying handle and the lever over it, the right round the nozzle, its thumb toward the tip
 	const AActor *U = Piece(TEXT("unit")), *N = Piece(TEXT("nozzle")); if (!U || !N) return false; const FTransform X = U->GetActorTransform(), Y = N->GetActorTransform(); const FVector G = Mark(K, TEXT("grip")), V = Mark(K, TEXT("valve")), T = Mark(K, TEXT("tip"));
@@ -623,7 +696,7 @@ float AWTCWater::HeldInWorld(const AWTCCharacter* Who) const
 	for (int32 N = 0; N < Items[K].Pieces.Num(); ++N) if (const AActor* A = Items[K].Pieces[N])
 	{
 		const FName Part = Items[K].Roles[N]; const FTransform X = A->GetActorTransform();
-		if (Part == TEXT("unit")) for (const double Z : { 4.0, 16.0 }) Try(X.TransformPosition(FVector(0, 0, Z * 2.54)), 3.2 * 2.54); else if (Part == TEXT("nozzle")) Try(X.TransformPosition(Mark(K, TEXT("tip"))), 0.8); else if (Part == TEXT("handle")) for (const double Up : { 0.3, 2.0, 3.6, 4.7 }) Try(X.TransformPosition(Mark(K, TEXT("clamp")) + Mark(K, TEXT("up")).GetSafeNormal() * (Up * FT)), 1.0);
+		if (Part == TEXT("unit")) for (const double Z : { 4.0, 16.0 }) Try(X.TransformPosition(FVector(0, 0, Z * 2.54)), 3.2 * 2.54); else if (Part == TEXT("nozzle")) Try(X.TransformPosition(Mark(K, TEXT("tip"))), 0.8); else if (Part == TEXT("handle")) for (const double Up : { 0.3, 2.0, 3.4, 4.7 }) if (Up < 4.0 || Items[K].Kind == TEXT("mop")) Try(X.TransformPosition(Mark(K, TEXT("clamp")) + Mark(K, TEXT("up")).GetSafeNormal() * (Up * FT)), 1.0);
 	}
 	return static_cast<float>(Most);
 }
@@ -635,12 +708,13 @@ void AWTCWater::Carry(float Dt)
 	for (int32 K = 0; K < States.Num() && K < Items.Num(); ++K)
 	{
 		FWTCItemState& S = States[K]; const bool bMop = Items[K].Kind == TEXT("mop");
-		if (IsValid(S.By)) { if (bMop) { CarryMop(K, Dt); bRoll = true; } else { CarryExtinguisher(K, Dt); bJet |= S.bWork && S.Left > 0.f; } continue; }
+		if (IsValid(S.By)) { if (bMop) { CarryMop(K, Dt); bRoll = true; } else if (Items[K].Kind == TEXT("broom")) CarryBroom(K, Dt); else { CarryExtinguisher(K, Dt); bJet |= S.bWork && S.Left > 0.f; } continue; }
 		if (HasAuthority() && S.By) S.By = nullptr;
-		Here[K].bThere = false; Here[K].Pour = 99.f; Here[K].Poured = S.Poured; if (bMop && PourVoice && PourVoice->IsPlaying()) PourVoice->FadeOut(0.2f, 0.f); Here[K].Wring = 99.f; Here[K].Wrung = S.Wrung; if (const TObjectPtr<UProceduralMeshComponent>* P = Hoses.Find(K); P && *P && (*P)->IsVisible()) (*P)->SetVisibility(false);
+		Here[K].bThere = Here[K].bFoot = false; Here[K].Swing = 0.f; Here[K].RollVol = 0.f; Here[K].Cord.Reset(); Here[K].Pour = 99.f; Here[K].Poured = S.Poured; if (bMop && PourVoice && PourVoice->IsPlaying()) PourVoice->FadeOut(0.2f, 0.f); Here[K].Wring = 99.f; Here[K].Wrung = S.Wrung; if (const TObjectPtr<UProceduralMeshComponent>* P = Hoses.Find(K); P && *P && (*P)->IsVisible()) (*P)->SetVisibility(false);
 		if (!S.bHome && S.At.IsZero()) continue;
 		const FTransform T(FRotator(0.0, S.bHome ? 0.f : S.Yaw, 0.0), GetItemAt(K));
 		if (bMop) { PoseBucket(K, T, 0.f, true); Pose(K, TEXT("handle"), T, true, true); Pose(K, TEXT("hang"), T, true, false); Pose(K, TEXT("splay"), T, false, false); }
+		else if (Items[K].Kind == TEXT("broom")) { const FVector Up = Mark(K, TEXT("up")).GetSafeNormal(); const FQuat Down = FRotator(0.0, S.Yaw, 0.0).Quaternion() * FQuat::FindBetweenNormals(Up, FVector::ForwardVector); Pose(K, TEXT("handle"), S.bHome ? T : FTransform(Down, GetItemAt(K) + FVector(0, 0, 0.07 * FT)), true, true); }      // (set down it lies on the floor)
 		else for (const TCHAR* Part : { TEXT("unit"), TEXT("hose"), TEXT("nozzle") }) Pose(K, Part, T, true, true);
 	}
 	if (JetVoice && !bJet && JetVoice->IsPlaying()) JetVoice->FadeOut(0.15f, 0.f);
@@ -650,7 +724,7 @@ void AWTCWater::Carry(float Dt)
 void AWTCWater::Tick(float Dt)
 {
 	Super::Tick(Dt); Clock += Dt;
-	const AWTCPlant* Plant = AWTCPlant::Of(GetWorld()); if (Past.GetIgnoredSourceObjects().IsEmpty()) FindPast();
+	const AWTCPlant* Plant = AWTCPlant::Of(GetWorld()); if (Past.GetIgnoredSourceObjects().IsEmpty()) FindPast(); TArray<FSource> Sources; TMap<int32, double> Into;
 	Stirred.Reset(); DropLids(Dt);
 	for (const int32 K : Open) if (Runs(K))
 	{
@@ -663,9 +737,12 @@ void AWTCWater::Tick(float Dt)
 	if (Plant) for (const FWTCVent& V : Plant->Vents) if (Plant->IsTap(V.Unit))
 	{
 		const bool bOn = Plant->Runs_Water(V.Unit) && (V.Layer.IsEmpty() || UWTCSettings::Read().IsLayerShown(V.Layer)); if (bOn && !Taps.Contains(V.Unit)) SetOffTap(V);
-		if (FWTCSpray* P = Taps.Find(V.Unit); P && P->Drops && P->Drops->IsVisible() != bOn) P->Drops->SetVisibility(bOn);
-		if (!bOn || !V.Unit.ToString().StartsWith(TEXT("HB-"))) continue;      // (a basin's faucet runs into its drain)
-		const FVector E = Spots.FindRef(V.Unit); Field.Pour(ToFt(E) + FVector(0, 0, 0.1), TAP * Dt); if (Stirred.Num() < STIRS - 1) Stirred.Add(FVector4(E.X, E.Y, 1.0 * FT, 0.8));
+		const FVector E = Spots.FindRef(V.Unit); const bool bBasin = !V.Drain.IsNearlyZero(), bFloor = V.Unit.ToString().StartsWith(TEXT("HB-")), bBody = bOn && (bBasin || bFloor) && FluidHas(E);
+		if (FWTCSpray* P = Taps.Find(V.Unit); P && P->Drops && P->Drops->IsVisible() != (bOn && !bBody)) P->Drops->SetVisibility(bOn && !bBody);
+		if (!bOn) continue; const int32 Bath = bBasin ? BathOf(V.Drain) : -1; const double Rate = bFloor ? TAP : FMath::Abs(V.Speed) > 100.f ? 4.0 * GPM : 2.5 * GPM; if (bFloor || bBasin) Sources.Add({ V.At, E, FVector(V.Out) * FMath::Max(40.0, FMath::Abs(static_cast<double>(V.Speed))), Rate * Dt, Rate, Bath, V.Unit });
+		if (bBasin) { Into.FindOrAdd(Bath) += bBody ? 0.0 : Rate * Dt; if (Stirred.Num() < STIRS - 1) Stirred.Add(FVector4(E.X, E.Y, 0.3 * FT, 0.5)); }
+		if (!bFloor) continue;      // (a basin's faucet runs into its drain)
+		if (!bBody) Field.Pour(ToFt(E) + FVector(0, 0, 0.1), TAP * Dt); if (Stirred.Num() < STIRS - 1) Stirred.Add(FVector4(E.X, E.Y, 1.0 * FT, 0.8));
 	}
 	// (what falls over an edge stirs what it falls into: the nearest of them)
 	if (Stirred.Num() < STIRS && !Field.Falls.IsEmpty())
@@ -673,9 +750,9 @@ void AWTCWater::Tick(float Dt)
 		const APlayerController* Pc = GetWorld()->GetFirstPlayerController(); FVector E(0); FRotator R; if (Pc) Pc->GetPlayerViewPoint(E, R); TArray<const FWTCFieldFall*> L; for (const auto& F : Field.Falls) if (F.Value.Q > 2.e-4) L.Add(&F.Value); L.Sort([&](const FWTCFieldFall& A, const FWTCFieldFall& B) { return FVector::DistSquared(A.To * FT, E) < FVector::DistSquared(B.To * FT, E); });
 		for (int32 K = 0; K < L.Num() && Stirred.Num() < STIRS - 1; ++K) Stirred.Add(FVector4(L[K]->To.X * FT, L[K]->To.Y * FT, 0.8 * FT, FMath::Min(1.0, 0.3 + L[K]->Q * 60.0)));
 	}
-	Carry(Dt); Field.Step(Dt);
+	Carry(Dt); Caught.Reset(); Field.Step(Dt); RunFluid(Dt, Sources); RunBaths(Dt, Into);
 	for (FVector4& R : Rings) if (R.W > 0.0) { R.Z += Dt; if (R.Z > 3.5) R.W = 0.0; }
-	if (Wets.IsValidIndex(1) && !WasWet.IsEmpty())
+	if (Wets.IsValidIndex(1) && (!WasWet.IsEmpty() || !Into.IsEmpty()))
 	{
 		static TArray<FName> RingNames, FeetNames, StirNames; if (RingNames.IsEmpty()) { for (int32 K = 0; K < RINGS; ++K) { RingNames.Add(FName(*FString::Printf(TEXT("Ring%d"), K))); FeetNames.Add(FName(*FString::Printf(TEXT("Foot%d"), K))); } for (int32 K = 0; K < STIRS; ++K) StirNames.Add(FName(*FString::Printf(TEXT("Fall%d"), K))); }
 		for (UMaterialInstanceDynamic* M : Wets) for (int32 K = 0; K < RINGS; ++K) { M->SetVectorParameterValue(RingNames[K], FLinearColor(Rings[K].X, Rings[K].Y, Rings[K].Z, Rings[K].W)); M->SetVectorParameterValue(FeetNames[K], FLinearColor(Feet[K].X, Feet[K].Y, Feet[K].Z, 0.f)); }

@@ -77,6 +77,8 @@ private:
 	TWeakObjectPtr<class AWTCMirror> Mirror;
 	FSlateBrush Oneself;
 	bool bTurning = false;
+	/** the LAN page's "Visitor Permissions" are folded out */
+	bool bPermits = false;
 	void TendMirror();
 	TSharedRef<SWidget> SelfBox();
 

@@ -22,7 +22,6 @@ namespace
 	constexpr float WHEEL = 0.7f;        // a valve's wheel: of its way a second (v2.18.0, the user: a couple of turns, and quickly: two in 1.4 s)
 	constexpr float HANDLE = 6.f;        // v2.17.0: a lever, a breaker's handle
 	constexpr float ON_LOCK = 2.5f * 2.54f;
-	constexpr float PACE = 0.9f;         // of the swing a second (the viewer's)
 	USoundAttenuation* NearFade()
 	{
 		static TWeakObjectPtr<USoundAttenuation> Near;
@@ -81,6 +80,7 @@ FString AWTCDoor::Hint() const
 	if (PlantKind == TEXT("ack") || PlantKind == TEXT("silence") || PlantKind == TEXT("key")) return FString(TEXT("E   press: ")) + L;
 	if (PlantKind == TEXT("reset")) return FString(TEXT("E   reset: ")) + L;
 	if (PlantKind == TEXT("start")) return FString(TEXT("E   press: ")) + L;
+	if (PlantKind == TEXT("trip")) return FString(Plant && Plant->IsTripped(this) ? TEXT("tripped, its handle sets it again: ") : TEXT("E   push to trip: ")) + L;
 	if (PlantKind == TEXT("stop")) return FString(bOn ? TEXT("E   press: ") : TEXT("pressed in, START lets it run again: ")) + L;
 	return PlantId.IsNone() ? Do : Do + TEXT(": ") + L;
 }
@@ -139,7 +139,7 @@ void AWTCDoor::LockNow(FVector& At, FVector& Out) const
 
 bool AWTCDoor::IsPressed() const
 {
-	for (const TCHAR* K : { TEXT("switch"), TEXT("start"), TEXT("stop"), TEXT("key"), TEXT("ack"), TEXT("silence"), TEXT("reset"), TEXT("breaker") }) if (PlantKind == K) return true;
+	for (const TCHAR* K : { TEXT("switch"), TEXT("start"), TEXT("stop"), TEXT("key"), TEXT("ack"), TEXT("silence"), TEXT("reset"), TEXT("breaker"), TEXT("trip") }) if (PlantKind == K) return true;
 	return PlantKind == TEXT("station") && !PlantId.ToString().Contains(TEXT("PULL"));
 }
 
@@ -215,7 +215,13 @@ void AWTCDoor::Place()
 			const FVector H = Movers[0].At[0];   // (v2.19.1: the cord's other end goes with the handset)
 			for (const TObjectPtr<AWTCDoorPiece>& A : M.Pieces) if (A) PutCord(A, M.At[0], M.At[0], M.Cord, H + In + T.RotateVector(M.Cord - H));
 		}
-		for (const FWTCDoorMover& M : Movers) if (M.Cord.IsZero() && !M.At.IsEmpty() && !M.Yaw.IsEmpty())
+		for (const FWTCDoorMover& M : Movers) if (!M.SnapAxis.IsZero() && !M.At.IsEmpty() && !M.Yaw.IsEmpty())   // (v2.21.10: the glass rod)
+		{
+			const float X = FMath::Max(0.f, (FMath::Abs(Rest - Open) - M.SnapFrom) / (1.f - M.SnapFrom));
+			const FQuat S(M.SnapAxis.GetSafeNormal(), FMath::DegreesToRadians(static_cast<double>(-X * M.SnapTurns * 360.f)));
+			for (const TObjectPtr<AWTCDoorPiece>& A : M.Pieces) if (A) A->SetActorLocationAndRotation(M.At[0] + M.SnapDrop * X, S * FQuat(FRotator(0.f, M.Yaw[0], 0.f)));
+		}
+		for (const FWTCDoorMover& M : Movers) if (M.Cord.IsZero() && M.SnapAxis.IsZero() && !M.At.IsEmpty() && !M.Yaw.IsEmpty())
 			for (const TObjectPtr<AWTCDoorPiece>& A : M.Pieces) if (A) A->SetActorLocationAndRotation(M.At[0] + In, T * FQuat(FRotator(0.f, M.Yaw[0], 0.f)));
 		return;
 	}
@@ -282,7 +288,7 @@ void AWTCDoor::Tick(float Dt)
 		Note();
 	}
 	if (bShutting && !IsValve() && InWay()) return;
-	Open += FMath::Sign(Target - Open) * FMath::Min(FMath::Abs(Target - Open), Dt * (IsValve() ? (FMath::Abs(Turns) < 1.f ? HANDLE : WHEEL) : PACE));
+	Open += FMath::Sign(Target - Open) * FMath::Min(FMath::Abs(Target - Open), Dt * (IsValve() ? (FMath::Abs(Turns) < 1.f ? HANDLE : IsTap() ? 1.25f : WHEEL) : Rate));
 	if (Open == Target) { bShutting = false; if (Open == 0.f) Sound(true); }
 	Place();
 }

@@ -12,7 +12,7 @@ def log(*a):
 def check(what, ok, detail=''): R.append(bool(ok)); log('ok  ' if ok else 'FAIL', what, detail)
 INFO = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8')); L = INFO['lifts'][0]; ALL = L['controls']; C = {c['id']: c for c in reversed(ALL)}; DOOR = INFO['doors'][L['doors'][0]]
 world = unreal.find_object(None, '/Game/Maps/Site.Site'); pc = unreal.GameplayStatics.get_player_controller(world, 0); pawn = pc.get_controlled_pawn()
-lift = unreal.GameplayStatics.get_actor_of_class(world, unreal.WTCLift)
+lift = min(unreal.GameplayStatics.get_all_actors_of_class(world, unreal.WTCLift), key=lambda a: (a.get_editor_property('controls')[0].get_editor_property('at') - unreal.Vector(*ALL[0]['at'])).length())   # (v2.21.11: there are two)
 D = {d.get_editor_property('index'): d for d in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.WTCDoor)}; door, mate = (D[i] for i in L['doors'])
 con = lambda c: unreal.SystemLibrary.execute_console_command(world, c); V = lambda p: unreal.Vector(*p)
 def shot(n): con('HighResShot 1'); shots.append(n)

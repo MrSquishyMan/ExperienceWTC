@@ -37,7 +37,7 @@ FString AWTCWays::UnderfootAt(const AWTCWays* Ways, const FVector& P, const FStr
 		if (Material == TEXT("filter_stone") || Material == TEXT("ballast")) return TEXT("gravel");
 		if (Material == TEXT("fill") || Material == TEXT("ground") || Material == TEXT("rigid_insul")) return TEXT("soil");
 		if (Material == TEXT("timber") || Material == TEXT("plywood")) return TEXT("wood");
-		if (Material == TEXT("porcelain") || Material == TEXT("glass")) return TEXT("tile");
+		if (Material == TEXT("porcelain") || Material == TEXT("glass") || Material == TEXT("vinyl_tile") || Material == TEXT("floor_tile") || Material == TEXT("wall_tile")) return TEXT("tile");
 		if (Material == TEXT("hm_door") || Material == TEXT("enamel")) return TEXT("steel");
 		return TEXT("concrete");
 	}

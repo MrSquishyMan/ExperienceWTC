@@ -9,6 +9,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Async/Future.h"
 #include "CollisionQueryParams.h"
 #include "GameFramework/Actor.h"
 #include "WTCField.h"
@@ -90,11 +91,15 @@ struct FWTCItemState
 /** what of an item is only for this machine: how long ago it was wrung out, the way its bucket is drawn along, where that is seen */
 struct FWTCItemHere
 {
-	float Wring = 99.f; uint8 Wrung = 0; TArray<FVector> Trail; bool bRolls = false, bThere = false; FVector At = FVector::ZeroVector; float Yaw = 0.f, Speed = 0.f, Swish = 0.f;
+	float Wring = 99.f; uint8 Wrung = 0; TArray<FVector> Trail; bool bRolls = false, bThere = false; FVector At = FVector::ZeroVector; float Yaw = 0.f, Speed = 0.f;
 	/** how long ago its bucket was lifted to be poured out (seconds), which way, how full it was */
 	float Pour = 99.f, PourYaw = 0.f, PourFrom = 0.f; uint8 Poured = 0;
 	/** an extinguisher in the hand: how far it is swung to the side, away from a wall ahead (0 .. 1); the hand before one drawn in */
 	float Aside = 0.f, Drawn = 1.f;
+	/** v2.21.10: a mop or a broom: where its foot is, coming after the eyes (and whether it is known yet); how much it is at work (0 .. 1) and where in its stroke; how fast its bucket rolls, let on and off gently; which basin it is poured into */
+	FVector Foot = FVector::ZeroVector; bool bFoot = false, bStroke = false; float Swing = 0.f, Stroke = 0.f, Pace = 0.f, RollVol = 0.f; int32 Basin = 0;
+	/** the mop's strings: each a chain of points (cm), where they are and where they were; what is left over of a step of theirs */
+	TArray<FVector> Cord, CordWas; float Owed = 0.f;
 };
 
 /** a head that has been set off: its drops, its sound */
@@ -147,6 +152,10 @@ public:
 	/** the one with the mop looks into the mop basin, the bucket beside it */
 	UFUNCTION(BlueprintCallable, Category = "WTC") bool AtBasin(int32 Item, const AWTCCharacter* Who) const;
 	UFUNCTION(BlueprintCallable, Category = "WTC") bool IsPouring(int32 Item) const;
+	/** v2.21.11, for the tests: how many parcels move in three dimensions now; how much stands in the basin of this faucet, inches at its strainer */
+	UFUNCTION(BlueprintCallable, Category = "WTC") int32 CountParcels() const;
+	UFUNCTION(BlueprintCallable, Category = "WTC") FVector GetFluidAt() const { return FluidAt; }
+	UFUNCTION(BlueprintCallable, Category = "WTC") float GetBath(FName Faucet) const;
 	/** how much floor is wet about where an outlet's water falls (sq ft): a head by its number ("head 12"), a bibb by its name; None: everywhere */
 	UFUNCTION(BlueprintCallable, Category = "WTC") float GetArea(FName Outlet) const;
 	/** for the scripts: the water's places (cm; W: how deep, ft), its volume (cu ft), where it falls over an edge, a pump that runs, how many rings the feet have made */
@@ -245,7 +254,34 @@ private:
 	void Pose(int32 Item, FName Part, const FTransform& T, bool bShow, bool bSolid);
 	void PoseBucket(int32 Item, const FTransform& B, float Press, bool bSolid);
 	void CarryMop(int32 Item, float Dt);
+	/** v2.21.10: a broom; what both do: the foot on the floor before one, to and fro while it works, the handle up through the hands.  Where the handle is; O: the foot */
+	void CarryBroom(int32 Item, float Dt);
+	void OneOf(const TCHAR* Name, int32 Takes, const FVector& At, float Volume);
+	FTransform Wield(int32 Item, float Dt, bool bWork, FVector& O);
+	/** the mop's strings, hanging from its clamp, lying on the floor at this height, drawn after it */
+	void DrawStrings(int32 Item, const FTransform& Handle, double Floor, float Dt, const FTransform* Bucket = nullptr, float Pressed = 0.f, float Shut = 0.f);
+	/** v2.21.10 (the user: "ALL mop buckets can be dumped in any custodial basin"): the basins of every closet; which of them this one looks into, his bucket beside it (-1: none) */
+	struct FBasin { FVector At, Half, Lean; };
+	TArray<FBasin> Basins;
+	int32 BasinOf(int32 Item, const AWTCCharacter* Who) const;
 	void CarryExtinguisher(int32 Item, float Dt);
+
+	// v2.21.11 (WTCWater3D.cpp).  A basin whose faucet runs (the user: "water pools round the drain while the tap runs"): its bowl's heights about the strainer, how much stands in it, its surface
+	struct FBath { FVector Drain; TArray<float> Bed, High; double Much = 0.0, Shown = -1.0; float Up = 0.f; TWeakObjectPtr<UProceduralMeshComponent> Mesh; };
+	TArray<FBath> Baths;
+	int32 BathOf(const FVector& Drain);
+	void RunBaths(float Dt, const TMap<int32, double>& In);
+	// ... and water in three dimensions, where it comes down near the eyes: a source of it: where it leaves from, where it lands, which way, how much came since (cu ft), how fast (cu ft a second), its basin (-1: none)
+	struct FSource { FVector From, To, Way; double Much = 0.0, Rate = 0.0; int32 Bath = -1; FName Tap; };
+	class FWTCFluid* Fluid = nullptr; FVector FluidAt = FVector::ZeroVector; int32 FluidGround = -1, FluidBath = -1; float FluidIdle = 0.f, SinceSkin = 0.f; double FluidUp = 95.0; bool bSkinned = false; TMap<int32, FSource> Caught; TMap<int32, double> FluidOwed;
+	TFuture<void> FluidRun;
+	UPROPERTY() TObjectPtr<UProceduralMeshComponent> Blob;
+	UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> Bowls;
+	/** does the moving water have what comes down here? */
+	bool FluidHas(const FVector& To) const;
+	void RunFluid(float Dt, TArray<FSource>& Sources);
+	void FluidStop();
+	virtual void EndPlay(const EEndPlayReason::Type Why) override;
 	void Follow(int32 Item, float Dt);
 	/** from A to B with a ball or a standing rod before it: how far that goes (0 .. 1) */
 	double Way(const FVector& A, const FVector& B, double R, double HalfHigh = 0.0, FHitResult* Hit = nullptr) const;

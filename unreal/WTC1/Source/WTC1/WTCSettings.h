@@ -64,6 +64,16 @@ public:
 	UPROPERTY(config)
 	bool bShowInfo;
 
+	/** v2.21.11: falling and sloshing water in three dimensions (WTCFluid; option "water3d"); off: the floors' field alone */
+	UPROPERTY(Config)
+	bool bWater3D = false;
+
+	/** v2.21.10 (the user: "host always has full key permissions ... Visitor Permissions: Key Access True / False, God Mode Access True / False"): what those who come into one's site may do (options "visitkeys", "visitgod") */
+	UPROPERTY(Config)
+	bool bVisitorKeys = false;
+	UPROPERTY(Config)
+	bool bVisitorGod = false;
+
 	/** ft/s walking, 2.3 .. 8.8 (5.3); running stays 11 */
 	UPROPERTY(config)
 	float WalkSpeed;

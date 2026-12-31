@@ -55,7 +55,7 @@ struct FWTCSounder
 	/** v2.19.1: the way a horn blows (zero: all ways); what it is shown with */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector Out = FVector::ZeroVector;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FString Layer;
-	/** v2.19.13: a unit's intake in the plenum's wall: its air, cfm */
+	/** v2.19.13: a unit's intake in the plenum's wall: its air, cfm; v2.21.10: a panel's hum: how loud against a motor control centre's (0: as loud) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Size = 0.f;
 };
 
@@ -135,6 +135,8 @@ struct FWTCVent
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector Side = FVector::RightVector;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector2D Half = FVector2D(20.0, 20.0);
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Speed = 200.f;
+	/** v2.21.11: a basin's faucet: the middle of its strainer (zero: no basin's) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector Drain = FVector::ZeroVector;
 	/** v2.19.8: the switch of its unit: its dust (or its water) is hidden with it */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FString Layer;
 };
@@ -218,6 +220,8 @@ public:
 
 	/** a valve is open, a switch is on; one it does not know: true (nothing is in the way) */
 	UFUNCTION(BlueprintCallable, Category = "WTC") bool IsOpen(FName Id) const;
+	/** v2.21.10: the main breaker this trip button is on is off */
+	bool IsTripped(const class AWTCDoor* D) const;
 	/** this one is on, and all that feeds it */
 	UFUNCTION(BlueprintCallable, Category = "WTC") bool IsFed(FName Id) const;
 	/** the unit's motor has its current */
@@ -290,7 +294,7 @@ private:
 	TMap<FName, float> Temp;
 	TArray<float> Shown;
 	/** the machines', horns' and bibbs' sounds */
-	struct FVoice { FName Kind, Of; FVector At; float Loud = 1.f, Pitch = 1.f, Now = 0.f; FVector Out = FVector::ZeroVector; FString Layer; TObjectPtr<class UAudioComponent> C; /** v2.19.13: how large the thing itself is (cm): what stands between is looked for up to that far from it; how far it is heard; what is left of it behind that */ float Own = 0.f, Far = 0.f, Through = 0.6f, Clear = 1.f; bool bAsked = false; };
+	struct FVoice { FName Kind, Of; FVector At; float Loud = 1.f, Pitch = 1.f, Now = 0.f; FVector Out = FVector::ZeroVector; FString Layer; TObjectPtr<class UAudioComponent> C; /** v2.19.13: how large the thing itself is (cm): what stands between is looked for up to that far from it; how far it is heard; what is left of it behind that */ float Own = 0.f, Far = 0.f, Through = 0.6f, Clear = 1.f, Db = 0.f; bool bAsked = false; };
 	TArray<FVoice> Voices;
 	/** v2.19.13: where each unit takes its air out of the plenum, and how much of it; whose turn it is to be asked what stands before it */
 	struct FTake { FName Of; FVector At; float Share = 0.f; };

@@ -96,6 +96,8 @@ struct FWTCHostSays
 	UPROPERTY() int32 Mask = -1;
 	/** v2.18.5: the systems it has hidden under them */
 	UPROPERTY() FString Hidden;
+	/** v2.21.10: what a visitor may do: 1 the keys of the doors, 2 god mode */
+	UPROPERTY() uint8 May = 0;
 };
 
 /** a trench's cover set aside, and where */
@@ -121,6 +123,8 @@ public:
 
 	/** the host's day, for a visitor's clock to run by */
 	float GetHostSpeed() const { return Host.Speed; }
+	/** v2.21.10: may the one who plays this game lock and unlock, fly?  The host always; a visitor as the host has it (what: 1, 2) */
+	static bool May(const UWorld* World, uint8 What);
 	/** the host has had a cover lifted aside or put back */
 	void NoteCover(AWTCCover* C);
 	/** v2.15.15: a door on the host has been told to open or to close */
@@ -144,6 +148,7 @@ private:
 	TArray<TObjectPtr<AWTCDoor>> Keyed;
 
 	double SaidAt = -1.0;
+	uint8 MayWas = 0;
 
 	UFUNCTION() void OnRep_Host();
 	UFUNCTION() void OnRep_Aside();

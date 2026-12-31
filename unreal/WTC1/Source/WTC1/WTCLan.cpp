@@ -1,4 +1,5 @@
 #include "WTCLan.h"
+#include "WTCCharacter.h"
 
 #include "WTCClock.h"
 #include "WTCCover.h"
@@ -274,15 +275,23 @@ void AWTCGameState::Tick(float Dt)
 	const float Now = static_cast<float>(C->GetExact()), Speed = P->GetDaySpeed();
 	const int32 Mask = UWTCSettings::Read().GetMask(); const FString Hidden = UWTCSettings::Read().GetHidden();
 	// said again when something was changed by hand, and every other second for the clocks to stay together
+	const uint8 Allowed = (UWTCSettings::Read().bVisitorKeys ? 1 : 0) | (UWTCSettings::Read().bVisitorGod ? 2 : 0);
 	const double Expected = SaidAt < 0.0 ? -1e9 : Host.Time + Host.Speed * (Real - SaidAt);
-	if (Speed == Host.Speed && Mask == Host.Mask && Hidden == Host.Hidden && FMath::Abs(Now - Expected) < 0.5 + 0.1 * Speed && Real - SaidAt < 2.0) return;
-	Host.Time = Now; Host.Speed = Speed; Host.Mask = Mask; Host.Hidden = Hidden;
+	if (Speed == Host.Speed && Mask == Host.Mask && Hidden == Host.Hidden && Allowed == Host.May && FMath::Abs(Now - Expected) < 0.5 + 0.1 * Speed && Real - SaidAt < 2.0) return;
+	Host.Time = Now; Host.Speed = Speed; Host.Mask = Mask; Host.Hidden = Hidden; Host.May = Allowed;
 	SaidAt = Real;
 	ForceNetUpdate();
 }
 
+bool AWTCGameState::May(const UWorld* World, uint8 What)
+{
+	if (!World || World->GetNetMode() != NM_Client) return true; const AWTCGameState* G = World->GetGameState<AWTCGameState>(); return G && (G->Host.May & What) != 0;
+}
+
 void AWTCGameState::OnRep_Host()
 {
+	// (god mode taken away from one who flies: down to the floor)
+	if (const uint8 Was = MayWas; Was != Host.May) { MayWas = Host.May; if ((Was & 2) && !(Host.May & 2)) if (const APlayerController* P = GetWorld()->GetFirstPlayerController()) if (AWTCCharacter* C = Cast<AWTCCharacter>(P->GetPawn()); C && C->IsGod()) C->SetGod(false); }
 	if (UWTCClock* C = GetWorld()->GetSubsystem<UWTCClock>())
 	{
 		const double Off = FMath::Abs(C->GetExact() - Host.Time);

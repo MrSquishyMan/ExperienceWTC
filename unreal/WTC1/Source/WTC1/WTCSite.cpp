@@ -211,6 +211,8 @@ void UWTCSite::SetPlain(bool bPlain)
 	for (const TWeakObjectPtr<USceneComponent>& L : Light)
 		if (USceneComponent* C = L.Get()) C->SetVisibility(!bPlain);
 	if (PlainPost) PlainPost->bEnabled = bPlain;
+	if (UMaterialParameterCollection* P = LoadObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/Lamps/MPC_Lamps.MPC_Lamps")))
+		if (UMaterialParameterCollectionInstance* I = GetWorld()->GetParameterCollectionInstance(P)) I->SetScalarParameterValue(TEXT("Plain"), bPlain ? 1.f : 0.f);   // (v2.21.11: drops and streams in their own colour)
 	LastSwap = FPlatformTime::Seconds() - T;
 	UE_LOG(LogWTCSite, Display, TEXT("the %s view (%d pieces, %.1f ms)"), bPlain ? TEXT("True-Color") : TEXT("lit"), Pieces.Num(), LastSwap * 1000.0);
 }
@@ -255,6 +257,21 @@ void UWTCSite::EyeSpeeds()
 	P.bOverride_AutoExposureSpeedUp = P.bOverride_AutoExposureSpeedDown = true;
 	P.AutoExposureSpeedUp = bOnce ? -1.f : CVarEyeUp.GetValueOnGameThread();
 	P.AutoExposureSpeedDown = bOnce ? -1.f : CVarEyeDown.GetValueOnGameThread();
+}
+
+void UWTCSite::SeeMirrors(const FVector& Eye)
+{
+	// v2.21.11: near a mirror what is bright in it mirrors again (three times): chrome was black in the restrooms' mirrors.  Measured: 13.5 ms a picture, 13.7 with it.  (The lamps' light
+	// reckoned at every ray's end as well, HitLighting.DirectLighting: the basins right too, but 77 ms; those need a mesh of their own instead, as the elevator's car has: v2.18.0)
+	if (!bMirrorsFound)
+	{
+		bMirrorsFound = true;
+		for (TActorIterator<AStaticMeshActor> It(GetWorld()); It; ++It) if (const UStaticMeshComponent* C = It->GetStaticMeshComponent(); C && C->GetStaticMesh() && C->GetStaticMesh()->GetName().Contains(TEXT("__mirror__"))) Mirrors.Add(C->Bounds.GetBox());
+	}
+	double Near = 1.e9; for (const FBox& B : Mirrors) Near = FMath::Min(Near, FMath::Sqrt(B.ComputeSquaredDistanceToPoint(Eye)));
+	const bool bOn = Near < (bMirrorsNear ? 18.0 : 15.0) * 30.48; if (bOn == bMirrorsNear) return;
+	bMirrorsNear = bOn;
+	if (IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.Reflections.MaxBounces"))) V->Set(bOn ? 3 : 0, ECVF_SetByCode);
 }
 
 void UWTCSite::SetEyeAtOnce(bool bOn)

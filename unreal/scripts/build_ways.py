@@ -40,17 +40,22 @@ def lamps(info):
     if True:   # (made anew each time, 3 s: their values are the ones written here)
         c = eal.load_asset(f'{F}/MPC_Lamps') if eal.does_asset_exist(f'{F}/MPC_Lamps') else tools.create_asset('MPC_Lamps', F, unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
         ps = []
-        for k in ('On', 'Exit'): p = unreal.CollectionScalarParameter(); p.set_editor_property('parameter_name', k); p.set_editor_property('default_value', 1.0); ps.append(p)
-        c.set_editor_property('scalar_parameters', ps); eal.save_loaded_asset(c); M = {}
+        for k in ('On', 'Exit', 'Plain'): p = unreal.CollectionScalarParameter(); p.set_editor_property('parameter_name', k); p.set_editor_property('default_value', 0.0 if k == 'Plain' else 1.0); ps.append(p)      # (Plain, v2.21.11: the True-Color view is on: WTCSite)
+        c.set_editor_property('scalar_parameters', ps); eal.save_loaded_asset(c); M = {}; COLL = c
         # (v2.20.7, the user: "the painted stair stripes are glow in the dark": the luminous paint of the stairs' stripes and rails, 0.3 cd/m2, yellow-green: what such paint gives a few minutes after its light goes (ASSUMED); by
         #  no switch: under the lamps nobody sees it)
         # (v2.15.17: the EXIT boxes' letters, a deep red, 18 cd/m2: ASSUMED; brighter, the picture washes them out to salmon: v2.15.22; by their own switch)
-        for mat, name, sw, light, own, rough in (('lamp', 'M_Lamp', 'On', (5625.0, 5760.0, 6030.0), (0.90, 0.91, 0.92), 0.3), ('lamp_lens', 'M_LampLens', 'On', (1550.0, 1500.0, 1180.0), (0.80, 0.78, 0.66), 0.4), ('lamp_lens_m', 'M_LampLensB', 'On', (980.0, 940.0, 720.0), (0.80, 0.78, 0.66), 0.4), ('lamp_lens_e', 'M_LampLensC', 'On', (520.0, 490.0, 350.0), (0.76, 0.73, 0.60), 0.45), ('exit_red', 'M_Exit', 'Exit', (85.0, 0.0, 0.0), (0.45, 0.02, 0.025), 0.5), ('exit_off', 'M_ExitOff', 'On', (0.0, 0.0, 0.0), (0.035, 0.004, 0.004), 0.3), ('glow_paint', 'M_GlowPaint', '', (0.20, 0.36, 0.10), (0.72, 0.65, 0.32), 0.5), ('off', 'M_LampOff', 'On', (0.0, 0.0, 0.0), (0.90, 0.91, 0.92), 0.3)):
+        for mat, name, sw, light, own, rough in (('lamp', 'M_Lamp', 'On', (5625.0, 5760.0, 6030.0), (0.90, 0.91, 0.92), 0.3), ('lamp_lens', 'M_LampLens', 'On', (1550.0, 1500.0, 1180.0), (0.80, 0.78, 0.66), 0.4), ('exit_red', 'M_Exit', 'Exit', (85.0, 0.0, 0.0), (0.45, 0.02, 0.025), 0.5), ('exit_off', 'M_ExitOff', 'On', (0.0, 0.0, 0.0), (0.035, 0.004, 0.004), 0.3), ('glow_paint', 'M_GlowPaint', '', (0.20, 0.36, 0.10), (0.72, 0.65, 0.32), 0.5), ('off', 'M_LampOff', 'On', (0.0, 0.0, 0.0), (0.90, 0.91, 0.92), 0.3)):
             if eal.does_asset_exist(f'{F}/{name}'): m = eal.load_asset(f'{F}/{name}'); mel.delete_all_material_expressions(m)
             else: m = tools.create_asset(name, F, unreal.Material, unreal.MaterialFactoryNew())
             X = lambda cls, x, y: mel.create_material_expression(m, cls, x, y)
             on = X(unreal.MaterialExpressionCollectionParameter, -600, 200); on.set_editor_property('collection', c); on.set_editor_property('parameter_name', sw or 'On')
             glow = X(unreal.MaterialExpressionConstant3Vector, -600, 0); glow.set_editor_property('constant', unreal.LinearColor(*light, 1.0))
+            if mat == 'lamp_lens':   # v2.21.10 (the user: "smoother, not like 4 shaded rectangular lines"): brightest under its one tube, fading to its sides: edge + (middle - edge) (1 - u^2)^1.4, u across the lens (tools/unreal/export.ts)
+                C3 = unreal.MaterialExpressionConstant3Vector; u = X(unreal.MaterialExpressionTextureCoordinate, -1500, 0); uu = X(unreal.MaterialExpressionComponentMask, -1350, 0); uu.set_editor_property('r', True); uu.set_editor_property('g', False); mel.connect_material_expressions(u, '', uu, '')
+                sq = X(unreal.MaterialExpressionMultiply, -1200, 0); mel.connect_material_expressions(uu, '', sq, 'A'); mel.connect_material_expressions(uu, '', sq, 'B'); one = X(unreal.MaterialExpressionOneMinus, -1080, 0); mel.connect_material_expressions(sq, '', one, ''); sat = X(unreal.MaterialExpressionSaturate, -980, 0); mel.connect_material_expressions(one, '', sat, '')
+                pw = X(unreal.MaterialExpressionPower, -880, 0); pw.set_editor_property('const_exponent', 1.4); mel.connect_material_expressions(sat, '', pw, 'Base'); edge = X(C3, -880, 150); edge.set_editor_property('constant', unreal.LinearColor(430.0, 405.0, 290.0, 1.0)); mid = glow
+                glow = X(unreal.MaterialExpressionLinearInterpolate, -700, 0); mel.connect_material_expressions(edge, '', glow, 'A'); mel.connect_material_expressions(mid, '', glow, 'B'); mel.connect_material_expressions(pw, '', glow, 'Alpha')
             mul = X(unreal.MaterialExpressionMultiply, -300, 100); mel.connect_material_expressions(glow, '', mul, 'A'); mel.connect_material_expressions(on, '', mul, 'B')
             base = X(unreal.MaterialExpressionConstant3Vector, -300, -200); base.set_editor_property('constant', unreal.LinearColor(*own, 1.0)); r = X(unreal.MaterialExpressionConstant, -300, 300); r.set_editor_property('r', rough)
             P = unreal.MaterialProperty; mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(mul if sw else glow, '', P.MP_EMISSIVE_COLOR); mel.connect_material_property(r, '', P.MP_ROUGHNESS)
@@ -101,6 +106,9 @@ def lamps(info):
             e = X(unreal.MaterialExpressionCustom, -500, y); e.set_editor_property('code', text); e.set_editor_property('output_type', kind); L = []
             for n in ins: q = unreal.CustomInput(); q.set_editor_property('input_name', n); L.append(q)
             e.set_editor_property('inputs', L); return e
+        def plainly(e, much=1.0):      # (v2.21.11: what is seen through takes no colour from the True-Color view, which has no light: there it shines in its own; the restroom taps' stream was black)
+            on = X(unreal.MaterialExpressionCollectionParameter, -300, -500); on.set_editor_property('collection', COLL); on.set_editor_property('parameter_name', 'Plain'); k = X(unreal.MaterialExpressionMultiply, -150, -500); mel.connect_material_expressions(e, '', k, 'A'); mel.connect_material_expressions(on, '', k, 'B')
+            j = X(unreal.MaterialExpressionMultiply, -50, -500); mel.connect_material_expressions(k, '', j, 'A'); j.set_editor_property('const_b', much); mel.connect_material_property(j, '', P.MP_EMISSIVE_COLOR)
         FL = unreal.CustomMaterialOutputType; d = [data(i, -600 + 80 * i) for i in range(5)]; uv = X(unreal.MaterialExpressionTextureCoordinate, -900, 0); t = X(unreal.MaterialExpressionTime, -900, 80)
         flow = X(unreal.MaterialExpressionScalarParameter, -900, 160); flow.set_editor_property('parameter_name', 'Flow'); flow.set_editor_property('use_custom_primitive_data', True); flow.set_editor_property('primitive_data_index', 0)
         wet = X(unreal.MaterialExpressionScalarParameter, -900, 240); wet.set_editor_property('parameter_name', 'Wet'); wet.set_editor_property('use_custom_primitive_data', True); wet.set_editor_property('primitive_data_index', 1)
@@ -112,7 +120,7 @@ def lamps(info):
         for e, n in zip((t, d[3], uv, flow, wet), ('T', 'P', 'UV', 'F', 'W')): mel.connect_material_expressions(e, '', fade, n)
         # (v2.20.11: the dust dark: the light in the air is reckoned without the lamps' shadows, pale specks shone there like leaks of light; a hose bibb's drops (`Wet`) as pale as before)
         base = code('return lerp(float3(0.28, 0.285, 0.29), float3(0.75, 0.73, 0.68), W);', ('W',), FL.CMOT_FLOAT3, 0); mel.connect_material_expressions(wet, '', base, 'W')
-        mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(fade, '', P.MP_OPACITY); mel.connect_material_property(move, '', P.MP_WORLD_POSITION_OFFSET)
+        plainly(base); mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(fade, '', P.MP_OPACITY); mel.connect_material_property(move, '', P.MP_WORLD_POSITION_OFFSET)
         mel.recompile_material(m); eal.save_loaded_asset(m)
         # (v2.19.6: the steam out of a safety valve's discharge (WTCPlant): soft puffs before the eye, driven out hard, slowed by the air, growing and thinning as they rise; 4 its size (cm))
         name = 'M_Steam'
@@ -128,7 +136,7 @@ def lamps(info):
         for e, n in zip((*d, t, uv), ('DX', 'DY', 'DZ', 'P', 'S', 'T', 'UV')): mel.connect_material_expressions(e, '', move, n)
         for e, n in zip((t, d[3], uv, flow), ('T', 'P', 'UV', 'F')): mel.connect_material_expressions(e, '', fade, n)
         base = X(unreal.MaterialExpressionConstant3Vector, -300, 0); base.set_editor_property('constant', unreal.LinearColor(0.86, 0.87, 0.88, 1.0))
-        mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(fade, '', P.MP_OPACITY); mel.connect_material_property(move, '', P.MP_WORLD_POSITION_OFFSET)
+        plainly(base); mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(fade, '', P.MP_OPACITY); mel.connect_material_property(move, '', P.MP_WORLD_POSITION_OFFSET)
         mel.recompile_material(m); eal.save_loaded_asset(m)
         # (v2.20.15, made anew in v2.20.16 (the user: "all the particles ... should be a little more realistic, full, and visible"): drops of water and the mist about them (WTCWater): thrown out and falling, a drop drawn long
         #  along its way as the eye sees it, the longer the faster; 0 - 2 its way (cm/s), 3 its start in its time, or for one thrown once when that was, 4 its size (cm), 5 how long it flies, 6 which: 0 a drop, 1 a puff of
@@ -152,7 +160,7 @@ def lamps(info):
         for x in (move, fade):
             for e, n in zip((*d, t, uv), (*NUM, 'T', 'UV')): mel.connect_material_expressions(e, '', x, n)
         mel.connect_material_expressions(d[6], '', base, 'K'); mel.connect_material_expressions(uv, '', base, 'UV')
-        mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(fade, '', P.MP_OPACITY); mel.connect_material_property(move, '', P.MP_WORLD_POSITION_OFFSET)
+        plainly(base); mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(fade, '', P.MP_OPACITY); mel.connect_material_property(move, '', P.MP_WORLD_POSITION_OFFSET)
         mel.recompile_material(m); eal.save_loaded_asset(m)
         # (... and the water on the floor (WTCWater's mesh over the wet places, laid into the picture as a decal; U: how wet, V: how deep, ft): the floor darker, itself showing through; and over it the water's own surface.
         #  Each foot set down in it (`Ring0` .. 11: x, y, how old, how strong; `Foot0` ..: the way it points) leaves its outline, and one ring runs out from that; where water falls (`Fall0` .. 5: x, y, how far about, how
@@ -170,7 +178,10 @@ S_ sole;
             else: m = tools.create_asset(name, F, unreal.Material, unreal.MaterialFactoryNew())
             m.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT); m.set_editor_property('material_domain', unreal.MaterialDomain.MD_DEFERRED_DECAL); dark = name == 'M_WetDark'
             wp = X(unreal.MaterialExpressionWorldPosition, -1100, 0); uv = X(unreal.MaterialExpressionTextureCoordinate, -1100, 200)
-            how = code('float2 q = W.xy / 30.48; float e = 0.5 + 0.2 * sin(q.x * 7.1 + 2.1 * sin(q.y * 5.3)) + 0.2 * sin(q.y * 8.7 + 1.9 * sin(q.x * 6.1)) + 0.1 * sin(q.x * 19 + q.y * 23); float a = saturate(A.x * 1.5 - 0.5 * e); return ' + ('smoothstep(0.02, 0.9, a) * (0.5 + 0.3 * saturate(A.y * 4));' if dark else 'smoothstep(0.12, 0.3, a) * 0.96;'), ('W', 'A'), FL.CMOT_FLOAT1, 300)
+            how = code('float2 q = W.xy / 30.48; float e = 0.5 + 0.2 * sin(q.x * 7.1 + 2.1 * sin(q.y * 5.3)) + 0.2 * sin(q.y * 8.7 + 1.9 * sin(q.x * 6.1)) + 0.1 * sin(q.x * 19 + q.y * 23); float a = saturate(A.x * 1.5 - 0.5 * e); return ' + ('A.y < 0 ? smoothstep(0.02, 0.5, A.x) * (0.05 + 0.5 * saturate(-A.y)) + 0.2 * smoothstep(0.02, 0.2, A.x) * (1 - smoothstep(0.2, 0.55, A.x)) : smoothstep(0.02, 0.9, a) * (0.5 + 0.3 * saturate(Z * 4));' if dark else 'smoothstep(0.12, 0.3, A.y < 0 ? A.x : a) * 0.96;'), ('W', 'A', *(('Z',) if dark else ())), FL.CMOT_FLOAT1, 300)
+            if dark:      # (v2.21.11: how deep it is under each point itself: a round hole in the floor shows round, though the water is reckoned in half feet)
+                sd = X(unreal.MaterialExpressionSceneTexture, -1300, 400); sd.set_editor_property('scene_texture_id', unreal.SceneTextureId.PPI_SCENE_DEPTH); pd, cv = X(unreal.MaterialExpressionPixelDepth, -1300, 500), X(unreal.MaterialExpressionCameraVectorWS, -1300, 600)
+                z = code('return max(0, D.r - Q) * abs(C.z) / max(0.05, dot(C, -ResolvedView.ViewForward)) / 30.48;', ('D', 'Q', 'C'), FL.CMOT_FLOAT1, 450); mel.connect_material_expressions(sd, 'Color', z, 'D'); mel.connect_material_expressions(pd, '', z, 'Q'); mel.connect_material_expressions(cv, '', z, 'C'); mel.connect_material_expressions(z, '', how, 'Z')
             mel.connect_material_expressions(wp, '', how, 'W'); mel.connect_material_expressions(uv, '', how, 'A'); mel.connect_material_property(how, '', P.MP_OPACITY)
             names = [f'{n}{k}' for n in ('Ring', 'Foot') for k in range(NR)]
             if dark:      # (the crest of a ring catches the light: seen in the plain colours too)
@@ -187,7 +198,18 @@ S_ sole;
                 mel.connect_material_expressions(wp, '', n, 'W'); mel.connect_material_expressions(tm, '', n, 'T'); mel.connect_material_property(n, '', P.MP_NORMAL); on = n
             for k, nm in enumerate(names): p = X(unreal.MaterialExpressionVectorParameter, -1100, 700 + 90 * k); p.set_editor_property('parameter_name', nm); p.set_editor_property('default_value', unreal.LinearColor(1.0 if nm.startswith('Foot') else 0.0, 0, 0, 0)); mel.connect_material_expressions(p, 'RGBA', on, nm)
             mel.recompile_material(m); eal.save_loaded_asset(m)
-        log('M_Lamp, M_Exit, M_Glow, M_Motes, M_Steam, M_Spray, M_WetDark, M_WetGloss and MPC_Lamps built')
+        # (v2.21.11: water as a body (WTCFluid's surface): clear, looked through before one, a mirror at a slant; a little light of its own, that the plain colours, which have no lamps, show it too)
+        name = 'M_Water'
+        if eal.does_asset_exist(f'{F}/{name}'): m = eal.load_asset(f'{F}/{name}'); mel.delete_all_material_expressions(m)
+        else: m = tools.create_asset(name, F, unreal.Material, unreal.MaterialFactoryNew())
+        for k, v in (('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT), ('translucency_lighting_mode', unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING), ('two_sided', False)): m.set_editor_property(k, v)
+        nw, cv = X(unreal.MaterialExpressionVertexNormalWS, -900, 0), X(unreal.MaterialExpressionCameraVectorWS, -900, 100)
+        see = code('float f = pow(1 - saturate(dot(normalize(N), normalize(C))), 3); return 0.27 + 0.62 * f;', ('N', 'C'), FL.CMOT_FLOAT1, 200); own = code('float3 n = normalize(N); float f = pow(1 - saturate(dot(n, normalize(C))), 3); float s = pow(saturate(dot(reflect(-normalize(C), n), normalize(float3(0.3, 0.4, 1)))), 40); return lerp(lerp(float3(0.07, 0.09, 0.1), float3(0.3, 0.35, 0.37), saturate(n.z * 0.5 + 0.5)), float3(0.55, 0.61, 0.65), f) + s * 0.8;', ('N', 'C'), FL.CMOT_FLOAT3, 0)
+        for x in (see, own): mel.connect_material_expressions(nw, '', x, 'N'); mel.connect_material_expressions(cv, '', x, 'C')
+        base = code('float f = pow(1 - saturate(dot(normalize(N), normalize(C))), 3); return lerp(float3(0.03, 0.04, 0.045), float3(0.5, 0.52, 0.53), saturate(f * 1.4));', ('N', 'C'), FL.CMOT_FLOAT3, -200); mel.connect_material_expressions(nw, '', base, 'N'); mel.connect_material_expressions(cv, '', base, 'C')      # (its rims take the light of what stands round, which a surface seen through does not mirror here)
+        for v, p in ((0.05, P.MP_ROUGHNESS), (0.26, P.MP_SPECULAR)): r = X(unreal.MaterialExpressionConstant, -300, 400); r.set_editor_property('r', v); mel.connect_material_property(r, '', p)
+        mel.connect_material_property(base, '', P.MP_BASE_COLOR); plainly(own); mel.connect_material_property(see, '', P.MP_OPACITY); mel.recompile_material(m); eal.save_loaded_asset(m)
+        log('M_Lamp, M_Exit, M_Glow, M_Motes, M_Steam, M_Spray, M_WetDark, M_WetGloss, M_Water and MPC_Lamps built')
     n = 0
     for a in eas.get_all_level_actors():
         mat = a.get_actor_label().split('__')[1] if isinstance(a, unreal.StaticMeshActor) and a.get_actor_label().count('__') >= 2 else ''
@@ -233,10 +255,10 @@ def build():
     piece = {a.get_actor_label(): a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCDoorPiece)}; D = []
     for i, d in enumerate(info.get('doors', [])):
         a = eas.spawn_actor_from_class(unreal.WTCDoor, v3(d['hinge'])); a.set_actor_label(f"Door {i:02d} ({d['label']})"); a.set_folder_path('Doors')
-        for k, v in (('index', i), ('label', d['label']), ('layer', d['layer']), ('locked', d['locked']), ('closer', d['closer']), ('lift', bool(d.get('lift'))), ('reach', float(d['reach'])), ('lock_at', v3(d['lock']['at'] if d.get('lock') else (0, 0, 0))), ('lock_out', v3(d['lock']['out'] if d.get('lock') else (0, 0, 0))), ('lock_back', v3((d.get('lock') or {}).get('back') or (0, 0, 0))), ('bar', bool((d.get('lock') or {}).get('bar'))), ('start_keyed', bool(d.get('keyed'))),
+        for k, v in (('index', i), ('label', d['label']), ('layer', d['layer']), ('locked', d['locked']), ('closer', d['closer']), ('lift', bool(d.get('lift'))), ('rate', float(d.get('rate', 0.9))), ('reach', float(d['reach'])), ('lock_at', v3(d['lock']['at'] if d.get('lock') else (0, 0, 0))), ('lock_out', v3(d['lock']['out'] if d.get('lock') else (0, 0, 0))), ('lock_back', v3((d.get('lock') or {}).get('back') or (0, 0, 0))), ('bar', bool((d.get('lock') or {}).get('bar'))), ('start_keyed', bool(d.get('keyed'))),
                      ('valve_axis', v3(d['valve']['axis'] if d.get('valve') else (0, 0, 0))), ('turns', float(d['valve']['turns']) if d.get('valve') else 0.0), ('rest', float(d['valve'].get('rest', 0)) if d.get('valve') else 0.0), ('push', float(d['valve'].get('push', 0)) if d.get('valve') else 0.0),
                      ('start_open', bool(d.get('start'))), ('plant_id', (d.get('plant') or {}).get('id', 'None')), ('plant_kind', (d.get('plant') or {}).get('kind', 'None')), ('plant_system', (d.get('plant') or {}).get('system', '')),
-                     ('movers', [struct(unreal.WTCDoorMover, pieces=[piece[n] for n in m['meshes']], at=[v3(p) for p in m['at']], yaw=[float(y) for y in m['yaw']], press=float(m.get('press', 0)), roll=float(m.get('roll', 0)), key=float(m.get('key', 0)), car=bool(m.get('car')), cord=v3(m.get('cord', (0, 0, 0)))) for m in d['movers']])): a.set_editor_property(k, v)
+                     ('movers', [struct(unreal.WTCDoorMover, pieces=[piece[n] for n in m['meshes']], at=[v3(p) for p in m['at']], yaw=[float(y) for y in m['yaw']], press=float(m.get('press', 0)), roll=float(m.get('roll', 0)), key=float(m.get('key', 0)), car=bool(m.get('car')), cord=v3(m.get('cord', (0, 0, 0))), snap_axis=v3(m.get('snap', {}).get('axis', (0, 0, 0))), snap_drop=v3(m.get('snap', {}).get('drop', (0, 0, 0))), snap_turns=float(m.get('snap', {}).get('turns', 0)), snap_from=float(m.get('snap', {}).get('from', 0))) for m in d['movers']])): a.set_editor_property(k, v)
         for m in a.get_editor_property('movers'):
             for p in m.get_editor_property('pieces'): p.set_editor_property('door', a)
         D.append(a)
@@ -247,13 +269,13 @@ def build():
     for o in [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCLift)]: eas.destroy_actor(o)
     for l in info.get('lifts', []):
         a = eas.spawn_actor_from_class(unreal.WTCLift, v3(l['controls'][0]['at'])); a.set_actor_label(l['name']); a.set_folder_path('Elevators'); names = sorted({p['glow'] for p in l['pieces'] if p['glow']})
-        for k, v in (('label', l['name']), ('circuit', l['circuit']), ('car', [struct(unreal.WTCLiftPart, piece=piece[q['mesh']], a=float(q['a']), b=float(q['b']), z0=float(q['z0']), z1=float(q['z1'])) for q in l['car']]), ('doors', [D[i] for i in l['doors']]),
+        for k, v in (('label', l['name']), ('circuit', l['circuit']), ('fast', float(l.get('fast', 20))), ('power', l.get('power') or 'None'), ('half', float(l.get('half', 2.6))), ('lights', l.get('lights') or 'None'), ('pump_at', v3(l.get('pump') or (0, 0, 0))), ('car', [struct(unreal.WTCLiftPart, piece=piece[q['mesh']], a=float(q['a']), b=float(q['b']), z0=float(q['z0']), z1=float(q['z1'])) for q in l['car']]), ('doors', [D[i] for i in l['doors']]),
                      ('controls', [struct(unreal.WTCLiftControl, id=c['id'], label=c['label'], move=c['move'], at=v3(c['at']), out=v3(c['out']), r=float(c['r']), pieces=[piece[p['mesh']] for p in l['pieces'] if p['control'] == i], way=float(c['way']), far=float(c['far']), both=bool(c['both']), slide=v3(c['slide']), rides=c.get('rides', ''),
                                           pivot=v3(c['pivot']), axis=v3(c['axis']), swing=float(c['swing']), cord=[piece[n] for n in c['cord']], cord_a=v3(c['cord_a']), cord_b=v3(c['cord_b']), through=[v3(p) for p in c['through']]) for i, c in enumerate(l['controls'])]),
                      ('floors', [struct(unreal.WTCLiftFloor, name=f['n'], y=float(f['y']), stop=bool(f['stop'])) for f in l['floors']]),   # v2.19.13
                      ('landings', [struct(unreal.WTCLiftLanding, floor=int(q['floor']), doors=[D[i] for i in q['doors']]) for q in l.get('landings', [])]),   # v2.20.3
                      *([('weight', struct(unreal.WTCLiftWeight, body=[piece[n] for n in l['weight']['meshes']], under=[piece[n] for n in l['weight']['under']], over=[piece[n] for n in l['weight']['over']], **{k: float(l['weight'][k]) for k in ('low', 'foot', 'head', 'top')}))] if l.get('weight') else []),   # v2.20.18
-                     ('spins', [struct(unreal.WTCLiftSpin, pieces=[piece[n] for n in q['meshes']], axis=v3(q['axis']), r=float(q['r'])) for q in l.get('spins', [])]),
+                     ('spins', [struct(unreal.WTCLiftSpin, pieces=[piece[n] for n in q['meshes']], axis=v3(q['axis']), r=float(q['r']), up=bool(q.get('up'))) for q in l.get('spins', [])]),
                      ('glows', [struct(unreal.WTCLiftGlow, name=g, pieces=[piece[p['mesh']] for p in l['pieces'] if p['glow'] == g]) for g in names])): a.set_editor_property(k, v)
         log(f"elevator: {l['name']}, {len(l['controls'])} controls, {len(names)} kinds of lamps ({', '.join(names)}), {len(l['pieces'])} pieces")
     # v2.17.0: the plant: the valves and switches by name, the machines' turning parts, the air at the grilles, what feeds what
@@ -261,7 +283,7 @@ def build():
     a = eas.spawn_actor_from_class(unreal.WTCPlant, unreal.Vector(0, 0, 0)); a.set_actor_label('Plant (valves, switches, machines, air)'); a.set_folder_path('Plant')
     a.set_editor_property('items', [D[i] for i, d in enumerate(info.get('doors', [])) if d.get('plant')])
     a.set_editor_property('rotors', [struct(unreal.WTCRotor, unit=r['unit'], pieces=[piece[m] for m in r['meshes']], at=v3(r['at']), axis=v3(r['axis']), rpm=float(r['rpm']), reach=float(r.get('reach', 60)), layer=r.get('layer', '')) for r in info.get('rotors', [])])
-    a.set_editor_property('vents', [struct(unreal.WTCVent, unit=v['unit'], at=v3(v['at']), out=v3(v['out']), side=v3(v['side']), half=v2(v['half']), speed=float(v['speed']), layer=v.get('layer', '')) for v in info.get('vents', [])])
+    a.set_editor_property('vents', [struct(unreal.WTCVent, unit=v['unit'], at=v3(v['at']), out=v3(v['out']), side=v3(v['side']), half=v2(v['half']), speed=float(v['speed']), layer=v.get('layer', ''), drain=v3(v.get('drain', (0, 0, 0)))) for v in info.get('vents', [])])
     a.set_editor_property('feeds', [struct(unreal.WTCFeed, load=f['to'], source=f['from']) for f in info.get('feeds', [])])
     a.set_editor_property('alarms', [struct(unreal.WTCAlarm, id=q['id'], unit=q['unit'], casing=bool(q['casing']), stops=q['stops'], cross=q['cross']) for q in info.get('alarms', [])])   # v2.17.3
     # v2.18.2: the gauges' pointers, what sounds, the pipes' net

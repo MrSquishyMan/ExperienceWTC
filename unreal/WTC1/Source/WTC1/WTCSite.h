@@ -53,6 +53,7 @@ public:
 	/** v2.8.9: while the time of day is turned (WTCClock): the eye adapts at once, not at its 1 - 3 stops a second, and Lumen renews all its
 	 *  stored light every frame (else the day's stays on surfaces for many seconds into a night a hundred thousand times darker) */
 	void SetTurning(bool bOn);
+	void SeeMirrors(const FVector& Eye);      // (asked every picture)
 	/** v2.14.10: the eye alone adapts at once (it was put somewhere else, not walked there) */
 	void SetEyeAtOnce(bool bOn);
 	/** v2.8.9: the eye after sunset, 0 by day to 1 by night: dim light is seen as dim (wtc.DuskEV), one who is out in the dark adapts further than
@@ -68,6 +69,7 @@ private:
 	UPROPERTY()
 	TObjectPtr<APostProcessVolume> PlainPost;
 
+	TArray<FBox> Mirrors; bool bMirrorsFound = false, bMirrorsNear = false;
 	UPROPERTY()
 	TObjectPtr<APostProcessVolume> LitPost;
 

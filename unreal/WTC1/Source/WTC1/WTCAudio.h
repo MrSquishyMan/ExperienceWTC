@@ -47,6 +47,11 @@ public:
 	 *  a place fades: in full to In (cm), Db lower Out beyond that, and on at the same slope until it is SILENT_DB lower, and only there out.  The loudest here is some 84 dB at the ear (ASSUMED): that much lower is under 1 dB */
 	static constexpr float SILENT_DB = 84.f;
 	static USoundAttenuation* MakeFade(UObject* Outer, float In, float Out, float Db = 42.f, float Muffle = 0.f, float Through = 1.f);
+	/** v2.21.10 (the user: "sound should be fairly muffled through CMU walls and slabs, the more so the thicker"): what the walls, slabs and doors between two points take of a sound, dB: each by its thickness on the way (a door's leaf 14,
+	 *  6" of block 24, a foot of concrete 31, ASSUMED after the mass law), all together no more than 66 (src/engine/player.ts walls) */
+	static float Walls(const UWorld* World, const FVector& Ear, const FVector& At, const AActor* Without = nullptr);
+	/** what is left of a sound's highs behind them, Hz */
+	static float Dull(float Db) { return FMath::Clamp(1900.f * FMath::Pow(2.f, -Db / 11.f), 150.f, 1200.f); }
 	/** how far off such a sound ends (cm) */
 	static double ReachOf(const USoundAttenuation* A);
 	/** what is left of it at the ear, 1 .. 0 */

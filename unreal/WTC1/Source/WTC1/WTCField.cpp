@@ -13,7 +13,7 @@ int32 FWTCField::At(int32 Ix, int32 Iy, double F)
 	}
 	const int32 N = X.Num(); const double Px = (Ix + 0.5) * CELL, Py = (Iy + 0.5) * CELL; L.Add(N);
 	auto Near = [&](const FVector& P, double R, double Up) { return FMath::Square(P.X - Px) + FMath::Square(P.Y - Py) < R * R && FMath::Abs(P.Z - F) < Up; };
-	X.Add(Px); Y.Add(Py); Floor.Add(F); Bed.Add(F + Uneven(Px, Py)); D.Add(0.0); Inflow.Add(0.0); Asked.Add(0.0); for (int32 K = 0; K < 4; ++K) To.Add(UNKNOWN);
+	X.Add(Px); Y.Add(Py); Floor.Add(F); Bed.Add(F + Uneven(Px, Py)); D.Add(0.0); Inflow.Add(0.0); Sought.Add(0.0); Asked.Add(0.0); for (int32 K = 0; K < 4; ++K) To.Add(UNKNOWN);
 	bDrain.Add(Drains.ContainsByPredicate([&](const FVector& P) { return Near(P, 0.55, 0.5); })); Sump.Add(Sumps.IndexOfByPredicate([&](const FWTCFieldSump& S) { return Near(S.At, 2.2, 1.5); })); auto& W = Doorway.AddDefaulted_GetRef(); for (int32 K = 0; K < Gates.Num(); ++K) if (Near(Gates[K].At, Gates[K].R, 1.5)) W.Add(K); Stood.Add(Stands(N));
 	return N;
 }
@@ -37,7 +37,7 @@ double FWTCField::Mop(const FVector& P, double R, double MostOf)
 
 void FWTCField::Look(int32 N, int32 K)
 {
-	const FVector Dir(WAYS[K][0], WAYS[K][1], 0.0); FVector O(X[N], Y[N], Floor[N] + OVER); int32 Is = Way(O, Dir, CELL); ++Looks;
+	const FVector Dir(WAYS[K][0], WAYS[K][1], 0.0); FVector O(X[N], Y[N], Floor[N] + FMath::Max(OVER, D[N] + UNDER)); int32 Is = Way(O, Dir, CELL); ++Looks;
 	// (v2.20.17: what stands off the floor holds no water, as F.E. 50's tie-down channels on their shims: where the way is barred, or goes up a step, the way close over the floor is tried; a door's leaf, shut, bars it whatever is under it)
 	FVector Q = O + Dir * CELL; double F = Is ? -1.0 : Down(Q, DEEP);
 	if (Is == 1 || (F >= 0.0 && Q.Z - F > Floor[N] + UNDER)) { const bool bOver = !Is; FVector Lo = O; Lo.Z = Floor[N] + UNDER; Is = Way(Lo, Dir, CELL); if (!Is) { Q.Z = Lo.Z; F = Down(Q, DEEP); } else if (bOver) Is = 0; }
@@ -45,7 +45,8 @@ void FWTCField::Look(int32 N, int32 K)
 	const int32 M = F < 0.0 ? VOIDED : At(Cell(Q.X), Cell(Q.Y), Q.Z - F); To[4 * N + K] = M;
 }
 
-int32 FWTCField::Beside(int32 N, int32 Dx, int32 Dy) const { if (const auto* L = By.Find(Key(Cell(X[N]) + Dx, Cell(Y[N]) + Dy))) for (const int32 M : *L) if (FMath::Abs(Floor[M] - Floor[N]) < 0.25) return M; return -1; }
+int32 FWTCField::Beside(int32 N, int32 Dx, int32 Dy) const { if (const auto* L = By.Find(Key(Cell(X[N]) + Dx, Cell(Y[N]) + Dy))) for (const int32 M : *L) if (FMath::Abs(Floor[M] - Floor[N]) < 0.25 || (D[N] > 0.1 && D[M] > 0.0 && FMath::Abs(Floor[M] + D[M] - Floor[N] - D[N]) < 0.12)) return M; return -1; }
+int32 FWTCField::Joined(int32 N, int32 Dx, int32 Dy) const { if (const int32 M = Beside(N, Dx, Dy); M >= 0) return M; if (const auto* L = By.Find(Key(Cell(X[N]) + Dx, Cell(Y[N]) + Dy))) for (const int32 M : *L) if (Beside(M, -Dx, -Dy) == N) return M; return -1; }
 double FWTCField::DepthAt(const FVector& P) const { if (const auto* L = By.Find(Key(Cell(P.X), Cell(P.Y)))) for (const int32 N : *L) if (FMath::Abs(Floor[N] - P.Z) < 0.35) return D[N]; return 0.0; }
 double FWTCField::Area(const FVector* P, double R) const { int32 A = 0; for (const int32 N : Wet) if (D[N] > FILM * 0.3 && (!P || (FMath::Square(X[N] - P->X) + FMath::Square(Y[N] - P->Y) < R * R && FMath::Abs(Floor[N] - P->Z) < 3.0))) ++A; return A * CELL * CELL; }
 double FWTCField::Volume() const { double V = 0.0; for (const int32 N : Wet) V += D[N]; return V * CELL * CELL; }
@@ -67,13 +68,14 @@ void FWTCField::One(int32 By_)
 		const int32 N = W[(J + First) % W.Num()];
 		const double Dn = D[N]; if (Dn <= 0.0) continue;
 		if (T - Asked[N] > ASK) { const bool bNone = Doorway[N].IsEmpty(); Asked[N] = T + (bNone ? 3.0 * ASK : 0.0); const double Now = Stands(N); const bool bDoor = Now != Stood[N]; Stood[N] = Now; for (int32 K = 0; K < 4; ++K) { const int32 M = To[4 * N + K]; if ((M == SHUT && (bDoor || bNone)) || (bDoor && (M >= 0 || M == VOIDED))) Look(N, K); } }   // (a leaf may have moved)
+		if (Dn > OVER * 0.8 && FMath::Abs(Dn - Sought[N]) > 0.25 && Looks < Most) { Sought[N] = Dn; for (int32 K = 0; K < 4; ++K) if (To[4 * N + K] == WALL) Look(N, K); }      // (it stands higher: the way out may be over the wall of its hole)
 		if (Dn <= FILM * 0.3) continue;
 		const double S = Bed[N] + Dn; double All = 0.0, Q[4] = { 0.0, 0.0, 0.0, 0.0 };
 		for (int32 K = 0; K < 4; ++K)
 		{
 			int32 M = To[4 * N + K]; if (M == UNKNOWN) { if (Dn < FILM * 0.8 || Looks >= Most) continue; Look(N, K); M = To[4 * N + K]; }
 			if (M == WALL || M == UNKNOWN || M == SHUT) continue;
-			const bool bFall = M == VOIDED || Ledge(N, M); const double Drop = bFall ? 1.0 : Bed[N] - Bed[M], Over = Dn - FILM * (Drop > 0.012 ? 0.35 : 1.0); if (Over <= 0.0) continue;
+			const bool bFall = M == VOIDED || Falling(N, M); const double Drop = bFall ? 1.0 : Bed[N] - Bed[M], Over = Dn - FILM * (Drop > 0.012 ? 0.35 : 1.0); if (Over <= 0.0) continue;
 			const double Head = bFall ? 1.0 : S - FMath::Max(Bed[M] + D[M], Bed[N]); if (Head <= 0.0) continue;
 			Q[K] = FMath::Min(Over, bFall ? Over : Head * 0.2); All += Q[K];
 		}
@@ -83,8 +85,8 @@ void FWTCField::One(int32 By_)
 		{
 			if (Q[K] <= 0.0) continue;
 			const double G = Q[K] * F; const int32 M = To[4 * N + K]; Inflow[N] -= G; if (M == VOIDED) continue;
-			Inflow[M] += G; Wet.Add(M); if (!Ledge(N, M)) continue;
-			FWTCFieldFall& L = Falls.FindOrAdd(4 * N + K); const FVector Dir(WAYS[K][0], WAYS[K][1], 0.0); L.From = FVector(X[N], Y[N], Floor[N]) + Dir * (CELL * 0.55); L.To = FVector(X[M], Y[M], Floor[M]); L.Way = Dir; L.Q += G * CELL * CELL / DT * 0.06;
+			const bool bFalls = Falling(N, M); if (!bFalls) { Inflow[M] += G; Wet.Add(M); continue; }
+			FWTCFieldFall& L = Falls.FindOrAdd(4 * N + K); const FVector Dir(WAYS[K][0], WAYS[K][1], 0.0); L.From = FVector(X[N], Y[N], Floor[N]) + Dir * (CELL * 0.55); L.To = FVector(X[M], Y[M], Floor[M]); L.Way = Dir; L.Q += G * CELL * CELL / DT * 0.06; if (!Caught || !Caught(L, G * CELL * CELL)) { Inflow[M] += G; Wet.Add(M); }
 		}
 	}
 	TArray<TArray<int32>> Pit; TArray<double> Deep; Pit.SetNum(Sumps.Num()); Deep.Init(0.0, Sumps.Num());
