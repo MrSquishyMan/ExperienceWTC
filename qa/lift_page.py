@@ -5,8 +5,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from harness imp
 R = []
 def check(what, ok, d=''): R.append(bool(ok)); print('ok  ' if ok else 'FAIL', what, d)
 async def go():
-    async with open_build('?offscreen', size=(320, 180)) as P:
-        await P.wait_ready(200); L = lambda: P.js('() => __WTC.lift()'); S = lambda n=1, dt=0.05: P.js(f'() => {{ for (let i = 0; i < {n}; i++) __WTC.step({dt}); }}')
+    async with open_build('?offscreen&floor=B6&equipment', size=(320, 180)) as P:
+        await P.wait_ready(200); L = lambda: P.js('() => __WTC.lift()'); 
+        async def S(n=1, dt=0.05): await P.js(f'() => {{ for (let i = 0; i < {n}; i++) __WTC.step({dt}); }}'); await P.wait_ready(120)   # (v2.22.10: another floor may come)
         key = lambda t: P.js(f"() => window.dispatchEvent(new KeyboardEvent('{t}', {{ code: 'KeyE', key: 'e', bubbles: true }}))")
         async def look(c, off=1.7):
             a, o = c['at'], c['out']; e = [a[0] + o[0] * off, a[1] + 0.05, a[2] + o[2] * off] if o[1] > -0.9 else [a[0], a[1] - off, a[2] + 0.9]; d = [a[i] - e[i] for i in range(3)]

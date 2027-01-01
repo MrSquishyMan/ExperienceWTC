@@ -30,7 +30,7 @@ export class Diag {
   readonly cur: Record<Part, number> = { draw: 0, walk: 0 };
   /** time a part of the frame */
   time<T>(p: Part, fn: () => T): T { const t = performance.now(); try { return fn(); } finally { this.cur[p] += performance.now() - t; } }
-  commit(also?: Parts) { for (const p of PARTS) { this.part[p].add(this.cur[p]); also?.[p].add(this.cur[p]); this.cur[p] = 0; } }
+  commit() { for (const p of PARTS) { this.part[p].add(this.cur[p]); this.cur[p] = 0; } }
   drawn = 0; drawnTotal = 0; loops = 0; skipped = 0; private t0 = performance.now(); private lastDraw = 0;
   drawnFps = 0; loopFps = 0; skippedPct = 0; calls = 0; tris = 0;
   private gpuSum = 0; private gpuFrames = 0;
@@ -51,7 +51,7 @@ export class Diag {
   }
 }
 
-/** the benchmark's camera stops: [name, position, the point looked at] (site coordinates, ft; y = El - 302). v2.0.28: aimed at
+/** the game's benchmark's camera stops (tools/unreal/export.ts; the page's own went with v2.22.10): [name, position, the point looked at] (site coordinates, ft; y = El - 302). v2.0.28: aimed at
  *  points; v2.0.26/27 gave yaws by hand and several looked away from what they name (one at 3k triangles: open sky) */
 const STOPS: [string, [number, number, number], [number, number, number]][] = [
   ['aerial, both towers', [330, 250, 470], [110, 10, 160]],
@@ -68,18 +68,3 @@ export const BENCH_STOPS: [string, [number, number, number], number, number][] =
   const dx = t[0] - p[0], dy = t[1] - p[1], dz = t[2] - p[2];
   return [n, p, Math.atan2(-dx, -dz), Math.atan2(dy, Math.hypot(dx, dz))];
 });
-export const BENCH_HOLD = 4, BENCH_MOVE = 3;   // seconds held still (measured as stationary) and moving to the next stop
-
-/** a phase's row.  v2.7.1: the CPU's parts (means per frame: drawing, the walk) */
-export interface BenchRow {
-  stop: string; phase: 'still' | 'moving'; fps: number; p50: number; p95: number; p99: number; max: number; gpu: number | null; cpu: number; calls: number; tris: number; drawnPct: number;
-  draw: number; walk: number;
-}
-export function benchText(rows: BenchRow[], head: string): string {
-  const f = (x: number | null, d = 1) => (x === null || !isFinite(x) ? '  -  ' : x.toFixed(d).padStart(6));
-  const lines = [head,
-    '                                                                         frame CPU ms (mean)',
-    'stop                                   phase    fps   p50ms  p95ms  p99ms  maxms  gpu ms   all   draw   walk   calls    ktris drawn%'];
-  for (const r of rows) lines.push(`${r.stop.padEnd(38).slice(0, 38)} ${r.phase.padEnd(7)}${f(r.fps, 0)} ${f(r.p50)} ${f(r.p95)} ${f(r.p99)} ${f(r.max)} ${f(r.gpu, 2)} ${f(r.cpu, 2)}${f(r.draw, 2)}${f(r.walk, 2)} ${String(r.calls).padStart(7)} ${f(r.tris / 1000, 0)}  ${f(r.drawnPct, 0)}`);
-  return lines.join('\n');
-}

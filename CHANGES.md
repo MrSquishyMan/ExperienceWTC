@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.22 — 2026-12-31 (rounds v2.22.0 – v2.22.9) — B2: architecture, mechanical, plumbing, sprinklers, electrical, "Big Blue", fire alarm, elevators, the 1993 memorial
+## v2.22 — 2026-12-31 (rounds v2.22.0 – v2.22.10) — B2: architecture, mechanical, plumbing, sprinklers, electrical, "Big Blue", fire alarm, elevators, the 1993 memorial
 
 B2 (Sub-level 1, El 284'-0") is built in B3's order (22.0 – 22.9), at the level of detail of B4 and B3.  Base building only, as you asked, with contract WTC-499.18's panel and the memorial.
 
@@ -25,6 +25,7 @@ B2 (Sub-level 1, El 284'-0") is built in B3's order (22.0 – 22.9), at the leve
 - **The game's light:** with B2's lamps the renderer's lists ran over: after B2, B4's corridor was six times too dark; B3's walls showed dark squares in the mirrors; surfaces near Freight Elevator 50's lobby lost their bounced light.  All three are mended, for about a thousandth of a second a picture.
 - **Mirrors:** basins and urinals are white and whole in them (they had black patches).  Flush valves and taps still look nearly black in a mirror: left for the optimization run.
 - **Hidden layers:** with a layer switched off, the mops, brooms and extinguishers on it were out of sight but still stood in one's way.  Now they don't.  (From v2.20.16 on.)
+- **The web page (v2.22.10), down to its studs as you asked:** it loads one floor at a time and is a model with working doors; B2 is up in about 7 seconds instead of about two and a half minutes.  *Floors* in the menu picks one; on foot the next follows by itself.  *Working equipment* (Options → Layers, or V) brings machines, power, water, fire alarm and elevators when you want to test them; it is off each time the page opens.  For others: https://mrsquishyman.github.io/ExperienceWTC/ (add `?floor=B3` for a floor).
 - **Damper doors:** two access doors of the toilets' exhaust on B2 had the same name, so the valves' log took them for one: now no. 1 and no. 2.
 
 ### Handed on

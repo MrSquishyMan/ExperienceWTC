@@ -87,6 +87,8 @@ export interface Solid extends Required<Omit<SolidDef, 'tag' | 'texel' | 'axes' 
   /** v2.18.1 (the user: the round pipes' flat facets): a flat piece of something round: the true normal at a point of its surface (world, ft), given the piece's own flat one; the game shades with it
    *  (tools/unreal/export.ts); null: this face is flat.  Turned pieces need none: the export sees by their ring of cuts that they are round */
   smooth?: (P: V3, N: V3) => V3 | null;
+  /** v2.22.10: the page's: what `smooth` gives each of its faces (src/render/round_face.ts), and its lamp's circuit, as worked out when the floors' files were written (src/page/pack.ts) */
+  tones?: ({ tone: number[]; joint: boolean[] } | undefined)[]; circuit?: string;
   /** v2.20.6: a painted or printed line of words, drawn from the sheet of letters (src/gen/lettering.ts textQuads): where it starts, its way along and up, each as long as a letter is high (the piece's own axes, ft) */
   text?: { t: string; o: V3; u: V3; v: V3 };
   /** v2.18.4 (the user's flash tank: a dished end in facets): a turned piece: its axis is its own third axis, `off` from its middle along the first; how fast its radius falls along it.  The export shades
@@ -209,6 +211,13 @@ export class World {
     for (const s of this.solids) { const b = solidAABB(s); for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], b.min[k]); mx[k] = Math.max(mx[k], b.max[k]); } }
     return { min: mn, max: mx };
   }
+}
+
+const TAGGED = new WeakMap<World, Map<string, { n: number; L: Solid[] }>>();
+/** v2.22.10: the solids whose tag begins so, in their order: read through once, then only what has come since (each register had read all 1.9 million) */
+export function tagged(w: World, start: string): readonly Solid[] {
+  let M = TAGGED.get(w); if (!M) TAGGED.set(w, (M = new Map())); let q = M.get(start); if (!q) M.set(start, (q = { n: 0, L: [] }));
+  for (; q.n < w.solids.length; q.n++) if (w.solids[q.n].tag.startsWith(start)) q.L.push(w.solids[q.n]); return q.L;
 }
 
 export type WorldEvent = { kind: 'emitter'; id: number } | { kind: 'circuit'; circuit: string } | { kind: 'solid'; id: number };

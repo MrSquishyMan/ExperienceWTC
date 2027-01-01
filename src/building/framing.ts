@@ -5,7 +5,7 @@
 // members (v2.2.2 for B5).
 import type { V3 } from '../core/math';
 import { IN, yOf } from '../core/units';
-import { type World, solidAABB } from '../world/world';
+import { type World, solidAABB, tagged } from '../world/world';
 import { solidDepth } from '../world/overlap';
 import { wideFlange, pipe, frameAlong, SHAPES, type BeamEnd } from '../gen/steel';
 import { polyPlate } from '../gen/plate';
@@ -151,7 +151,7 @@ function recess(w: World, L: Level, g: string, G: { parts: Part[]; bolts: Bolt[]
     // (a leg on a beam's web or a plate before the column stays)
     const c: V3 = [0, yOf((P.lo[1] + P.hi[1]) / 2), 0]; c[k] = near(P) + d[k] + sg * .06 * IN; c[l] = (P.lo[l] + P.hi[l]) / 2 + d[l];
     const own: V3 = [(P.lo[0] + P.hi[0]) / 2, 0, (P.lo[2] + P.hi[2]) / 2]; own[k] = near(P) + sg * .06 * IN;
-    if (w.solids.some(s => Math.abs(s.c[1] - c[1]) < s.h[0] + s.h[1] + s.h[2] && /^str/.test(s.tag) && inSolid(s, c)) || G.parts.some(o => !o.poly && o !== P && [0, 2].every(j => own[j] > o.lo[j] && own[j] < o.hi[j]) && o.lo[1] < P.lo[1] + .1 * IN && o.hi[1] > P.lo[1] + IN)) { back(); continue; }
+    if (tagged(w, 'str').some(s => Math.abs(s.c[1] - c[1]) < s.h[0] + s.h[1] + s.h[2] && inSolid(s, c)) || G.parts.some(o => !o.poly && o !== P && [0, 2].every(j => own[j] > o.lo[j] && own[j] < o.hi[j]) && o.lo[1] < P.lo[1] + .1 * IN && o.hi[1] > P.lo[1] + IN)) { back(); continue; }
     const shift = (o: Part): Part => { const lo = [...o.lo] as V3, hi = [...o.hi] as V3; lo[k] += sg * by; hi[k] += sg * by; if (o.lo[l] > P.lo[l] - 1e-4 && o.hi[l] < P.hi[l] + 1e-4) { lo[l] = Math.max(lo[l], c0); hi[l] = Math.min(hi[l], c1); } return { ...o, lo, hi, src: `${o.src}; in to the plate set back ${(by / IN).toFixed(2)}" between the column's side plates` }; };
     for (const b of G.bolts) { const at: V3 = [0, 0, 0], o2 = [0, 1, 2].filter(j => j !== b.ax); at[o2[0]] = b.p[0]; at[o2[1]] = b.p[1]; const i = bolts.indexOf(b); if (i < 0) continue;
       const o = rest.find(o => o2.every(j => at[j] > o.lo[j] - 1e-3 && at[j] < o.hi[j] + 1e-3) && Math.min(b.c0, b.c1) < o.hi[b.ax] + 1e-3 && Math.max(b.c0, b.c1) > o.lo[b.ax] - 1e-3); if (!o) continue;
@@ -248,7 +248,7 @@ export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' |
   // the exterior wall's plates (braces, struts: built before the framing) that a beam end or an angle on a column's face may meet;
   // where one stands on the face, the beam stops on it and the angle stands on it (their thickness, 1 1/2"), not in it
   const wallPlates = w.solids.filter(s => /^(brace|strut|spandrel|truss|corner)/.test(s.tag));
-  const nearOf = (lo: V3, hi: V3) => wallPlates.filter(s => { const b = solidAABB(s); return b.min[0] < hi[0] && b.max[0] > lo[0] && b.min[1] < hi[1] && b.max[1] > lo[1] && b.min[2] < hi[2] && b.max[2] > lo[2]; });
+  const wallBoxes = wallPlates.map(s => solidAABB(s)), nearOf = (lo: V3, hi: V3) => wallPlates.filter((_, i) => { const b = wallBoxes[i]; return b.min[0] < hi[0] && b.max[0] > lo[0] && b.min[1] < hi[1] && b.max[1] > lo[1] && b.min[2] < hi[2] && b.max[2] > lo[2]; });
   let stopped = 0, stood = 0;
   const L = { B5: b5, B4: b4, B3: b3, B2: b2, B1: b1, F1: f1, F1I: f1i, F2: f2, F3: f3, F4: f4, F5: f5, F6: f6, F7: f7, F8: f8, F9: f9 }[which] as unknown as Level;
   const lv = L.level.toLowerCase(), notes = [...L.notes];

@@ -94,8 +94,9 @@ changed or corrected, what was decided with the user, what is handed on, the ope
 
 1. **At the desktop:** a local Claude Code session on the user's computer (the repository, the graphics card and Unreal Engine, **the engine since v2.7.5** (the user, 2026-12-19), are there).  What v2.7 does.
 2. **Away, the desktop on:** the same local session, driven from a phone or laptop through Remote Control (Settings → Code → "Connect new sessions to Remote Control"; the computer
-   set not to sleep when plugged in).  Claude sends pictures of the work into the chat.  To check something live, the user opens the **browser build** (`release/WTC1.html` from
-   GitHub): the plain-colour viewer, kept up to date every round: Explore with the discipline layers, audio and controls, no graphics; for checking geometry.
+   set not to sleep when plugged in).  Claude sends pictures of the work into the chat.  To check something live, the user opens the **browser build** by its address
+   (https://mrsquishyman.github.io/ExperienceWTC/, `?floor=B3` for a floor; also what they send to the few people kept in the loop): the plain-colour viewer, one floor at a time, doors and layers, no graphics; for looking the geometry over.
+   **During long desktop sessions the game is what the user checks** (v2.22.10): the page is built and pushed with each round, its own tests run once per level, pictures for Claude's own checks come from it (`?floor=`, some 7 s to load).
 3. **Away, the desktop off:** a cloud conversation in Claude (as before v2.7) works on what is text: the structure (readings, generators, the world model), the browser viewer, the
    docs and their checks; it pushes to `main`.  It cannot run Unreal: Unreal work waits in HANDOFF's queue for the desktop.  Back at the desktop, a new conversation pulls everything and
    goes on.

@@ -3,7 +3,8 @@
 // the graphics tab went with the lit renderer (tag v2.7.2).
 import { MENU_STILL } from './menu_still';
 import { uiSound } from './sound';
-import { settings, placeShown, setPlace, changed, setVisible, setWorking, resetSettings, type Settings } from './settings';
+import { settings, placeShown, setPlace, changed, setVisible, setWorking, setEquipment, resetSettings, type Settings } from './settings';
+import { PAGE_FLOORS, WHOLE } from '../page/floors';
 import { LAYERS } from '../world/layers';
 import { placeTree } from '../world/systems';
 
@@ -11,6 +12,7 @@ export interface MenuHandlers {
   explore(): void;          // start walking the site from the spawn
   resume(): void;           // back into the walk (pause menu)
   mainMenu(): void;         // leave the walk for the main menu
+  floor(): string; goTo(id: string): void;   // v2.22.10: the floor one is on (WHOLE: all of them); to another
   places(): string[];       // v2.19.10: every system's place under its layer (systems.ts ownOf), once the site is loaded
 }
 
@@ -102,14 +104,14 @@ export class Menu {
 
   showMain() {
     this.mode = 'main'; this.root.className = 'on main'; this.closePanel();
-    this.buttons([['Explore', () => this.h.explore()], ['Experience', () => this.experience()], ['Options', () => this.options()], ['Exit', () => this.exit()]]);
+    this.buttons([['Explore', () => this.h.explore()], ['Floors', () => this.floors()], ['Experience', () => this.experience()], ['Options', () => this.options()], ['Exit', () => this.exit()]]);
     this.nav.querySelector<HTMLElement>('[data-m=experience]')!.classList.add('dim');   // nothing of September 11 is built yet
   }
   private pausedAt = 0;
   showPause() {
     this.pausedAt = performance.now();
     this.mode = 'pause'; this.root.className = 'on pause'; this.closePanel();
-    this.buttons([['Resume', () => this.h.resume()], ['Options', () => this.options()], ['Main menu', () => this.h.mainMenu()]]);
+    this.buttons([['Resume', () => this.h.resume()], ['Floors', () => this.floors()], ['Options', () => this.options()], ['Main menu', () => this.h.mainMenu()]]);
   }
   hide() { this.mode = 'off'; this.root.className = ''; this.closePanel(); }
 
@@ -119,6 +121,12 @@ export class Menu {
   private openPanel(html: string) { this.panel.innerHTML = html; this.panel.classList.add('on'); }
   closePanel() { this.panel.classList.remove('on'); this.panel.innerHTML = ''; }
 
+  /** v2.22.10: the page holds one floor at a time: which one (walking, it follows by itself) */
+  private floors() {
+    this.openPanel('<h2>Floors</h2><p style="color:#8d897f">One floor is loaded at a time. Walk up or down a stair and the next one follows.</p><div class="seg"></div><div class="foot"><span></span><button class="btn" data-a="back">Back</button></div>');
+    const d = this.panel.querySelector('.seg')!; for (const [id, name] of [...PAGE_FLOORS.map(f => [f.id, f.name]), [WHOLE, 'The whole site (slow)']]) { const b = document.createElement('button'); b.textContent = name; b.dataset.floor = id; if (id === this.h.floor()) b.className = 'on'; b.onclick = () => this.h.goTo(id); d.append(b); }
+    this.panel.querySelector<HTMLElement>('[data-a=back]')!.onclick = () => this.closePanel();
+  }
   private experience() {
     this.openPanel(`<h2>Experience</h2><p>The Experience mode is not built yet: none of its September 11 features exist. It will be a level of its own, loaded when chosen, as Explore is.</p><p style="color:#8d897f">Its sounds already have their own volume under Options → Audio.</p><div class="foot"><span></span><button class="btn" data-a="back">Back</button></div>`);
     this.panel.querySelector<HTMLElement>('[data-a=back]')!.onclick = () => this.closePanel();
@@ -188,20 +196,20 @@ export class Menu {
   private readonly unfolded = new Set<string>();
   private layers(body: HTMLElement) {
     const head = document.createElement('p'); head.style.color = '#8d897f';
-    head.textContent = 'Layers to show, and the building systems that work. A system can be shown without working, but not work unseen. Built so far: the structure to Floor 9; the architecture, the elevators and the mechanical, plumbing, electrical and fire alarm work of B6, B5 and B4. A hidden layer no longer stops you: hide the floor and you fall.';
+    head.textContent = 'Layers to show. A hidden layer does not stop you: hide the concrete and you pass through its slabs.';
     const v = document.createElement('p'); v.textContent = "All of these, with every system under them, are in the walk's own menu: press V while walking."; body.append(v, head);
-    const t = document.createElement('table'); t.innerHTML = '<tr><th>Layer</th><th>Visible</th><th>Working</th></tr>'; body.append(t);
-    const redraw = () => this.options('layers');
+    const redraw = () => this.options('layers'), eq = this.toggle(settings.equipment, v => { setEquipment(v); if (this.visible) redraw(); }); eq.dataset.equipment = ''; this.row(body, 'Working equipment', eq, 'machines, power, water, fire alarm and elevators; the floor loads again with them');
+    const t = document.createElement('table'); t.innerHTML = `<tr><th>Layer</th><th>Visible</th>${settings.equipment ? '<th>Working</th>' : ''}</tr>`; body.append(t);
     const add = (name: string, note: string, vis: HTMLElement | null, work: HTMLElement | null) => {
       const tr = document.createElement('tr');
       const a = document.createElement('td'); a.innerHTML = `${name}<small>${note}</small>`;
       const b = document.createElement('td'); b.className = 'c'; if (vis) b.append(vis); else b.innerHTML = '<small>—</small>';
       const c = document.createElement('td'); c.className = 'c'; if (work) c.append(work); else c.innerHTML = '<small>—</small>';
-      tr.append(a, b, c); t.append(tr);
+      tr.append(a, b); if (settings.equipment) tr.append(c); t.append(tr);
     };
     for (const L of LAYERS) {
       const vis = this.toggle(settings.visible[L.id], v => { setVisible(L.id, v); redraw(); });
-      const work = L.system ? this.toggle(settings.working[L.system], v => { setWorking(L.system!, v); redraw(); }) : null;
+      const work = settings.equipment && L.system ? this.toggle(settings.working[L.system], v => { setWorking(L.system!, v); redraw(); }) : null;
       vis.dataset.layer = L.id; if (work) work.dataset.system = L.system!;
       add(L.name, L.note, vis, work); const row = t.lastElementChild!, all = this.h.places().filter(p => p.startsWith(`${L.id}|`)); if (all.length < 2) continue;
       // v2.19.10: its systems, unfolded by its name, as in the game: a switch each, that shows what is so
@@ -231,7 +239,7 @@ export class Menu {
     this.row(body, 'Invert look', this.seg([[false, 'Normal'], [true, 'Inverted']], S.invertY, v => { S.invertY = v; changed(); }));
     const k = document.createElement('div'); k.className = 'keys';
     k.textContent = ['click        look (pointer lock)     Esc  pause', 'Tab          free the mouse without pausing (click or Tab again to look)', 'W A S D      walk   Shift sprint   Ctrl crouch   Space jump', 'G            fly (Space up, Ctrl down, Shift fast)',
-      'E / click    use (doors, ladders: W up, S down, E let go)', 'V            layers and systems, without pausing', 'P            photo: the view alone at 4K, saved as a PNG', 'H            key help and the colour key', 'B            benchmark (fixed camera stops)'].join('\n');
+      'E / click    use (doors, ladders: W up, S down, E let go)', 'V            layers and systems, without pausing', 'P            photo: the view alone at 4K, saved as a PNG', 'H            key help and the colour key'].join('\n');
     this.row(body, 'Keys', k);
   }
 }

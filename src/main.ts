@@ -1,6 +1,8 @@
 // 1 WTC rebuild — entry point.  v2.7.3: the browser build is the plain-colour viewer (the user: the browser version stays up to date for
 // checking the geometry from anywhere; the lit renderer moves to the Unreal trial and stays at the tag v2.7.2).  Boots the renderer
 // (WebGPU, falling back to WebGL2), the menus, the world in its plain colours, the player and the HUD.
+// v2.22.10 (the user: "just take the site version down to its studs. it just needs to be a static model with the only functionality being more critical things like doors"): the page builds nothing: it loads the floor one is on, as a
+// file (src/page/floors.ts, pack.ts), and the next as one comes to it.  What works (the machines, power, water, the fire alarm, the elevators) is there only while the switch Working equipment is on.
 import * as THREE from 'three/webgpu';
 import { texture, renderOutput } from 'three/tsl';
 import { shoot, photoSize } from './render/photo';
@@ -8,7 +10,8 @@ import { loadPageTextures } from './render/page_textures';
 import { buildDevMeshes, placeMesh, CODED, DEV_SKY, DEV_KEY, TRUE_KEY, type Built } from './render/dev_view';
 import { Player } from './engine/player';
 import { Input } from './engine/input';
-import { buildSite, START, BENCH_SPAWN } from './scenes/site';
+import { openPacks, readPack, PACK, type Columns, type PackHead, type Works } from './page/pack';
+import { floorAt, floorOf, NEWEST, OUTSIDE, PAGE_FLOORS, WHOLE } from './page/floors';
 import { lockedShut, lockOf, placeDoor, stepDoor, useDoor, type Door } from './gen/door';
 import { HELD, hintOf, landingOf, moveOf, offered, pairAt, press, release, stepLift, type Control, type Lift } from './gen/lift';
 import type { World } from './world/world';
@@ -17,7 +20,7 @@ import { FLOORS, FLOOR_EL, floorName } from '../data/floors';
 import type { V3 } from './core/math';
 import { Menu } from './ui/menu';
 import { settings, onSettings, placeShown } from './ui/settings';
-import { Diag, Series, BENCH_STOPS, BENCH_HOLD, BENCH_MOVE, benchText, newParts, PARTS, type BenchRow, type Parts } from './ui/diag';
+import { Diag } from './ui/diag';
 import { layerOf, type Layer } from './world/layers';
 import { ownOf } from './world/systems';
 import { Plant } from './world/plant';
@@ -27,8 +30,6 @@ import { LiftView } from './render/lift_view';
 import { DoorView } from './render/door_view';
 import { CoverView } from './render/cover_view';
 import { PlantSound } from './ui/plant_sound';
-import { decodeBaked } from './world/cull_baked';
-import bakedCullTxt from 'baked:cull';
 
 const Q = new URLSearchParams(location.search);
 const loadEl = document.getElementById('load')!, barEl = loadEl.querySelector('i') as HTMLElement, msgEl = loadEl.querySelector('.s') as HTMLElement;
@@ -49,8 +50,10 @@ interface App {
   freeMouse: boolean;
   /** v2.0.24: loading now; v2.1.16: the hidden layers the loaded level was last switched to; the layers it has */
   loading: boolean; layersNow?: string; layersPresent?: Set<Layer>;
-  /** v2.0.27: measurements (frame times, GPU time, counts) and the benchmark run, when one is going */
-  diag: Diag; bench?: { i: number; t: number; ts?: number; rows: BenchRow[]; phase: 'still' | 'moving'; cpu: Series; iv: Series; gpu: number[]; drawn: number; loops: number; t0: number; parts: Parts };
+  /** v2.0.27: measurements (frame times, GPU time, counts) */
+  diag: Diag;
+  /** v2.22.10: the floor that is loaded (WHOLE: all), and is it with its equipment */
+  floor: string; works: boolean;
   /** load times (ms) and the JS heap (MB) after each loading step; the drawn geometry's memory (bytes) */
   loadMs?: Record<string, number>; loadHeap?: Record<string, number>; geoBytes?: number;
   /** v2.0.38: the raw screenshot (P) being taken (the walk holds) */
@@ -73,12 +76,13 @@ async function boot() {
   const scene = new THREE.Scene(); scene.background = new THREE.Color(DEV_SKY);
   const app: App = {
     renderer, gpu, scene, cam, input: new Input(renderer.domElement), doors: [],
-    offscreen: Q.has('offscreen'), state: 'play', freeMouse: false, frames: 0, fps: 0, loading: false, diag: new Diag(),
+    offscreen: Q.has('offscreen'), state: 'play', freeMouse: false, frames: 0, fps: 0, loading: false, diag: new Diag(), floor: asked(), works: false,
   };
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
   // v2.0.24: opening the page starts the engines only (renderer, input, menus); the site loads when Explore is chosen.  QA runs
   // (?offscreen) and ?nomenu load it at once.
   const menus = !app.offscreen && !Q.has('nomenu');
+  if (Q.has('equipment')) settings.equipment = true;
   if (!menus) { await loadScene(app); loadEl.style.display = 'none'; }
   else {
     loadEl.style.display = 'none';
@@ -87,6 +91,7 @@ async function boot() {
       resume: () => play(app),
       mainMenu: () => { app.state = 'menu'; app.menu!.showMain(); applyUi(app); },
       places: () => sitePlaces(app),
+      floor: () => app.floor, goTo: id => { void goTo(app, id); },
     });
     app.state = 'menu'; app.menu.showMain(); app.systems = new SystemsPanel(() => sitePlaces(app), () => showSystems(app, false));
     document.addEventListener('pointerlockchange', () => {
@@ -116,42 +121,92 @@ async function boot() {
     fpsN++; if (now - fpsT > 500) { app.fps = (fpsN * 1000) / (now - fpsT); fpsT = now; fpsN = 0; }
     app.diag.loops++;
     frame(app, dt);
-    app.diag.cpu.add(performance.now() - now); app.bench?.cpu.add(performance.now() - now); app.diag.commit(app.bench?.parts);
+    app.diag.cpu.add(performance.now() - now); app.diag.commit();
     diagTick(app);
   });
   (window as unknown as { __WTC: unknown }).__WTC = qaHook(app);
 }
 
+/** the floor the page's address asks for (?floor=B2, ?floor=all), else the newest */
+const asked = (): string => { const q = Q.get('floor') ?? ''; return q.toLowerCase() === WHOLE ? WHOLE : floorOf(q)?.id ?? NEWEST; };
+const floorTitle = (id: string) => id === WHOLE ? 'the whole site' : floorOf(id)!.name;
+/** the floors lie beside the page; opened as a downloaded file (a browser lets that read nothing beside it) it has them from its own place on the web */
+const HOME = location.protocol === 'file:' ? 'https://mrsquishyman.github.io/ExperienceWTC/' : '';
+/** the floors' files as they came (small: some megabytes in all), so that a floor is fetched once */
+const files = new Map<string, Promise<ArrayBuffer>>();
+function file(name: string): Promise<ArrayBuffer> {
+  let f = files.get(name); if (f) return f;
+  f = fetch(`${HOME}floors/${name}?${__FLOORS__}`).then(r => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r.arrayBuffer(); }).catch(e => { files.delete(name); throw location.protocol === 'file:' ? new Error(`the floors come from ${HOME}: they could not be had from there`) : e; });
+  files.set(name, f); return f;
+}
+async function fetchWorld(id: string, works: boolean): Promise<World> {
+  const all = id === WHOLE ? [...PAGE_FLOORS.map(f => f.id), OUTSIDE] : [id]; let done = 0; for (const q of all) void file(`${q}.bin`).catch(() => undefined);
+  const packs: { head: PackHead; col: Columns }[] = []; for (const q of all) { packs.push(await readPack(await file(`${q}.bin`))); say(0.05 + 0.35 * ++done / all.length, `loading ${floorTitle(id)}`); await new Promise(r => setTimeout(r, 0)); }
+  const W = works ? JSON.parse(new TextDecoder().decode(await file('works.json'))) as Works : null;
+  if (packs.some(q => q.head.v !== PACK || q.head.build !== __FLOORS__) || W && W.build !== __FLOORS__) throw new Error('a newer version of the page is out: load it again');
+  burning = W?.burn ?? {}; const w = openPacks('Site', packs, W); if (id === WHOLE) w.spawn = packs[PAGE_FLOORS.findIndex(f => f.id === '1')].head.spawn; return w;
+}
+let burning: Record<string, number> = {};
+/** how things stood, by their names, for the next floor: what was opened, switched, locked; where the elevators are */
+interface Kept { doors: Map<string, Partial<Door>>; lifts: Map<string, { state: Lift['state']; doors: Partial<Door>[] }>; plant?: Plant }
+const nameOfDoor = (d: Door) => d.plant?.id ?? `${d.label}|${d.hinge.map(v => v.toFixed(2)).join()}`, doorsOf = (l: Lift) => [...l.doors, ...l.landings.flatMap(q => q.doors)];
+let kept: Kept = { doors: new Map(), lifts: new Map() };
+function keep(app: App) {
+  for (const d of app.doors) if (!d.lift) kept.doors.set(nameOfDoor(d), { open: d.open, target: d.target, keyed: d.keyed, thrown: d.thrown, held: d.held }); for (const l of app.world?.lifts ?? []) kept.lifts.set(l.tag, { state: l.state, doors: doorsOf(l).map(({ open, target, hold, only, cab }) => ({ open, target, hold, only, cab })) }); kept.plant = app.plant ?? kept.plant;
+}
+function restore(w: World) {
+  for (const d of w.doors) { const k = d.lift ? undefined : kept.doors.get(nameOfDoor(d)); if (!k) continue; Object.assign(d, k); if (!d.valve && d.open) placeDoor(d); }
+  for (const l of w.lifts) { const k = kept.lifts.get(l.tag); if (!k) continue; l.state = k.state; doorsOf(l).forEach((d, i) => { Object.assign(d, k.doors[i]); if (d.open) placeDoor(d); }); }
+}
+
+/** load app.floor and make it ready; keepView: the body stays where it is */
 async function loadScene(app: App, keepView = false) {
-  app.loading = true; loadEl.style.display = 'flex'; say(0.02, 'building the world');
-  const was = keepView && app.player ? { p: [...app.player.p] as V3, yaw: app.player.yaw, pitch: app.player.pitch, god: app.player.god } : null;
+  app.loading = true; loadEl.style.display = 'flex'; say(0.02, `loading ${floorTitle(app.floor)}`); const equipment = settings.equipment;
+  const was = keepView && app.player ? app.player : null; if (app.world) keep(app);
   if (app.built) { app.scene.remove(app.built.group); app.built.group.traverse(o => { (o as THREE.Mesh).geometry?.dispose(); }); app.built = undefined; }
+  app.world = undefined; app.doors = []; app.plant = undefined; app.view = undefined; app.cars = undefined; app.hands = undefined; app.covers = undefined; app.sound?.stop(); app.sound = undefined; places = null;
   const ms: Record<string, number> = {}, heap: Record<string, number> = {}; let tp = performance.now();
   const lap = (k: string) => {
     const t = performance.now(); ms[k] = t - tp; tp = t;
     const m = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory; if (m) heap[k] = m.usedJSHeapSize / 1048576;   // v2.7.1
   };
   await new Promise(r => setTimeout(r, 0));
-  // v2.1.16: every layer built; a hidden one is switched off in place
-  const S = buildSite({ hide: new Set(), baked: Q.has('nobake') ? null : await decodeBaked(bakedCullTxt) });
-  const world = S.world; app.layersPresent = S.layers; console.log('Site:', JSON.stringify(S.report));
-  app.world = world; app.doors = world.doors; lap('world');
-  say(0.7, 'building the view'); await new Promise(r => setTimeout(r, 0));
+  const world = await fetchWorld(app.floor, equipment); restore(world); app.layersPresent = new Set(world.solids.map(s => layerOf(s.tag)));
+  app.world = world; app.doors = world.doors; app.works = equipment; lap('world');
+  say(0.45, `drawing ${floorTitle(app.floor)}`); await new Promise(r => setTimeout(r, 0));
   if (!CODED) await loadPageTextures();   // v2.15.2
   const built = app.built = buildDevMeshes(world); app.scene.add(built.group); applyLayers(app); lap('geometry');
   world.listeners.add(e => { if (e.kind === 'solid') { const s = world.solids[e.id], m = built.dynamic.get(e.id); if (m) placeMesh(m, s); } });
   detailAt = null;
-  const burn = new Map<string, number>(); for (const e of world.emitters) burn.set(e.circuit, (burn.get(e.circuit) ?? 0) + 1);
-  app.plant = new Plant(world, sys => settings.working[sys], c => burn.get(c) ?? 0); app.view = new PlantView(world, built, app.plant, t => !shownTag(t));
-  app.hands = new DoorView(app.doors, built); app.covers = new CoverView(world, built); app.cars = world.lifts.map(l => new LiftView(world, built, l)); app.sound = new PlantSound(world, app.plant, shownTag, at => !!app.player?.blocked(at), at => app.player?.walls(at) ?? 0);
+  if (equipment) { app.plant = new Plant(world, sys => settings.working[sys], c => burning[c] ?? 0, kept.plant); app.view = new PlantView(world, built, app.plant, t => !shownTag(t)); app.cars = world.lifts.map(l => new LiftView(world, built, l)); }
+  app.hands = new DoorView(app.doors, built); app.covers = new CoverView(world, built); app.sound = new PlantSound(world, app.plant ?? null, shownTag, at => !!app.player?.blocked(at), at => app.player?.walls(at) ?? 0);
   bodyIn(app, world); const body = app.player!;
-  if (was) { body.p = was.p; body.yaw = was.yaw; body.pitch = was.pitch; body.god = was.god; }
+  if (was) { body.p = [...was.p] as V3; body.yaw = was.yaw; body.pitch = was.pitch; body.god = was.god; body.vy = was.vy; body.crouch = was.crouch; }
   app.layersNow = undefined; softLayers(app);
   app.sound.prepare(); say(0.92, 'compiling shaders');
   body.update(0, app.input);
   await warmPipelines(app);
   lap('shaders'); app.loadMs = ms; app.loadHeap = heap; app.geoBytes = geometryBytes(built.group);
-  loadEl.style.display = 'none'; app.loading = false; settingsStamp++;
+  loadEl.style.display = 'none'; app.loading = false; settingsStamp++; lastKey = ''; if (app.systems?.open) app.systems.show(true);   // (its list is the floor's own)
+}
+/** load another floor, or the same one again; a fault is said on the loading screen, which a click leaves */
+async function load(app: App, keepView: boolean): Promise<boolean> {
+  try { await loadScene(app, keepView); return true; } catch (e) {
+    console.error(e); msgEl.textContent = String((e as Error)?.message || e); msgEl.style.color = '#e88'; app.world = undefined; app.built = undefined; app.player = undefined;
+    loadEl.onclick = () => { loadEl.onclick = null; msgEl.style.color = ''; loadEl.style.display = 'none'; app.loading = false; if (app.menu) { app.state = 'menu'; app.menu.showMain(); applyUi(app); } }; return false;
+  }
+}
+/** to a floor chosen in the menu */
+async function goTo(app: App, id: string) {
+  if (app.loading) return; const same = app.world && app.floor === id; app.floor = id; app.menu?.hide(); if (same) bodyIn(app, app.world!); else if (!await load(app, false)) return; play(app);
+}
+/** the floor one comes to: down a stair or a shaft, up a stair, in an elevator, flying (then only once one stays there) */
+let awayFor = 0;
+function follow(app: App, dt: number): boolean {
+  const f = floorOf(app.floor), p = app.player; if (!f || !p || app.loading) return false;
+  if (app.cars?.some((v, k) => app.world!.lifts[k].state.vel !== 0 && v.carries(p.p))) return false;   // (in a car: the floor it stops at, not each it passes)
+  const el = elOf(p.p[1]), to = p.god ? floorAt(el + 5.4) : el < f.el - 3 || el > f.top - 0.3 ? floorAt(el) : f;
+  awayFor = to === f ? 0 : awayFor + dt; if (to === f || p.god && awayFor < 0.4) return false; awayFor = 0; app.floor = to.id; void load(app, true); return true;
 }
 
 /** v2.7.1: the vertex and index data of the drawn geometry (each geometry once), bytes */
@@ -191,14 +246,8 @@ function softLayers(app: App) {
   app.player?.setSkip(hid.size || settings.hidden.length ? off : null);
   applyLayers(app);
 }
-/** Explore: load the site if it is not loaded, then walk from the spawn */
-async function explore(app: App) {
-  if (app.loading) return;
-  if (app.world) app.world.spawn = settings.visible.concrete ? START : BENCH_SPAWN;
-  if (!app.world) { app.menu?.hide(); await loadScene(app); }
-  else bodyIn(app, app.world);
-  play(app);
-}
+/** Explore: the floor as it was left, or its load, then the walk from its beginning */
+const explore = (app: App) => goTo(app, app.floor);
 
 /** the body at the start: its steps are heard, what is hidden is not there for it */
 function bodyIn(app: App, w: World) {
@@ -248,7 +297,7 @@ function applySettings(app: App) {
   if (app.cam.fov !== settings.fov) { app.cam.fov = settings.fov; app.cam.updateProjectionMatrix(); }
   applyUi(app); settingsStamp++;
   // a layer shown or hidden (v2.1.16, the user: no full restart): its meshes hidden, the body passes its solids
-  if (app.world && !app.loading) softLayers(app);
+  if (app.world && !app.loading) { softLayers(app); if (settings.equipment !== app.works) void load(app, true); }   // (v2.22.10: the equipment switched on or off: the floor again, with what works or without it)
 }
 function frame(app: App, dt: number) {
   if (app.loading) return;   // the loading screen is up
@@ -257,6 +306,7 @@ function frame(app: App, dt: number) {
   if (app.state === 'menu') { hint(''); app.input.endFrame(); return; }
   const { input, player, world } = app; if (!player || !world) return;
   if (app.photo) { input.endFrame(); return; }   // the photo is being taken: everything holds
+  if (app.state === 'play' && follow(app, dt)) { input.endFrame(); return; }
   if (app.state !== 'play') { hint(''); app.frames++; present(app); input.endFrame(); return; }   // the pause menu: the view holds
   const k = input.pressed;
   if (k.has('KeyV')) showSystems(app, !app.systems?.open);   // v2.19.11
@@ -276,26 +326,25 @@ function frame(app: App, dt: number) {
     else if (it) { app.plant!.use(it); doorT = 0; }
     else if (d && !d.valve && !d.lift) { const k = lockAt(app, d); if (k) { k.keyed = !k.keyed; app.sound?.lock(lockOf(k)!.at, !!k.keyed); toast(k.keyed ? 'locked' : 'unlocked', 1500); } else if (d.locked) toast(`locked: ${d.locked}`); else if (lockedShut(d, player.p)) toast('locked'); else useDoor(d, player.p); }
     else if (coverAt(app) && !player.ladder) app.covers!.use(coverAt(app)!, player.p);
-    else if (!app.bench && (!player.ladder || k.has('KeyE'))) player.useLadder();   // v2.6.9: take hold of a ladder (E or a click); E lets go
+    else if (!player.ladder || k.has('KeyE')) player.useLadder();   // v2.6.9: take hold of a ladder (E or a click); E lets go
   }
-  if (k.has('KeyB')) { if (app.bench) benchEnd(app); else benchStart(app); }
   app.diag.time('walk', () => {
-    if (app.bench) benchStep(app); else player.update(dt, input);
-    hint(app.bench ? '' : player.ladder ? `${input.touch ? 'stick up / down' : 'W up   ·   S down   ·   E let go'}` : player.ladderAt() ? `${input.touch ? 'USE' : 'E'}   climb the ladder` : doorHint(app));
+    player.update(dt, input);
+    hint(player.ladder ? `${input.touch ? 'stick up / down' : 'W up   ·   S down   ·   E let go'}` : player.ladderAt() ? `${input.touch ? 'USE' : 'E'}   climb the ladder` : doorHint(app));
     // v2.16.0: the elevator: a button held as long as E is down (a click or a tap: for a second and a half)
     if (!(app.world?.lifts ?? []).some(l => l.state.held)) heldFor = 0;
     for (const l of app.world?.lifts ?? []) {
       l.dead = !!l.power && !!app.plant && !app.plant.isFed(l.power); l.dark = !!l.lights && !!app.plant && !app.plant.isFed(l.lights); if (l.state.held) { heldFor += dt; if (lastPress === 'KeyE' ? !input.keys.has('KeyE') : heldFor > 1.5) release(l); }
-      const q = l.doors[0].hinge, p = player.p; stepLift(l, dt, !app.bench && Math.abs(p[0] - q[0]) < (l.doors[0].reach ?? 2.25) + 0.35 && Math.abs(p[2] - q[2] - 0.4) < 1.3 && Math.abs(p[1] - q[1] - (l.state.key ? l.floors[l.state.keyAt].y : l.state.cab ? l.state.pos : 0)) < 3, true);
+      const q = l.doors[0].hinge, p = player.p; stepLift(l, dt, Math.abs(p[0] - q[0]) < (l.doors[0].reach ?? 2.25) + 0.35 && Math.abs(p[2] - q[2] - 0.4) < 1.3 && Math.abs(p[1] - q[1] - (l.state.key ? l.floors[l.state.keyAt].y : l.state.cab ? l.state.pos : 0)) < 3, true);
     }
     // (v2.20.3, the user: "the elevator cab doors stay at the floor it starts at on any trip, then when the bell rings they quickly zap back into place": the car's own leaves go with it, not only when they open or shut)
     app.cars?.forEach((v, k) => { const on = v.carries(player.p), by = v.step(dt); if (by && on) player.p[1] += by; if (by) for (const d of world.lifts[k].doors) placeDoor(d, (id, c, yaw) => world.moveSolid(id, c, yaw)); });
     app.covers?.step(dt);
     for (const d of app.doors) {
-      if (d.valve) continue; const was = d.open, hand = app.hands?.step(d, dt, player.p), went = !hand?.wait && stepDoor(d, dt, app.bench ? null : player.p); if (!went && !hand?.moved) continue; settingsStamp++;
-      if (went) placeDoor(d, (id, c, yaw) => world.moveSolid(id, c, yaw)); app.hands?.place(d); if (!went) continue; if (!d.lift && !app.bench) { if (was === 0) app.sound?.door(d, false); else if (d.open === 0) app.sound?.door(d, true); }
+      if (d.valve) continue; const was = d.open, hand = app.hands?.step(d, dt, player.p), went = !hand?.wait && stepDoor(d, dt, player.p); if (!went && !hand?.moved) continue; settingsStamp++;
+      if (went) placeDoor(d, (id, c, yaw) => world.moveSolid(id, c, yaw)); app.hands?.place(d); if (!went) continue; if (!d.lift) { if (was === 0) app.sound?.door(d, false); else if (d.open === 0) app.sound?.door(d, true); }
     }
-    app.plant?.step(dt); app.cam.updateMatrixWorld(); app.view?.step(dt, app.cam); if (!app.bench) app.sound?.frame(dt, app.cam, true);
+    app.plant?.step(dt); app.cam.updateMatrixWorld(); app.view?.step(dt, app.cam); app.sound?.frame(dt, app.cam, true);
   });
   app.frames++;
   present(app);
@@ -319,14 +368,13 @@ function present(app: App) {
   const key = `${m.map(x => x.toFixed(4)).join(',')}|${P[0].toFixed(4)},${P[5].toFixed(4)}|${app.doors.map(d => d.open.toFixed(3)).join(',')}|${settingsStamp}`;
   if (key !== lastKey || app.view?.moving || app.covers?.moving || app.cars?.some(v => v.moving)) quietFrames = 0; else quietFrames++;
   const beat = app.state === 'play' && performance.now() - drawnAt > STILL_BEAT;
-  if (quietFrames > 1 && !beat && !app.offscreen && !app.bench) { app.diag.skipped++; return; }
+  if (quietFrames > 1 && !beat && !app.offscreen) { app.diag.skipped++; return; }
   lastKey = key; drawnAt = performance.now();
   if (app.offscreen) return;   // QA: pictures through snapshot() only
   app.renderer.info.autoReset = false; app.renderer.info.reset();
   app.diag.time('draw', () => app.renderer.render(app.scene, app.cam)); drawnFrames++;
   const t = performance.now(), inf = app.renderer.info.render;
   app.diag.presented(t, inf.drawCalls, inf.triangles);
-  if (app.bench) { if (app.bench.t0) app.bench.iv.add(t - app.bench.t0); app.bench.t0 = t; app.bench.drawn++; }
 }
 
 function diagLine(app: App): string {
@@ -335,7 +383,7 @@ function diagLine(app: App): string {
   return `${f(d.drawnFps, 0)} drawn/s (loop ${f(d.loopFps, 0)}, ${f(d.skippedPct, 0)}% idle) · ${f(d.interval.pct(0.5))}/${f(d.interval.pct(0.95))}/${f(d.interval.pct(0.99))} ms p50/95/99 · ` +
     `GPU ${d.gpuMs === null ? 'n/a' : f(d.gpuMs, 2) + ' ms'} · CPU ${f(d.cpu.pct(0.5), 2)} ms (draw ${f(d.part.draw.mean(), 2)}) · ${d.calls} calls ${(d.tris / 1000).toFixed(0)}k tris\n        ` +
     `load ${app.loadMs ? Object.entries(app.loadMs).map(([k, v]) => `${k} ${(v / 1000).toFixed(1)}s`).join(' · ') : '-'}  ·  ` +
-    `memory: JS heap ${mem ? (mem.usedJSHeapSize / 1048576).toFixed(0) + ' MB' : 'n/a'}, geometry ${mb(app.geoBytes)}  ·  B benchmark`;
+    `memory: JS heap ${mem ? (mem.usedJSHeapSize / 1048576).toFixed(0) + ' MB' : 'n/a'}, geometry ${mb(app.geoBytes)}`;
 }
 const mb = (b?: number) => (b === undefined ? '-' : `${(b / 1048576).toFixed(0)} MB`);
 /** twice a second: GPU time from the timestamp queries (when the device has them), the rates */
@@ -344,54 +392,11 @@ function diagTick(app: App) {
   const t = performance.now(), d = app.diag;
   if (t - gpuAt > 500 && !gpuBusy && app.gpu) {
     gpuAt = t; gpuBusy = true; const frames = d.drawnTotal - gpuDrawn; gpuDrawn = d.drawnTotal;
-    app.renderer.resolveTimestampsAsync(THREE.TimestampQuery.RENDER).then(ms => { if (typeof ms === 'number' && ms > 0 && frames > 0) { d.gpu(ms, 1); app.bench?.gpu.push(ms); } }).catch(() => undefined).finally(() => { gpuBusy = false; });
+    app.renderer.resolveTimestampsAsync(THREE.TimestampQuery.RENDER).then(ms => { if (typeof ms === 'number' && ms > 0 && frames > 0) d.gpu(ms, 1); }).catch(() => undefined).finally(() => { gpuBusy = false; });
   }
   d.tick();
 }
 
-/** the benchmark: hold each stop still, then move to the next; each phase measured (B starts it, B again ends it) */
-function benchStart(app: App) {
-  if (!app.player) return;
-  app.bench = { i: 0, t: 0, rows: [], phase: 'still', cpu: new Series(100000), iv: new Series(100000), gpu: [], drawn: 0, loops: 0, t0: 0, parts: newParts(100000) };
-}
-function benchStep(app: App) {
-  const b = app.bench!, now = performance.now(); if (!b.ts) b.ts = now; b.t = (now - b.ts) / 1000; b.loops++;   // real time (v2.0.28)
-  const S = BENCH_STOPS[b.i], N = BENCH_STOPS[(b.i + 1) % BENCH_STOPS.length];
-  let pos = S[1], yaw = S[2], pitch = S[3];
-  if (b.phase === 'moving') {
-    const f = Math.min(1, b.t / BENCH_MOVE), e = f * f * (3 - 2 * f);
-    pos = [S[1][0] + (N[1][0] - S[1][0]) * e, S[1][1] + (N[1][1] - S[1][1]) * e, S[1][2] + (N[1][2] - S[1][2]) * e];
-    let dy = N[2] - S[2]; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); yaw = S[2] + dy * e; pitch = S[3] + (N[3] - S[3]) * e;
-  }
-  app.cam.position.set(pos[0], pos[1], pos[2]); app.cam.rotation.set(pitch, yaw, 0, 'YXZ'); app.cam.updateMatrixWorld();
-  if (b.t >= (b.phase === 'still' ? BENCH_HOLD : BENCH_MOVE)) {
-    const mean = (a: number[]) => (a.length ? a.reduce((x, c) => x + c, 0) / a.length : null);
-    b.rows.push({ stop: b.phase === 'still' ? S[0] : `-> ${N[0]}`, phase: b.phase, fps: b.drawn / b.t, p50: b.iv.pct(0.5), p95: b.iv.pct(0.95), p99: b.iv.pct(0.99), max: b.iv.max(), gpu: mean(b.gpu), cpu: b.cpu.mean(),
-      calls: app.diag.calls, tris: app.diag.tris, drawnPct: b.loops ? (100 * b.drawn) / b.loops : 0, draw: b.parts.draw.mean(), walk: b.parts.walk.mean() });
-    b.cpu.clear(); b.iv.clear(); b.gpu = []; b.drawn = 0; b.loops = 0; b.t = 0; b.t0 = 0; b.ts = 0;
-    for (const k of PARTS) b.parts[k].clear();
-    if (b.phase === 'still') b.phase = 'moving';
-    else { b.phase = 'still'; b.i++; if (b.i >= BENCH_STOPS.length) benchEnd(app); }
-  }
-}
-function benchEnd(app: App) {
-  const b = app.bench; app.bench = undefined; if (!b || !b.rows.length) return;
-  const m = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
-  const head = `1 WTC v${__VERSION__} benchmark (plain-colour viewer) · ${app.gpu ? 'WebGPU' : 'WebGL2'} · ${innerWidth}x${innerHeight} @${devicePixelRatio} · cap ${settings.fpsCap || 'display'}` +
-    (app.loadMs ? `\nload ms: ${Object.entries(app.loadMs).map(([k, v]) => `${k} ${v.toFixed(0)}`).join(' · ')}` : '') +
-    `\nmemory: JS heap ${m ? (m.usedJSHeapSize / 1048576).toFixed(0) + ' MB' : 'n/a'}` +
-    (app.loadHeap ? ` (after ${Object.entries(app.loadHeap).map(([k, v]) => `${k} ${v.toFixed(0)}`).join(' · ')} MB)` : '') + ` · GPU: geometry ${mb(app.geoBytes)}`;
-  const txt = benchText(b.rows, head);
-  console.log(txt); console.log(JSON.stringify({ head, rows: b.rows }));
-  benchEl.textContent = txt + '\n\n(copied to the clipboard when allowed; also in the console as JSON) — click to close';
-  benchEl.style.display = 'block';
-  void navigator.clipboard?.writeText(txt).catch(() => undefined);
-  (window as unknown as { __WTC_BENCH?: unknown }).__WTC_BENCH = { head, rows: b.rows, text: txt };
-}
-const benchEl = document.createElement('pre');
-benchEl.style.cssText = 'position:fixed;left:2%;top:6%;right:2%;max-height:86%;overflow:auto;margin:0;padding:14px;background:rgba(10,12,15,.92);color:#cfe3c0;font:12px/1.35 ui-monospace,monospace;z-index:30;display:none;white-space:pre';
-benchEl.onclick = () => { benchEl.style.display = 'none'; };
-document.body.appendChild(benchEl);
 /**
  * v2.0.36: build every pipeline the level will need before the first frame: compileAsync compiles only what is visible and inside the
  * view, so every mesh is made visible and un-culled for one compile and one frame, then put back (no stall on the way to a new part).
@@ -487,7 +492,7 @@ function drawHud(app: App) {
   const p = app.cam.position, el = elOf(p.y - 5.4);
   let fl = FLOORS[0]; for (const f of FLOORS) if (FLOOR_EL[f] <= el + 0.5) fl = f;
   hud.textContent =
-    `1 WTC · v${__VERSION__} · SITE · true-colour viewer\n` +
+    `1 WTC · v${__VERSION__} · ${floorTitle(app.floor)}${app.works ? ' · equipment working' : ''}\n` +
     `render  ${app.gpu ? 'WebGPU' : 'WebGL2'} · ${app.fps.toFixed(0)} fps · ${app.built!.drawCalls} meshes, ${(app.built!.tris / 1000).toFixed(1)}k tris\n` +
     `at      x ${p.x.toFixed(1)}  z ${p.z.toFixed(1)}  El ${fmtFt(el)}  (${floorName(fl)} level)${app.player!.god ? '  · GOD' : ''}\n` +
     `frame   ${diagLine(app)}\n` +
@@ -498,7 +503,7 @@ const HELP = [
   'click        look (pointer lock)', 'W A S D      walk     Shift sprint   Ctrl crouch   Space jump',
   'G            god mode (fly: Space up, Ctrl down, Shift fast)', 'E / click    use (doors, ladders: W up, S down, E let go)',
   'V            layers and systems, without pausing', 'Tab          free the mouse / take it back (no pause)', 'Esc          pause menu (Options: layers, audio, controls)',
-  'B            benchmark (fixed camera stops; the report is copied)', 'P            photo: the view alone, 4K, saved as a PNG', 'H            this help',
+  'P            photo: the view alone, 4K, saved as a PNG', 'H            this help',
   '', 'COLOURS', CODED ? DEV_KEY : TRUE_KEY,
 ].join('\n');
 help.textContent = HELP;
@@ -536,9 +541,9 @@ function qaHook(app: App) {
     get scene() { return app.world ? 'site' : ''; },
     get loadMs() { return app.loadMs; },
     get loadHeap() { return app.loadHeap; },
-    /** v2.7.1: start the benchmark (B) from a script (qa/bench.py); its report is __WTC_BENCH when done */
-    bench: () => { app.state = 'play'; app.menu?.hide(); benchStart(app); return !!app.bench; },
-    get benching() { return !!app.bench; },
+    /** v2.22.10: the floor that is loaded; another one; its equipment on or off (the caller waits for them) */
+    places: () => sitePlaces(app), get floor() { return app.floor; }, get equipment() { return app.works; },
+    goTo: async (id: string) => { if (app.floor !== id) { app.floor = id; await load(app, false); } return app.floor; }, equip: async (on: boolean) => { settings.equipment = on; if (app.works !== on) await load(app, true); },
     get gpu() { return app.gpu; },
     get drawn() { return drawnFrames; },
     stats: () => {
@@ -546,16 +551,18 @@ function qaHook(app: App) {
       return { backend: app.gpu ? 'WebGPU' : 'WebGL2', draw: app.built!.drawCalls, shown, by, tris: app.built!.tris, fps: app.fps, solids: app.world!.solids.length, emitters: app.world!.emitters.length, geoBytes: app.geoBytes ?? 0 };
     },
     menu: () => ({ state: app.state, mode: app.menu?.mode ?? 'none', visible: { ...settings.visible }, working: { ...settings.working } }),
-    view: (p: V3, yaw: number, pitch: number) => { app.state = 'play'; app.menu?.hide(); const pl = app.player!; pl.god = true; pl.p = [p[0], p[1] - 5.4, p[2]]; pl.yaw = yaw; pl.pitch = pitch; },
+    /** the eye put at a place: its floor is loaded first where it is another (a promise) */
+    view: async (p: V3, yaw: number, pitch: number) => { app.state = 'play'; app.menu?.hide(); const f = floorAt(elOf(p[1])).id; if (app.floor !== WHOLE && app.floor !== f) { app.floor = f; await load(app, false); } const pl = app.player!; pl.god = true; pl.p = [p[0], p[1] - 5.4, p[2]]; pl.yaw = yaw; pl.pitch = pitch; },
     heads: () => app.world!.heads,
     doors: () => app.doors.map(d => d.label), screen: (own = '') => app.plant!.screen(own), flows: () => [...app.plant!.flows],
+    opened: (i: number) => app.doors[i].open,
     door: (i: number, open: number) => { const d = app.doors[i]; d.open = d.target = open; placeDoor(d, (id, c, yaw) => app.world!.moveSolid(id, c, yaw)); },
     /** v2.16.0: the elevator's controls and state (qa/lift_page.py) */
     lift: () => { const l = app.world!.lifts[0]; return { state: { ...l.state }, open: l.doors[0].open, hint: (doorT = 0, doorHint(app)), controls: l.controls.map(c => ({ id: c.id, at: c.at, out: c.out })) }; },
     /** v2.19.10: the plant (qa/plant_page.py): what is there and how it stands; E on one of them; the hint; what is heard */
-    plant: () => ({ items: app.plant!.items.map(d => ({ id: d.plant!.id, kind: d.plant!.kind, on: app.plant!.isOn(d), open: d.open, at: d.hinge, says: app.plant!.says(d) })), speed: Object.fromEntries(app.plant!.speed), shown: [...app.plant!.shown], lamps: [...app.built!.lamps].map(([c, L]) => [c, app.plant!.isLit(c), L.length]) }),
+    plant: () => !app.plant ? null : ({ items: app.plant!.items.map(d => ({ id: d.plant!.id, kind: d.plant!.kind, on: app.plant!.isOn(d), open: d.open, at: d.hinge, says: app.plant!.says(d) })), speed: Object.fromEntries(app.plant!.speed), shown: [...app.plant!.shown], lamps: [...app.built!.lamps].map(([c, L]) => [c, app.plant!.isLit(c), L.length]) }),
     /** v2.19.10: the body's feet; the trench covers; the doors that have a bar or a lever, and how far it is pressed */
-    feet: () => [...app.player!.p], stand: () => { app.player!.god = false; }, covers: () => app.covers!.list(), hands: () => app.hands!.list(),
+    feet: () => [...app.player!.p], stand: (p?: V3) => { const b = app.player!; b.god = false; b.vy = 0; if (p) b.p = [...p] as V3; }, covers: () => app.covers!.list(), hands: () => app.hands!.list(),
     works: (k: 'mechanical' | 'electrical' | 'firealarm', on: boolean) => { settings.working[k] = on; }, use: (id: string) => { const d = app.plant!.by.get(id)!; app.plant!.use(d); }, hint: () => (doorT = 0, doorHint(app)), heard: () => app.sound!.playing(), noWalls: (on: boolean) => { app.sound!.open = on; }, listen: () => app.sound!.prepare(),
     solids: (tag: string) => app.world!.solids.filter(x => x.tag === tag).map(s => ({ id: s.id, c: s.c, h: s.h, yaw: s.yaw })),
     snapshot: (w = 1280, h = 720) => snapshot(app, w, h),

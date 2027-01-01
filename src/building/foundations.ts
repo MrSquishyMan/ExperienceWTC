@@ -17,7 +17,7 @@ import { FE50 } from './fe50';
 import { buildGuard } from './guard_rail';
 import { buildLadder } from './ladder';
 import { yOf } from '../core/units';
-import { FACE, solidAABB, type World } from '../world/world';
+import { FACE, solidAABB, tagged, type World } from '../world/world';
 import { polyPlate, clip2, type P2 } from '../gen/plate';
 import type { Terrain } from '../world/terrain';
 import type { V3 } from '../core/math';
@@ -920,7 +920,7 @@ export function buildFoundationsArch(w0: World, tower: 'A' | 'B' = 'A'): { notes
   const colTag = tower === 'B' ? 'col:towerB:core' : 'col:core';
   const [CXB, CZB] = colsB.centre as [number, number];
   for (const c of tower === 'B' ? ['501', '508'] : ['501', '508', '1001', '1008']) {
-    const ss = w0.solids.filter(s => s.tag.startsWith(`${colTag}:${c}:`) || s.tag === `${colTag}:${c}`);
+    const ss = tagged(w0, colTag).filter(s => s.tag.startsWith(`${colTag}:${c}:`) || s.tag === `${colTag}:${c}`);
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     for (const s of ss) {
       const b = solidAABB(s); if (b.max[1] < yOf(244) || b.min[1] > yOf(244)) continue;
@@ -1650,7 +1650,7 @@ export function buildPathFloor(w0: World): { notes: string[] } {
   const [CXB, CZB] = colsB.centre as [number, number];
   let ncol = 0;
   for (const c of F.walls.flatMap(x => x.cols)) {
-    const ss = w0.solids.filter(s => s.tag.startsWith(`col:towerB:core:${c}:`) || s.tag.startsWith(`col:towerB:interior:${c}:`) || s.tag === `col:towerB:core:${c}` || s.tag === `col:towerB:interior:${c}`);
+    const ss = tagged(w0, 'col:towerB:').filter(s => s.tag.startsWith(`col:towerB:core:${c}:`) || s.tag.startsWith(`col:towerB:interior:${c}:`) || s.tag === `col:towerB:core:${c}` || s.tag === `col:towerB:interior:${c}`);
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     for (const s of ss) {
       const b = solidAABB(s); if (b.max[1] < yOf(255) || b.min[1] > yOf(255)) continue;

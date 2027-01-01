@@ -1,14 +1,14 @@
 # ExperienceWTC
 
-**To view the project:** download [`release/WTC1.html`](release/WTC1.html) (on GitHub: open the file, then *Download raw file*) and open it in **Chrome or Edge** (WebGPU; other browsers fall back to WebGL2 and the CPU light engine). It is one self-contained file, works offline from disk, and is rebuilt every round. Click the view to walk; `H` shows the controls.
+**To view the project:** open <https://mrsquishyman.github.io/ExperienceWTC/> in **Chrome or Edge** (WebGPU; other browsers fall back to WebGL2). It loads one floor at a time, rebuilt every round; `?floor=B3` opens a floor. Click the view to walk; `H` shows the controls.
 
 A walkable reconstruction of 1 World Trade Center (North Tower), September 11, 2001, 8:00 AM.
 Start with `PROCESS.md`, then `HANDOFF.md`. The old project, text only, is in `legacy/` for reference.
 
 ```
 npm install          # three.js, esbuild, TypeScript
-npm run build        # -> dist/wtc_v<version>.html (one self-contained file)
+npm run build        # -> dist/index.html and dist/floors/, copied to release/
 node tools/test.mjs  # type check + offline checks
 python3 qa/run.py    # everything, with browser checks and reference views (qa/out/)
 ```
-URL options: `?scene=site|lab` (default: the site, with Tower A B6/B5 structure), `?gl` (force WebGL2 + CPU light), `?texel=<ft>` (lightmap density), `?fixedexp`.
+URL options: `?floor=B6|B4|B3|B2|B1|1|7|all`, `?equipment` (the machines, switches, water and elevators work), `?gl` (force WebGL2).

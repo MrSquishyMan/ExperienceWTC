@@ -21,6 +21,8 @@ export interface Settings {
   working: Record<System, boolean>;
   /** v2.19.10: the places switched off under their layers (systems.ts: 'mechanical|Tower A/.../VS-S5-9'), as in the game; one takes all under it */
   hidden: string[];
+  /** v2.22.10 (the user: "make functionality a toggle so i can briefly turn it on when needed"): the working equipment loaded with the floor; off whenever the page is opened */
+  equipment: boolean;
 }
 
 export const DEFAULTS: Settings = {
@@ -29,7 +31,7 @@ export const DEFAULTS: Settings = {
   walkSpeed: 5.3, sensitivity: 1, invertY: false,
   visible: { site: true, structural: true, concrete: true, architectural: true, elevators: true, mechanical: true, plumbing: true, electrical: true, firealarm: true },
   working: { elevators: true, mechanical: true, plumbing: true, electrical: true, firealarm: true },
-  hidden: [],
+  hidden: [], equipment: false,
 };
 const KEY = 'wtc.settings.v2';   // v2.0.24: new quality levels (the v1 values were the old, lower ones)
 
@@ -42,7 +44,7 @@ function load(): Settings {
       if (typeof s[k] === 'object' && !Array.isArray(s[k])) Object.assign(s[k] as object, o[k]); else (s as unknown as Record<string, unknown>)[k] = o[k];
     }
   } catch { /* storage unavailable or damaged: defaults */ }
-  return enforce(s);
+  s.equipment = false; return enforce(s);
 }
 /** a system can be visible without working, never working without being visible */
 export function enforce(s: Settings): Settings {
@@ -62,6 +64,7 @@ export function setVisible(l: Layer, on: boolean) { if (on && !settings.visible[
 const unhide = (l: Layer) => { settings.hidden = settings.hidden.filter(h => !h.startsWith(`${l}|`)); };
 /** v2.19.11: a layer and everything under it */
 export function showAll(l: Layer) { unhide(l); settings.visible[l] = true; changed(); }
+export function setEquipment(on: boolean) { settings.equipment = on; changed(); }
 export function setWorking(sys: System, on: boolean) { settings.working[sys] = on; if (on) settings.visible[layerOfSystem(sys)] = true; changed(); }
 const under = (own: string, h: string) => own === h || own.startsWith(h + '/');
 /** v2.19.10: is what stands at this place (systems.ts ownOf) shown: its layer, and nothing over it switched off */

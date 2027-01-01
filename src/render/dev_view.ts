@@ -7,7 +7,7 @@ import * as THREE from 'three/webgpu';
 import { abs, attribute, cameraPosition, cross, dFdx, dFdy, positionLocal, positionWorld, float, fwidth, floor, int, min, mod, mix, pow, select, smoothstep, sub, clamp, texture, uniformArray, vec2, vec3 } from 'three/tsl';
 import type { World, Solid } from '../world/world';
 import { dirToWorld, solidAABB, FACE_UV } from '../world/world';
-import { solidFace } from '../world/cutgeom';
+import { solidFace, type CutFace } from '../world/cutgeom';
 import { meshFacePoly } from './face_poly';
 import { layerOf } from '../world/layers';
 import { devColor, devTone, trueColor } from './plain_colour';
@@ -15,6 +15,7 @@ import { LAYERS, TEX_OF, TINTED, pageTexture, letterSheet } from './page_texture
 import { textQuads } from '../gen/lettering';
 import { faceMat } from '../world/world';
 import { coatOf } from '../world/spray';
+import { roundFace } from './round_face';
 import type { V3 } from '../core/math';
 import { circuitsOf } from '../world/circuits';
 import { ownOf } from '../world/systems';
@@ -106,6 +107,9 @@ function boxEdges(b: Box, grid: Map<number, Box[]>, out: number[]) {
   }
 }
 
+/** a cut piece's faces, each worked out when first drawn (v2.22.10), and once for all pieces of one shape (the floors' files give them one list of cuts: src/page/pack.ts) */
+const CUT_FACES = new WeakMap<object, (CutFace | null | undefined)[]>();
+const cutFaces = (s: Solid) => { let f = CUT_FACES.get(s.cuts); if (!f) CUT_FACES.set(s.cuts, (f = new Array<CutFace | null | undefined>(6 + s.cuts.length).fill(undefined))); return f; };
 function addSolid(B: Grow, s: Solid, world: boolean, lines = true, faces = s.faces, lit = s) {
   if (s.dynamic && s.glass) { addSolid(B.panes ??= new Grow(), { ...s, dynamic: false }, world, lines, faces, lit); return; }
   if (s.text) {
@@ -114,11 +118,11 @@ function addSolid(B: Grow, s: Solid, world: boolean, lines = true, faces = s.fac
     for (const q of textQuads(s)) { const ids = q.p.map((l, j) => { const P = world ? dirToWorld(s, l) : l; return W.vert(P[0] + o[0], P[1] + o[1], P[2] + o[2], q.uv[j][0], q.uv[j][1], 0, 0, ((col >> 16) & 255) * t, ((col >> 8) & 255) * t, (col & 255) * t, 0); }); W.tri(ids[0], ids[1], ids[2]); W.tri(ids[0], ids[2], ids[3]); }
     return;
   }
-  const cf = s.cuts.length ? Array.from({ length: 6 + s.cuts.length }, (_, k) => solidFace(s.h, s.cuts, k)) : null, own = (mat: string): [number, number] => { const x = CODED || s.glass ? 0 : TEX_OF[mat] ?? 0; return [x, CODED ? devColor(s) : x && !TINTED.has(mat) ? 0xffffff : trueColor(mat)]; }, whole = own(s.mat);   // (a textured piece carries its tone alone)
+  const cf = s.cuts.length ? cutFaces(s) : null, own = (mat: string): [number, number] => { const x = CODED || s.glass ? 0 : TEX_OF[mat] ?? 0; return [x, CODED ? devColor(s) : x && !TINTED.has(mat) ? 0xffffff : trueColor(mat)]; }, whole = own(s.mat);   // (a textured piece carries its tone alone)
   const ids: number[] = [];
   for (let k = 0; k < 6 + s.cuts.length; k++) {
     if (!((faces >> k) & 1)) continue;
-    const poly = meshFacePoly(s, k, cf); if (!poly) continue;
+    if (cf && cf[k] === undefined) cf[k] = solidFace(s.h, s.cuts, k); const poly = meshFacePoly(s, k, cf as (CutFace | null)[] | null); if (!poly) continue;
     let n: V3, at: (l: V3) => [number, number], W: number, H: number;
     if (k < 6) {
       const ax = k >> 1, [ua, va] = FACE_UV[ax]; n = [0, 0, 0]; n[ax] = k & 1 ? -1 : 1; W = 2 * s.h[ua]; H = 2 * s.h[va];
@@ -130,23 +134,14 @@ function addSolid(B: Grow, s: Solid, world: boolean, lines = true, faces = s.fac
     const wn = dirToWorld(lit, n), [tex, col] = s.paint ? own(faceMat(s, wn)) : whole, t = devTone(wn), r = ((col >> 16) & 255) * t, g = ((col >> 8) & 255) * t, b = (col & 255) * t;
     // the edges drawn: the face's outline where the polygon runs along its frame
     const uv = poly.map(at), e = 1e-3; let m = 0;
-    // (v2.20.12: a piece of something round (a fan's scroll, an elbow): its true normal at each corner, as the game shades it: the tone runs over the joints, and no line where the surface only bends on)
-    const sn = s.smooth ? dirToWorld(s, n) : null, round = sn && poly.map(l => { const w = dirToWorld(s, l); return s.smooth!([w[0] + s.c[0], w[1] + s.c[1], w[2] + s.c[2]], sn); });
-    const mid = round && [0, 1, 2].map(j => poly.reduce((t, l) => t + l[j], 0) / poly.length) as V3 | null;
+    // (v2.20.12: a piece of something round: its tone by its true normals, no line where the surface only bends on: round_face.ts; in the page as worked out when the floors' files were written)
+    const round = s.tones ? s.tones[k] : s.smooth ? roundFace(s, poly, n) : undefined;
     if (lines && s.seams !== 63) for (let i = 0; i < uv.length; i++) {
       const p = uv[i], q = uv[(i + 1) % uv.length];
-      if (round && mid) {
-        const j = (i + 1) % poly.length, u = round[i], v = round[j], o = dirToWorld(s, [0, 1, 2].map(x => (poly[i][x] + poly[j][x]) / 2 - mid[x]) as V3), l = Math.hypot(...o) || 1;
-        if (u && v) { const q = [u, v].map(w => (w[0] * o[0] + w[1] * o[1] + w[2] * o[2]) / l); if (q.every(k => k > 0.01) || q.every(k => k < -0.01)) continue; }   // (v2.22.2: the hollow side of a curved wall too)
-        // (on its flat cheeks: only the edge against the curved face is one; the others are joints)
-        if (!u && !v) {
-          const w0 = dirToWorld(s, poly[i]), w1 = dirToWorld(s, poly[j]), g = [0, 1, 2].map(x => w1[x] - w0[x]) as V3, m2 = g[0] * g[0] + g[1] * g[1] + g[2] * g[2] || 1, k1 = (o[0] * g[0] + o[1] * g[1] + o[2] * g[2]) / m2, a = o.map((x, y) => x - g[y] * k1) as V3, l1 = Math.hypot(...a) || 1, away = a.map(x => x / l1) as V3;
-          if (![w0, w1].some(w => s.smooth!([w[0] + s.c[0], w[1] + s.c[1], w[2] + s.c[2]], away))) continue;
-        }
-      }
+      if (round?.joint[i]) continue;
       if (s.seams) {   // v2.12.7: along a joint inside one plate (a curve's strips) no line
         const a = poly[i], c = poly[(i + 1) % poly.length]; let seam = false;
-        for (let j = 0; j < 6; j++) if ((s.seams >> j) & 1 && j !== k) { const v = (j & 1 ? -1 : 1) * s.h[j >> 1]; if (Math.abs(a[j >> 1] - v) < 1e-6 && Math.abs(c[j >> 1] - v) < 1e-6) seam = true; }
+        for (let j = 0; j < 6; j++) if ((s.seams >> j) & 1 && j !== k) { const v = (j & 1 ? -1 : 1) * s.h[j >> 1]; if (Math.abs(a[j >> 1] - v) < 4e-5 && Math.abs(c[j >> 1] - v) < 4e-5) seam = true; }   // (v2.22.10: the floors' files round to 1/100,000 ft)
         if (seam) continue;
       }
       if (p[0] < e && q[0] < e) m |= 1; if (p[0] > W - e && q[0] > W - e) m |= 2; if (p[1] < e && q[1] < e) m |= 4; if (p[1] > H - e && q[1] > H - e) m |= 8;
@@ -154,7 +149,7 @@ function addSolid(B: Grow, s: Solid, world: boolean, lines = true, faces = s.fac
     ids.length = 0;
     for (let i = 0; i < poly.length; i++) {
       const l = poly[i], P = world ? dirToWorld(s, l) : l, o = world ? s.c : [0, 0, 0];
-      const f = round?.[i] && lit === s ? devTone(round[i]!) / t : 1;
+      const f = lit === s && round?.tone[i] || 1;
       ids.push(B.vert(P[0] + o[0], P[1] + o[1], P[2] + o[2], uv[i][0], uv[i][1], W, H, Math.min(255, r * f), Math.min(255, g * f), Math.min(255, b * f), m + 16 * tex));
     }
     for (let i = 1; i + 1 < poly.length; i++) B.tri(ids[0], ids[i], ids[i + 1]);

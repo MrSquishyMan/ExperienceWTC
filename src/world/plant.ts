@@ -52,11 +52,12 @@ export class Plant {
   flows: boolean[] = [];
   private since = 0; private last = '';
 
-  constructor(private readonly w: World, private readonly works: Works, private readonly lamps: (circuit: string) => number = () => 0) {
+  constructor(private readonly w: World, private readonly works: Works, private readonly lamps: (circuit: string) => number = () => 0, /** v2.22.10: as it stood on the floor one comes from */ was?: Plant) {
+    if (was) { for (const [u, v] of was.setAt) this.setAt.set(u, v); for (const q of was.latched) this.latched.add(q); this.acked = was.acked; this.silenced = was.silenced; }
     this.items = w.doors.filter(d => d.plant); for (const d of this.items) this.by.set(d.plant!.id, d);
     this.was = this.items.map(d => this.isOn(d));
     for (const f of w.feeds) this.fedBy.set(f.to, f.from);
-    for (const r of w.rotors) if (!this.speed.has(r.unit)) this.speed.set(r.unit, this.runs(r.unit) ? 1 : 0);
+    for (const r of w.rotors) if (!this.speed.has(r.unit)) this.speed.set(r.unit, was?.speed.get(r.unit) ?? (this.runs(r.unit) ? 1 : 0));
     // the pipes as a net (tools/plans/b6_net.py)
     const N = NET as unknown as { n: number; joins: [number, number][]; valves: [number, number, string][]; loads: [number, string][] };
     this.loads = N.loads; for (let k = 0; k < N.n; k++) this.ways.push([]);

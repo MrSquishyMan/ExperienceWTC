@@ -6,10 +6,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from harness imp
 R = []
 def check(what, ok, d=''): R.append(bool(ok)); print('ok  ' if ok else 'FAIL', what, str(d)[:900], flush=True)
 async def go():
-    async with open_build('?offscreen', size=(320, 180)) as P:
-        await P.wait_ready(200); st = lambda: P.js('() => __WTC.plant()'); S = lambda n=1, dt=0.05: P.js(f'() => {{ for (let i = 0; i < {n}; i++) __WTC.step({dt}); }}')
+    async with open_build('?offscreen&floor=all&equipment', size=(320, 180)) as P:
+        await P.wait_ready(300); st = lambda: P.js('() => __WTC.plant()'); S = lambda n=1, dt=0.05: P.js(f'() => {{ for (let i = 0; i < {n}; i++) __WTC.step({dt}); }}')
         use = lambda i: P.js(f'() => __WTC.use({json.dumps(i)})'); hint = lambda: P.js('() => __WTC.hint()'); heard = lambda: P.js('() => __WTC.heard()')
         async def eye(e, t): d = [t[i] - e[i] for i in range(3)]; await P.js(f'() => __WTC.view({json.dumps(e)}, {math.atan2(-d[0], -d[2])}, {math.atan2(d[1], math.hypot(d[0], d[2]))})'); await S()
+        SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'unreal', 'import', 'site.json')
+        if os.path.exists(SITE):   # v2.22.10: the whole site's list of systems is the game's (here, as the only test that loads all of it)
+            game = {f"{q['layer']}|{q['path']}" for q in json.load(open(SITE, encoding='utf-8'))['systems']}; page = set(await P.js('() => __WTC.places()')); check("the whole site: its systems are the game's", page == game, f'{len(page)} of {len(game)}; here alone {sorted(page - game)[:4]}, there alone {sorted(game - page)[:4]}')
         s = await st(); I = {q['id']: q for q in s['items']}; check('valves and switches are there', len(I) > 400, len(I)); check('every machine runs at the start', all(v == 1 for v in s['speed'].values()), len(s['speed']))
         # every ninth of them, and one at least of each kind: looked at from round about until its line is read, pressed as a key
         seen, pick = set(), []

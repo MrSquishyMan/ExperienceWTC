@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir -p _site && cp release/WTC1.html _site/index.html
+      - run: mkdir -p _site && cp release/WTC1.html _site/index.html && cp -r release/floors _site/floors   # (v2.22.10: the page and the floors it loads)
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

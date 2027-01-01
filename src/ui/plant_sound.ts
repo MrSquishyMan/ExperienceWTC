@@ -46,9 +46,9 @@ export class PlantSound {
   private cam: V3 = [0, 0, 0]; private right: V3 = [1, 0, 0];
 
   /** seen: is what has this tag shown; blocked: does something stand between the ear and this point; walls: how much the walls, slabs and doors between take of a sound, dB (Player.walls; WTCAudio::Walls) */
-  constructor(private readonly w: World, private readonly plant: Plant, private readonly seen: (tag: string) => boolean, private readonly blocked: (at: V3) => boolean, private readonly walls: (at: V3) => number = () => 0) {
+  constructor(private readonly w: World, /** none: the feet and the doors alone are heard (v2.22.10: the page without its equipment) */ private readonly plant: Plant | null, private readonly seen: (tag: string) => boolean, private readonly blocked: (at: V3) => boolean, private readonly walls: (at: V3) => number = () => 0) {
     const add = (kind: Kind, of: string, at: V3, sound: string, fade: Fade | null, loud: number, pitch: number, tag: string, out?: V3) => { this.voices.push({ kind, of, at, sound, fade, loud, pitch, tag, out, now: 0, clear: 1 }); return this.voices[this.voices.length - 1]; };
-    const done = new Set<string>();
+    if (!plant) return; const done = new Set<string>();
     for (const r of w.rotors) {
       if (done.has(r.unit)) continue; done.add(r.unit); const pump = r.reach < 1.5, own = 0.95 + 0.1 * ((done.size * 0.618) % 1), tag = r.parts[0].tag;   // (no two quite alike)
       const v = pump ? add('fan', r.unit, r.at, 'mach_pump', MACH, 0.6, own, tag)
@@ -59,7 +59,7 @@ export class PlantSound {
       else if (s.kind === 'water') add('water', s.of, s.at, s.of.endsWith('-FLUSH') ? 'water_flush' : 'water_tap', NEAR, s.of.endsWith('-FLUSH') ? 0.55 : 0.4, 1, 'plumb:b6:hb');
       else if (s.kind === 'intake') add('intake', s.of, s.at, 'air_intake', TAKE, Math.min(0.9, Math.max(0.25, Math.sqrt((s.size ?? 0) / 60000))), 0.94 + 0.12 * ((w.sounders.indexOf(s) * 0.618) % 1), 'mech:ald'); else if (s.kind === 'hum') add('hum', s.of, s.at, 'mcc_hum', HUM, 0.9 * (s.size ?? 1), 1, 'elec:b6:mcc').own = 1; else add('blow', s.of, s.at, 'flow_steam', FAR, 0.85, 1.35, 'mech:pipe:3_vent');
     }
-    for (const d of plant.items) if (d.plant!.kind === 'phone') add('phone', d.plant!.id, d.movers[0].at(0).p, 'phone_tone', CLOSE, 0.4, 1, d.leaf.tag);
+    for (const d of plant.items) if (d.plant!.kind === 'phone') add('phone', d.plant!.id, d.movers[0]?.at(0).p ?? d.hinge, 'phone_tone', CLOSE, 0.4, 1, d.leaf.tag);
     // the elevator's: its alarm bell under the car, its run on the rails, its telephone's line (WTCLift)
     w.lifts.forEach((l, k) => { const q = l.doors[0].hinge, tel = l.controls.find(c => c.id === 'phone'); this.heardOf.push([l.state.chimes, l.state.buzzes, l.state.phone]); add('bell', `${k}`, [q[0], q[1] - 1, q[2] - 4], 'lift_bell', NEAR, 1, 1, `${l.tag}:car:shell`); add('run', `${k}`, [q[0], q[1] + 7, q[2] - 4], 'lift_run', NEAR, 0.5, 1, `${l.tag}:car:shell`); if (tel) add('line', `${k}`, tel.at, 'phone_tone', CLOSE, 0.3, 1, `${l.tag}:car:shell`); });
     add('flow', '', [0, 0, 0], 'flow_water', FLOW, 0.8, 1, '').own = 1; add('steam', '', [0, 0, 0], 'flow_steam', FLOW, 0.6, 1, '').own = 1; add('room', '', [0, 0, 0], 'air_room', null, 0.4, 1, ''); add('plenum', '', [0, 0, 0], 'air_tunnel', null, 0.8, 1, '');
@@ -90,6 +90,8 @@ export class PlantSound {
     if (at) { const p = c.createStereoPanner(); p.pan.value = this.side(at); end = end.connect(p); if (this.blocked(at)) { const l = c.createBiquadFilter(), db = this.walls(at); l.type = 'lowpass'; l.frequency.value = dull(fade.muffle, db); g.gain.value = v * Math.min(fade.through, 10 ** (-db / 20)); end = end.connect(l); } }
     end.connect(bus); s.start();
   }
+  /** v2.22.10: all that sounds is let out: another floor comes */
+  stop() { for (const v of this.voices) if (v.src) { v.src.stop(); v.src = undefined; v.now = 0; } }
   step(on: string, gait: 'walk' | 'run' | 'soft' | 'land', gain: number) {
     const n = gait === 'land' ? 2 : 4, k = 1 + (this.foot++ % 2 + 2 * Math.floor(Math.random() * n / 2)) % n; this.once(`step_${on}_${on === 'rung' ? 'walk' : gait}_${k}`, null, gain * between(0.82, 1.12), between(0.94, 1.06), NEAR, 'player');
   }
@@ -99,7 +101,7 @@ export class PlantSound {
   lock(at: V3, on: boolean) { this.once('act_lock', at, 0.6, on ? 1 : 1.1); }
 
   frame(dt: number, cam: THREE.Camera, walking: boolean) {
-    const p = cam.position, e = cam.matrixWorld.elements; this.cam = [p.x, p.y, p.z]; this.right = [e[0], e[1], e[2]]; const P = this.plant, bus = this.out('building');
+    const p = cam.position, e = cam.matrixWorld.elements; this.cam = [p.x, p.y, p.z]; this.right = [e[0], e[1], e[2]]; const P = this.plant, bus = this.out('building'); if (!P) return;
     for (const d of P.pressed.splice(0)) {
       if (d.plant!.kind === 'access') { this.once(d.target > 0.5 ? 'door_open' : 'door_shut', d.hinge, 0.3, 1.5); continue; }
       const k = d.plant!.kind, name = k === 'valve' ? `${TAP.test(d.plant!.id) ? 'act_tap' : 'act_valve'}_${1 + this.turn++ % 3}` : k === 'phone' ? 'act_phone' : /^(start|stop|trip|reset|station|detector|ack|silence|key)$/.test(k) ? 'act_button' : /^LOS-|^MCC-(?!.*-(LP-\d+|HOA)$)|-MAIN$/.test(d.plant!.id) ? 'act_disconnect' : k === 'breaker' ? 'act_breaker' : 'act_switch';   // (v2.19.13: those of 480 V, and the panels' mains, are heavier)
@@ -157,7 +159,7 @@ export class PlantSound {
 
   /** a unit starts: its ducts' sheets give one after another as the air comes (WTCPlant::Sweep; its pace ASSUMED) */
   private sweep(dt: number) {
-    for (const [u, v] of this.plant.speed) {
+    for (const [u, v] of this.plant!.speed) {
       if (v <= 0.02) { this.still.add(u); continue; } if (v < 0.12 || !this.still.delete(u)) continue; const r = this.w.rotors.find(q => q.unit === u);
       for (const line of LINES) if (line.kind === 'duct' && line.unit === u) this.sweeps.push({ line, way: r ? -0.6 * Math.min(60, dist(r.at, line.pts[0])) : 0, next: 0, length: line.pts.slice(1).reduce((s, q, k) => s + dist(q, line.pts[k]), 0) });
     }

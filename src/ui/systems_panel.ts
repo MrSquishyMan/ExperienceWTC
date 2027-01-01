@@ -1,7 +1,7 @@
 // v2.19.11 (the user: "can you add the newer layer menu to the git site too?"): the layers and systems as a menu of the walk's own, as in the game (V; SWTCMenu::SystemsPanel, v2.18.5): on the right over the
 // view, the walk goes on.  A tab to each discipline; a switch to every layer, group and unit, each showing what is so; Function to a discipline alone.  Made of the loaded site's own list (systems.ts ownOf).
 import { uiSound } from './sound';
-import { settings, onSettings, placeShown, setPlace, setVisible, setWorking, showAll } from './settings';
+import { settings, onSettings, placeShown, setPlace, setVisible, setWorking, setEquipment, showAll } from './settings';
 import { layerOfSystem, type Layer, type System } from '../world/layers';
 import { placeTree } from '../world/systems';
 
@@ -38,7 +38,7 @@ const el = (tag: string, cls: string, text = '') => { const e = document.createE
 
 export class SystemsPanel {
   readonly root = el('div', '');
-  private tab = 0; private readonly opened = new Set<string>(); private known = false; private page!: HTMLElement;
+  private tab = 0; private readonly opened = new Set<string>(); private readonly met = new Set<string>(); private page!: HTMLElement;
   /** what every switch and line shows, asked again at each change: a click never builds the list anew, so it stays where it was scrolled to */
   private shows: (() => void)[] = [];
 
@@ -62,10 +62,10 @@ export class SystemsPanel {
   private button(text: string, cls: string, f: () => void) { const b = el('button', cls, text) as HTMLButtonElement; b.onclick = f; return b; }
 
   private build() {
-    if (!this.known && this.places().length) { this.known = true; for (const p of this.places()) { const [l, path] = p.split('|'), k = path.indexOf('/'); if (k > 0) this.opened.add(`${l}|${path.slice(0, k)}`); } }   // (the towers open to begin with)
+    for (const p of this.places()) { const [l, path] = p.split('|'), k = path.indexOf('/'), g = `${l}|${path.slice(0, k)}`; if (k > 0 && !this.met.has(g)) { this.met.add(g); this.opened.add(g); } }   // (the towers open to begin with)
     this.shows = []; const head = el('div', 'hd'), bar = el('div', 'bar'); head.append(el('b', '', 'LAYERS & SYSTEMS'), this.button('CLOSE  (V)', 'sm close', this.close)); this.page = el('div', 'pg');
     TABS.forEach(([name], n) => { const b = this.button(name, '', () => { this.tab = n; this.fill(); }); b.dataset.tab = String(n); bar.append(b); this.shows.push(() => b.classList.toggle('on', this.tab === n)); });
-    this.root.replaceChildren(head, el('div', 'nt', 'You can keep walking. Click the view to look round with this open, Tab for the mouse again.'), this.line('Master visibility', this.toggle('Master visibility', 'master', () => true)), bar, this.page);
+    this.root.replaceChildren(head, el('div', 'nt', 'You can keep walking. Click the view to look round with this open, Tab for the mouse again.'), this.line('Working equipment', this.toggle('Working equipment', 'equipment', () => settings.equipment, v => setEquipment(v))), el('div', 'nt', 'Machines, power, water, fire alarm and elevators. The floor loads again with them.'), bar, this.page);
     this.frame = this.shows.length; this.fill();
   }
   private frame = 0;
@@ -74,7 +74,7 @@ export class SystemsPanel {
   }
   private layer(layer: Layer, note: string, sys?: System): HTMLElement {
     const s = el('section', ''), all = this.places().filter(p => p.startsWith(`${layer}|`)); s.append(el('div', 'nt', note), this.line('Visibility', this.toggle(`${layer}: visibility`, layer, () => settings.visible[layer], v => setVisible(layer, v))));
-    if (sys) s.append(this.line('Function', this.toggle(`${sys}: function`, `work.${sys}`, () => settings.working[sys] && settings.visible[layerOfSystem(sys)], v => setWorking(sys, v))));
+    if (sys && settings.equipment) s.append(this.line('Function', this.toggle(`${sys}: function`, `work.${sys}`, () => settings.working[sys] && settings.visible[layerOfSystem(sys)], v => setWorking(sys, v))));
     if (!all.length) return s;
     const a = el('div', 'all'); a.append(this.button('SHOW ALL', 'sm', () => showAll(layer))); s.append(a);
     for (const q of placeTree(layer, all)) {

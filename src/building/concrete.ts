@@ -12,7 +12,7 @@
 // 20-A-73's note on SCA-2: "remove concrete for welding 5 x 5 PLs to undersides of S beams, provide a soffit clip each side of PL and
 // restore concrete": the posts' cap plates sit in the casing's soffit with a clip each side (L 2 x 2 x 1/4 x 0'-5": ASSUMED, no size).
 import { yOf } from '../core/units';
-import { type World, solidAABB } from '../world/world';
+import { type World, solidAABB, tagged } from '../world/world';
 import { solidFaces } from '../world/cutgeom';
 import b5 from '../../data/tower_a/b5_concrete.json';
 import b4 from '../../data/tower_a/b4_concrete.json';
@@ -68,10 +68,10 @@ function castToColumns(w: World, lv: string): number {
   type S = World['solids'][number]; const R = 2.1 * IN, MIN = 0.03 * IN;
   const conc: { s: S; b: ReturnType<typeof solidAABB> }[] = [], cols = new Map<string, { s: S; b: ReturnType<typeof solidAABB> }[]>();
   const re = new RegExp(`^arch:${lv}:(slab|strip|casing|curb|fill|pad|band|edge|wall|downstand|sill)$`), rest: { s: S; b: ReturnType<typeof solidAABB> }[] = [];
-  for (const s of w.solids) if (re.test(s.tag) && s.cuts.every(c => Math.abs(c[0] * s.basis[0][1] + c[1] * s.basis[1][1] + c[2] * s.basis[2][1]) < 1e-6) && s.basis.some(a => Math.abs(a[1]) > 0.999)) conc.push({ s, b: solidAABB(s) }); else if (s.tag.startsWith(`arch:${lv}:`)) rest.push({ s, b: solidAABB(s) });
+  for (const s of tagged(w, `arch:${lv}:`)) if (re.test(s.tag) && s.cuts.every(c => Math.abs(c[0] * s.basis[0][1] + c[1] * s.basis[1][1] + c[2] * s.basis[2][1]) < 1e-6) && s.basis.some(a => Math.abs(a[1]) > 0.999)) conc.push({ s, b: solidAABB(s) }); else rest.push({ s, b: solidAABB(s) });
   if (!conc.length) return 0;
   const Y0 = Math.min(...conc.map(c => c.b.min[1])), Y1 = Math.max(...conc.map(c => c.b.max[1]));
-  for (const s of w.solids) {
+  for (const s of tagged(w, 'col:')) {
     const m = s.tag.match(/^col:(core|interior):(\d+):(pl\w*|flange|web|cover)/); if (!m || s.cuts.length || s.c[1] - s.h[0] - s.h[1] - s.h[2] > Y1 || s.c[1] + s.h[0] + s.h[1] + s.h[2] < Y0) continue;
     const no = m[1] === 'core' ? m[2] : `i${m[2]}`, l = cols.get(no), e = { s, b: solidAABB(s) }; if (l) l.push(e); else cols.set(no, [e]);
   }

@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.22.9 (2026-12-31; the package in the Builds folder is `WTC1_v2.22.9.zip`).  Tower A's structure stands to **Floor 9, El 414**; B6, B5, B4, B3 and **B2 are finished**; the user's 61 corrections on v2.21.9 are done, 19 (the yellow) and 27 (the 1993 memorial) with B2 (`docs/history/list_2026-12-31.md`).  **Next: B1 (v2.23) in a new conversation, once the user has looked through B2 (§7).**
+**Last version:** v2.22.10 (2027-01-01: the web page alone; the package in the Builds folder is `WTC1_v2.22.9.zip`, the game is as it was).  Tower A's structure stands to **Floor 9, El 414**; B6, B5, B4, B3 and **B2 are finished**; the user's 61 corrections on v2.21.9 are done, 19 (the yellow) and 27 (the 1993 memorial) with B2 (`docs/history/list_2026-12-31.md`).  **Next: B1 (v2.23) in a new conversation, once the user has looked through B2 (§7).**
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -33,8 +33,11 @@ A walkable reconstruction of **1 World Trade Center (North Tower)** as of **Tues
 - **The browser build is the true-colour viewer (v2.14.1, every material in its own colour; since v2.15.2 with its texture, `src/render/page_textures.ts`, `assets/page`, made by `tools/materials/page_textures.py`: the exe's free scans, and grain of our own where the exe has the user's textures, which may not be handed on: never put those in the page; the plain colours by what a piece is, v2.7.3, stay under `?code`):** three.js r187 `WebGPURenderer`, falling back to WebGL2 by itself; every solid in a flat colour by what it is,
   its edges drawn; the layers switch in place; walk, ladders, sounds.  No light, textures or shadows: the lit renderer (traced light engine, materials, sun shadows, TAA, exposure) is at
   the tag `v2.7.2`; the look is **Unreal's** (the engine since v2.7.5, §7 item 0).  `assets/scans` (the Poly Haven scans) stay as source assets; the concrete and the red steel are the user's own textures since v2.10.9, on their computer only (`unreal/user_scans/`).
-- **Build:** esbuild → **one self-contained HTML file** (`npm run build` → `dist/wtc_v<version>.html` and `release/WTC1.html`, 14.1 MB with the cover; the site's hidden faces are worked
-  out at build time, `tools/bake_cull.ts`, about a minute when the world changed).
+- **The page builds nothing since v2.22.10: it loads one floor at a time** (the user: "just take the site version down to its studs ... a static model with the only functionality being more critical things like doors").  `npm run build` → `tools/page_floors.mjs` builds the world once
+  (`tools/pack_floors.ts`) and writes `dist/floors/*.bin` + `works.json`, copied with the page to `release/` (`WTC1.html` 3.9 MB, `floors/` 12 MB in all, 0.7 – 3 MB a floor; Pages serves both).  The files: `src/page/floors.ts` (B6 with B5, B4, B3, B2, B1, 1 – 6, 7 – 9, outside), `src/page/pack.ts`
+  (format and reader; each piece with what its generator knew: round shading, lamp circuit, a door's way).  A piece is in every floor it is seen from: its storey, the stairs one storey on, pits, the walls round every shaft as far as it stands open.  **A new floor finished: add it to `SETS`, and `NEWEST` is the one shown first.**
+  By address: `?floor=B3`, `?floor=all` (the whole site, slow), `?equipment`.  Walking or flying, the next floor follows by itself; doors stay as they were left.  **Working equipment** (Options → Layers, and V) is off on every opening: then no machine, switch, water or elevator is there at all; on, the floor loads again with them.
+  The browser's own benchmark (B) is gone.  The hidden faces are worked out first (`tools/bake_cull.ts`, 4 – 5 minutes when the world changed; the floors then 1 1/2).
 - **QA:** `python3 qa/run.py` (Playwright + headless Chrome; WebGPU in software via SwiftShader). Claude's machine has no graphics card:
   - headless Chrome **cannot present a WebGPU canvas** there (the GPU process dies on the swap chain). QA therefore runs WebGPU with `?offscreen`
     and takes its pictures with `__WTC.snapshot()`: the view rendered into a target and passed through three's own output transform (AgX, sRGB).
@@ -47,7 +50,7 @@ A walkable reconstruction of **1 World Trade Center (North Tower)** as of **Tues
     Set `PYTHONUTF8=1` (our files are UTF-8).
   - `qa/harness.py` finds Chrome and uses the real card on Windows by itself (GPU=0 goes back to software).  **Set up and run there in v2.7.1:** Python 3.12.10 installed per user
     (winget; `C:\Users\<user>\AppData\Local\Programs\Python\Python312\python.exe`, on PATH in new shells), the pip packages in; build 41 s cold, offline checks 19 / 19, quick QA 226 s.
-  - **The benchmark on the real card:** `python qa/bench.py <label>` (v2.7.1): a visible Chrome window, the site at default settings, 5 s held still (20 while the light started, to v2.7.2), the six stops; writes
+  - **The benchmark** is the game's alone since v2.22.10 (`unreal/README.md`); the page's (`qa/bench.py`, v2.7.1, in git to v2.22.9) was: a visible Chrome window, the site at default settings, 5 s held still (20 while the light started, to v2.7.2), the six stops; writes
     `docs/bench/v<version>_<label>.txt / .json`.  The Claude app's built-in browser runs WebGPU on the card too (`.claude/launch.json` serves `dist/` with `tools/serve.mjs` on port
     8137): numbers only while its pane is on screen (hidden, it runs as a background page at 30 fps or less).
   - (v2.7.2's `qa/compare.py`, light before / after at the same sweep counts, went with the light engine: at the tag `v2.7.2`.)
@@ -77,17 +80,18 @@ A walkable reconstruction of **1 World Trade Center (North Tower)** as of **Tues
 **Repo**
 ```
 data/floors.ts         floor table (from legacy EL_A), floor names, zones
-src/main.ts            boot, loading the site, frame loop, HUD, benchmark, photo, QA hook (window.__WTC)
+src/main.ts            boot, loading the site, frame loop, HUD, photo, QA hook (window.__WTC)
 src/core/              units (y = El - 302, feet-inches), small vector maths, colour temperature
 src/world/             world.ts (solids, emitters, live changes), cutgeom.ts (cut solids), cull.ts (hidden faces), terrain.ts (strata +
                        excavations), sky.ts (sun + sky)
 src/gen/               generators: fixture.ts, door.ts
+src/page/              floors.ts, pack.ts: the page's floors as files, and their reader (v2.22.10); written by tools/pack_floors.ts
 src/render/            dev_view.ts (the viewer's view: meshes by layer and block, edges), plain_colour.ts (its colours, shared with the Unreal export, v2.7.9), face_poly.ts (a face's polygon), photo.ts (P)
                        (v2.7.3: src/light/, materials, textures, the lit mesher and the sun's cascades are at the tag v2.7.2)
 src/engine/            player.ts (walk / god, collisions, use), input.ts (keys, mouse, touch)
 src/ui/                menu.ts (main / pause menus, options: layers, audio, controls), settings.ts (saved settings, the layer rules), diag.ts, sound.ts (plays them), synth.ts (the sounds, made in code; shared with the Unreal export, v2.7.9)
 src/scenes/            site.ts (the WTC site)  (lab.ts, the ENGINE TEST LAB, at the tag v2.7.2)
-qa/                    checks.ts (offline), harness.py, run.py + menu_check.py (browser), bench.py (benchmark), out/ (pictures, not committed)
+qa/                    checks.ts (offline), harness.py, run.py + menu_check.py, systems_page.py, plant_page.py, lift_page.py (browser), out/ (pictures, not committed)
 tools/                 build.mjs, test.mjs (v2.8.8: the offline checks, 8 sections side by side), bake_cull.ts, serve.mjs; unreal/export.ts + export.mjs (v2.7.4: the world model -> GLB + JSON for Unreal), unreal/sounds.ts (v2.7.9: the menus' two sounds -> WAV)
 unreal/                the engine (v2.7.4 on; unreal/README.md): run.py (compile / export / build / check / plain / audio / ways / walk / menu / bench / package / standalone / open / play), WTC1/
                        (the project: .uproject, Config/ (v2.7.8: DefaultGameUserSettings.ini, DefaultScalability.ini), Source/ (the game code:
@@ -166,7 +170,6 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    - **The yellow** (Merritt & Harris, sub-grade photograph 7, "Level 2, North"): sRGB about 192, 196, 77; the band under it B4's gray slate.
    - **What B3 leaves for it:** (done with 22.6: the landings of Freight Elevators 50 and 5; the shuttles' counterweights are on no level below the Concourse: with the cars at their lowest floors they hang at the top of the shafts); closet C-35's piping (WTC-581.00, M-7); the stairs' and shafts' lights, conduits, ducts and risers that end in B2's slab; daylight in the stairs and plenums till then.
    - **Raise with it:** the height limits in `src/gen/mep.ts`, `openings.ts`, `src/building/ribs.ts`.
-   - **The page is 58 MB** (GitHub warns over 50, stops at 100): the levels' data must not grow it by much more than B3 did (about 7 MB).
    - Still open from v2.20.3: the 4" LPR main before both doors of B6's transfer plenum.
    - After B1 the user means to go over B6 to B1 once more, with the later plans' layouts.
    - **For the optimization run after B1** (found with v2.22.9's measurements; `docs/bench/v2.22.9_lumen_store_rtx5080.txt`): the whole site is one map, loaded at once (11,000 pieces, 30 M triangles, 1,049 lamps): load the floors about the
@@ -372,6 +375,15 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.15 – v2.19 `handoff_v2.15-v2.19.md`; v2.20 `handoff_v2.20.md`; v2.21 `handoff_v2.21.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.14.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12 and v2.13.0 – v2.13.8a whole) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
+
+- **v2.22.10 (2027-01-01): the web page down to its studs: one floor at a time, a model with doors.**  The game is untouched: no game build.
+  - *Why:* the user: "what could we do to cut the webpage down to a much easier to run version", then "just take the site version down to its studs ... make functionality a toggle so i can briefly turn it on when needed".  v2.22.9's page in Chrome: 148 s to load (world 68, geometry 71, shaders 9), 1.93 M pieces,
+    42.8 M triangles, 2.7 GB of geometry, 8.8 GB of memory; one file of 60.7 MB.
+  - *Now:* B2 in 6.5 s (0.36 M pieces, 10.0 M triangles, 0.62 GB, 2.2 GB of memory); B6 with B5 9.2, B3 5.7, Floors 1 to 6 6.2; page 3.9 MB + 0.7 to 3 MB a floor.  How it works: §2, Build.
+  - *The world's making itself* is 3.5 times as fast (170 s > 49 s in Node, every solid and record identical by fingerprint): `tagged()` in `src/world/world.ts` instead of searching all solids for each pipe and hanger; `hangAll`'s grid by numbers.  The offline checks, the hidden faces and the game's export gain by it too.
+  - *Held against the old page:* 85 views of all floors: 79 within 0.1% of the pixels, the worst 0.4%.  Found so and mended: doors standing half open (a moving piece's turn was not kept), shafts open to the sky, Floor 1's strip between the columns, lines back on round ducts.
+  - *Tests:* the offline suite, viewer 10, menu, systems 20, elevator 59, equipment 25 (this one loads the whole site, working: its 103 systems are the game's); adapted to floors and the switch.
+  - *Kept in mind:* the page's list of floors is `SETS` in `src/page/floors.ts`; a downloaded `WTC1.html` has its floors from the web; the elevators' cars are on every floor's file (their buttons go everywhere); riding, the next floor loads where the car stops.
 
 - **v2.22.9 (2026-12-31): B2 in the game: built, lit, tested, packaged (22.9).**
   - *The light, which B2's 495 lamps broke in three places* (`docs/bench/v2.22.9_lumen_store_rtx5080.txt`): the grid of lights ran over (B4's corridor six times too dark after B2: `r.Forward.MaxCulledLightsPerCell` 48 -> 128); Lumen's store was full in F.E. 50's lobby
