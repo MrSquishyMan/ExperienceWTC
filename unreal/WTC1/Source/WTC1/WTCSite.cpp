@@ -183,7 +183,7 @@ void UWTCSite::Apply(const UWTCSettings& S)
 		if (A->IsHidden() == bShow)
 		{
 			A->SetActorHiddenInGame(!bShow);
-			A->SetActorEnableCollision(bShow);
+			A->SetActorEnableCollision(bShow && !A->ActorHasTag(TEXT("NoStop")));   // (v2.22.9: the sprinkler heads stop nobody, also once their layer has been off and on: WTCWater)
 		}
 	}
 	SetPlain(S.bPlainColour && PlainPost);
@@ -291,8 +291,11 @@ void UWTCSite::SetTurning(bool bOn)
 	// (on the pause menu the renderer keeps none of the light it gathers over frames, as nothing is to change: a night there kept the day's; told that
 	// this view may change, it does)
 	if (UWorld* W = GetWorld()) W->bIsCameraMoveableWhenPaused = bOn;
-	for (const TCHAR* N : { TEXT("r.LumenScene.Lighting.ForceLightingUpdate"), TEXT("r.Lumen.RadianceCache.ForceFullUpdate") })
-		if (IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(N)) V->Set(bOn ? 1 : 0, ECVF_SetByCode);
+	// v2.22.9: the store of lit surfaces over four pictures at Epic (eight at High), not all in one (r.LumenScene.Lighting.ForceLightingUpdate): with 16 lamps to a tile (DefaultScalability.ini) the
+	// list of shadow rays for the whole of it comes to 2^32 bytes, nought in the renderer's count, and the game ended there; it was 2 GB with 8, and is 1 GB now
+	P.bOverride_LumenSceneLightingUpdateSpeed = bOn;
+	P.LumenSceneLightingUpdateSpeed = 8.f;
+	if (IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.RadianceCache.ForceFullUpdate"))) V->Set(bOn ? 1 : 0, ECVF_SetByCode);
 }
 
 void UWTCSite::SetDusk(float Dusk)

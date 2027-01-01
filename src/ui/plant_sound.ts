@@ -76,6 +76,8 @@ export class PlantSound {
     const L = [...new Set(this.voices.map(v => v.sound))].filter(n => !this.buffers.has(n)), next = () => { const n = L.shift(); if (!n) return; this.buffer(n); setTimeout(next, 120); }; next();
   }
   /** QA: what sounds now, and how loud */
+  /** v2.22.9: for the test of the fading alone (qa/plant_page.py, whose listener is carried through walls): what stands between takes nothing */
+  open = false;
   playing(): { kind: string; of: string; loud: number }[] { return this.voices.filter(v => v.now > 0).map(v => ({ kind: v.kind, of: v.of, loud: v.now })); }
   private out(kind: 'building' | 'player'): GainNode | null { const c = ensure(); if (!c || c.state !== 'running') return null; let g = this.bus[kind]; if (!g) { g = this.bus[kind] = c.createGain(); g.connect(c.destination); } g.gain.value = Math.min(1, settings.vol.master * 1.15) * settings.vol[kind]; return g; }
   private level(at: V3, f: Fade) { const d = dist(at, this.cam); return d <= f.near ? 1 : d >= reachOf(f) ? 0 : 10 ** (-42 * (d - f.near) / f.far / 20); }
@@ -138,7 +140,7 @@ export class PlantSound {
       else if (alarms > (v.kind === 'horn' ? P.silenced : P.acked)) { want = v.loud; if (v.kind === 'horn') { if (v.out) { const d = dist(v.at, ear) || 1; want *= 0.3 + 0.7 * (0.5 + 0.5 * ((ear[0] - v.at[0]) * v.out[0] + (ear[1] - v.at[1]) * v.out[1] + (ear[2] - v.at[2]) * v.out[2]) / d) ** 1.4; } } }
       if (v.kind === 'bell' || v.kind === 'run' || v.kind === 'line') { const l = this.w.lifts[+v.of], q = l.doors[0].hinge; v.at = v.kind === 'run' && l.pump ? l.pump : v.kind === 'line' ? l.controls.find(c => c.id === 'phone')!.at : [q[0], q[1] + (v.kind === 'bell' ? -1 : 7) + l.state.pos, q[2] - 4]; }   // (with the car)
       if (v.tag && want && !this.seen(v.tag)) want = 0;
-      if (v.fade) { if (want) { want *= this.level(v.at, v.fade); if (want >= QUIET) { if (v.asked === undefined ? first-- > 0 : asks > 0 && v.asked <= this.round) { if (v.asked !== undefined) asks--; v.asked = this.round + 1; const d = dist(v.at, ear), t = v.own ? Math.max(0, 1 - v.own / (d || 1)) : 1; const to = lerp3(ear, v.at, t); v.db = 0; if (v.own && d < v.own || !this.blocked(to)) v.clear = 1; else { v.db = v.kind === 'intake' ? 0 : this.walls(to); v.clear = Math.min(v.fade.through, 10 ** (-v.db / 20)); } } want *= v.clear; } } }
+      if (v.fade) { if (want) { want *= this.level(v.at, v.fade); if (want >= QUIET) { if (v.asked === undefined ? first-- > 0 : asks > 0 && v.asked <= this.round) { if (v.asked !== undefined) asks--; v.asked = this.round + 1; const d = dist(v.at, ear), t = v.own ? Math.max(0, 1 - v.own / (d || 1)) : 1; const to = lerp3(ear, v.at, t); v.db = 0; if (this.open || v.own && d < v.own || !this.blocked(to)) v.clear = 1; else { v.db = v.kind === 'intake' ? 0 : this.walls(to); v.clear = Math.min(v.fade.through, 10 ** (-v.db / 20)); } } want *= v.clear; } } }
       v.now = want < QUIET ? 0 : want; if (!c || !bus) continue;
       if (want < QUIET) { if (v.src) { const s = v.src; v.gain!.gain.setTargetAtTime(0, c.currentTime, 0.15); s.stop(c.currentTime + 0.8); v.src = undefined; } continue; }
       if (!v.src) {

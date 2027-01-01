@@ -54,7 +54,7 @@ void AWTCWater::BeginPlay()
 	Super::BeginPlay();
 	if (HasAuthority()) { States.SetNum(Items.Num()); for (int32 K = 0; K < Items.Num(); ++K) { States[K].At = Items[K].Home; States[K].Left = Items[K].Holds; States[K].Level = 2.f; } }
 	Here.SetNum(Items.Num());
-	for (int32 K = 0; K < Heads.Num(); ++K) if (Heads[K].Pieces.Num() && Heads[K].Pieces[0]) { Lids.Add(K); LidAt.Add(K, Heads[K].Pieces[0]->GetActorLocation()); for (const auto& P : Heads[K].Pieces) if (P) P->SetActorEnableCollision(false); }
+	for (int32 K = 0; K < Heads.Num(); ++K) if (Heads[K].Pieces.Num() && Heads[K].Pieces[0]) { Lids.Add(K); LidAt.Add(K, Heads[K].Pieces[0]->GetActorLocation()); for (const auto& P : Heads[K].Pieces) if (P) { P->Tags.AddUnique(TEXT("NoStop")); P->SetActorEnableCollision(false); } }
 	for (const auto& P : Torch) if (P) { P->SetActorHiddenInGame(true); P->SetActorEnableCollision(false); }
 	for (const FWTCWaterPlace& P : Drains) Field.Drains.Add(ToFt(P.At));
 	for (const FWTCWaterPlace& P : Sumps) Field.Sumps.Add({ P.Unit, ToFt(P.At), P.Size });
@@ -428,7 +428,7 @@ void AWTCWater::Pose(int32 Item, FName Part, const FTransform& T, bool bShow, bo
 	for (int32 N = 0; N < I.Pieces.Num(); ++N)
 	{
 		AWTCDoorPiece* P = I.Pieces[N]; if (!P || (I.Roles.IsValidIndex(N) ? I.Roles[N] : FName()) != Part) continue;
-		if (P->GetActorEnableCollision() != (bSolid && bShow)) P->SetActorEnableCollision(bSolid && bShow);
+		if (const bool bStop = bSolid && bShow && !P->IsHidden(); P->GetActorEnableCollision() != bStop) P->SetActorEnableCollision(bStop);   // (v2.22.9: hidden with its layer it stops nobody)
 		if (USceneComponent* C = P->GetRootComponent(); C && C->GetVisibleFlag() != bShow) C->SetVisibility(bShow, true);
 		if (bShow && !P->GetActorTransform().Equals(T, 0.005)) P->SetActorTransform(T);
 	}

@@ -1,0 +1,35 @@
+v2.22.9: the store of lit surfaces (Lumen's surface cache) and the grid of lights, B2 built (python unreal/run.py look with r.LumenScene.DumpStats; 1600 x 900, RTX 5080, 1,049 lamps, 11,028 blocks)
+Places (x, El, z): corr1s eye (0, 289.4, -38) toward (0, 288.4, -80); lobby (-8.4, 289.4, 12) toward (-8.4, 288.8, 2), F.E. 50's on B2; b4corr (0, 269.4, -20) toward (0, 268.4, 20); b3corr (-0.4, 279.4, -20) toward (-0.4, 278.4, 20);
+shop (20, 289.5, -60) toward (58, 287.5, -56); south (20, 289.5, 60) toward (-40, 288, 85); b6 (27, 247.5, -78) toward (60, 248, -20).  8:00, 10 - 12 s at each.
+
+1. Epic as it was (8192, density 100): M texels in use / of it / levels of detail dropped
+corr1s 50.6 / 79% / 0    lobby 63.7 / 99.6% / 273    b3corr 54.0 / 84% / 330    b4corr 53.8 / 84% / 307   (the last two after the lobby; 0 in v2.21.8)
+High as it was (7168, density 80): lobby 49.0 / 100% / 484
+
+2. More room is not to be had: at 9216 and 10240 the same 64 M are reported (lobby 99.95% / 189, 97.8% / 187): 8192 is the engine's own limit.
+
+3. The density instead (lobby / b4corr / b3corr)
+Epic 8192  90: 98% / 74% / 79%, 300 dropped     85: 92% / 85% / 85%, none     80: 86% / 78% / 78%, none   <- now
+High 7168  70: 97% / 77% / 76%, 104 dropped     65: 92% / 75% / 73%, 86 dropped     8192 at 80: 86% / 78%, none     8192 at 70: 74% / 70% / 68%, none   <- now
+Medium, Low 3072, density 50: at most 70%, none dropped: as they were.
+Epic's picture at 80 against 100: corr1s differs by more than 16 levels in 0.04% of the pixels, as much as two pictures at 100 do (0.05%); lobby 0.01%.
+
+4. The grid of lights (r.Forward.MaxCulledLightsPerCell): at 48 it ran over: 1,315,646, 1,432,705 and 1,687,638 entries for 1,152,000 (in v2.21.12 once in a larger window: 2,852,659 for 2,826,240).  The lamps left out light nothing:
+B4's corridor at Epic, the scene's average after the B2 lobby 0.90 cd/m2, after B3's corridor 5.45.  At 128: 5.50 and 5.49, no warning at any level.
+
+5. As set now, all seven places, the four levels one after another, then Epic again: none dropped, no warning.  Fullest: Epic 86% (lobby), High 74%, Medium and Low 70%.
+What B1 will add is not in it: to be read again when B1 stands.  The next step at Epic would be a density of 70.
+
+6. Lamps per tile of the store (r.LumenScene.DirectLighting.MaxLightsPerTile; Unreal's 8 at Epic, 4 at High): B3's walls had dark squares in the mirrors once B2 had its lamps above them.  Epic, the scene's average cd/m2 / GPU ms (single readings):
+        mirror on B3    men's on B2     b4corr         B3 (60, 279.5, 60)   shop on B2     lobby on B2
+ 8      11.1 / 15.7     102.3 / 11.5    5.45 / 14.3    10.7 / 11.3          58.0 / 11.5    15.4 / 11.9
+16      13.6 / 16.6     104.8 / 12.1    5.52 / 15.2    11.0 / 12.4          59.7 / 12.5    15.4 / 13.0     <- now, at Epic and High: the squares are gone; about 1 ms
+32      15.0 / 18.4     104.9 / 14.0    5.63 / 17.3    11.3 / 13.4          60.4 / 14.7    15.4 / 14.9
+
+7. Small pieces in the mirrors (r.LumenScene.SurfaceCache.MeshCardsMinSize 10, 5, 2.5 cm): no difference, in the picture or in the store: a mesh's pictures are chosen when it is built.  So the china of each fixture is a mesh of its own
+(tools/unreal/export.ts, fixtureAt), not blocks of 2 1/2 ft, which cut basins in two and left the cut halves black: basins and urinals are white and whole now.  The chrome by itself is black, with no card, 12 or 32 (max_lumen_mesh_cards), at 9.9, 4 and
+1.5 cm: it stays in the large blocks, where most of it shows grey.  Lighting every mirrored point afresh (HitLighting.DirectLighting 1) costs 60 ms and more.
+In the editor's run the cards are still worked out in the background minutes after the start ("Abandoning remaining async card representation tasks"): a mesh built anew is black in mirrors till then; the package has them made.
+
+8. 16 lamps a tile and r.LumenScene.Lighting.ForceLightingUpdate 1 (the whole store in one picture, WTCSite::SetTurning while the time is turned): 8192 x 8192 x 16 x 4 bytes = 2^32, nought in the renderer's count: the game ended
+at its first picture.  Now over four pictures (LumenSceneLightingUpdateSpeed 8): 1 GB for the list of shadow rays instead of 2.

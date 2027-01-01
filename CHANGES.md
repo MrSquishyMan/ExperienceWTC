@@ -22,6 +22,10 @@ B2 (Sub-level 1, El 284'-0") is built in B3's order (22.0 – 22.9), at the leve
 
 - **B3:** the passenger cars' line 4" farther south (L-A-2), F.E. 49's buffer joint, eight pit lights and two sprinkler heads moved clear, PATH's steam riser by the kitchen exhaust shaft, F.E. 5's motor wires, which had been missing from the picture.
 - **Steel:** the last plates between B1's beams that showed their red primer are fireproofed.
+- **The game's light:** with B2's lamps the renderer's lists ran over: after B2, B4's corridor was six times too dark; B3's walls showed dark squares in the mirrors; surfaces near Freight Elevator 50's lobby lost their bounced light.  All three are mended, for about a thousandth of a second a picture.
+- **Mirrors:** basins and urinals are white and whole in them (they had black patches).  Flush valves and taps still look nearly black in a mirror: left for the optimization run.
+- **Hidden layers:** with a layer switched off, the mops, brooms and extinguishers on it were out of sight but still stood in one's way.  Now they don't.  (From v2.20.16 on.)
+- **Damper doors:** two access doors of the toilets' exhaust on B2 had the same name, so the valves' log took them for one: now no. 1 and no. 2.
 
 ### Handed on
 
@@ -35,7 +39,7 @@ B2 (Sub-level 1, El 284'-0") is built in B3's order (22.0 – 22.9), at the leve
   - the 3 HP compressor of the air lock doors is named on E-A-6 but drawn nowhere: not built;
   - the memorial's sizes, lining and flowers, measured off your photographs.
 - **B1 (next):** the main pump room with its telephone and the hung platform (its steel is there already, in red primer), J-1 to J-3's lobby with its signs, the shuttles' counterweights, F.E. 48 to 50's and 5's next landings.  "White tiles with black rails at waist height, black elevator doors."
-- **Packaged:** with the last round, v2.22.9 (the game is built and tested there).
+- **Packaged:** `WTC1_v2.22.9.zip` in the Builds folder.
 
 ---
 

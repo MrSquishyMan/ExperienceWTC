@@ -41,10 +41,12 @@ def hold():
             check(f'{name} in hand, {", ".join(q[0] for q in worst)} a wall: nothing of it in the wall', all(q[1] < 2.5 and q[3] < 2.5 and q[4] > 0.5 for q in worst), [q for q in worst if q[1] >= 2.5 or q[3] >= 2.5 or q[4] <= 0.5] or max(q[1] for q in worst))
         W.put_down(p); p.set_torch(False)
     if PART in ('', 'steps'):
+        # (v2.22.9: its pose goes on though it is not drawn: with the picture up against its head, under the beam over the steps, the game hides it and its pose would stand still, and the feet of a moment ago be measured)
+        p.set_person(1); yield 0.3; fig = next(q for q in p.get_components_by_class(unreal.SkeletalMeshComponent) if q.get_class().get_name() == 'WTCFigure'); tick = fig.get_editor_property('visibility_based_anim_tick_option'); fig.set_editor_property('visibility_based_anim_tick_option', unreal.VisibilityBasedAnimTickOption.ALWAYS_TICK_POSE_AND_REFRESH_BONES)
         # up five steps and down again
         B = [p.place_test_box(here + d3(a + 90) * ((4 + 0.92 * k + 2) * FT) - unreal.Vector(0, 0, 5.4 * FT), unreal.Vector((4 - 0.0) * FT, 4 * FT, 0.625 * (k + 1) * FT), a + 90) for k in range(4)]; p.set_eye_at(here, unreal.Rotator(0, -10, a + 90)); p.set_god(False); p.set_person(1); yield 0.8; G = []; p.drive(0.55, 0.0, False, False, False)
         for k in range(9): yield 0.3; G.append(state()[:2]); (shot('steps_up') if k == 5 else None)
-        p.drive(0.0, 0.0, False, False, False); yield 0.8; s = state(); up = (p.get_actor_location().z - fl) / FT; check('up the steps: its feet on them', up > 3.5 and s[0] < 2.5 and sorted(g[0] for g in G)[-2] < 7, f'{up:.1f} ft up; standing {s[:2]}, on the way {G}'); [q.destroy_actor() for q in B]; yield 0.6
+        p.drive(0.0, 0.0, False, False, False); yield 0.8; s = state(); up = (p.get_actor_location().z - fl) / FT; check('up the steps: its feet on them', up > 3.5 and s[0] < 2.5 and sorted(g[0] for g in G)[-2] < 7, f'{up:.1f} ft up; standing {s[:2]}, on the way {G}, drawn {fig.is_visible()}'); [q.destroy_actor() for q in B]; fig.set_editor_property('visibility_based_anim_tick_option', tick); yield 0.6
     if PART in ('', 'use'):
         # a switch and a knob
         S = __import__('json').load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8'))['doors']; D = {q.get_editor_property('index'): q for q in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.WTCDoor)}

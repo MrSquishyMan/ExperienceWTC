@@ -14,7 +14,7 @@ a fixed amount per frame, nothing to the speakers, the window's focus not muting
 menu.
 Run through the launcher: python unreal/run.py menu   (it sets the player's own settings aside meanwhile)
 """
-import glob, json, math, os, shutil, struct, time, zlib
+import glob, json, math, os, re, shutil, struct, time, zlib
 import unreal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -110,7 +110,10 @@ def start():
     check('the mouse is shown on the menu', cursor(), cursor())
     ok, got = same(DEFAULTS); check('a first run: the default settings (Epic at 100%, 60 fps, 62 deg, lit, every layer, volumes 80 ...)', ok, got)
     R['pieces'] = {l: pieces(l) for l in ['', *LAYERS]}
-    n = pieces(); check('the site\'s pieces found by their layers, all shown and stopping the body', n > 400 and pieces('', 1) == n and pieces('', 2) == n and
+    # (v2.20.15, v2.20.16: some are made to stop nobody: the sprinkler heads, a mop's cloth, the water in a bucket, F.E. 50's counterweight while it is out of its shaft's view: these and no others)
+    free = [str(a.static_mesh_component.static_mesh.get_name()) for a in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.StaticMeshActor) if a.static_mesh_component.static_mesh and not a.get_editor_property('hidden') and not a.get_actor_enable_collision()]
+    strange = [x for x in free if not re.search(r'TA_Sprinklers__.*head_|__item_\d+_(hang|splay|water)$|_car_cw(eight|over)$', x)]; FREE = len(free); log('stop nobody:', FREE, 'others among them:', strange[:6])
+    n = pieces(); check('the site\'s pieces found by their layers, all shown and stopping the body but for those made not to', n > 400 and pieces('', 1) == n and pieces('', 2) + FREE == n and not strange and
                         sum(R['pieces'][l] for l in LAYERS) == n, R['pieces'])
     check('lit: not the True-Color view, the sun shown', not pc.is_plain_view() and sun_shown(), f'sun {sun_shown()}')
     vols = {c: round(pc.get_played_volume(c), 3) for c in ('master', 'interface', 'player')}

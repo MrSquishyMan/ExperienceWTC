@@ -69,7 +69,7 @@ const PBR: Record<string, { base: V3; rough: number; metal?: number; alpha?: num
 };
 const FALLBACK = { base: [0.5, 0.5, 0.5] as V3, rough: 0.8 };
 /** v2.7.5: the ground beyond the site (ASSUMED: the city around is not modelled; a plain, rough, grey-brown ground in its place) */
-for (const m of ['enamel', 'black_paint', 'sign_cream', 'sign_red', 'fa_red', 'satin_chrome']) if (PBR[m]) PBR[INK + m] = { base: PBR[m].base, rough: PBR[m].rough };   // v2.20.6: painted words (build_ways.py M_Ink: their shapes off the sheet of letters)
+for (const m of ['enamel', 'black_paint', 'sign_cream', 'sign_red', 'fa_red', 'satin_chrome', 'breaker' /* (v2.22.9: the words on F.E. 5's panels) */]) if (PBR[m]) PBR[INK + m] = { base: PBR[m].base, rough: PBR[m].rough };   // v2.20.6: painted words (build_ways.py M_Ink: their shapes off the sheet of letters)
 PBR.ground = { base: [0.16, 0.155, 0.145], rough: 0.95 };
 
 /** v2.7.5: the scanned materials (assets/scans, Poly Haven CC0; the values of v2.7.2's mat_defs.ts): which scan, the real size of one
@@ -244,9 +244,12 @@ const covers: { mesh: string; c: V3 }[] = [];
 const isBolt = (s: Solid) => /:(bolt|anchor|stud):(head|nut|shank|end|washer)$/.test(s.tag) && Math.max(...s.h) < 0.3;
 /** v2.17.2: a lamp's glass by its circuit: the nearest light of the list (a tube, a bulb, an EXIT sign's letters), that its breaker can darken it (WTCPlant) */
 const circuitOf = (s: Solid): string => { const own = /:glow:([^:]+)$/.exec(s.tag); if (own) return `_c_${own[1]}`; if (s.mat !== 'lamp' && !s.mat.startsWith('lamp_lens') && s.mat !== 'exit_red') return ''; let best = 9, c = ''; for (const e of w.emitters) { const d = (e.c[0] - s.c[0]) ** 2 + (e.c[1] - s.c[1]) ** 2 + (e.c[2] - s.c[2]) ** 2; if (d < best) { best = d; c = e.circuit; } } return c && `_c_${c}`; };
-// v2.22.7: the restrooms' fixtures in blocks of 2 1/2 ft: Lumen keeps the light of a mesh in at most 12 flat pictures, and one made of twenty basins had black patches in the mirrors
-const FINE = (s: Solid) => (s.mat === 'china' || s.mat === 'satin_chrome') && /:fixture:(closet|basin|urinal):/.test(s.tag);
-const blockKey = (s: Solid, b: number) => { const f = FINE(s); if (f) b = 2.5; return `${nameOf(s.tag)}__${s.mat}__${Math.floor(s.c[0] / b)}_${Math.floor(s.c[1] / b)}_${Math.floor(s.c[2] / b)}${f ? '_f' : ''}${circuitOf(s)}`; };
+// v2.22.9: the china of each of the restrooms' fixtures a mesh of its own: Lumen keeps the light of a mesh in at most 12 flat pictures; one made of twenty basins had black patches in the mirrors,
+// and so had basins cut in two by a grid of 2 1/2 ft (v2.22.7).  (The chrome stays in the large blocks: by itself it is too small for any such picture, and black in a mirror whatever is set.)  One begins where another's name begins or the first of its pieces comes again: they are built one after another; it is called by the place of its middle
+const fixtureAt = new Map<Solid, string>(); { let g: Solid[] = [], first = '', was = '', kind = '';
+  const end = () => { if (!g.length) return; const m = [0, 1, 2].map(a => (Math.min(...g.map(s => s.c[a])) + Math.max(...g.map(s => s.c[a]))) / 2); for (const s of g) fixtureAt.set(s, m.map(v => Math.floor(v)).join('_')); g = []; };
+  for (const s of w.solids) { const k = /:fixture:(closet|basin|urinal):/.exec(s.tag)?.[1]; if (!k) continue; const own = k + s.src.split(/: a (?:water closet|wash basin|urinal)/)[0]; if (own !== kind || s.src === first && was !== first) { end(); first = s.src; kind = own; } g.push(s); was = s.src; } end(); }
+const blockKey = (s: Solid, b: number) => { const f = s.mat === 'china' ? fixtureAt.get(s) : undefined; return `${nameOf(s.tag)}__${s.mat}__${f ? `${f}_f` : `${Math.floor(s.c[0] / b)}_${Math.floor(s.c[1] / b)}_${Math.floor(s.c[2] / b)}`}${circuitOf(s)}`; };
 // v2.15.15: the doors (WTCDoor): each group of pieces that moves as one (a leaf with all that is fixed to it, a closer's two arms) a mesh for each of its materials, about its own
 // pivot; where that pivot is and how it is turned at 24 steps of the opening, in Unreal's centimetres, axes and degrees
 const STEPS = 24, onDoors = new Set<Solid>(), doors: { label: string; layer: string; hinge: V3; reach: number; closer: boolean; rate: number; locked: string; mate: number; lift: boolean; lock: { at: V3; out: V3; back: V3; bar: boolean } | null; keyed: boolean; valve: { axis: V3; turns: number; rest: number; push: number } | null; start: boolean; plant: { id: string; kind: string; system: string; normal: boolean } | null; movers: { meshes: string[]; solid: boolean; at: V3[]; yaw: number[]; press: number; roll: number; key: number; car: boolean }[] }[] = [];

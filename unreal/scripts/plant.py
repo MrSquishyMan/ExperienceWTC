@@ -74,6 +74,16 @@ def water(P):
             if 'sprinkler head' in h:
                 pawn.use(); yield 0.15
                 if W.is_set_off(k): got = True; pawn.use(); yield 0.15; break
+        if not got:   # (v2.22.9: a pit's heads are on its wall, 2 ft over its floor: from 2.6 ft under them one looked through that floor; so from where one stands: on the floor beside it, the eye 5.4 ft up)
+            o = H[k].get_editor_property('out'); side = abs(o.z) < 0.5; s = unreal.Vector(-o.y, o.x, 0)
+            for n in range(8):
+                f = unreal.Vector(a.x, a.y, a.z) + (o * (1.9 * FT) + s * ((n - 3.5) * 0.35 * FT) if side else unreal.Vector(2.5 * FT * math.cos(n * math.pi / 4), 2.5 * FT * math.sin(n * math.pi / 4), -0.5 * FT))
+                g = unreal.SystemLibrary.line_trace_single(world, f, f - unreal.Vector(0, 0, 12 * FT), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [pawn], unreal.DrawDebugTrace.NONE, True)
+                if not g: continue
+                e = g.to_tuple()[4]; q = (f.x, f.y, e.z + 5.4 * FT); yield from aim(q, (a.x, a.y, a.z)); pawn.set_god(False); yield 0.35; h = pawn.get_hint()
+                if 'sprinkler head' in h:
+                    pawn.use(); yield 0.15
+                    if W.is_set_off(k): got = True; pawn.use(); yield 0.15; break
         for o in range(len(H)):
             if W.is_set_off(o): W.use(o)
         if not got: lost.append(k)
@@ -81,8 +91,8 @@ def water(P):
     # v2.20.18 (the user: "drop ceiling type of sprinkler head should have the cover that falls in heat and then the head that pops out when hot enough"): the concealed ones
     C = [k for k in range(len(H)) if len(H[k].get_editor_property('pieces'))]; k = min(C, key=lambda k: abs(at[k].y)); part = lambda n: W.get_part_at(k, n); lying = lambda: H[k].get_editor_property('land').z
     check('the ceilings\' heads are concealed ones, each with its cover, link and deflector', len(C) == sum(1 for h in S['heads'] if h['roles']) > 0 and all({str(r) for r in H[k].get_editor_property('roles')} == {'cover', 'link', 'drop'} for k in C), len(C)); c0, d0 = part('cover'), part('drop'); e = at[k] + unreal.Vector(2.2 * FT, 1.6 * FT, -1.9 * FT); pc.set_option('view', 0); pawn.set_eye_at(e, look(e, at[k])); yield 1.5; shot('lid_shut'); yield 0.6
-    W.use(k); yield 0.3; c1, r1 = part('cover'), W.runs(k); shot('lid_falls'); yield 1.5; c2, d2, r2 = part('cover'), part('drop'), W.runs(k); shot('lid_runs'); yield 0.6; fl = -38 * FT; W.use(k); yield 0.4; c3, d3 = part('cover'), part('drop'); shot('lid_new'); yield 0.6; pc.set_option('view', 1)
-    check('set off: its cover falls to the floor, the deflector drops, then water comes; a new head is whole', c1.z < c0.z - 5 and not r1 and r2 and abs(c2.z - fl) < 9 * FT and c2.z < c0.z - 6 * FT and abs(d0.z - d2.z - 2.25) < 0.05 and (c3 - c0).length() < 0.01 and (d3 - d0).length() < 0.01, f'cover {c0.z / FT + 302:.2f} > {c1.z / FT + 302:.2f} > {c2.z / FT + 302:.2f}; deflector down {d0.z - d2.z:.2f} cm; water {r1}, {r2}')
+    W.use(k); yield 0.3; c1, r1 = part('cover'), W.runs(k); shot('lid_falls'); yield 1.5; c2, d2, r2 = part('cover'), part('drop'), W.runs(k); shot('lid_runs'); yield 0.6; fl = W.get_editor_property('heads')[k].get_editor_property('land').z; W.use(k); yield 0.4; c3, d3 = part('cover'), part('drop'); shot('lid_new'); yield 0.6; pc.set_option('view', 1)
+    check('set off: its cover falls to the floor, the deflector drops, then water comes; a new head is whole', c1.z < c0.z - 5 and not r1 and r2 and abs(c2.z - fl) < 0.5 * FT and c2.z < c0.z - 6 * FT and abs(d0.z - d2.z - 2.25) < 0.05 and (c3 - c0).length() < 0.01 and (d3 - d0).length() < 0.01, f'cover {c0.z / FT + 302:.2f} > {c1.z / FT + 302:.2f} > {c2.z / FT + 302:.2f}; deflector down {d0.z - d2.z:.2f} cm; water {r1}, {r2}')
     k = min(range(len(H)), key=lambda k: abs(at[k].x / FT + 60) + abs(at[k].y / FT - 45)); n, a = f'head {k}', at[k]; v = doors[D[str(H[k].get_editor_property('needs')[0])]]
     v.toggle(); yield 7.0; w0 = W.get_volume(); W.use(k); yield 2.0; check("its riser's valve shut: no water", not W.runs(k) and W.get_volume() <= w0, f'{w0:.3f}, {W.get_volume():.3f} cu ft');   # (the heads tried before have left their drops)
     v.toggle(); pc.set_option('view', 0); e = a + unreal.Vector(11 * FT, 7 * FT, -3.4 * FT); pawn.set_eye_at(e, look(e, a + unreal.Vector(0, 0, -7 * FT))); yield 7.0; a1 = W.get_area(n); shot('water_first'); yield 8.0; a2 = W.get_area(n); check('water runs and spreads over the floor', W.runs(k) and 0 < a1 < a2, f'{a1:.0f}, {a2:.0f} sq ft')
@@ -108,7 +118,7 @@ def water(P):
 
 def hand():
     """v2.20.16: what one takes in hand (WTC_ONLY=hand: this alone, a minute): the extinguisher's nozzle goes where one looks and its water lands there; the mop takes up what it can hold, must be wrung out in its bucket, which follows"""
-    W = unreal.GameplayStatics.get_actor_of_class(world, unreal.WTCWater); I = W.get_editor_property('items'); kinds = [str(t.get_editor_property('kind')) for t in I]; m = kinds.index('mop'); x = next(n for n, t in enumerate(I) if kinds[n] == 'extinguisher' and 'Stairway B, B4' in str(t.get_editor_property('name'))); check('extinguishers and the mop are there', kinds.count('extinguisher') == 14 and kinds.count('mop') == kinds.count('broom') == 2 and len(I) == 18, kinds); pc.set_option('view', 0)
+    W = unreal.GameplayStatics.get_actor_of_class(world, unreal.WTCWater); I = W.get_editor_property('items'); kinds = [str(t.get_editor_property('kind')) for t in I]; m = kinds.index('mop'); x = next(n for n, t in enumerate(I) if kinds[n] == 'extinguisher' and 'Stairway B, B4' in str(t.get_editor_property('name'))); check('extinguishers and the mop are there', kinds.count('extinguisher') == 18 and kinds.count('mop') == kinds.count('broom') == 3 and len(I) == 24, kinds); pc.set_option('view', 0)
     e = unreal.Vector(58 * FT, 0, -32.6 * FT); fl = -38 * FT; W.take(x, pawn); pawn.set_eye_at(e, unreal.Rotator(0, -30, 180)); yield 2.5; shot('hand_ext'); yield 0.6; off = []
     for yaw, pitch in ((180, -30), (166, -24), (196, -38)):
         pawn.set_eye_at(e, unreal.Rotator(0, pitch, yaw)); pawn.set_work(True); yield 1.2; j = W.get_jet_end(); r = math.radians(yaw); far = (e.z - fl) / math.tan(math.radians(-pitch)); off.append(round(math.dist((j.x, j.y), (e.x + far * math.cos(r), e.y + far * math.sin(r))) / FT, 2))
