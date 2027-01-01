@@ -614,14 +614,14 @@
     ],
     [
      14.463,
-     274.5,
+     280.431,
      -9.847
     ]
    ],
    "valves": [
     {
      "leg": 0,
-     "at": 3.0,
+     "at": 0.82,
      "up": [
       1,
       0,
@@ -633,8 +633,8 @@
     }
    ],
    "red": [],
-   "src": "WTC-581.00 (6-20-88) M-3, M-7: \"1\" drain piping, run to nearest floor drain\": no sheet of B3 has one near, so it ends over the floor (ASSUMED)",
-   "end": "spill"
+   "src": "WTC-581.00 (6-20-88) M-3, M-7: \"1\" drain piping, run to nearest floor drain\": B3 has none, so a hose is put to its valve (ASSUMED)",
+   "end": "plug"
   },
   {
    "name": "10\" ACWR-1A",
@@ -721,14 +721,14 @@
     ],
     [
      14.463,
-     274.5,
+     280.431,
      -8.317
     ]
    ],
    "valves": [
     {
      "leg": 0,
-     "at": 3.0,
+     "at": 0.82,
      "up": [
       1,
       0,
@@ -740,8 +740,8 @@
     }
    ],
    "red": [],
-   "src": "WTC-581.00 (6-20-88) M-3, M-7: \"1\" drain piping, run to nearest floor drain\": no sheet of B3 has one near, so it ends over the floor (ASSUMED)",
-   "end": "spill"
+   "src": "WTC-581.00 (6-20-88) M-3, M-7: \"1\" drain piping, run to nearest floor drain\": B3 has none, so a hose is put to its valve (ASSUMED)",
+   "end": "plug"
   },
   {
    "name": "3\" outlet of ACWS-1",

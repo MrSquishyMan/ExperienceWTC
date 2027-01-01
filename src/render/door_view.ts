@@ -7,7 +7,7 @@ import { placeMesh, type Built } from './dev_view';
 const IN = 0.16, OUT = 0.3, TURN = 0.24;   // seconds in, and out
 export class DoorView {
   private readonly how = new Map<Door, { pressed: number; pushed: boolean; lever: boolean }>();
-  constructor(doors: Door[], private readonly built: Built) { for (const d of doors) if (!d.valve && !d.lift && d.movers.some(m => m.press || m.roll || m.key)) this.how.set(d, { pressed: 0, pushed: false, lever: d.movers.some(m => m.roll) }); }
+  constructor(doors: Door[], private readonly built: Built) { for (const d of doors) if (!d.valve && !d.lift && d.movers.some(m => m.press || m.roll || m.key || m.slide)) this.how.set(d, { pressed: 0, pushed: false, lever: d.movers.some(m => m.roll) }); }
   /** before the leaf's own step: must it wait for the latch, and did something move */
   step(d: Door, dt: number, feet: V3): { wait: boolean; moved: boolean } {
     const h = this.how.get(d); if (!h) return { wait: false, moved: false };
@@ -20,7 +20,8 @@ export class DoorView {
   place(d: Door) {
     const h = this.how.get(d); if (!h) return; const ease = (x: number) => x * x * (3 - 2 * x);
     for (const m of d.movers) {
-      if (!m.press && !m.roll && !m.key) continue; const t = ease(m.key ? d.thrown ?? 0 : h.pressed); const s = m.parts[0]?.s, mesh = s && this.built.dynamic.get(s.lead ?? s.id); if (!mesh) continue; placeMesh(mesh, s); if (!t) continue;
+      if (!m.press && !m.roll && !m.key && !m.slide) continue; const t = ease(m.key || m.slide ? d.thrown ?? 0 : h.pressed); const s = m.parts[0]?.s, mesh = s && this.built.dynamic.get(s.lead ?? s.id); if (!mesh) continue; placeMesh(mesh, s); if (!t) continue;
+      if (m.slide) { const q = m.slide, { yaw } = m.at(d.open), c = Math.cos(yaw), n = Math.sin(yaw); mesh.position.add(new THREE.Vector3(c * q[0] + n * q[2], q[1], -n * q[0] + c * q[2]).multiplyScalar(t)); continue; }   // (v2.22.11: a stall's bolt)
       const { p, yaw } = m.at(d.open), R = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), q = R.clone().multiply(new THREE.Quaternion().setFromAxisAngle(m.roll || m.key ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1), (m.key ?? m.roll ?? m.press ?? 0) * t)).multiply(R.clone().invert()), P = new THREE.Vector3(...p);
       mesh.position.sub(P).applyQuaternion(q).add(P); mesh.quaternion.premultiply(q);
     }

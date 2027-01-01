@@ -28,6 +28,9 @@ The grating at El 274 in 16 / 17's shaft is cut round each, 1/2" clear, banded. 
 A-AB-240's schedule, "sub-level # 1 & 2 & service level": 4'-6" x 7'-6", **sill J, jamb A** (11 1/4"), **head G**.  Its wall's face N 95'-11 1/2" (`b3_architecture.md`).  Call buttons, lantern, keyhole as at B4; the car stops there.  Rails, ropes, brackets up to B2's floor (v2.22.6: B1's).
 
 ## The Freight Elevator 5, by column 708 (the user, 2026-12-30; `fe5.ts`, `fe5_data.py`, section 10b of `b4_walls.py` and `b3_walls.py`)
+**Made anew in v2.22.11 (the user's corrections 22 and 33); where the table below differs, this holds:** the hoistway after the survey S-002, fitted to the columns (median 0.7"): clear E 28'-10" - 15'-8", west wall to E 29'-6", opening E 27'-3" - 17'-3", the car (12'-4" wide) in the middle of it with equal returns.  The gate inside is in the film's stills: one leaf, yellow tubes, five uprights, mesh.
+Landing doors in two planes, the lower panel next the sill.  One telescoping jack of three stages in the middle of the pit in place of the two beside the car; power unit, valves and gauge `fe5_unit.ts`; its feeder `F-SSPA-FE5` ends inside B1's slab at El 293.8 (x 73.83, z -15.4) for SS-PA.  Machinery, jack, gate's measures and feeder's name ASSUMED.
+
 **On no construction sheet.**  Its places are read off photographs of later plans, fitted to the columns: right within half a foot.
 | | read | built |
 |---|---|---|

@@ -8,6 +8,7 @@ From the user's `wtc_re-entry.xlsx` (2026-12-29; WTC folder, "Technical Specfifi
 | No re-entry | head NO RE-ENTRY; "NEAREST RE-ENTRY / ON THE / 4 AND 2 FLOORS" (the upper floor first); No Smoking. (mark); STAIRWELLS ARE FOR EMERGENCY USE ONLY |
 | Concourse, Plaza | head EXIT; "CONCOURSE / LEVEL", "PLAZA / LEVEL"; the same two lines under it |
 | Outside a stair's door | Emergency (white on red) / EXIT / No Trespassing-Authorized Personnel Only / Fire door up-to / street level only / No Re-Entry / Floor B3, Stairway B, Level 274 / Use only during emergency / Violators will be prosecuted / Keep this door closed (mark) |
+| Outside a stair's door, a floor of re-entry (v2.22.11: below grade B6 and B2, Stairway B) | the same, its line No Re-Entry reads "Re-Entry on this floor" (the user asked that the plate say so; the words ASSUMED after the inner sign's) |
 | Extinguisher | FIRE / EXTINGUISHER (head); IN CASE OF FIRE / BREAK GLASS / AND PULL LATCH, an arrow down |
 
 - **The floors:** `data/tower_a/reentry.json`, Stairways A, B and C, Tower A; 0 in the second place: the user's assumption ("~").  Confirmed: B5, B3 (none), 2 - 4, 8, 47 - 51, 74 - 110.  `reentrySays()` in `src/building/exit_sign.ts` gives each sign its words; a stair not on the list (J-4, K-1) says NO RE-ENTRY ON THIS FLOOR.

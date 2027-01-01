@@ -21,6 +21,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Net/UnrealNetwork.h"
 #include "UObject/ConstructorHelpers.h"
+#include "WTCBoard.h"
 #include "WTCClock.h"
 #include "WTCCover.h"
 #include "WTCDoor.h"
@@ -28,6 +29,7 @@
 #include "WTCLift.h"
 #include "WTCPlayerController.h"
 #include "WTCSettings.h"
+#include "WTCSite.h"
 #include "WTCWater.h"
 #include "WTCWays.h"
 
@@ -348,8 +350,9 @@ void AWTCCharacter::Tick(float Dt)
 	}
 	else if (!Mv.IsSet() && LadderInReach() >= 0) Hint = TEXT("E   climb the ladder");
 	else if (AWTCLift* Elevator = nullptr; const FWTCLiftControl* Knob = LiftInView(Elevator)) Hint = TEXT("E   ") + Elevator->HintOf(*Knob);
-	else if (const AWTCDoor* Lock = LockInView()) Hint = !AWTCGameState::May(GetWorld(), 1) ? (Lock->IsKeyed() ? TEXT("locked: only the host has the keys") : TEXT("only the host has the keys")) : Lock->IsKeyed() ? TEXT("E   unlock the door") : TEXT("E   lock the door");
-	else if (const AWTCDoor* D = DoorInView()) Hint = D->IsValve() ? D->Hint() : D->IsLockedTo(GetActorLocation()) ? FString(TEXT("locked")) : !D->Locked.IsEmpty() ? TEXT("locked: ") + D->Locked : D->IsOpening() ? TEXT("E   close the door") : TEXT("E   open the door");
+	else if (int32 Part = -1; const int32 Ctl = BoardInView(Part)) Hint = AWTCBoard::Of(GetWorld())->HintOf(Ctl - 1, Part);   // (v2.22.11: "Big Blue")
+	else if (const AWTCDoor* Lock = LockInView()) Hint = Lock->bLatch ? (Lock->IsKeyed() ? TEXT("E   draw the bolt back") : TEXT("E   bolt the stall")) : !AWTCGameState::May(GetWorld(), 1) && !Lock->ByHand(GetActorLocation()) ? (Lock->IsKeyed() ? TEXT("locked: only the host has the keys") : TEXT("only the host has the keys")) : Lock->IsKeyed() ? TEXT("E   unlock the door") : TEXT("E   lock the door");
+	else if (const AWTCDoor* D = DoorInView()) Hint = D->IsValve() ? D->Hint() : D->IsLockedTo(GetActorLocation()) ? FString(!D->bLatch ? TEXT("locked") : D->ByHand(GetActorLocation()) ? TEXT("bolted") : TEXT("occupied")) : !D->Locked.IsEmpty() ? TEXT("locked: ") + D->Locked : D->IsOpening() ? TEXT("E   close the door") : TEXT("E   open the door");
 	else if (const int32 Head = HeadInView(); Head >= 0) Hint = AWTCWater::Of(GetWorld())->HintOf(Head);
 	else if (const int32 Item = ItemInView(); Item >= 0) Hint = AWTCWater::Of(GetWorld())->ItemHint(Item);
 	else if (const AWTCCover* C = CoverInView())
@@ -381,7 +384,12 @@ void AWTCCharacter::Tick(float Dt)
 	const float Gap = M->IsMovingOnGround() ? M->CurrentFloor.GetDistanceToFloor() : 0.f;
 	Eyes->SetRelativeLocation(FVector(0.f, Bx * FT, EyeOverFeet - Half - Gap + By * FT));
 	if (Person) { StandBack(Dt); TickFigure(Dt); }
-	else if (bTorch) HoldTorch(Dt, Eyes->GetComponentLocation(), FRotator(Pitch, Yaw, 0.f));
+	else
+	{
+		// v2.22.11 (the user: "cant see myself in mirrors when in first person"): near a mirror the body is there: for its rays alone, not for its own eyes
+		if (InMirror()) TickFigure(Dt); else if (Figure && Figure->IsVisible()) { Figure->SetVisibility(false, true); for (UStaticMeshComponent* C : TorchBody) if (C) C->SetVisibility(false); }
+		if (bTorch) HoldTorch(Dt, Eyes->GetComponentLocation(), FRotator(Pitch, Yaw, 0.f));
+	}
 }
 
 // ------------------------------------------------------------------------------------------------ v2.20.16: F5, seen from outside
@@ -421,7 +429,8 @@ float AWTCCharacter::WristStrain(FString& What) const { What.Reset(); return Fig
 float AWTCCharacter::PalmSide(FString& What) const { What.Reset(); return Figure ? Figure->PalmSide(What) : 0.f; }
 
 float AWTCCharacter::GetViewArm() const { return Person ? static_cast<float>(FVector::Dist(ViewAt, Eyes->GetComponentLocation())) / FT : 0.f; }
-bool AWTCCharacter::IsFigureDrawn() const { return Figure && Figure->IsVisible(); }
+bool AWTCCharacter::IsFigureDrawn() const { return Figure && Figure->IsVisible() && (Person || !IsLocallyControlled()); }
+bool AWTCCharacter::InMirror() const { const UWTCSite* Site = GetWorld() ? GetWorld()->GetSubsystem<UWTCSite>() : nullptr; return !Person && !bGod && IsLocallyControlled() && Site && Site->IsMirrorNear(); }      // (one who flies is a camera)
 
 // ------------------------------------------------------------------------------------------------ v2.14.10: the flashlight; v2.14.11: the others
 
@@ -457,8 +466,9 @@ void AWTCCharacter::HoldTorch(float Dt, const FVector& Eye, const FRotator& Look
 }
 
 void AWTCCharacter::ServerDoor_Implementation(AWTCDoor* Door) { if (Door && !Door->IsLockedTo(GetActorLocation())) Door->Toggle(Door->IsLockedShut()); }
+void AWTCCharacter::ServerBoard_Implementation(int32 Item, uint8 Part) { if (AWTCBoard* B = AWTCBoard::Of(GetWorld()); B && Part <= 3 && FVector::Dist(B->WhereIs(Item, Part), GetActorLocation()) < 14.f * WTCBody::FT) B->Press(Item, Part); }
 void AWTCCharacter::ServerLift_Implementation(AWTCLift* Lift, FName Id) { if (Lift) { if (Id.IsNone()) Lift->Release(); else Lift->Press(Id); } }
-void AWTCCharacter::ServerLock_Implementation(AWTCDoor* Door, bool bOn) { if (Door && UWTCSettings::Read().bVisitorKeys) Door->SetKeyed(bOn); }      // (on the host's computer: its own word)
+void AWTCCharacter::ServerLock_Implementation(AWTCDoor* Door, bool bOn) { if (Door && Door->LockWorks(GetActorLocation()) && (UWTCSettings::Read().bVisitorKeys || Door->ByHand(GetActorLocation()))) Door->SetKeyed(bOn); }      // (on the host's computer: its own word; v2.22.11: a thumbturn needs no key)
 
 void AWTCCharacter::ServerCover_Implementation(AWTCCover* Cover, FVector_NetQuantize10 AtFeet, bool bFlying)
 {
@@ -503,7 +513,12 @@ void AWTCCharacter::TickFigure(float Dt)
 	Figure->SetRelativeLocation(FVector(0.f, 0.f, -Half - (M->IsMovingOnGround() ? 2.f : 0.f) + StepLift));
 	Figure->SetShirt(FLinearColor(Shirt.A ? Shirt : UWTCFigure::Shirts()[FMath::Abs(GetPlayerState() ? GetPlayerState()->GetPlayerId() : 0) % UWTCFigure::Shirts().Num()]));
 	// (its own, from outside: not when a wall brings the picture up against its head)
-	const bool bSeen = !IsLocallyControlled() || (Person && FVector::Dist(ViewAt, Eyes->GetComponentLocation()) > 1.6 * FT); if (Figure->IsVisible() != bSeen) Figure->SetVisibility(bSeen, true);
+	// (v2.22.11: in first person it is there for the mirrors: Unreal's "world space representation" of a first-person body: no camera of its own player draws it, the rays of the reflections meet it; its shadow stays away with it)
+	const bool bOwn = IsLocallyControlled() && !Person; const EFirstPersonPrimitiveType As = bOwn ? EFirstPersonPrimitiveType::WorldSpaceRepresentation : EFirstPersonPrimitiveType::None;
+	auto Put = [bOwn, As](UPrimitiveComponent* C) { if (C->FirstPersonPrimitiveType != As) { C->SetFirstPersonPrimitiveType(As); C->SetCastShadow(!bOwn); } };
+	Put(Figure); for (UStaticMeshComponent* C : TorchBody) if (C) Put(C); if (Figure->GetForcedLOD() != (bOwn ? 1 : 0)) Figure->SetForcedLOD(bOwn ? 1 : 0);      // (no camera tells it how near it is)
+	if (const UWTCSite* Site = GetWorld()->GetSubsystem<UWTCSite>(); Site && Site->IsMirrorNear()) Figure->LightFor(Dt, GetActorLocation() + FVector(0.f, 0.f, 0.3f * Half));
+	const bool bSeen = !IsLocallyControlled() || bOwn || (Person && FVector::Dist(ViewAt, Eyes->GetComponentLocation()) > 1.6 * FT); if (Figure->IsVisible() != bSeen) Figure->SetVisibility(bSeen, true);
 	const FRotator Look = IsLocallyControlled() ? FRotator(Pitch, Yaw, 0.f) : GetBaseAimRotation();      // (the engine's would be the camera's: turned about in the view from the front)
 	FWTCStance S; const FVector Go = GetActorRotation().UnrotateVector(V); S.Go = M->MovementMode == MOVE_Flying ? FVector2D::ZeroVector : FVector2D(Go.X, Go.Y); S.bCrouch = bIsCrouched; S.bCrawl = bIsCrouched && bCrawl; S.bAir = M->IsFalling(); S.bClimb = bOnLadder; S.bTorch = bTorch; S.Pitch = FRotator::NormalizeAxis(Look.Pitch); S.Height = GetActorLocation().Z - Half;
 	S.bTouch = M->MovementMode != MOVE_Flying; if (const AWTCWater* W = AWTCWater::Of(GetWorld())) if (W->GripsOf(this, S)) S.bTorch = false;
@@ -511,12 +526,12 @@ void AWTCCharacter::TickFigure(float Dt)
 	UseFor = FMath::Max(0.f, UseFor - Dt); if (UseFor > 0.f && !S.bRight && !S.bClimb && !S.bCrawl) { S.Use = bUsedFinger ? 2 : 1; S.Right = UsedAt; S.bTorch = false; }
 	Figure->Pose(S);
 	for (UStaticMeshComponent* C : TorchBody) if (C && C->IsVisible() != (S.bTorch && bSeen)) C->SetVisibility(S.bTorch && bSeen);
-	if (!bTorch) return;
+	if (!bTorch || (bOwn && !S.bTorch)) return;
 	if (!S.bTorch || TorchBody.Num() < 2) { HoldTorch(Dt, GetActorLocation() + FVector(0.f, 0.f, (bCrawl ? EYE_CRAWL : bIsCrouched ? EYE_CROUCH : EYE) * FT - Half), Look); return; }
 	// in its fist, the light at its end
 	FVector D = Look.Vector(), P = FMath::Lerp(Figure->GetSocketLocation(TEXT("hand_r")), Figure->GetSocketLocation(TEXT("middle_02_r")), 0.75f); Figure->TorchAt(P, D); const FQuat Q = FRotationMatrix::MakeFromZ(D).ToQuat();
-	if (bTorchMade) { const FQuat T = FRotationMatrix::MakeFromXZ(D, FVector::UpVector).ToQuat(); for (UStaticMeshComponent* C : TorchBody) if (C) C->SetWorldLocationAndRotation(P + D * 2.0, T); Torch->SetWorldLocationAndRotation(P + D * 17.5, D.Rotation()); return; }
-	TorchBody[0]->SetWorldLocationAndRotation(P + D * 3.0, Q); TorchBody[1]->SetWorldLocationAndRotation(P + D * 13.5, Q); Torch->SetWorldLocationAndRotation(P + D * 17.5, D.Rotation());
+	if (bTorchMade) { const FQuat T = FRotationMatrix::MakeFromXZ(D, FVector::UpVector).ToQuat(); for (UStaticMeshComponent* C : TorchBody) if (C) C->SetWorldLocationAndRotation(P + D * 2.0, T); if (!bOwn) Torch->SetWorldLocationAndRotation(P + D * 17.5, D.Rotation()); return; }      // (its light: where the eyes have it: HoldTorch)
+	TorchBody[0]->SetWorldLocationAndRotation(P + D * 3.0, Q); TorchBody[1]->SetWorldLocationAndRotation(P + D * 13.5, Q); if (!bOwn) Torch->SetWorldLocationAndRotation(P + D * 17.5, D.Rotation());
 }
 
 AActor* AWTCCharacter::PlaceTestFigure(FVector FeetAt, float FigureYaw, const FString& What, FColor Colour, float Look)
@@ -578,10 +593,17 @@ bool AWTCCharacter::UseAs(bool bKeyE)
 			if (AWTCLift::IsHeld(C->Id)) HeldLift = L;
 			return true;
 		}
+		// v2.22.11: a button or a key of the central control panel (its status lights only say how the unit stands)
+		if (int32 Part = -1; const int32 Ctl = LadderIdx < 0 ? BoardInView(Part) : 0)
+		{
+			if (Part == 1) return true;
+			HandTo(AWTCBoard::Of(GetWorld())->WhereIs(Ctl - 1, Part), Part != 3); if (GetNetMode() == NM_Client) ServerBoard(Ctl - 1, static_cast<uint8>(Part)); else AWTCBoard::Of(GetWorld())->Press(Ctl - 1, Part);
+			return true;
+		}
 		if (AWTCDoor* D = LadderIdx < 0 || bKeyE ? DoorInView() : nullptr)
 		{
 			// (v2.15.23: on its key cylinder: locked or unlocked)
-			FVector Seen; InView(&Seen, POLE_REACH); if (AWTCDoor* K = LadderIdx < 0 ? LockInView() : nullptr) { if (!AWTCGameState::May(GetWorld(), 1)) return true; HandTo(Seen, false); if (GetNetMode() == NM_Client) ServerLock(K, !K->IsKeyed()); else K->SetKeyed(!K->IsKeyed()); return true; }
+			FVector Seen; InView(&Seen, POLE_REACH); if (AWTCDoor* K = LadderIdx < 0 ? LockInView() : nullptr) { if (!AWTCGameState::May(GetWorld(), 1) && !K->ByHand(GetActorLocation())) return true; HandTo(Seen, false); if (GetNetMode() == NM_Client) ServerLock(K, !K->IsKeyed()); else K->SetKeyed(!K->IsKeyed()); return true; }
 			if (!D->Locked.IsEmpty() || D->IsLockedTo(GetActorLocation()) || D->PlantKind == TEXT("flow")) return false;
 			HandTo(D->HandAt(Seen), D->IsPressed()); if (GetNetMode() == NM_Client && D->Index >= 0) ServerDoor(D); else D->Toggle(D->IsLockedShut());   // (v2.20.8: by its bar)
 			return true;
@@ -675,7 +697,7 @@ AWTCDoor* AWTCCharacter::LockInView() const
 {
 	FVector At;
 	const AWTCDoorPiece* P = Cast<AWTCDoorPiece>(InView(&At));
-	return P && P->Door && P->Door->OnLock(At) ? P->Door->KeyLeaf() : nullptr;
+	return P && P->Door && P->Door->OnLock(At) && P->Door->LockWorks(GetActorLocation()) ? P->Door->KeyLeaf() : nullptr;
 }
 
 AWTCDoor* AWTCCharacter::DoorInView() const
@@ -701,6 +723,14 @@ AWTCDoor* AWTCCharacter::DoorInView() const
 			if (const AWTCDoorPiece* P = Cast<AWTCDoorPiece>(H.GetActor()); P && P->Door && P->Door->Label.Contains(TEXT("wire mesh"))) return P->Door.Get();
 	}
 	return Cast<AWTCDoor>(A);
+}
+
+int32 AWTCCharacter::BoardInView(int32& Part) const
+{
+	Part = -1;
+	const AWTCBoard* B = Eyes ? AWTCBoard::Of(GetWorld()) : nullptr;
+	if (!B || FVector::DistSquared(B->GetActorLocation(), Eyes->GetComponentLocation()) > FMath::Square(20.0 * FT)) return 0;
+	FVector At; InView(&At); return B->InView(Eyes->GetComponentLocation(), Eyes->GetForwardVector(), FVector::Dist(At, Eyes->GetComponentLocation()), Part) + 1;
 }
 
 const FWTCLiftControl* AWTCCharacter::LiftInView(AWTCLift*& Lift) const

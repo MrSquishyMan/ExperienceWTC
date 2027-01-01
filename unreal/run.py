@@ -24,7 +24,7 @@
     python unreal/run.py look <views.json> [--tag NAME]
                                        v2.7.12: pictures from given points in the game window, the eye's exposure at each, and traces down
                                        through the collision (unreal/scripts/look.py): unreal/import/look[_tag].json, shots/look[_tag]/
-    python unreal/run.py figure [clips]   v2.20.16: the player's figure made (/Game/Figure): once after a fresh checkout and after any change to tools/figure, 5 min (clips: its movements alone)
+    python unreal/run.py figure [clips | light]   v2.20.16: the player's figure made (/Game/Figure): once after a fresh checkout and after any change to tools/figure, 5 min (clips: its movements alone; light, v2.22.11: its materials' light for the mirrors added, a minute)
     python unreal/run.py figures       v2.20.16: the figure looked at in the game window (unreal/scripts/figures.py): unreal/import/shots/figures
     python unreal/run.py steady [spec.json] [--tag NAME]
                                        v2.10.11: how steady the bounced light is, standing and after a walk (unreal/scripts/steady.py), a fixed
@@ -250,7 +250,8 @@ def figure(only=''):
         try: inside('figure_out.py', 'MetaHumanCharacter,GeometryScripting,Mover,MoverExamples', 'out_log.txt')
         finally: shutil.rmtree(dst, ignore_errors=True)
         subprocess.run([sys.executable, os.path.join(tools, 'dress.py')], check=True)
-    subprocess.run([sys.executable, os.path.join(tools, 'moves.py')], check=True); inside('build_figure.py', 'MetaHumanCharacter,GeometryScripting', 'build_log.txt')
+    if only != 'light': subprocess.run([sys.executable, os.path.join(tools, 'moves.py')], check=True)
+    inside('build_figure.py', 'MetaHumanCharacter,GeometryScripting', 'build_log.txt')
 
 def figures():
     """v2.20.16: the figure looked at in the game window (scripts/figures.py)"""
@@ -471,7 +472,7 @@ if __name__ == '__main__':
     elif a[0] == 'lift': lift()
     elif a[0] == 'plant': plant()
     elif a[0] == 'trial': trial()
-    elif a[0] == 'figure': figure('clips' if 'clips' in a else '')
+    elif a[0] == 'figure': figure('clips' if 'clips' in a else 'light' if 'light' in a else '')
     elif a[0] == 'figures': figures()
     elif a[0] == 'clock': clock()
     elif a[0] == 'lan': lan()

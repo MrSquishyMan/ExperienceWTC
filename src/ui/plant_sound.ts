@@ -130,7 +130,7 @@ export class PlantSound {
         let best = reachOf(FLOW), size = 0; for (const l of LINES) if (l.kind === (v.kind === 'flow' ? 'water' : 'steam') && P.flowsIn(l.node)) for (let k = 0; k + 1 < l.pts.length; k++) { const q = nearest(ear, l.pts[k], l.pts[k + 1]), d = Math.max(0, dist(q, ear) - l.size / 24); if (d < best && this.seen(l.tag)) { best = d; v.at = q; size = l.size; } }
         want = size ? v.loud * Math.min(1.1, Math.max(0.5, Math.sqrt(size / 24))) : 0;
       }
-      else if (v.kind === 'bell') want = bell(this.w.lifts[+v.of].state) ? v.loud : 0;
+      else if (v.kind === 'bell') want = bell(this.w.lifts[+v.of].state) && !this.w.lifts[+v.of].dead ? v.loud : 0;
       else if (v.kind === 'run') { const x = Math.min(1, Math.abs(this.w.lifts[+v.of].state.vel) / (this.w.lifts[+v.of].fast ?? 20)) ** 0.5; want = x ? v.loud * (0.55 + 0.45 * x) * (this.w.lifts[+v.of].pump && this.w.lifts[+v.of].state.vel < 0 ? 0.3 : 1) : 0; pitch *= 0.55 + 0.45 * x; }   // (v2.19.15: the motor comes up and runs down with the car)
       else if (v.kind === 'line') want = this.w.lifts[+v.of].state.phone ? v.loud : 0;
       else if (v.kind === 'fan') { const x = P.speedOf(v.of); want = v.loud * x ** 1.6; pitch *= 0.45 + 0.55 * x; }

@@ -4,6 +4,7 @@
 #include "WTCWays.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/LightComponent.h"
+#include "Components/LocalLightComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -272,6 +273,28 @@ void UWTCSite::SeeMirrors(const FVector& Eye)
 	const bool bOn = Near < (bMirrorsNear ? 18.0 : 15.0) * 30.48; if (bOn == bMirrorsNear) return;
 	bMirrorsNear = bOn;
 	if (IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.Reflections.MaxBounces"))) V->Set(bOn ? 3 : 0, ECVF_SetByCode);
+}
+
+void UWTCSite::LightAt(const FVector& P, const AActor* Without, FLinearColor (&Cube)[6]) const
+{
+	struct FLit { FVector To; FLinearColor Lux; float Much; }; TArray<FLit> Near;
+	for (const TArray<TWeakObjectPtr<USceneComponent>>* T : { &Lamps, &Exits }) for (const TWeakObjectPtr<USceneComponent>& W : *T)
+	{
+		const ULocalLightComponent* L = Cast<ULocalLightComponent>(W.Get()); if (!L || !L->IsVisible() || L->Intensity <= 0.f) continue;
+		const FVector To = L->GetComponentLocation() - P; const double D2 = To.SizeSquared(), R2 = FMath::Square(static_cast<double>(L->AttenuationRadius)); if (D2 >= R2 || D2 < 1.0) continue;
+		const double Face = -FVector::DotProduct(To, L->GetForwardVector()) / FMath::Sqrt(D2); if (Face <= 0.0) continue;
+		// (its candela toward P, over the way squared; near its end as Unreal lets it fade)
+		const FLinearColor Lux = L->GetColoredLightBrightness() * static_cast<float>(Face * FMath::Square(1.0 - FMath::Square(D2 / R2)) / FMath::Max(D2, 900.0)); Near.Add({ To, Lux, Lux.GetLuminance() });
+	}
+	Near.Sort([](const FLit& A, const FLit& B) { return A.Much > B.Much; }); for (FLinearColor& C : Cube) C = FLinearColor::Black;
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(WTCLightAt), false, Without);
+	for (int32 N = 0; N < FMath::Min(Near.Num(), 14); ++N)
+	{
+		const FLit& L = Near[N]; const FVector D = L.To.GetSafeNormal(); FHitResult H; if (GetWorld()->LineTraceSingleByChannel(H, P, P + L.To - D * 20.0, ECC_Visibility, Q)) continue;      // (20 cm: its own glass and reflector)
+		for (int32 K = 0; K < 3; ++K) Cube[2 * K + (D[K] < 0.0 ? 1 : 0)] += L.Lux * static_cast<float>(FMath::Abs(D[K]));
+	}
+	// what the room's faces give back: as much again as falls on the body on the average (a small room, half of its light returned: ASSUMED)
+	FLinearColor All = FLinearColor::Black; for (const FLinearColor& C : Cube) All += C * (1.f / 6.f); for (FLinearColor& C : Cube) { C += All; C.A = 1.f; }
 }
 
 void UWTCSite::SetEyeAtOnce(bool bOn)

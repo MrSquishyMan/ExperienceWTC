@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.22 — 2026-12-31 (rounds v2.22.0 – v2.22.10) — B2: architecture, mechanical, plumbing, sprinklers, electrical, "Big Blue", fire alarm, elevators, the 1993 memorial
+## v2.22 — 2026-12-31 (rounds v2.22.0 – v2.22.12) — B2: architecture, mechanical, plumbing, sprinklers, electrical, "Big Blue", fire alarm, elevators, the 1993 memorial
 
 B2 (Sub-level 1, El 284'-0") is built in B3's order (22.0 – 22.9), at the level of detail of B4 and B3.  Base building only, as you asked, with contract WTC-499.18's panel and the memorial.
 
@@ -28,6 +28,18 @@ B2 (Sub-level 1, El 284'-0") is built in B3's order (22.0 – 22.9), at the leve
 - **The web page (v2.22.10), down to its studs as you asked:** it loads one floor at a time and is a model with working doors; B2 is up in about 7 seconds instead of about two and a half minutes.  *Floors* in the menu picks one; on foot the next follows by itself.  *Working equipment* (Options → Layers, or V) brings machines, power, water, fire alarm and elevators when you want to test them; it is off each time the page opens.  For others: https://mrsquishyman.github.io/ExperienceWTC/ (add `?floor=B3` for a floor).
 - **Damper doors:** two access doors of the toilets' exhaust on B2 had the same name, so the valves' log took them for one: now no. 1 and no. 2.
 
+### Your 35 corrections on v2.22.10 (v2.22.11; every one with its answer: `docs/history/list_2027-01-01.md`)
+
+- **Steel and walls:** nothing stands between flanges any more, on B2, B3 and B4; B2's walls end under B1's slab; every bare side of a sprayed beam is sprayed.
+- **Runs with both their ends:** each lighting and receptacle circuit goes home to its panel in closet C; the fifteen 13.8 kV conduits come in through the east wall and go up under SS-PA and its two chambers; the smoke detection panel, the fire alarm's stations and horns have their pull box, as E-A-98 and E-A-107 draw it; the pipes by column 903 reach their fixtures.
+- **"Big Blue" anew:** 960 remote controls, each a START, a status light with the unit's name across it, a STOP; the 23 of B6 work the real fans; 51 purge keys; five conduits out of its top.
+- **Freight Elevator 5:** hoistway after the survey, equal walls, the yellow gate, black two-plane doors; a power unit with valves and a gauge that work; dead without power.
+- **B2's corridors** complete in yellow block and ceilings, the lobby doors ready for what comes outside them, the janitor's closet, the restrooms; thresholds at every edge of the vinyl tile; emergency lights that stay on.
+- **You see yourself in the mirrors; toilet stalls lock; the horns carry; visitors can use thumbturns; the exhaust's hatches open.**
+- **Closers** strictly after the door schedule, as you said: many more doors have one.
+- **Floors** of the basement are dustproof concrete: smooth, a little polished.
+- **Toilet exhaust** below the Concourse belongs to fan E-7-16 on the 7th floor; every duct stands under its own fan.
+
 ### Handed on
 
 - **For your word** (all marked ASSUMED in the model; the full lists stand in `docs/readings/b2_architecture.md`, `b2_mep.md`, `b2_electrical.md`):
@@ -40,7 +52,13 @@ B2 (Sub-level 1, El 284'-0") is built in B3's order (22.0 – 22.9), at the leve
   - the 3 HP compressor of the air lock doors is named on E-A-6 but drawn nowhere: not built;
   - the memorial's sizes, lining and flowers, measured off your photographs.
 - **B1 (next):** the main pump room with its telephone and the hung platform (its steel is there already, in red primer), J-1 to J-3's lobby with its signs, the shuttles' counterweights, F.E. 48 to 50's and 5's next landings.  "White tiles with black rails at waist height, black elevator doors."
-- **Packaged:** `WTC1_v2.22.9.zip` in the Builds folder.
+- **From your 35 corrections, to know or to decide:**
+  - by E-A-98 B6's four horns hang on the same voice system as B2's to B4's speakers, and by E-A-107 smoke rings only its own panel's bell: strictly the horns would sound for the break-glass stations alone.  Left as you have it: every alarm sounds them;
+  - the brass plates in the floor are P-A-7's "plugged outlets", waste connections left for tenants' fixtures: they belong on the drains;
+  - corridor no. 5, the two large men's rooms and the security toilet have no hung ceiling on any sheet;
+  - E-A-6 names the two northern groups of primary feeders the other way round from E-X-1 and E-A-7: the latter two are followed;
+  - "Big Blue" is not the "CXL" computer WTC-499.18 draws on the shop's north wall: no picture of that one is known, it is not built.
+- **Packaged:** `WTC1_v2.22.12.zip` in the Builds folder.
 
 ---
 

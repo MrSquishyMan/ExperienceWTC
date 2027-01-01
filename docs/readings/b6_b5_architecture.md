@@ -118,7 +118,7 @@ The user, with eight pictures: "expand the concrete slabs to the edges of those 
 ### v2.15.5: the user's twelve pictures
 | Place | Source | Built |
 |---|---|---|
-| Closers | A-A-6 rev 33, door schedule, column F.P.S.C.: A-2, A-3, A-5, A-7, A-8, B-1, B-7, C-10 dotted; C-18 is F.P. | as before; the kind of closer off the photographs |
+| Closers | A-A-6 rev 33, door schedule: every type marked F.P.S.C. has one; F.P. without S.C.: A-4, 9, 11, 18, 22, 25, 28, 30, B-5, 9, 10, 13, 15, C-1, 7, 8, 9, 11, 12, 14, 16, 17, 18, 20: none | v2.22.11: strictly so on all levels (RULES 230; `FP_ONLY` in `b6_walls.ts`); the kind of closer off the photographs |
 | Bay by 908, north wall | A-A-8 has an opening 5'-0" and a pad; M-A-4 cancels the unit; the user: the fan was removed | closed |
 | Pad VS-S5-9A-C | A-A-8: its south edge runs through the south faces of 1202 - 1205's block, its ends in line with the openings' over it | N 30'-1 5/8"; E 162'-5" / 90'-10" (was traced, 3" too far south) |
 | F.E. 50, south wall | A-A-11: one straight face from the corridor's corner to the door, 803's block in it | face at N 96'-4 1/2", 803's block; shaft side N 97'-1" (**B6: wrong, put right in v2.15.8:** 6" block, shaft side N 96'-10 1/2") |

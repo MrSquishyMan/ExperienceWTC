@@ -220,6 +220,8 @@ public:
 
 	/** a valve is open, a switch is on; one it does not know: true (nothing is in the way) */
 	UFUNCTION(BlueprintCallable, Category = "WTC") bool IsOpen(FName Id) const;
+	/** v2.22.11: there is such a valve or switch (IsOpen says true of what there is not) */
+	bool Has(FName Id) const { return ById.Contains(Id); }
 	/** v2.21.10: the main breaker this trip button is on is off */
 	bool IsTripped(const class AWTCDoor* D) const;
 	/** this one is on, and all that feeds it */
@@ -231,6 +233,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC") int32 CountChanges() const { return Changes; }
 	/** v2.17.2: a lighting circuit's lights burn (its breaker, its panel's main, its own wall switch) */
 	UFUNCTION(BlueprintCallable, Category = "WTC") int32 CountLamps(FName Circuit, bool bLit) const;
+	/** v2.22.11: "Big Blue"'s START and STOP for a unit: they work the same contact as the STOP at its starter (E-A-107: "remote start-stop") */
+	void Remote(FName Unit, bool bGo);
+	/** is there current at a unit's starter, its STOP left out */
+	bool HasCurrent(FName Unit) const;
 	/** v2.17.3: the fire alarm holds this machine stopped */
 	UFUNCTION(BlueprintCallable, Category = "WTC") bool IsStopped(FName Unit) const;
 	/** how many detectors and stations are in alarm (all, or of one unit) */
@@ -294,7 +300,8 @@ private:
 	TMap<FName, float> Temp;
 	TArray<float> Shown;
 	/** the machines', horns' and bibbs' sounds */
-	struct FVoice { FName Kind, Of; FVector At; float Loud = 1.f, Pitch = 1.f, Now = 0.f; FVector Out = FVector::ZeroVector; FString Layer; TObjectPtr<class UAudioComponent> C; /** v2.19.13: how large the thing itself is (cm): what stands between is looked for up to that far from it; how far it is heard; what is left of it behind that */ float Own = 0.f, Far = 0.f, Through = 0.6f, Clear = 1.f, Db = 0.f; bool bAsked = false; };
+	struct FVoice { FName Kind, Of; FVector At; float Loud = 1.f, Pitch = 1.f, Now = 0.f; FVector Out = FVector::ZeroVector; FString Layer; TObjectPtr<class UAudioComponent> C; /** v2.19.13: how large the thing itself is (cm): what stands between is looked for up to that far from it; how far it is heard; what is left of it behind that */ float Own = 0.f, Far = 0.f, Through = 0.6f, Clear = 1.f, Db = 0.f; bool bAsked = false; /** v2.22.11: what is left of its highs behind that, Hz; a horn's way round the corners: one place or two */ float Hz = 20000.f; FVector Way = FVector::ZeroVector, Way2 = FVector::ZeroVector; };
+	float RoundAbout(FVoice& V, const FVector& Eye, const struct FCollisionQueryParams& Q, float& Hz) const;
 	TArray<FVoice> Voices;
 	/** v2.19.13: where each unit takes its air out of the plenum, and how much of it; whose turn it is to be asked what stands before it */
 	struct FTake { FName Of; FVector At; float Share = 0.f; };

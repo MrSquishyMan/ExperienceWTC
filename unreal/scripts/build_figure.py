@@ -14,6 +14,8 @@ class Mat:
     """a material written in a few lines"""
     def __init__(s, name, **props):
         s.m = fresh(name, unreal.Material, unreal.MaterialFactoryNew()); s.n = 0; [s.m.set_editor_property(k, v) for k, v in {'used_with_skeletal_mesh': True, **props}.items()]
+    @classmethod
+    def on(c, m): s = c.__new__(c); s.m = m; s.n = 40; return s      # (one that is there already)
     def node(s, cls, **p): e = ML.create_material_expression(s.m, cls, -400 - 180 * (s.n % 6), 120 * s.n); s.n += 1; [e.set_editor_property(k, v) for k, v in p.items()]; return e
     def tex(s, t, uv=None, normal=False, mask=False):
         e = s.node(unreal.MaterialExpressionTextureSample, texture=t, sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL if normal else unreal.MaterialSamplerType.SAMPLERTYPE_MASKS if mask else unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
@@ -26,6 +28,16 @@ class Mat:
         for k in ins: i = unreal.CustomInput(); i.set_editor_property('input_name', k); P.append(i)
         e.set_editor_property('inputs', P); [ML.connect_material_expressions(v[0] if isinstance(v, tuple) else v, v[1] if isinstance(v, tuple) else '', e, k) for k, v in ins.items()]; return e
     def out(s, **w): [ML.connect_material_property(v[0] if isinstance(v, tuple) else v, v[1] if isinstance(v, tuple) else '', getattr(unreal.MaterialProperty, 'MP_' + k.upper())) for k, v in w.items()]; ML.recompile_material(s.m); return s.m
+def lit(m):
+    """v2.22.11 (the user: "cant see myself in mirrors when in first person"): how the body looks to a ray, in a mirror: Lumen keeps the lamps' light only on what stands still, so a moving body was black there.  The game tells it what light falls
+    on it from six sides (UWTCSite::LightAt, lux); what it gives back of that, its colour times the light over pi, is its glow to rays alone (RayTracingQualitySwitch): the picture itself is lit by the lamps as ever"""
+    P = unreal.MaterialProperty; b = ML.get_material_property_input_node(m, P.MP_BASE_COLOR); o = ML.get_material_property_input_node_output_name(m, P.MP_BASE_COLOR); q = Mat.on(m)
+    if 'LightXP' in [str(x) for x in ML.get_vector_parameter_names(m)]: log('lit already:', m.get_name()); return
+    six = {k: (q.node(unreal.MaterialExpressionVectorParameter, parameter_name='Light' + k, default_value=unreal.LinearColor(0, 0, 0, 1)), '') for k in ('XP', 'XN', 'YP', 'YN', 'ZP', 'ZN')}
+    e = q.hlsl('float3 n = normalize(N), s = n * n; return C.rgb * ((n.x > 0 ? XP.rgb : XN.rgb) * s.x + (n.y > 0 ? YP.rgb : YN.rgb) * s.y + (n.z > 0 ? ZP.rgb : ZN.rgb) * s.z) * 0.318310;', 3, C=(b, o), N=q.node(unreal.MaterialExpressionPixelNormalWS), **six)
+    w = q.node(unreal.MaterialExpressionRayTracingQualitySwitch); ok = [ML.connect_material_expressions(q.col((0, 0, 0)), '', w, 'Normal'), ML.connect_material_expressions(e, '', w, 'RayTraced'), ML.connect_material_property(w, '', P.MP_EMISSIVE_COLOR)]
+    if not all(ok): raise RuntimeError(f'{m.get_name()}: its light for the mirrors was not connected: {ok}')
+    ML.recompile_material(m); log('lit for the mirrors:', m.get_name())
 def materials():
     M = {}; face, hands, rough, eye, hair, micro, weave, lash = picture('T_FigureFace'), picture('T_FigureHands'), picture('T_FigureFaceRough', False), picture('T_FigureEye'), picture('T_FigureHair', False), picture('T_FigureMicro', normal=True, file='tex/T_SkinMicroNormal'), picture('T_FigureWeave', normal=True), picture('T_FigureLash', False, file='tex/T_Eyelashes_S_Fine_Coverage')
     skin = {'shading_model': unreal.MaterialShadingModel.MSM_SUBSURFACE_PROFILE}; ao = lambda m: m.node(unreal.MaterialExpressionVertexColor)
@@ -39,7 +51,7 @@ def materials():
         m = Mat('M_Figure_' + name, two_sided=True); c = m.node(unreal.MaterialExpressionVectorParameter, parameter_name='Colour', default_value=unreal.LinearColor(*colour)) if param else m.col(colour); w = m.tex(weave, weave_uv, normal=True)
         n = m.hlsl(f'return normalize(float3(N.xy * {strength}, N.z));', 3, N=w); b = m.hlsl('float3 c = lerp(C.rgb, dot(C.rgb, float3(0.3, 0.59, 0.11)).xxx, 0.16) + 0.006; return c * lerp(0.86, 1.04, saturate(N.x * 0.5 + 0.5)) * lerp(1.0, V, 0.5);', 3, C=c, N=w, V=(ao(m), 'R')); m.out(base_color=b, roughness=m.num(rough_), specular=m.num(spec), normal=n); M[name] = m.m
     cloth('shirt', (0.05, 0.09, 0.2, 1), 0.86, param=True); cloth('trousers', (0.026, 0.028, 0.034), 0.9, 2.0, 0.7); cloth('button', (0.62, 0.6, 0.55), 0.3, 0.1, 0.0, 0.5); cloth('leather', (0.014, 0.0105, 0.0085), 0.34, 1.1, 0.12, 0.5); cloth('sole', (0.012, 0.011, 0.010), 0.75, 0.4, 0.1)
-    m = Mat('M_Figure_metal'); m.out(base_color=m.col((0.55, 0.54, 0.5)), roughness=m.num(0.32), metallic=m.num(1.0)); M['metal'] = m.m; return M
+    m = Mat('M_Figure_metal'); m.out(base_color=m.col((0.55, 0.54, 0.5)), roughness=m.num(0.32), metallic=m.num(1.0)); M['metal'] = m.m; [lit(x) for x in M.values()]; return M
 def body(M):
     info = json.load(open(D + 'engine.json')); f = open(D + 'engine.bin', 'rb'); sk = f'{G}/SK_Figure'; BW, A = unreal.GeometryScript_BoneWeights, unreal.GeometryScript_AssetUtils; [eal.delete_asset(p) for p in (f'{G}/SKM_Figure', sk) if eal.does_asset_exist(p)]
     bones = eal.duplicate_asset('/MetaHumanCharacter/Female/Medium/NormalWeight/Body/metahuman_base_skel', sk); made = unreal.load_asset('/Game/FigureMake/MH_Body'); assert made, 'the first step has not run'; src, dm = unreal.DynamicMesh(), unreal.DynamicMesh(); lod = unreal.GeometryScriptMeshReadLOD(); A.copy_mesh_from_skeletal_mesh(made, src, unreal.GeometryScriptCopyMeshFromAssetOptions(), lod)
@@ -66,8 +78,11 @@ def clips(bones):
         for k, b in enumerate(C['bones']): q.add_bone_curve(b, False); q.set_bone_track_keys(b, [unreal.Vector(*x[k]) for x in c['pos']], [unreal.Quat(*x[k]) for x in c['rot']], [unreal.Vector(1, 1, 1)] * (m + 1), False)
         q.close_bracket(False); log(n, round(a.get_play_length(), 3), 's', m, 'frames')
 try:
-    if os.environ.get('FIGURE_ONLY') != 'clips': M = materials(); log('materials', len(M)); body(M); log('kept', eal.save_directory(G, False, True))      # (FIGURE_ONLY=clips: the body as it is)
-    clips(unreal.load_asset(f'{G}/SK_Figure')); eal.save_directory(G, False, True)
+    only = os.environ.get('FIGURE_ONLY')
+    if only == 'light': [lit(unreal.load_asset(p)) for p in eal.list_assets(G, recursive=False) if p.split('/')[-1].startswith('M_Figure_')]      # (v2.22.11: the materials as they are, their light for the mirrors added)
+    elif only != 'clips': M = materials(); log('materials', len(M)); body(M); log('kept', eal.save_directory(G, False, True))      # (FIGURE_ONLY=clips: the body as it is)
+    if only != 'light': clips(unreal.load_asset(f'{G}/SK_Figure'))
+    eal.save_directory(G, False, True)
     # (/Game/FigureMake/MH_Body, the bones, stays for the next time: nothing of the game leans on it, so it is not cooked)
     reg = unreal.AssetRegistryHelpers.get_asset_registry(); out = set(); [out.update(str(d) for d in (reg.get_dependencies(p.split('.')[0], unreal.AssetRegistryDependencyOptions(include_soft_package_references=True, include_hard_package_references=True)) or [])) for p in eal.list_assets(G)]; log('leans on', sorted(d for d in out if not d.startswith(('/Game/Figure', '/Script')))); log('done')
 except Exception: log('FAIL', traceback.format_exc())

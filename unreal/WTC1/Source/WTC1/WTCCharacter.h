@@ -108,6 +108,9 @@ public:
 	float GetViewArm() const;
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	bool IsFigureDrawn() const;
+	/** v2.22.11: in first person, near a mirror: its body stands there for the mirror alone */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	bool InMirror() const;
 	/** how deep its own figure stands in the world, cm, and with what of it (UWTCFigure) */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	float DeepestInWorld(FString& What) const;
@@ -179,6 +182,8 @@ private:
 	int32 ItemInView() const;
 	bool bWorking = false, bDWork = false;
 	UFUNCTION(Server, Reliable) void ServerLift(AWTCLift* Lift, FName Id);
+	/** v2.22.11: a button or a key of the central control panel worked by a visitor */
+	UFUNCTION(Server, Reliable) void ServerBoard(int32 Item, uint8 Part);
 	/** v2.15.23: a door locked or unlocked by a visitor */
 	UFUNCTION(Server, Reliable) void ServerLock(AWTCDoor* Door, bool bOn);
 	/** the flashlight in the hand, following the view a little behind it */
@@ -251,6 +256,8 @@ private:
 	bool WayOff(const struct FWTCLadder& L) const;
 	AWTCDoor* DoorInView() const;
 	AWTCCover* CoverInView() const;
+	/** v2.22.11: the central control panel's control looked at, its number and one more (0: none), and its part */
+	int32 BoardInView(int32& Part) const;
 	/** v2.20.15: the sprinkler head looked at, or -1 */
 	int32 HeadInView() const;
 	/** v2.16.0: the elevator's control looked at, and its elevator; what is held down there now */

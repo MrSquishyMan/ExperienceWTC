@@ -1,5 +1,6 @@
 // TOWER A: B2's electrical work (v2.22.5).  E-A-6 rev 1 (12-18-67), its marks after E-A-1; the lights of the rooms and of corridors no. 3 - 5 after T-A-A-284 rev 15; closet C after E-A-86 rev 1 ("typical plan, sub-level #1"), its panels after
 //   E-A-115 rev 1; places: tools/plans/b2_elec_place.ts; the conduits' ways: b2_wires.ts (over the lights), b2_floor.py (in the slab).  The lights, devices and their conduits are drawn by level_elec.ts, as B4's and B3's.
+import { buildPrimaryFeeders } from './primary_feeders';
 import D from '../../data/tower_a/b2_elec.json';
 import N from '../../data/tower_a/b2_wires.json';
 import SLAB from '../../data/tower_a/b2_floor.json';
@@ -32,7 +33,8 @@ function banks(w: World, errors: string[]): number {
     for (let k = 0; k < 10; k++) { const nn = N0 - S * k, e = k % 2 ? 171.71 : 172.5; run(`telephone conduit ${k + 1} to the 7th floor, west`, '4', [P(205.8, nn, Y), P(e, nn, Y), P(e, nn, TOP)], src); }
     hang(0, C - (N0 - S * 4.5), S * 9 + i(4.5), C - 204.8, C - 175.6, Y, '4', src); }
   { // ---- ten 4" and three 3" from the west wall by column 442 through the structural shop, over corridors no. 3 and 4, to the telephone splice room; the three to telephone closet S.E.
-    const src = `${E6}: '10-4" & 3-3" empty telephone conduits (run hard to underside of steel)'`, D3 = 291.4;
+    const src = `${E6}: '10-4" & 3-3" empty telephone conduits (run hard to underside of steel)'`, D3 = 291.57;   // (v2.22.11: between the way's ceiling and the standpipe across it)
+   
     const L = Array.from({ length: 13 }, (_, k) => { const a = k < 5, s = k < 10 ? 0.45 * k : 4.05 + 0.4 * (k - 9), to = a ? 94.95 - 0.45 * k : 89.70 - (s - 2.25); return { k, from: 101.3 - s, to, bend: (a ? 191.0 : 194.6) + T8 * (a ? s : s - 2.25), four: k < 10 }; });
     for (const { k, from, to, bend, four } of L) {
       const e2 = bend - (from - to), head = [P(205.8, from, Y), P(bend, from, Y), P(e2, to, Y)];
@@ -44,7 +46,7 @@ function banks(w: World, errors: string[]): number {
     hang(0, mid(0, 12, 'from'), wide(0, 12, 'from'), C - 204.8, C - 197.6, Y, '4', src);
     for (const [a, b] of [[0, 4], [5, 12]]) { hang(0, mid(a, b, 'to'), wide(a, b, 'to'), C - 182.0, C - 105.6, Y, '4', src); }
     hang(0, mid(0, 4, 'to'), wide(0, 4, 'to'), C - 103, C - 32.5, Y, '4', src); hang(0, mid(5, 9, 'to'), wide(5, 9, 'to'), C - 103, C - 34.8, Y, '4', src); hang(2, C - (28.75 + 0.42 * 4.5), 0.42 * 9 + i(4.5), C - 85.8, C - 80.4, Y, '4', src);
-    hang(2, C - 103.35, 0.7 + i(3.5), C - 83.5, C - 68.4, D3, '3', src); }
+    for (const e of [103, 103.35, 103.7]) for (const n of [81.2, 76, 70.8]) hangLater(w, { src: `${src}: a clevis hanger (ASSUMED)`, tag: `${tag}:hanger`, p: at([C - e, D3, C - n]), d: [0, 0, 1], side: [1, 0, 0], a: i(3.5), b: i(3.5), pipe: i(1.75), from: -0.6, to: 0.6, only: 'hung' }); }
   { // ---- one 3" from the west wall over corridor no. 2's ceiling, along its north side, into telephone closet N.W.
     const src = `${E6}: '1-3" empty telephone conduit' to telephone closet N.W.`, n2 = 152.43, z = 291.8, e = 112.5;
     run('telephone conduit to telephone closet N.W.', '3', [P(205.8, n2, z), P(128.2, n2, z), P(127.2, n2, 292.09) /* (over the leader by column 502) */, P(125.8, n2, 292.09), P(124.8, n2, z), P(e, n2, z), P(e, 148.9, z), P(e, 148.1, 292.05) /* (over the sprinklers' main) */, P(e, 145.95, 292.05) /* (3" inside: a beam of B1 stands right behind) */], src, 2.4);
@@ -61,6 +63,7 @@ const W = D.wall as { kind: string; at: number[]; circuit: string; what: string 
 const LAMPS = (circuit: string, x: number, z: number): string => {
   const n = C - z, c = circuit.replace('ERPCSL2A-', 'E').replace('LPCSL1A-', 'L').replace('RPCSL1A-', 'R'), q = NEAR.find(v => Math.hypot(v.at[0] - x, v.at[2] - z) < 0.05);
   if (q) { const m = /pit of elevators (\d+) and (\d+)$/.exec(q.what); return m ? `B2-PIT-${m[1]}-${m[2]}` : /plenum/.test(q.what) ? 'B2-PLENUM' : `B2-${q.what.replace(/^the lampholder of (the )?/, '').replace(/[^\w]+/g, '-')}`; }
+  if (c === 'L1' && Math.hypot(C - x - 133.4, n - 57.7) < 3) return 'B2-corridor-e';   // (v2.22.11, the user: "a couple of correctly spaced fixtures" that stay on: corridor no. 5's middle one; the others: b2_ceiling.ts)
   return c === 'L1' ? (n > 175 ? 'B2-PUMP-ROOM' : 'B2-corridor') : c === 'L12' ? 'B2-toilets' : c === 'E7' ? (n > 180 ? 'B2-PUMP-ROOM-E' : 'B2-STORAGE-E') : c === 'E9' ? 'B2-SOUTH-E' : `B2-${c}`;
 };
 const which = (s: string) => { const n = W.findIndex(q => /^(switch|pilot|swrec|key)/.test(q.kind) && q.what === s); if (n < 0) throw new Error(`B2: no switch for ${s}`); return n; };
@@ -88,18 +91,18 @@ function safetySwitch(w: World, p: number[], d: V3, amp: number, what: string, i
 }
 
 export function buildB2Elec(w: World): string {
-  const errors: string[] = [], tel = banks(w, errors);
+  const errors: string[] = [], tel = banks(w, errors); buildPrimaryFeeders(w);   // (v2.22.11)
   const lamps = levelElec(w, { lv: 'B2', FL: 284, sheet: 'T-A-A-284 rev 15, E-A-6 rev 1', D: D as ElecData, N: N as unknown as WireData, SLAB: SLAB as unknown as { runs: [string, number[][]][] }, lamps: LAMPS, bare: (n, kind) => /^(duplex|switch|switch2|pilot|swrec)$/.test(kind) && n !== JAN, breaks: BREAKS, rows: ['the north part', 'the south part'] }, errors);
   feed(w, 'B2-corridor-e', 'ERPCSL2A-1'); feed(w, 'B2-toilets', 'LPCSL1A-12'); feed(w, 'B2-STORAGE-E', 'ERPCSL2A-7'); feed(w, 'B2-SOUTH-E', 'ERPCSL2A-9');   // (the corridor's "FC1-E"; the restrooms, the emergency fixtures: no switch on any sheet)
   // ---------------------------------------------------------------- the fire alarm of 1970: "flush wall mounted outlying public fire alarm communication station", two; "recessed ceiling speaker", two
   for (const [n, p, out, where] of [['', [C - 100.5833, 288.5, C - 115.4], [-1, 0, 0], 'in the corridor by Stairway B'], ['-2', [C - 94.42, 288.5, C - 205.5833], [0, 0, 1], 'in the passage to Stair J-4']] as [string, number[], V3, string][]) breakGlass(w, { at: p, out }, 'b2', `FA-STATION-B2${n}`, `the fire alarm's break-glass station, B2, ${where}`);
-  speaker(w, P(104.084, 198.584, 292), `${E6}: the recessed ceiling speaker of the lobby`, 'fa:b2'); speaker(w, P(108.2, 86.5417, 290.4), `${E6}: the "recessed ceiling speaker" by F.E. 50; T-A-A-284 has no ceiling there: in the wall under the telephone conduits (ASSUMED)`, 'fa:b2', [0, 0, -1]);
+  speaker(w, [-0.5003, 292, -95.4389], `${E6}: the recessed ceiling speaker of the lobby`, 'fa:b2'); speaker(w, [-5.5003, 291.3333, 15.6247], `${E6}: the "recessed ceiling speaker" by F.E. 50`, 'fa:b2');   // (v2.22.11: each in the middle of a tile; the second in the hall's new ceiling)
   // ---------------------------------------------------------------- closet C
   const where = 'closet C, sub-level 1 (E-A-86 rev 1, E-A-115 rev 1)', c = (what: string, a: number, ...n: number[]) => n.map((k): Circuit => [k, a, 1, what]), by = (L: Circuit[]) => L.sort((a, b) => a[0] - b[0]);
   panel(w, 'LPCSL1A', 'LPCSL1A', [5.53, yOf(287), 1.965], [0, 0, 1], 1.5, 0.46, by([...c('corridor lighting', 20, 1), ...c('storage lighting', 20, 3), ...c('shop and office lighting', 20, 2, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18), ...c('toilet lighting', 20, 12)]), '480/277 V, 225 A mains, a 200 A switch with 125 A fuses', 'its main switch, 200 A', 'F-LCAL-5', where);
-  panel(w, 'RPCSL1A', 'RPCSL1A', [7.58, yOf(287), 1.965], [0, 0, 1], 1.5, 0.46, by([...c('receptacles', 15, 1, 2, 3, 4), ...c('cleaning receptacles', 20, 5, 7), ...c('A.C. plenum lighting', 15, 6), ...c('spare', 15, 8, 9, 10, 11, 12, 13, 15, 17), [14, 50, 3, 'spare']]), '120/208 V, 100 A mains, a 100 A switch with 70 A fuses', 'its main switch, 100 A', 'F-LCAL-15', where);
+  panel(w, 'RPCSL1A', 'RPCSL1A', [7.58, yOf(287), 1.965], [0, 0, 1], 1.5, 0.46, by([...c('receptacles', 15, 1, 2, 3, 4), ...c('cleaning receptacles', 20, 5, 7), ...c('A.C. plenum lighting', 15, 6), ...c('central control panel', 15, 8), ...c('spare', 15, 9, 10, 11, 12, 13, 15, 17), [14, 50, 3, 'spare']]), '120/208 V, 100 A mains, a 100 A switch with 70 A fuses', 'its main switch, 100 A', 'F-LCAL-15', where);
   const run = (name: string, size: string, pts: number[][], src: string, o: { hang?: number; clip?: boolean; tight?: boolean; bare?: boolean; close?: boolean } = {}) => conduitRun(w, { name, size, pts }, src, `${LAY}:conduit:${name.replace(/[^\w-]+/g, '_')}`, `${LAY}:conduit`, { clip: false, ...o }, errors);
-  for (const [n, x, y, z] of [['LPCSL1A', 5.98, 291.9, 4.5], ['RPCSL1A', 8, 291.5, 4.95]] as [string, number, number, number][]) run(`the feeder of ${n}`, '2', [[x, 290.62, 2.18], [x, y, 2.18], [x, y, z], [11.2, y, z], [11.2, TOP, z]], `E-A-86 rev 1: the feeder ${n[0] === 'L' ? 'F-LCAL-5' : 'F-LCAL-15'} of ${n}, from above (its size and way ASSUMED)`);
+  for (const [n, x, y, z] of [['LPCSL1A', 5.98, 291.9, 4.5], ['RPCSL1A', 6.97, 291.695, 4.95]] as [string, number, number, number][]) run(`the feeder of ${n}`, '2', [[x, 290.62, 2.18], [x, y, 2.18], [x, y, z], [11.2, y, z], [11.2, TOP, z]], `E-A-86 rev 1: the feeder ${n[0] === 'L' ? 'F-LCAL-5' : 'F-LCAL-15'} of ${n}, from above (its size and way ASSUMED)`);
   { const h = i(3.8), z = 6.3, B = new Kit(w, { o: at([10.17, 290.6, z]), z: [1, 0, 0], y: [0, 1, 0], d: [0, 0, 1] }, `E-A-86 rev 1: the communication pull box (C.P.B.) of ${where} (its height ASSUMED)`, `${LAY}:pullbox`); B.collide = true; B.box(-h, 0, -h, h, 1, h, 'panel_grey', 'its box', 'box'); B.collide = false; B.box(-h + i(0.2), i(0.4), -h - i(0.08), h - i(0.2), 1 - i(0.4), -h, 'panel_grey', 'its cover', 'cover');
     for (const a of [-1, 1]) for (const b of [0.1, 0.9]) B.turn([a * (h - i(0.8)), b, -h - i(0.08)], 'd', [[-i(0.1), i(0.2)], [0, i(0.24)]], CHROME, "its cover's screw", 'cover');
     const src = `E-A-86 rev 1: 1 1/2" conduit from the C.P.B. of closet C to the C.P.B. of ${where}`; run('the communication riser, from B3', '1.5', [[10.17, FROM, 6.49], [10.17, 290.6, 6.49]], src, { bare: true }); run('the communication riser, on', '1.5', [[10.17, 291.6, 6.49], [10.17, TOP, 6.49]], src); }
@@ -122,7 +125,7 @@ export function buildB2Elec(w: World): string {
       text(K, 'SPRINKLER', 0, i(0.55), i(0.55), i(4.6), 0.32 + i(0.08)); text(K, 'FLOW ALARM', 0, -i(0.35), i(0.55), i(4.6), 0.32 + i(0.08)); text(K, `RISER ${n}`, 0, -i(1.4), i(0.7), i(4), 0.32 + i(0.08)); }
     fa("riser A's flow detector to its terminal cabinet, B2", [[-10.77, 291.535, -38.96], [-11.12, 291.535, -38.96], [-11.12, 291.535, -38.65], [-11.12, 289.66, -38.65]], { tight: true }); fa("riser B's flow detector to its terminal cabinet, B2", [[6.25, 291.975, 46.313], [6.25, 291.975, 46.7], [5.4, 291.975, 46.7], [5.4, 291.1, 46.7], [5.4, 291.1, 43.2333], [5.4, 289.66, 43.2333]], { tight: true });
     fa("riser A's flow alarm on to B3's cabinet", [[-11, 289.14, -38.65], [-11, 288.6, -38.65], [-10.42, 288.02, -38.65], [-10.42, 279.66, -38.65]]); fa("riser B's flow alarm on to B3's cabinet", [[5.66, 289.14, 43.2333], [5.66, 288.6, 43.2333], [6.583, 288.6, 43.2333], [6.583, 288.6, 42.283], [6.583, 280.6, 42.283], [6.583, 280.6, 43.2333], [10.08, 280.6, 43.2333], [10.08, 279.66, 43.2333]], { clip: false, tight: true }); }
-  const blue = buildBigBlue(w); for (const [n, p] of N.panel as [string, number[][]][]) conduitRun(w, { name: n, size: '1.5', pts: p }, `WTC-499.18 E-1: "1 - 1 1/2\" conduit in A.C. pipe shaft (Floors B2 thru 7)" from the central control panel (its way to the shaft ASSUMED)`, 'fa:b2:conduit:control_panel', 'fa:b2:conduit', { clip: true, hang: 9, close: true }, errors);
+  const blue = buildBigBlue(w, errors);      // (its conduits too, v2.22.11: data/tower_a/fa_ways.json)
   if (errors.length) throw new Error(errors.join('\n'));
   return `B2: ${lamps} lights in the rooms, ${(D.ceil as unknown[]).length} on the undersides, ${W.length} devices on the walls, 2 panelboards, 4 disconnect switches, ${(SLAB.runs as unknown[]).length} conduits in the slab, ${tel} of the telephone company's empty conduits, two alarm stations, two speakers; ${blue}`;
 }

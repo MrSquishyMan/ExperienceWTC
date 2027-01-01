@@ -4,6 +4,9 @@
 //               (ASSUMED: no sheet or report read gives the bracing's)
 //   column 704  (v2.15.20) in F.E. 50's shaft it has block on its north and west only, its flanges' tips stand bare in the shaft: 1 3/16", as a column of 14WF228 and over (14WF550); v2.20.5: on up to B3's slab (A-A-11, sub-level 3, draws the coat round its flanges' tips; the user: "the column has cmu in the webbing and not fireproofing")
 //   not sprayed the plenum's pipe posts (v2.15.25, the user: "I don't think the steel posts need fireproofing inside the plenum or a shaft"), the other columns (3" block round every one), stairs, rails, ladders, elevator rails; steel cast in concrete
+//   v2.22.11    (the user, 2027-01-01: "if a beam is fireproofed ALL exposed sides should be sprayed, especially in elevator shafts"; RULES 226) the framing of B3, B2 and B1 and the outer wall's struts: every piece that the air of a room or a shaft reaches
+//               (`air` in the data, found in a map of the open space: tools/plans/b6_spray.ts), on every side that is not against a wall, a slab or a casing.  The one exception, his: what stands over a floor that lies beside it (the elevators' hardware beams): sprayed up
+//               to the slab's underside alone (`over`); in an open shaft, with no floor beside it, all round.
 // Where a face lies against a wall, a slab or a casing the coat stops: data/tower_a/b6_spray.json, by tools/plans/b6_spray.ts (run it when the walls or the steel change).
 import type { World, Solid } from '../world/world';
 import { solidAABB } from '../world/world';
@@ -16,11 +19,14 @@ const OPEN4 = new Set((HOLD as unknown as { open4?: string[] }).open4 ?? []);
 const SEEN3 = new Set((HOLD as unknown as { seen3?: string[] }).seen3 ?? []), OPEN3 = new Set([...((HOLD as unknown as { open3?: string[] }).open3 ?? []), ...SEEN3]);   // (seen3: what else can be seen from B3's rooms, counted by rays: the outer wall's struts in the open bays, the corner bays' plates)
 /** v2.22.2: B2: its bracing open to a room or a shaft (open2), and what else is seen from its floor and its pits: struts, corner bays, B1's few beams and connections without concrete (seen2: tools/plans/seen_steel.ts) */
 const SEEN2 = new Set((HOLD as unknown as { seen2?: string[] }).seen2 ?? []), OPEN2 = new Set([...((HOLD as unknown as { open2?: string[] }).open2 ?? []), ...SEEN2]);
+/** v2.22.11: the framing of B3, B2, B1 and the struts: what the air of a room or a shaft reaches; what of it ends at a slab (El) */
+const AIR = new Set((HOLD as unknown as { air?: string[] }).air ?? []), OVER = (HOLD as unknown as { over?: Record<string, number> }).over ?? {}, FRAME = /^(str:b[123]:(beam|conn|bolt|plate)|strut:)/;
 /** v2.22.5: beam seats' stiffeners that stand in one of B2's finished walls: no coat; the two that reach its face have the wall's paint on their edge */
 const IN_WALL: Record<string, string> = { 'str:b1:conn:3118b:stiffener@6651,-1006,706': 'cmu_cream', 'str:b1:conn:4903b:stiffener@1454,-1006,699': 'cmu_cream', 'str:b1:conn:4902b:stiffener@442,-1001,687': '', 'str:b1:conn:5829a:stiffener@-5000,-970,7190': '' };
 /** what a piece would have, before the faces against walls are taken off; null: not sprayed */
 export function sprayOf(s: Solid, seek = false /* the generator's: any bracing at B4, B3 and B2 */): { t: number; top?: number; foot?: number } | null {
   const b1 = /^str:b1:(beam|conn|bolt|plate)/.test(s.tag);
+  if (/^steel/.test(s.mat) && FRAME.test(s.tag) && !NOT.test(s.tag) && Math.max(Math.abs(s.c[0]), Math.abs(s.c[2])) <= 106) { const k = sprayKey(s); if (seek && solidAABB(s).min[1] < B1S + 1 || AIR.has(k)) return IN_WALL[k] === undefined ? { t: 0.5 / 12, ...(OVER[k] === undefined ? {} : { top: OVER[k] - 302 }) } : null; }
   if (!/^steel/.test(s.mat) || !SPRAYED.test(s.tag) && !b1 || NOT.test(s.tag) || Math.max(Math.abs(s.c[0]), Math.abs(s.c[2])) > 106) return null;
   if (b1) return SEEN2.has(sprayKey(s)) && IN_WALL[sprayKey(s)] === undefined ? { t: 0.5 / 12 } : null;
   const b = solidAABB(s), br = /^(brace|strut)/.test(s.tag), k = br ? sprayKey(s) : '', o4 = br && OPEN4.has(k), o3 = br && OPEN3.has(k), o2 = br && OPEN2.has(k), low = b.min[1] <= SOFFIT, c704 = /^col:core:704:/.test(s.tag); if (b.max[1] < BOT || !low && !(c704 && b.min[1] < B1S - 1) && !(br && (o4 || o3 || o2 || seek && b.min[1] < B1S - 1))) return null;   // (the webs between a brace's plates begin over B4's floor)

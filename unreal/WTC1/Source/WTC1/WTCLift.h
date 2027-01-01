@@ -183,6 +183,9 @@ public:
 	/** what its car's light hangs on (None: always fed); where its pump stands (zero: it has none): heard there as it goes up, its valve as it goes down */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FName Lights;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector PumpAt = FVector::ZeroVector;
+	/** v2.22.11 (src/gen/lift.ts oil, lower): a hydraulic elevator's valves by their names in the plant: the shutoff in its oil line (shut: the car stands), the manual lowering valve (open: it sinks, with current or without) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FName OilValve;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FName LowerValve;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCLiftControl> Controls;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCLiftGlow> Glows;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<TObjectPtr<AWTCDoor>> Doors;
@@ -215,7 +218,12 @@ public:
 	/** a switch or a lamp by its name (src/gen/lift.ts), for the scripts */
 	UFUNCTION(BlueprintCallable, Category = "WTC") bool IsOn(FName Name) const;
 	UFUNCTION(BlueprintCallable, Category = "WTC") bool IsLit(FName Name) const;
-	UFUNCTION(BlueprintCallable, Category = "WTC") bool IsRinging() const { return S.bStop || S.Held == TEXT("call"); }
+	UFUNCTION(BlueprintCallable, Category = "WTC") bool IsRinging() const { return !Dead() && (S.bStop || S.Held == TEXT("call")); }
+	/** v2.22.11: its disconnect is open, or its feeder dead: nothing of it lives */
+	UFUNCTION(BlueprintCallable, Category = "WTC") bool IsDead() const { return Dead(); }
+	/** v2.22.11: its oil line is shut; its manual lowering valve stands open */
+	bool OilShut() const;
+	bool Sinks() const;
 	UFUNCTION(BlueprintCallable, Category = "WTC") int32 GetSpeed() const { return S.Speed; }
 	UFUNCTION(BlueprintCallable, Category = "WTC") int32 GetChimes() const { return S.Chimes; }
 	UFUNCTION(BlueprintCallable, Category = "WTC") int32 GetClicks() const { return S.Clicks; }
@@ -297,6 +305,8 @@ private:
 	/** its car's light has no current */
 	bool IsDark() const;
 	bool bDarkShown = false;
+	/** v2.22.11: as it was last shown */
+	bool bDeadShown = false;
 	/** how far the pump has turned (cm of the car's way up) */
 	double Gone = 0.0, GoneAt = 0.0;
 	bool Inspecting() const { return S.bInsp || S.bTInsp; }

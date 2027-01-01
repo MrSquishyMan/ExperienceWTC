@@ -6,7 +6,10 @@ const seen = new Map<string, string>();
 const VAC = 'Ventilation & Air Conditioning', WET = 'Steam & Cooling Water', A = 'Tower A', B = 'Tower B', SUB = 'Subgrade';
 /** a unit's name in a tag, its three-fold ones under one */
 const unit = (t: string): string | null => { const m = /(?:^|[:_ ])((?:VS|ACS|ACR|E)-S5-(?:S?\d+)[A-C]?|T-S\d-\d+)(?![0-9])/.exec(t); if (!m) return null; const g = /^(.*\d)[A-C]$/.exec(m[1]); return g ? `${g[1]}/${m[1]}` : m[1]; };
-const PIPES: [RegExp, string][] = [[/CHW[SR]-H/, 'High Zone Cooling Water'], [/CHW/, 'Low Zone Cooling Water'], [/HP[SR]|medium_pressure/, 'High Pressure Steam'], [/coil_pump/, 'Coil Pumps'], [/LP[SR]|PRV|PD_of|steam|supply|return|trap|flash|drain|condensate|vent/i, 'Low Pressure Steam']];
+const PIPES: [RegExp, string][] = [[/CHW[SR]-H/, 'High Zone Cooling Water'], [/CHW/, 'Low Zone Cooling Water'], [/HP[SR]|medium_pressure/, 'High Pressure Steam'], [/coil_pump/, 'Coil Pumps'], [/ACW[SR]|auxiliary_cooling/, 'Auxiliary Cooling Water'], [/LP[SR]|PRV|PD_of|steam|supply|return|trap|flash|drain|condensate|vent/i, 'Low Pressure Steam']];
+/** which fan is on a riser of M-A-116 / M-A-117 (supply, return and ventilation "S7-n") */
+const RISER: Record<string, string> = { 'IS 1': 'ACS-S5-2', 'IS 2': 'ACS-S5-2', 'IS 3': 'ACS-S5-5', 'IS 7': 'ACS-S5-5', 'IS 8': 'ACS-S5-1', 'IS 9': 'ACS-S5-1', 'IS 10': 'ACS-S5-1', 'IS 11': 'ACS-S5-5', 'IS 12': 'ACS-S5-5', 'IS 13': 'ACS-S5-3', 'IS 14': 'ACS-S5-5', 'IS 15': 'ACS-S5-5', 'IS 16': 'ACS-S5-1',
+  'RA 1': 'ACR-S5-2', 'RA 2': 'ACR-S5-2', 'RA 6': 'ACR-S5-5', 'RA 7': 'ACR-S5-1', 'RA 8': 'ACR-S5-5', 'RA 9': 'ACR-S5-5', 'RA 10': 'ACR-S5-3', 'RA 11': 'ACR-S5-1', 'VS 3': 'VS-S5-4', 'VS 5': 'VS-S5-4', 'VS 23': 'VS-S5-4', 'VS 24': 'VS-S5-4', 'VS 4': 'ACR-S5-2', 'VS 8': 'VS-S5-6', 'VS 9': 'VS-S5-6', 'VS 10': 'VS-S5-8' };
 function mechanical(t: string): string {
   const kind = t.split(':')[1];
   if (kind === 'pipe') return `${A}/${WET}/${PIPES.find(([r]) => r.test(t.split(':')[2]))?.[1] ?? 'Other Piping'}`;
@@ -14,14 +17,20 @@ function mechanical(t: string): string {
   // (v2.19.0, the user: PATH's units, S5-S#, under Subgrade; VS-S5-9's casing by itself, beside its three fans)
   if (/^mech:ahu:VS-S5-9A:/.test(t)) return `${A}/${VAC}/VS-S5-9/Casing`;
   const u = unit(t); if (u) return `${/-S5-S\d/.test(u) ? SUB : A}/${VAC}/${u}`;
-  if (/^mech:duct:TX_/.test(t)) return `${A}/${VAC}/Toilet Exhaust`;   // (v2.20.15; and the transfer fans, T-S3-1 and B3's two, are units of their own: the user)
-  if (/^mech:duct:transfer/.test(t)) return `${A}/${VAC}/Transfer Air`;   // (v2.21.3: from garage to garage, on no fan of the tower's)
+  // v2.22.11 (the user: "Find out what the Toilet Exhaust ducts and Other Equipment ducts connect to and properly label those labels. It's okay if the units themselves are not present yet, but they should be prepared for them"):
+  //   M-A-117 rev 6, the riser diagram: TX S7-1 (shaft S7-27) and TX S7-1A (S7-28) come together over the concourse and go up shaft S7-51 to floor 7; M-A-20 rev 5, M-A-141 rev 12: there fan E-7-16, "toilet exhaust below 1st fl.", 10,195 cfm
+  if (/^mech:duct:(TX_|toilet_exhaust)/.test(t)) return `${A}/${VAC}/E-7-16 (Toilet Exhaust, Floor 7)`;
+  //   M-A-11 rev 7 names B2's own ducts by the riser they leave ("IS S7-10"): each goes under the fan on B6 that blows into or draws from that riser (M-A-116, M-A-117; b6_ducts.json, b2_ducts.json)
+  { const m = /^mech:duct:(VS|IS|RA)_S7-(\d+)(?!\d)/.exec(t), f = m && RISER[`${m[1]} ${m[2]}`]; if (f) return `${A}/${VAC}/${f}`; if (m) throw new Error(`${t}: which fan is on this riser?`); }
+  if (/^mech:duct:PATH_/.test(t)) return `${SUB}/${VAC}/PATH Exhaust`;   // (M-A-11 rev 7, section 284-1: from PATH's side up by column 239, out between 312 and 315: on no fan of the tower's)
+  // (v2.20.15; and the transfer fans, T-S3-1 and B3's two, are units of their own: the user)
+  if (/^mech:duct:(ceiling_)?transfer/.test(t)) return `${A}/${VAC}/Transfer Air`;   // (v2.21.3: from garage to garage, on no fan of the tower's)
   if (kind === 'ald') return `${A}/${VAC}/Dampers & Louvers`;
   if (kind === 'pump') return `${A}/${WET}/${/CP-S5/.test(t) ? 'Low Pressure Steam' : 'Coil Pumps'}`;
   return `${A}/Other Equipment`;
 }
-const ELEC: [RegExp, string][] = [[/^arch:light:exit/, 'Exit Signs'], [/^arch:light|:light\b/, 'Lighting'], [/:(mcc|sump)\b/, 'Motor Control Centres'], [/:(stand|filter)\b/, 'Motor Disconnects'], [/:panel\b/, 'Panelboards'],
-  [/:tcp\b/, 'Temperature Control Panels'], [/:(conduit|wireway|wire|bank|splice|pullbox|pull_p)\b/, 'Conduit & Wireways'], [/:(receptacle|switch)\b/, 'Switches & Receptacles']];
+const ELEC: [RegExp, string][] = [[/^arch:light:exit/, 'Exit Signs'], [/^arch:light|:light\b/, 'Lighting'], [/:(mcc|sump)\b/, 'Motor Control Centres'], [/:(stand|filter|disconnect)\b/, 'Motor Disconnects'], [/:panel\b/, 'Panelboards'],
+  [/:tcp\b/, 'Temperature Control Panels'], [/:feeder:PF-/, '13.8 kV Primary Feeders'], [/:(conduit|wireway|gutter|wire|bank|splice|pullbox|pull_p)\b/, 'Conduit & Wireways'], [/:(receptacle|switch)\b/, 'Switches & Receptacles']];
 const FA: [RegExp, string][] = [[/:(detector|td)\b/, 'Detectors'], [/:(station|phone|pull)\b/, 'Stations & Phones'], [/:horn\b/, 'Horns'], [/:(conduit|wire|box)\b/, 'Conduit']];
 const first = (L: [RegExp, string][], t: string, other: string) => L.find(([r]) => r.test(t))?.[1] ?? other;
 const JOINT = /:(bolt|conn|clip|angle|stud|weld|fillet|splice|lug|butt|cover|head|nut|end|washer|anchor|shank)(:|$)/;

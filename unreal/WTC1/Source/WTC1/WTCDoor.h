@@ -55,6 +55,10 @@ struct FWTCDoorMover
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	float Key = 0.f;
 
+	/** v2.22.11: a slide bolt (a toilet stall's) with the indicator that goes with it: how far (cm) it stands out of its place while the leaf is locked */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	FVector Slide = FVector::ZeroVector;
+
 	/** v2.18.4: the elevator car's leaf, not the landing's */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	bool bCar = false;
@@ -135,6 +139,16 @@ public:
 	/** v2.20.8 (the user: "stair doors should be locked on non re-entry floors, but panic bars go around that obviously"): an exit device's bar on the face its cylinder is not on: from there it opens, locked or not */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	bool bBar = false;
+
+	/** v2.22.11 (the user: "toilet stalls should be lockable"): its lock is a slide bolt, worked from the side it is on alone, by hand, while the leaf is shut: no key */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	bool bLatch = false;
+
+	/** v2.22.11 (the user: "LAN visitors that do not have key permissions should still be able to use thumb turn locks but not key holes"): whether one who stands at From works its lock without a key: a thumbturn on that face, a stall's bolt */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	bool ByHand(const FVector& From) const;
+	/** whether its lock can be worked at all from there: a stall's bolt not from outside, nor while its door stands open */
+	bool LockWorks(const FVector& From) const;
 
 	/** v2.20.8: it stands locked at the start: a stair's door on a floor of no re-entry */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")

@@ -238,7 +238,10 @@ THICK_AT = [(-8.5, -18, 6, 'SCA-9: "6"" between 3141 and 3122'), (9, -8.5, 6, 'S
 PART_T = []
 # the banks' two diagonals: the slab's 4 1/2" in the raster, the bank's depth under it as polygons (x, z)
 DIAG = [([(s_(98, 11), s_(167, 2)), (10, s_(167, 2)), (10, s_(157, 2))], 'SCA-10: the bank\'s diagonal edge, "98\'-11"" at "167\'-2"" to 5782 at "157\'-2""'),
-        ([(10, s_(168, 2)), (20, s_(158, 2)), (10, s_(158, 2))], 'SCA-10: the bank\'s diagonal edge, 5782 at "168\'-2"" to 5786 at "158\'-2""')]
+        ([(10, s_(168, 2)), (20, s_(158, 2)), (10, s_(158, 2))], 'SCA-10: the bank\'s diagonal edge, 5782 at "168\'-2"" to 5786 at "158\'-2""'),
+        # (v2.22.11, ASSUMED: at two beams the last conduit's sleeve (5-AB2-23 types 415, 416) lies some inches beyond the edge SCA-10 draws for the bay beside it: the envelope widened there, tapering to SCA-10's edge)
+        ([(20, s_(158, 2)), (30, ZP), (20, ZP)], 'the bank widened round the northernmost conduit at 5786, whose sleeve lies 5" beyond SCA-10\'s "157\'-4 1/2"" (ASSUMED)'),
+        ([(40, s_(53, 9)), (50, s_(53, 9)), (50, s_(53, 3))], 'the bank widened round the southernmost conduit at 7270, whose sleeve cuts SCA-10\'s "53\'-9"" (ASSUMED)')]
 
 # ---------------------------------------------------------------- openings: a point inside, and the edges the strings give (None: the
 # bay's own edge, the casing face of the beam it is drawn on)

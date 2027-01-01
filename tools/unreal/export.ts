@@ -18,7 +18,7 @@ import ZONES from '../../data/tower_a/b6_zones.json';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildSite, BENCH_SPAWN, SITE_EXTENT, gradeEl } from '../../src/scenes/site';
-import { lockOf } from '../../src/gen/door';
+import { carried, lockOf } from '../../src/gen/door';
 import { moveOf, TRAVEL } from '../../src/gen/lift';
 import { INK, textQuads } from '../../src/gen/lettering';
 import { dirToWorld, FACE_UV, solidAABB, faceMat, type Solid } from '../../src/world/world';
@@ -39,7 +39,7 @@ const out = process.argv[2] ?? 'unreal/import';
  *  their scan (assets/scans/*_a.webp, measured in v2.7.4; tints as in v2.7.2's mat_defs.ts); the others ASSUMED typical values for the
  *  surface.  The trial's first look: flat colours; the scans as world-aligned textures come with the next round if the user takes Unreal. */
 const PBR: Record<string, { base: V3; rough: number; metal?: number; alpha?: number }> = {
-  concrete: { base: [0.357, 0.332, 0.295], rough: 0.9 }, slab: { base: [0.357, 0.332, 0.295], rough: 0.9 }, slab_trowel: { base: [0.357, 0.332, 0.295], rough: 0.85 },
+  concrete: { base: [0.357, 0.332, 0.295], rough: 0.9 }, slab: { base: [0.357, 0.332, 0.295], rough: 0.9 }, slab_trowel: { base: [0.357, 0.332, 0.295], rough: 0.85 }, dustproof: { base: [0.314, 0.296, 0.266], rough: 0.4 },
   concrete_rough: { base: [0.400, 0.394, 0.338], rough: 0.95 }, cmu: { base: [0.359, 0.341, 0.314], rough: 0.95 },
   slurry: { base: [0.43, 0.32, 0.21], rough: 0.95 },   // the concrete scan (0.504, 0.375, 0.249) with v2.7.2's soil stains, about 0.85 overall
   rock: { base: [0.155, 0.110, 0.070], rough: 0.9 }, fill: { base: [0.322, 0.203, 0.100], rough: 0.95 }, filter_stone: { base: [0.325, 0.310, 0.267], rough: 0.95 },
@@ -57,8 +57,8 @@ const PBR: Record<string, { base: V3; rough: number; metal?: number; alpha?: num
   glazed_blue: { base: [0.045, 0.16, 0.37], rough: 0.2 }, glazed_orange: { base: [0.62, 0.12, 0.06], rough: 0.2 }, glazed_yellow: { base: [0.60, 0.48, 0.085], rough: 0.2 }, glazed_slate: { base: [0.095, 0.113, 0.132], rough: 0.2 }, vinyl_tile: { base: [0.05, 0.05, 0.056], rough: 0.35 }, wall_tile: { base: [0.68, 0.665, 0.61], rough: 0.12 }, floor_tile: { base: [0.2, 0.2, 0.195], rough: 0.5 }, acoustic_tile: { base: [0.63, 0.615, 0.555], rough: 0.95 },   // v2.20.2, B4's corridor
   stair_paint: { base: [0.56, 0.455, 0.27], rough: 0.4 }, stair_grey: { base: [0.088, 0.098, 0.115], rough: 0.45 }, glow_paint: { base: [0.72, 0.65, 0.32], rough: 0.5 },
   lamp: { base: [0.90, 0.91, 0.92], rough: 0.3 }, lamp_lens: { base: [0.80, 0.78, 0.66], rough: 0.4 }, lamp_lens_m: { base: [0.80, 0.78, 0.66], rough: 0.4 }, lamp_lens_e: { base: [0.76, 0.73, 0.60], rough: 0.45 }, sign_cream: { base: [0.78, 0.72, 0.50], rough: 0.5 }, sign_red: { base: [0.45, 0.02, 0.025], rough: 0.5 }, exit_red: { base: [0.45, 0.02, 0.025], rough: 0.4 },
-  panel_blue: { base: [0.07, 0.15, 0.30], rough: 0.4 }, lamp_green: { base: [0.25, 0.70, 0.06], rough: 0.3 }, lamp_white: { base: [0.92, 0.75, 0.68], rough: 0.3 }, lens_green: { base: [0.015, 0.09, 0.012], rough: 0.25 }, lens_blue: { base: [0.012, 0.02, 0.075], rough: 0.25 },   // v2.22.5: "Big Blue" and its lamps, after the film of 1996
-  carpet: { base: [0.028, 0.024, 0.042], rough: 0.97 }, petal_red: { base: [0.46, 0.022, 0.026], rough: 0.55 }, petal_gold: { base: [0.66, 0.36, 0.03], rough: 0.6 }, petal_orange: { base: [0.6, 0.17, 0.022], rough: 0.6 }, leaf_green: { base: [0.035, 0.1, 0.025], rough: 0.5 },   // v2.22.2: the memorial on B2
+  panel_blue: { base: [0.07, 0.15, 0.30], rough: 0.4 }, lamp_green: { base: [0.25, 0.70, 0.06], rough: 0.3 }, lamp_white: { base: [0.92, 0.75, 0.68], rough: 0.3 }, lens_green: { base: [0.015, 0.09, 0.012], rough: 0.25 }, lens_blue: { base: [0.012, 0.02, 0.075], rough: 0.25 }, lens_red: { base: [0.22, 0.012, 0.018], rough: 0.25 },   // v2.22.5: "Big Blue" and its lamps, after the film of 1996
+  carpet: { base: [0.028, 0.024, 0.042], rough: 0.97 }, petal_red: { base: [0.46, 0.022, 0.026], rough: 0.55 }, petal_gold: { base: [0.66, 0.36, 0.03], rough: 0.6 }, gold_plate: { base: [0.95, 0.62, 0.3], rough: 0.2, metal: 1 } /* (v2.22.11: the memorial's plate: the user's "light-gold", which is one even tone: its colour and gloss as measured) */, petal_orange: { base: [0.6, 0.17, 0.022], rough: 0.6 }, leaf_green: { base: [0.035, 0.1, 0.025], rough: 0.5 },   // v2.22.2: the memorial on B2
   rigid_insul: { base: [0.50, 0.57, 0.64], rough: 0.9 }, rail: { base: [0.30, 0.18, 0.11], rough: 0.75, metal: 0.4 },
   timber: { base: [0.12, 0.095, 0.075], rough: 0.85 }, porcelain: { base: [0.44, 0.36, 0.29], rough: 0.25 },
   glass: { base: [0.84, 0.87, 0.85], rough: 0.05, alpha: 0.15 }, water_dirty: { base: [0.085, 0.082, 0.07], rough: 0.06 },   // (v2.20.16: the grey water in a mop bucket)
@@ -78,9 +78,11 @@ PBR.ground = { base: [0.16, 0.155, 0.145], rough: 0.95 };
 const CMU_M = 80 * 0.0254, PAINT_Y = 0.845, GLAZE_Y = 0.85;   // a repeat of the block's scan, 5 blocks (its 8 courses 64"); the painted scan's mean (linear)
 const PAINTED = (c: V3): V3 => c.map(v => v / PAINT_Y) as V3;
 const MATTE = { rough: [0.9, 1.0] as [number, number], spec: 0.15 };
+/** v2.22.11: the dustproofed floors: trowelled hard and sealed: flat, a low sheen under the lamps, no mirror (the user: "smooth over and is more polished so its sweepable") */
+const DUSTPROOF = { bump: 0.2, rough: [0.34, 0.52] as [number, number], spec: 0.45, macro: 0.3, tint: [0.88, 0.89, 0.91] as V3 };
 const SCANS: Record<string, { scan: string; tile: number; bump?: number; rough?: [number, number]; spec?: number; tint?: V3; scan2?: string; gain?: number; bias?: number; near?: number; macro?: number; /** another scan's normals and roughness with this one's colour */ relief?: string }> = {
   concrete: { scan: 'slab_trowel', tile: 2.5, bump: 1.4, ...MATTE }, slab: { scan: 'slab_trowel', tile: 2.5, bump: 1.4, ...MATTE },
-  slab_trowel: { scan: 'slab_trowel', tile: 2.5, bump: 1.4, ...MATTE }, 
+  slab_trowel: { scan: 'slab_trowel', tile: 2.5, bump: 1.4, ...MATTE }, dustproof: { scan: 'slab_trowel', tile: 4, ...DUSTPROOF }, 
   // (v2.15.15: block at its true size, 8" x 16", 80" a repeat (cmuUV), plain-faced (tools/materials/unreal_scans.py), one layer, so the joints run on; the painted walls the same block
   //  under paint, tinted; the sprayed fireproofing)
   cmu: { scan: 'cmu', relief: 'cmu_plain', tile: CMU_M, bump: 1, bias: -20, macro: 0.25, ...MATTE },
@@ -105,6 +107,7 @@ const USER = path.resolve('unreal/user_scans/user_scans.json');
 if (fs.existsSync(USER)) {
   const mean = JSON.parse(fs.readFileSync(USER, 'utf8')) as Record<string, { mean_linear: V3 }>, cast = { scan: 'user_concrete', tile: 2.5, bump: 1, ...MATTE };
   for (const m of ['concrete', 'slab', 'slab_trowel', 'concrete_rough']) { SCANS[m] = cast; PBR[m].base = mean.user_concrete.mean_linear; }
+  SCANS.dustproof = { ...cast, tile: 4, ...DUSTPROOF }; PBR.dustproof.base = mean.user_concrete.mean_linear.map(v => v * 0.89) as V3;
   // (v2.19.0, the user: "Slurry Wall texture could use more roughness": the rough-cast concrete's relief under the same colour, twice as deep)
   SCANS.slurry = { ...cast, relief: 'concrete_rough', tile: 2.0, bump: 2.6, tint: [1.32, 0.86, 0.50] };
   SCANS.steel_primer = { scan: 'user_primer', scan2: 'user_primer_worn', tile: 2.0, gain: 6, bias: 0.25, near: 1, macro: 0.35 }; PBR.steel_primer.base = mean.user_primer.mean_linear;
@@ -258,14 +261,14 @@ w.doors.forEach((d, i) => {
   const k = d.lock ? lockOf(d) : null;
   const movers = d.movers.map((m, j) => {
     const by = new Map<string, Grow>(), at: V3[] = [], yaw: number[] = [];
-    for (const q of m.parts) { onDoors.add(q.s); if (!q.s.faces) continue; if (!PBR[q.s.mat]) unknown.add(q.s.mat); let B = by.get(q.s.mat); if (!B) by.set(q.s.mat, (B = new Grow())); addSolid(B, { ...q.s, c: q.o, basis: q.s.own }); }
+    for (const q of m.parts) { onDoors.add(q.s); if (!q.s.faces || /:ctl$/.test(q.s.tag) /* (v2.22.11: "Big Blue"'s lenses and keys: instances, WTCBoard) */) continue; if (!PBR[q.s.mat]) unknown.add(q.s.mat); let B = by.get(q.s.mat); if (!B) by.set(q.s.mat, (B = new Grow())); addSolid(B, { ...q.s, c: q.o, basis: q.s.own }); }
     for (let k = 0; k <= STEPS; k++) { const a = m.at(k / STEPS); let y = -a.yaw * 180 / Math.PI; if (k) while (Math.abs(y - yaw[k - 1]) > 180) y += y > yaw[k - 1] ? -360 : 360; at.push(toUE(a.p)); yaw.push(y); }
     const meshes = [...by].map(([mat, B]) => { const mesh = `${nameOf(d.leaf.tag)}__${mat}__door_${String(i).padStart(2, '0')}_${j}`, p = m.at(0).p; groups.set(mesh, B); doorMeshes.push({ mesh, c: [p[0] * FT, p[1] * FT, p[2] * FT], yaw: yaw[0], leaf: j === 0 }); return mesh; });
-    return { meshes, solid: j === 0, at, yaw, press: (m.press ?? 0) * 180 / Math.PI, roll: (m.roll ?? 0) * 180 / Math.PI, key: (m.key ?? 0) * 180 / Math.PI, car: /^elev:fe\d+:car:/.test(m.parts[0]?.s.tag ?? ''), cord: m.cord ? toUE(m.cord.b) : [0, 0, 0], ...(m.snap ? { snap: { axis: [m.snap.axis[0], m.snap.axis[2], m.snap.axis[1]], turns: m.snap.turns, from: m.snap.from, drop: m.snap.drop ? toUE(m.snap.drop) : [0, 0, 0] } } : {}) /* (v2.21.10) */ };
+    return { meshes, solid: j === 0, at, yaw, press: (m.press ?? 0) * 180 / Math.PI, roll: (m.roll ?? 0) * 180 / Math.PI, key: (m.key ?? 0) * 180 / Math.PI, ...(m.slide ? { slide: toUE(carried(m.slide, [0, 0, 0], m.at(0).yaw)) } : {}) /* (v2.22.11) */, car: /^elev:fe\d+:car:/.test(m.parts[0]?.s.tag ?? ''), cord: m.cord ? toUE(m.cord.b) : [0, 0, 0], ...(m.snap ? { snap: { axis: [m.snap.axis[0], m.snap.axis[2], m.snap.axis[1]], turns: m.snap.turns, from: m.snap.from, drop: m.snap.drop ? toUE(m.snap.drop) : [0, 0, 0] } } : {}) /* (v2.21.10) */ };
   });
   doors.push({ label: d.label, layer: nameOf(d.leaf.tag), hinge: toUE(d.hinge), reach: (d.reach ?? 3) * 30.48, closer: !!d.closer, rate: d.rate ?? 0.9, locked: d.locked, mate: d.mate ? w.doors.indexOf(d.mate) : -1, lift: !!d.lift, movers,
     // v2.15.23: the key cylinder (the leaf shut) and the valves' wheels
-    lock: k ? { at: toUE(k.at), out: [k.out[0], k.out[2], k.out[1]], back: k.back ? toUE(k.back) : [0, 0, 0], bar: !!d.lock!.bar } : null, keyed: !!d.keyed, valve: d.valve ? { axis: [d.valve.axis[0], d.valve.axis[2], d.valve.axis[1]], turns: d.valve.turns, rest: d.valve.rest ?? 0, push: (d.valve.push ?? 0) * 30.48 } : null,
+    lock: k ? { at: toUE(k.at), out: [k.out[0], k.out[2], k.out[1]], back: k.back ? toUE(k.back) : [0, 0, 0], bar: !!d.lock!.bar, ...(d.lock!.latch ? { latch: true } : {}) } : null, keyed: !!d.keyed, valve: d.valve ? { axis: [d.valve.axis[0], d.valve.axis[2], d.valve.axis[1]], turns: d.valve.turns, rest: d.valve.rest ?? 0, push: (d.valve.push ?? 0) * 30.48 } : null,
     // v2.17.0: how it stands at the start; its place in the plant (WTCPlant)
     start: !!d.valve && d.open > 0.5, plant: d.plant ? { id: d.plant.id, kind: d.plant.kind, system: d.plant.system, normal: d.plant.normal } : null });
 });
@@ -288,7 +291,7 @@ const lifts = w.lifts.map((l, i) => {
   // the light it throws back was missing, and the car went dark as one looked down (the user).  They are also what moves when the car travels
   // (v2.18.4: what is between the car and something that stays is stretched: a, b: how much of the car's way its foot and its head go: the hoist ropes, the compensating ropes under it, the travelling
   // cables, whose loop goes half as far)
-  const WAY: Record<string, [number, number]> = { hoistrope: [1, 0], carrope: [0, 1], cablea: [0.5, 0], cableb: [0.5, 1], cableloop: [0.5, 0.5], cabler: [0.5, 1e-4], plunger: [0, 1], plungerb: [0, 0.5] /* (as src/render/lift_view.ts) */ }, span = new Map<string, [number, number]>();
+  const WAY: Record<string, [number, number]> = { hoistrope: [1, 0], carrope: [0, 1], cablea: [0.5, 0], cableb: [0.5, 1], cableloop: [0.5, 0.5], cabler: [0.5, 1e-4], plunger: [2 / 3, 1], plungerb: [0, 1 / 3], headb: [1 / 3, 1 / 3], plungerc: [1 / 3, 2 / 3], headc: [2 / 3, 2 / 3] /* (v2.22.11: F.E. 5's jack; as src/render/lift_view.ts) */ }, span = new Map<string, [number, number]>();
   for (const s of w.solids) {
     if (!s.tag.startsWith(`${l.tag}:`)) continue; const m = s.tag.startsWith(CAR) ? /^\w+/.exec(s.tag.slice(CAR.length))?.[0] : undefined, own = /:hitch:rope$/.test(s.tag) ? 'hoistrope' : /:(carrope|cablea|cabler|cableb|cableloop|plungerb?)$/.exec(s.tag)?.[1] ?? (s.tag.startsWith(`${l.tag}:governor:arm`) ? 'governorarm' : m); if (!own || onDoors.has(s)) continue;
     put(s, -1, '', l.controls[0].at, own); if (WAY[own]) { const b = solidAABB(s), q = span.get(own) ?? [1e9, -1e9]; span.set(own, [Math.min(q[0], b.min[1]), Math.max(q[1], b.max[1])]); }
@@ -297,7 +300,7 @@ const lifts = w.lifts.map((l, i) => {
   const weight: { mesh: string }[] = [], under: { mesh: string }[] = [], over: { mesh: string }[] = [], C = l.weight;
   if (C) { for (const s of w.solids) if (/^elev:fe50:cwrope$/.test(s.tag)) put(s, -1, '', l.controls[0].at, 'cwunder', under, false); for (const s of C.w.solids) /:cwhoist$/.test(s.tag) ? put(s, -1, '', l.controls[0].at, 'cwover', over, false) : put(s, -1, '', l.controls[0].at, 'cweight', weight, true); }
   const way = (mesh: string) => { const n = /_car_(\w+)$/.exec(mesh)![1], [a, b] = WAY[n] ?? [1, 1], [z0, z1] = span.get(n) ?? [0, 1]; return { mesh, a, b, z0: z0 * 30.48, z1: z1 * 30.48 }; };
-  return { name: l.name, circuit: l.circuit, fast: l.fast ?? TRAVEL.fast, power: l.power ?? '', lights: l.lights ?? '', pump: l.pump ? toUE(l.pump) : null, half: (l.doors[0].reach ?? 2.25) + 0.35, doors: l.doors.map(d => w.doors.indexOf(d)), spins, controls: l.controls.map((c, j) => ({ id: c.id, label: c.label, move: moveOf(c.id), at: toUE(c.at), out: [c.out[0], c.out[2], c.out[1]], r: c.r * 30.48, way: (c.way ?? 0.067) * 2.54, far: (c.far ?? 5) * 30.48, both: !!c.both, slide: toUE(c.slide ?? [0, 0, 0]),
+  return { name: l.name, circuit: l.circuit, fast: l.fast ?? TRAVEL.fast, power: l.power ?? '', oil: l.oil ?? '', lower: l.lower ?? '', lights: l.lights ?? '', pump: l.pump ? toUE(l.pump) : null, half: (l.doors[0].reach ?? 2.25) + 0.35, doors: l.doors.map(d => w.doors.indexOf(d)), spins, controls: l.controls.map((c, j) => ({ id: c.id, label: c.label, move: moveOf(c.id), at: toUE(c.at), out: [c.out[0], c.out[2], c.out[1]], r: c.r * 30.48, way: (c.way ?? 0.067) * 2.54, far: (c.far ?? 5) * 30.48, both: !!c.both, slide: toUE(c.slide ?? [0, 0, 0]),
     pivot: toUE(c.swing?.pivot ?? [0, 0, 0]), axis: c.swing ? [c.swing.axis[0], c.swing.axis[2], c.swing.axis[1]] : [0, 0, 0], swing: (c.swing?.angle ?? 0) * 180 / Math.PI, cord: cords[j], cord_a: toUE(c.cord?.a ?? [0, 0, 0]), cord_b: toUE(c.cord?.b ?? [0, 0, 0]), through: (c.way3 ?? []).map(toUE), rides: c.rides ?? '' })), pieces, car: car.map(p => way(p.mesh)), weight: C ? { meshes: weight.map(p => p.mesh), under: under.map(p => p.mesh), over: over.map(p => p.mesh), low: C.low * 30.48, foot: C.foot * 30.48, head: C.head * 30.48, top: C.top * 30.48 } : null, floors: l.floors, landings: l.landings.map(q => ({ floor: q.floor, doors: q.doors.map(d => w.doors.indexOf(d)) })) };
 });
 // v2.17.0: the fans' and pumps' turning parts (WTCPlant): a mesh for each material, about a point of its shaft; and the air at the grilles and registers
@@ -331,6 +334,9 @@ const pieces = (name: string, home: V3, parts: { s: Solid; o: V3; role: string }
   for (const { s, o, role } of parts) { onDoors.add(s); if (!s.faces) continue; if (!PBR[s.mat]) unknown.add(s.mat); const mesh = `${nameOf(s.tag)}__${s.mat}__${name}_${role}`; if (!by.has(mesh)) roles.push(role); let B = by.get(mesh); if (!B) { by.set(mesh, (B = new Grow())); groups.set(mesh, B); doorMeshes.push({ mesh, c: [home[0] * FT, home[1] * FT, home[2] * FT], yaw: 0, leaf: false }); } addSolid(B, { ...s, c: o, basis: s.own ?? s.basis }); }
   return { meshes: [...by.keys()], roles };
 };
+// v2.22.11: a panel whose buttons ride on its leaves ("Big Blue", WTCBoard): its controls' places on the leaf, and one of each part, unseen deep under the building, that the game copies
+const ue3 = (v: V3): V3 => [v[0], v[2], v[1]], boards = w.boards.map((b, i) => ({ name: b.name, feed: b.feed, layer: nameOf(b.tag), right: ue3(b.right), out: ue3(b.out), up: b.up * 30.48, leaves: b.leaves.map(d => w.doors.indexOf(d)), items: b.items.map(q => ({ ...q, at: toUE(q.at) })),
+  parts: b.parts.map(q => ({ role: q.role, off: toUE(q.off), half: q.half.map(h => h * 30.48), meshes: pieces(`board_${i}_${q.role}`, [0, -150, 0], q.solids.map(o => ({ s: o, o: o.c, role: q.role }))).meshes })) }));
 const heads = w.heads.map((h, i) => ({ at: toUE(h.at), out: [h.dir[0], h.dir[2], h.dir[1]], land: toUE(h.land), needs: h.needs, label: h.label, layer: nameOf(h.tag), ...(h.parts ? pieces(`head_${String(i).padStart(3, '0')}`, h.home!, h.parts) : { meshes: [], roles: [] }) }));   // v2.20.15: the sprinklers (WTCWater); v2.20.18: a concealed one's cover, link and deflector
 // v2.20.18: the flashlight, about the hand that holds it, its light toward Unreal's +X; its pieces stand unseen, deep under the building: each person's own is made after them (WTCCharacter)
 const torch = pieces('torch', [0, -150, 0], flashlight().solids.map(q => ({ s: q, o: q.c, role: 'torch' })));
@@ -485,7 +491,7 @@ const info = {
   systems: systemsMet(),   // v2.18.5: the visibility menu's
   doors, doorMeshes, lifts,   // v2.15.15; v2.16.0
   screens: w.screens.map(s => ({ of: s.of, own: s.own, at: toUE(s.at), right: [s.right[0], s.right[2], s.right[1]], out: [s.out[0], s.out[2], s.out[1]], w: s.w * 30.48, h: s.h * 30.48, line: s.line * 30.48, layer: nameOf(s.tag) })),   // v2.19.13
-  rotors, needles, sounders, lines, zones, net: { ...NET, lines: undefined }, vents, heads, torch, water, items, feeds: w.feeds, alarms: w.alarms,   // v2.17.0
+  rotors, needles, sounders, lines, zones, net: { ...NET, lines: undefined }, vents, heads, torch, boards, water, items, feeds: w.feeds, alarms: w.alarms,   // v2.17.0
   covers,   // v2.7.13: the trenches' cover plates: each one's mesh and its middle
 };
 fs.writeFileSync(path.join(out, 'site.json'), JSON.stringify(info, null, 1));

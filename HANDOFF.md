@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.22.10 (2027-01-01: the web page alone; the package in the Builds folder is `WTC1_v2.22.9.zip`, the game is as it was).  Tower A's structure stands to **Floor 9, El 414**; B6, B5, B4, B3 and **B2 are finished**; the user's 61 corrections on v2.21.9 are done, 19 (the yellow) and 27 (the 1993 memorial) with B2 (`docs/history/list_2026-12-31.md`).  **Next: B1 (v2.23) in a new conversation, once the user has looked through B2 (§7).**
+**Last version:** v2.22.11 (2027-01-01: the user's 35 corrections on B2; the package in the Builds folder is still `WTC1_v2.22.9.zip`, v2.22.12 brings the game).  Tower A's structure stands to **Floor 9, El 414**; B6, B5, B4, B3 and **B2 are finished**; the user's 61 corrections on v2.21.9 are done, 19 (the yellow) and 27 (the 1993 memorial) with B2 (`docs/history/list_2026-12-31.md`).  **Next: the game of it (v2.22.12), then B1 (v2.23) in a new conversation (§7).**
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -375,6 +375,14 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.15 – v2.19 `handoff_v2.15-v2.19.md`; v2.20 `handoff_v2.20.md`; v2.21 `handoff_v2.21.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.14.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12 and v2.13.0 – v2.13.8a whole) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
+
+- **v2.22.11 (2027-01-01): the user's 35 corrections on v2.22.10, and dustproof floors; item by item with answers: `docs/history/list_2027-01-01.md`; rules 225 - 235.**
+  - *New in the model:* `webs.ts` (+ `tools/plans/webs.py`, `webs.json`: every web on B2 - B4 looked at by itself), `lobby_reveal.ts`, `dustproof.ts`, `primary_feeders.ts` (+ `.py`), home runs (`tools/plans/home_runs.py`, `home_runs.json`, drawn by `level_elec.ts`), `fe5_unit.ts`, `big_blue.ts` from the ground up, `tools/plans/fa_ways.ts`.
+  - *New in the game:* `WTCBoard` ("Big Blue"'s 960 controls and 51 keys as instances), slide bolts (`Mover.slide`, `lock.latch`), `ByHand` (thumbturns for visitors), the horns' sound round corners, the own figure in mirrors, F.E. 5's valves and its death without power.
+  - *How a level's files are made now (order matters):* `LV=3|4 b6_dump.ts <out> LO HI` (2: as before; it leaves out the home runs and F.E. 5's oil line, which open the walls themselves) -> `b4_walls.py` / `b3_walls.py` -> `b3_over_pits.py` -> `b3_paint.py` / `b4_paint.py` -> `b3_pit_ends.py <solids>`;
+    ceilings know what lies over them: `b2_ceiling.py <dump> <site.tsv>`, `OVER=<site.tsv> b3_ceiling.py <dump>`, the same for B4 (`site_dump.ts <out.tsv> 263.5 295`); B2: walls, paint, ceiling, pipes, plumbing, ducts, sprinklers, `b2_elec_place.ts`, `site_dump.ts`, `b2_wires.ts` (`KEEP=<old wires>,<old lights>`: only what changed is laid anew),
+    last `home_runs.py <site.tsv>` with `ONLY=b2`, `b3`, `b4` one after the other (on a dump with the home runs emptied: they know each other).
+  - *Checked:* overlaps of the whole model from 2,649 pairs in the middle of the work to none; the coplanar faces likewise; every one of 1,350 doors through its swing with the closers of A-A-6.
 
 - **v2.22.10 (2027-01-01): the web page down to its studs: one floor at a time, a model with doors.**  The game is untouched: no game build.
   - *Why:* the user: "what could we do to cut the webpage down to a much easier to run version", then "just take the site version down to its studs ... make functionality a toggle so i can briefly turn it on when needed".  v2.22.9's page in Chrome: 148 s to load (world 68, geometry 71, shaders 9), 1.93 M pieces,

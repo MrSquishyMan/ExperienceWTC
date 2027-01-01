@@ -21,7 +21,9 @@
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundWave.h"
 #include "WTCAudio.h"
+#include "WTCBoard.h"
 #include "WTCDoor.h"
+#include "WTCLift.h"
 #include "WTCSettings.h"
 #include "WTCWater.h"
 #include "WTCSite.h"
@@ -134,6 +136,25 @@ bool AWTCPlant::IsFed(FName Id) const
 	return true;
 }
 
+void AWTCPlant::Remote(FName Unit, bool bGo)
+{
+	for (int32 N = 0; N < 24 && !Unit.IsNone(); ++N)
+	{
+		if (const TObjectPtr<AWTCDoor>* D = ById.Find(Own(Unit)); D && *D && (*D)->PlantKind == TEXT("stop")) { if ((*D)->IsOpening() != bGo) (*D)->Tell(bGo); return; }
+		const FName* F = FedBy.Find(Unit); Unit = F ? *F : NAME_None;
+	}
+}
+
+bool AWTCPlant::HasCurrent(FName Unit) const
+{
+	for (int32 N = 0; N < 24 && !Unit.IsNone(); ++N)
+	{
+		const TObjectPtr<AWTCDoor>* D = ById.Find(Own(Unit)); if (!(D && *D && (*D)->PlantKind == TEXT("stop")) && !IsOpen(Unit)) return false;
+		const FName* F = FedBy.Find(Unit); Unit = F ? *F : NAME_None;
+	}
+	return true;
+}
+
 bool AWTCPlant::Runs(FName Unit) const
 {
 	const UWTCSettings* S = &UWTCSettings::Read();
@@ -147,8 +168,10 @@ bool AWTCPlant::IsStopped(FName Unit) const
 	for (const FWTCAlarm& A : Alarms)
 	{
 		if (!Smells(A.Id)) continue;
-		if (A.Stops.Contains(Unit)) return true;
-		if (A.Cross.Contains(Unit)) for (const FWTCAlarm& B : Alarms) if (B.Unit == A.Unit && B.bCasing != A.bCasing && Smells(B.Id)) return true;
+		bool bStops = A.Stops.Contains(Unit);
+		if (!bStops && A.Cross.Contains(Unit)) for (const FWTCAlarm& B : Alarms) if (B.Unit == A.Unit && B.bCasing != A.bCasing && Smells(B.Id)) { bStops = true; break; }
+		// v2.22.11 (WTC-499.18 E-1 note 6, "smoke purge (by-pass) operation"): its smoke purge key at "Big Blue" stands on PURGE: it keeps running
+		if (bStops) { const AWTCBoard* Blue = AWTCBoard::Of(GetWorld()); return !Blue || !Blue->IsPurging(Unit); }
 	}
 	return false;
 }
@@ -436,6 +459,8 @@ float AWTCPlant::GetReading(FName Unit, FName Reads) const
 {
 	const FString U = Unit.ToString();
 	if (Reads == TEXT("main")) return IsFed(Unit) ? 0.66f : 0.f;
+	// (v2.22.11: a hydraulic elevator's, of 1,000 psi: what its car's weight makes, more as the pump lifts it, less as its oil runs back: src/world/plant.ts)
+	if (Reads == TEXT("oil")) { for (TActorIterator<AWTCLift> It(GetWorld()); It; ++It) if (It->Power == Unit) return It->GetVel() > 0.f ? 0.47f : It->GetVel() < 0.f ? 0.31f : 0.38f; return 0.38f; }
 	if (Reads == TEXT("set")) return (GetSet(Unit) - 30.f) / 90.f;
 	if (Reads == TEXT("air")) return 0.62f * FMath::Square(GetSpeed(Unit));
 	if (Reads == TEXT("stm")) return 0.58f * GetSupply(FName(*(TEXT("STM-") + U)));
@@ -489,6 +514,12 @@ FString AWTCPlant::Says(const AWTCDoor* D) const
 		return !IsFed(FName(*(TEXT("AIR-") + U.ToString()))) ? At + TEXT(" (no control air: it holds nothing)") : GetSpeed(U) < 0.1f ? At + TEXT(" (the fan stands)") : At;
 	}
 	if (D->PlantKind == TEXT("key")) return FString();
+	// v2.22.11: a hydraulic elevator's two valves
+	if (D->PlantKind == TEXT("valve")) for (TActorIterator<AWTCLift> It(GetWorld()); It; ++It)
+	{
+		if (It->OilValve == Id) return bOn ? TEXT("oil can go to and from its jack") : TEXT("no oil goes to or from its jack: the car stands");
+		if (It->LowerValve == Id) return !bOn ? TEXT("shut, as it should be") : It->OilShut() ? TEXT("the shutoff valve holds the oil") : It->GetPos() > 0.f ? TEXT("its oil runs back into the tank: the car sinks") : TEXT("the car is down");
+	}
 	if (D->PlantKind == TEXT("ack") || D->PlantKind == TEXT("silence"))
 	{
 		const int32 N = CountAlarms(); const bool bHush = (D->PlantKind == TEXT("ack") ? Acked : Silenced) >= N;
@@ -537,6 +568,7 @@ FString AWTCPlant::Says(const AWTCDoor* D) const
 	TArray<FName> M; for (const FName& U : *H) if (Speed.Contains(U)) M.Add(U);
 	if (M.Num() == 1) return Machine(M[0]);
 	if (M.Num() > 1) { int32 N = 0; for (const FName& U : M) N += Runs(U) ? 1 : 0; return FString::Printf(TEXT("%d machines hang on it, %d run"), M.Num(), N); }
+	for (TActorIterator<AWTCLift> It(GetWorld()); It; ++It) if (!It->Power.IsNone() && H->Contains(It->Power)) return It->Label + (IsFed(It->Power) ? TEXT(" has its current") : TEXT(" is dead: its car, its doors, its lights"));   // (v2.22.11)
 	const FString One = (*H)[0].ToString(); const bool bFed = IsFed((*H)[0]);
 	if (One.StartsWith(TEXT("FILTER "))) return bFed ? TEXT("the filter's drive is live") : TEXT("the filter's drive is dead");
 	if (One.StartsWith(TEXT("SUMP "))) { const AWTCWater* Wt = AWTCWater::Of(GetWorld()); const FName Lamp(*(TEXT("RUN-SUMP-") + (One.StartsWith(TEXT("SUMP F")) ? FString(TEXT("FE50")) : One.Mid(5)))); return !bFed ? TEXT("the pump cannot start") : Wt && Wt->IsPumping(Lamp) ? TEXT("the pump runs: water in its pit") : TEXT("the pump waits for its float"); }
@@ -643,7 +675,9 @@ void AWTCPlant::MakeVoices()
 	// v2.19.13 (the user: "the actual fan units' and pumps' sounds just don't travel far"): a machine is heard across its half of the room; what flows, a unit's intake, a motor control centre.  What stands before these is asked here
 	// (Hear), up to the thing's own size from it: the engine's own way asks for its very middle, that its own housing always hides
 	USoundAttenuation* Mach = Fade(9.f * FT, 116.f * FT, 900.f, 0.6f, false); USoundAttenuation* Run = Fade(3.5f * FT, 38.f * FT, 1500.f, 0.5f, false); USoundAttenuation* Take = Fade(6.f * FT, 84.f * FT, 900.f, 0.6f, false); USoundAttenuation* Hum = Fade(2.5f * FT, 24.f * FT, 1500.f, 0.4f, false);
-	USoundAttenuation* Sheet = Fade(5.f * FT, 52.f * FT, 700.f, 0.55f); Fades = { Mach, Run, Take, Hum, NearQ, FarQ, LoudQ, CloseQ, Sheet };
+	// v2.22.11 (the user: "the tone does not carry nearly far enough ... even 10-15 away they fade very quickly"): a horn of 90 to 100 dBA at 10 ft in rooms of bare concrete: 12 dB less 100 ft on, 24 dB 200 ft on, and round corners and through doorways (RoundAbout)
+	USoundAttenuation* HornQ = UWTCAudio::MakeFade(this, 14.f * FT, 230.f * FT, 28.f, 0.f);
+	USoundAttenuation* Sheet = Fade(5.f * FT, 52.f * FT, 700.f, 0.55f); Fades = { Mach, Run, Take, Hum, NearQ, FarQ, LoudQ, CloseQ, HornQ, Sheet };
 	auto Add = [this](FName Kind, FName Of, const FVector& At, const TCHAR* Path, USoundAttenuation* A, float Vol, float Pitch, const FString& Layer = FString(), const FVector& Out = FVector::ZeroVector, float Own = 0.f, float Through = 0.6f)
 	{
 		USoundWave* W = LoadObject<USoundWave>(nullptr, Path);
@@ -663,7 +697,7 @@ void AWTCPlant::MakeVoices()
 	}
 	for (const FWTCSounder& Q : Sounders)
 	{
-		if (Q.Kind == TEXT("horn")) Add(Q.Kind, Q.Of, Q.At, TEXT("/Game/Audio/S_Fa_Horn.S_Fa_Horn"), LoudQ, 1.f, 1.f, Q.Layer, Q.Out, 8.f);
+		if (Q.Kind == TEXT("horn")) Add(Q.Kind, Q.Of, Q.At, TEXT("/Game/Audio/S_Fa_Horn.S_Fa_Horn"), HornQ, 1.f, 1.f, Q.Layer, Q.Out, 30.f, 1.f);      // (30 cm: its own frame stands 9 cm before its middle on the wall: asked for to 8 cm it had hidden itself from everybody, and only a dull rest was heard)
 		else if (Q.Kind == TEXT("panel")) Add(Q.Kind, Q.Of, Q.At, TEXT("/Game/Audio/S_Fa_Buzzer.S_Fa_Buzzer"), NearQ, 0.35f, 1.f, Q.Layer, FVector::ZeroVector, 20.f);
 		else if (Q.Kind == TEXT("water")) { const bool bFlush = Q.Of.ToString().EndsWith(TEXT("-FLUSH")); Add(Q.Kind, Q.Of, Q.At, bFlush ? TEXT("/Game/Audio/S_Water_Flush.S_Water_Flush") : TEXT("/Game/Audio/S_Water_Tap.S_Water_Tap"), NearQ, bFlush ? 0.55f : 0.4f, 1.f, Q.Layer, FVector::ZeroVector, 20.f); }
 		else if (Q.Kind == TEXT("blow")) Add(Q.Kind, Q.Of, Q.At, TEXT("/Game/Audio/S_Flow_Steam.S_Flow_Steam"), FarQ, 0.85f, 1.35f, Q.Layer, FVector::ZeroVector, 20.f);
@@ -678,6 +712,22 @@ void AWTCPlant::MakeVoices()
 	Add(TEXT("steam"), NAME_None, FVector::ZeroVector, TEXT("/Game/Audio/S_Flow_Steam.S_Flow_Steam"), Run, 0.6f, 1.f, FString(), FVector::ZeroVector, 30.f, 0.5f);
 	Add(TEXT("room"), NAME_None, FVector::ZeroVector, TEXT("/Game/Audio/S_Air_Room.S_Air_Room"), nullptr, 0.4f, 1.f);
 	Add(TEXT("plenum"), NAME_None, FVector::ZeroVector, TEXT("/Game/Audio/S_Air_Tunnel.S_Air_Tunnel"), nullptr, 0.8f, 1.f);
+}
+
+// v2.22.11: what is left of a horn to one who does not see it, but for the walls: round one corner or two.  Places are tried at random (a few each time it is asked, the best one kept and asked again): open to the ear, and open to the horn or
+// to a second place that is.  A bend takes 7 dB and some of the highs, the longer way a little more.  -> dB less than it would be in sight (99: no way found)
+float AWTCPlant::RoundAbout(FVoice& V, const FVector& Eye, const FCollisionQueryParams& Q, float& Hz) const
+{
+	const UWorld* W = GetWorld(); const FVector Horn = V.At + V.Out * 40.0; const double Straight = FVector::Dist(Eye, Horn);
+	auto Open = [W, &Q](const FVector& A, const FVector& B) { FHitResult H; return !W->LineTraceSingleByChannel(H, A, B, ECC_Visibility, Q); };
+	auto Cast = [W, &Q](const FVector& A) { const double T = FMath::FRandRange(0.0, 2.0 * UE_DOUBLE_PI); const FVector D(FMath::Cos(T), FMath::Sin(T), FMath::FRandRange(-0.08, 0.08)); FHitResult H; const double Far = 90.0 * FT; const bool bHit = W->LineTraceSingleByChannel(H, A, A + D * Far, ECC_Visibility, Q); return A + D * (FMath::Max(0.0, (bHit ? H.Distance : Far) - 25.0) * FMath::Sqrt(FMath::FRand())); };
+	auto Loss = [Straight](double Way, int32 Bends) { return 7.f * Bends + static_cast<float>((Way - Straight) / (230.0 * FT) * 28.0); };
+	float Best = 99.f; FVector A = FVector::ZeroVector, B = FVector::ZeroVector;
+	auto One = [&](const FVector& P) { const float L = Loss(FVector::Dist(Eye, P) + FVector::Dist(P, Horn), 1); if (L < Best && Open(Eye, P) && Open(P, Horn)) { Best = L; A = P; B = FVector::ZeroVector; } };
+	auto Two = [&](const FVector& P, const FVector& R) { const float L = Loss(FVector::Dist(Eye, P) + FVector::Dist(P, R) + FVector::Dist(R, Horn), 2); if (L < Best && Open(Eye, P) && Open(P, R) && Open(R, Horn)) { Best = L; A = P; B = R; } };
+	if (!V.Way.IsZero()) { if (V.Way2.IsZero()) One(V.Way); else Two(V.Way, V.Way2); }
+	for (int32 N = 0; N < 4; ++N) { const FVector P = Cast(Eye), R = Cast(Horn); One(P); One(R); Two(P, R); }
+	V.Way = A; V.Way2 = B; Hz = B.IsZero() ? 5200.f : 2600.f; return Best;
 }
 
 void AWTCPlant::Hear(float Dt, const FVector& Eye)
@@ -721,8 +771,12 @@ void AWTCPlant::Hear(float Dt, const FVector& Eye)
 		const bool bHid = GetWorld()->LineTraceSingleByChannel(Hit, Eye, FMath::Lerp(Eye, V.At, 1.0 - V.Own / D), ECC_Visibility, Q);
 		// v2.21.10 (the user: T-S2-2 "is very loud in J-4 (at every floor)"): by what stands between, wall by wall (an intake is heard in the plenum alone, up the shaft as well: v2.20.7)
 		V.Db = bHid && V.Kind != TEXT("intake") ? UWTCAudio::Walls(GetWorld(), Eye, FMath::Lerp(Eye, V.At, 1.0 - V.Own / D), GetWorld()->GetFirstPlayerController() ? GetWorld()->GetFirstPlayerController()->GetPawn() : nullptr) : 0.f; V.Clear = !bHid ? 1.f : FMath::Min(V.Through, FMath::Pow(10.f, -V.Db / 20.f));
+		// (v2.22.11: a horn: a pipe or a duct in the line of sight takes next to nothing; behind walls it comes round the corners and through the open doors as well, by the best way there is)
+		V.Hz = UWTCAudio::Dull(V.Db); if (V.Kind != TEXT("horn")) return;
+		if (V.Db < 3.f) { V.Db = bHid ? 1.5f : 0.f; V.Hz = 20000.f; V.Clear = bHid ? 0.84f : 1.f; V.Way = FVector::ZeroVector; V.Way2 = FVector::ZeroVector; return; }
+		float Hz = 0.f; const float Round = RoundAbout(V, Eye, Q, Hz); if (Round < V.Db) { V.Db = Round; V.Hz = Hz; V.Clear = FMath::Pow(10.f, -Round / 20.f); }
 	};
-	auto Muffle = [](FVoice& V) { V.C->SetLowPassFilterEnabled(V.Clear < 1.f); if (V.Clear < 1.f) V.C->SetLowPassFilterFrequency(UWTCAudio::Dull(V.Db)); };
+	auto Muffle = [](FVoice& V) { V.C->SetLowPassFilterEnabled(V.Clear < 1.f); if (V.Clear < 1.f) V.C->SetLowPassFilterFrequency(V.Hz); };
 	if (!Voices.IsEmpty()) for (int32 N = 0; N < Voices.Num() && Asks > 0; ++N) { Turn = (Turn + 1) % Voices.Num(); FVoice& V = Voices[Turn]; if (V.Own > 0.f && V.C && V.C->IsPlaying()) { Ask(V); --Asks; } }
 	for (FVoice& V : Voices)
 	{

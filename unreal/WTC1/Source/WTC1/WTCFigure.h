@@ -79,6 +79,8 @@ public:
 	bool Dress();
 	void Pose(const FWTCStance& S);
 	void SetShirt(const FLinearColor& Colour);
+	/** v2.22.11: the light on it, for the mirrors' rays alone (UWTCSite::LightAt; the materials' LightXP .. LightZN: build_figure.py `lit`) */
+	void LightFor(float Dt, const FVector& Chest);
 	/** the colours to pick from, and the one a player who picked none gets */
 	static const TArray<FColor>& Shirts();
 	/** (the scripts) how deep the figure, as it is drawn now, stands in the world round it, cm, and with what of it */
@@ -93,6 +95,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC") static void FitSkeleton(USkeleton* Bones, USkeletalMesh* Body);
 private:
 	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> Shirt;
+	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> Skins;
+	FLinearColor Light[6] = {}, LightNow[6] = {}; float LightIn = 0.f;
 	FLinearColor Colour = FLinearColor(0.f, 0.f, 0.f, 0.f);
 };
 

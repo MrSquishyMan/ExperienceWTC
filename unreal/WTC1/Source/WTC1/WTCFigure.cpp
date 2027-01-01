@@ -14,6 +14,7 @@
 #include "Engine/TextureRenderTarget2D.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "TwoBoneIK.h"
+#include "WTCSite.h"
 #include "UObject/ConstructorHelpers.h"
 
 namespace
@@ -328,6 +329,15 @@ bool UWTCFigure::Dress()
 void UWTCFigure::Pose(const FWTCStance& S) { if (UWTCFigureAnim* A = Cast<UWTCFigureAnim>(GetAnimInstance())) A->Stance = S; }
 
 void UWTCFigure::SetShirt(const FLinearColor& C) { if (C.Equals(Colour, 0.0005f)) return; Colour = C; Colour.A = 1.f; if (Shirt) Shirt->SetVectorParameterValue(TEXT("Colour"), Colour); }
+
+void UWTCFigure::LightFor(float Dt, const FVector& Chest)
+{
+	const UWTCSite* Site = GetWorld() ? GetWorld()->GetSubsystem<UWTCSite>() : nullptr; if (!Site) return;
+	const bool bFirst = Skins.IsEmpty(); if (bFirst) for (int32 K = 0; K < GetNumMaterials(); ++K) if (UMaterialInstanceDynamic* M = CreateDynamicMaterialInstance(K)) Skins.Add(M);
+	if (LightIn -= Dt; LightIn <= 0.f) { LightIn = 0.2f; Site->LightAt(Chest, GetOwner(), Light); }
+	static const FName NAMES[6] = { TEXT("LightXP"), TEXT("LightXN"), TEXT("LightYP"), TEXT("LightYN"), TEXT("LightZP"), TEXT("LightZN") };
+	for (int32 K = 0; K < 6; ++K) { const FLinearColor C = bFirst ? Light[K] : FMath::CInterpTo(LightNow[K], Light[K], Dt, 8.f); if (!bFirst && C.Equals(LightNow[K], 0.01f)) continue; LightNow[K] = C; for (UMaterialInstanceDynamic* M : Skins) if (M) M->SetVectorParameterValue(NAMES[K], C); }
+}
 
 const TArray<FColor>& UWTCFigure::Shirts()
 {

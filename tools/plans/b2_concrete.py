@@ -612,6 +612,9 @@ for x0, x1, z0, z1, v in rects_v(region, [b[:4] for b in WB]):
                       src='SCA-8: the north-east corner, square, 7" ("7"" outside the corner columns\' chamfer)' if v == 2 else
                       'SCA-8 "(+6")" / "(0)" along the wall between 104 and 107, 8-AB4-12.6 R-R: the band over the wall, its top 6" up' if v in (3, 5) else
                       '8-AB4-12.4 / 12.5 (H-H, J-J, K-K, M-M, N-N, P-P): the band over the wall, 11" on the plaza side to 1\'-9" outside the exterior column reference line, 10" on the tower side to 1\'-7" inside it (on the struts\' face plates), corner column to corner column, cast round the columns and the braces'))
+# v2.22.11 (the user: "the concrete shows through the wall" right of the lobby's doors): where the corridor's floor lies at El 284 the band's top 6" stand back 2" behind the wall's face, for a course of the wall's tile (b2_walls.py)
+for d in [d for d in boxes if d['tag'] == 'band' and d['top'] == TOP + 0.5 and abs(d['z1'] + 101.9997) < 1e-3 and d['x1'] > 20]:
+    d['x1'], x1 = 8.4167, d['x1']; boxes.append({**d, 'x0': 8.4167, 'x1': x1, 'top': TOP}); boxes.append({**d, 'x0': 8.4167, 'x1': x1, 'z1': -102.1667, 'bot': TOP})
 # the trough between the struts' face plates filled down to their lapped webs (8-AB4-12.4 H-H), over each web's own length
 for lo_, hi_ in STW:
     hz = abs(hi_[0] - lo_[0]) > abs(hi_[2] - lo_[2]); k_ = 2 if hz else 0                 # the web runs along x on the N / S walls

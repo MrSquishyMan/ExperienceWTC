@@ -113,15 +113,16 @@ def steps():
         look(at(-1), low); pawn.set_god(False); yield 0.8 if bent else 0.3; hint = pawn.get_hint()
         # (v2.21.9: in a narrow pit the body is set aside by what stands there, and may look at the cylinder or past the door: the leaf itself, lower, from where it stands)
         for dz in (0.8, 1.6, 2.4, 3.0):
-            if bar or hint == 'locked': break
+            if bar or hint in ('locked', 'occupied'): break
             e = pawn.get_eye_at() if hasattr(pawn, 'get_eye_at') else pc.player_camera_manager.get_camera_location(); c = a.get_editor_property('movers')[0].get_editor_property('pieces')[0].get_actor_bounds(False)[0]; t = unreal.Vector(c.x, c.y, k[2] - dz * FT); pawn.set_god(True); pawn.set_eye_at(e, unreal.MathLibrary.find_look_at_rotation(e, t)); yield 0.1; pawn.set_god(False); yield 0.15; hint = pawn.get_hint()
+        # (v2.22.11: a toilet stall bolted from inside reads `occupied` from outside)
         # (v2.22.9: or from another place on that side: the machines in a pit may push the body aside from the first)
         for far, side in ((3.2, 0), (2.0, -2.0), (2.0, 2.0), (2.6, -4.0), (1.5, 0)):
-            if bar or void or hint == 'locked': break
+            if bar or void or hint in ('locked', 'occupied'): break
             e = unreal.Vector(k[0] - o[0] * far * FT - o[1] * side * FT, k[1] - o[1] * far * FT + o[0] * side * FT, z); pawn.set_god(True); pawn.set_eye_at(e, unreal.MathLibrary.find_look_at_rotation(e, unreal.Vector(*low))); yield 0.1; pawn.set_god(False); yield 0.3; hint = pawn.get_hint()
         pawn.set_god(True); out = pawn.use();   # (flying it offers no hint)
         yield 0.4; opened = a.get_open()
-        check(f"{name}: locked at its cylinder it opens from {'the side of its bar alone' if bar else 'neither side'}", used and keyed and not no and shut == 0 and there and forced == 0 and ((out and opened > 0.1 and hint == 'E   open the door') if bar else (not out and opened == 0 and (hint == 'locked' or void))), f'{hint!r}; on the cylinder {used}, keyed {keyed}; from its side {no}, {shut:.2f}; from the other {out}, {opened:.2f}; {"no floor there" if void else ""} looks at {pc.get_looked_at()}')
+        check(f"{name}: locked at its cylinder it opens from {'the side of its bar alone' if bar else 'neither side'}", used and keyed and not no and shut == 0 and there and forced == 0 and ((out and opened > 0.1 and hint == 'E   open the door') if bar else (not out and opened == 0 and (hint in ('locked', 'occupied') or void))), f'{hint!r}; on the cylinder {used}, keyed {keyed}; from its side {no}, {shut:.2f}; from the other {out}, {opened:.2f}; {"no floor there" if void else ""} looks at {pc.get_looked_at()}')
         stand(*AWAY); yield 1.2
         if a.is_opening(): a.toggle()
         kb = d['lock'].get('back') or [0, 0, 0]; two = any(kb); p = at(-1 if two else 1, bent); yield 1.4; pawn.set_eye_at(unreal.Vector(*p), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(*p), unreal.Vector(*(kb if two else k)))); yield 0.3; pawn.use(); check(f'{name}: and unlocked again' + (' from its other side' if two else ''), not a.is_keyed() and a.get_open() == 0, f'keyed {a.is_keyed()}, {a.get_open():.2f}')

@@ -38,7 +38,8 @@ pipe('2" expansion line of the auxiliary cooling water', 'EXP', 2, [(159.3, SO, 
 H1, LO1, DU1 = 281.681, 278.35, 280.5; K5 = 'WTC-581.00 (6-20-88) M-3, M-7'; DN, RI = H1 - LO1, H1 - DU1; R1, R2 = math.hypot(1.05, DN), math.hypot(1.25, DN)
 for s, n0, e in (('ACWS', 113.43, 51.6), ('ACWR', 111.9, 53.1)):
     pipe(f'10" {s}-1A', s, 10, [(91.28, n0, UP), (None, None, H1), (e, None, None), (None, 84.6, None), (e - 1.05, 84.6 - R1, LO1), (None, 59.7, None), (e - 2.3, 59.7 - R2, H1), (None, 36.9, None), (None, 36.9 - RI, DU1), (None, 30.7, None), (None, 30.7 - RI, H1), (None, SO, None)], src=K5, begin='blind', end='blind')
-    pipe(f'1" drain of {s}-1A', s, 1, [(89.12, n0, H1), (None, None, 274.5)], src=K5 + ': "1" drain piping, run to nearest floor drain": no sheet of B3 has one near, so it ends over the floor (ASSUMED)', valves=[gate(0, 3.0, E_, f'{s}-1A-D', f'drain of {s}-1A', False)], end='spill')
+    # (v2.22.11, the user: "super long drain lines ... make it more normal": WTC-581 wants "1" drain piping, run to nearest floor drain", and no sheet has a floor drain on B3: a drain valve right under the main, its hose end plugged, in place of a pipe down to the floor that led nowhere; ASSUMED)
+    pipe(f'1" drain of {s}-1A', s, 1, [(89.12, n0, H1), (None, None, H1 - 1.25)], src=K5 + ': "1" drain piping, run to nearest floor drain": B3 has none, so a hose is put to its valve (ASSUMED)', valves=[gate(0, .82, E_, f'{s}-1A-D', f'drain of {s}-1A', False)], end='plug')
 def off(a, b, e): t = (a[0] - e) / (a[0] - b[0]); return e, a[1] + (b[1] - a[1]) * t
 for s, a, b, e, to, el in (('ACWS', (97.5, 104.6), (94.7, 106.8), 96.6, 93.6, 280.75), ('ACWR', (96.3, 103.2), (93.2, 106.8), 95.4, 91.9, 280.75)):
     x, y = off(a, b, e); pipe(f'3" outlet of {s}-1', s, 3, [(x, y, H), (None, None, el), (to, None, None)], src=M + ': "3""', valves=[gate(1, 1.7, N_ if s == 'ACWS' else S_, f'{s}-1-3', f'3" outlet of {s}-1, for a later connection', False)], end='blind')

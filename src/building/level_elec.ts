@@ -6,10 +6,11 @@ import type { World } from '../world/world';
 import { Kit } from '../gen/kit';
 import { conduitRun, duplex, facePlate, feed, front, handle, mitred, text, toggleSwitch } from './b6_elec';
 import { keyIn } from '../gen/hardware';
+import HOMES from '../../data/tower_a/home_runs.json';
 import { COOL, DIM, lampholder, reflector, stemFittings } from './b6_lights';
 
 const IN = 1 / 12, i = (v: number) => v * IN, UP: V3 = [0, 1, 0], O: V3 = [0, 0, 0], WHITE = 'enamel', CHROME = 'satin_chrome', WARM: V3 = [1.25, 0.93, 0.7];
-export interface Light { x: number; z: number; /** v2.22.5: it runs north and south */ along?: 'z'; n: number; circuit: string; y: number; stems: number[][] }
+export interface Light { x: number; z: number; /** v2.22.5: it runs north and south */ along?: 'z'; n: number; circuit: string; y: number; stems: number[][]; /** v2.22.11: in a hung ceiling at this El (corridor_ceiling.ts draws it; y: where its box's whip ends) */ ceil?: number }
 export interface Wall { kind: string; at: number[]; out: number[]; circuit: string; what: string }
 export interface ElecData { lights: Light[]; ceil: { kind: string; at: number[]; circuit: string; what: string }[]; wall: Wall[] }
 export interface WireData { box: number[]; lights: (number | null)[][]; vt: number[][]; walls: number[][]; free: number[][]; /** (v2.22.5) boxes on the underside of a beam's concrete: x, El, z */ low?: number[][]; runs: [string, number[][]][]; down: [string, number[][]][] }
@@ -27,7 +28,7 @@ const bulb = (w: World, c: V3, n: V3, r: number, circuit: string, src: string) =
 export function levelElec(w: World, lvl: LevelElec, errors: string[]): number {
   const { D, N, SLAB } = lvl, LAY = `elec:${lvl.lv.toLowerCase()}`; let lamps = 0;
   // ---------------------------------------------------------------- the storage's lights
-  for (const f of D.lights) {
+  for (const f of D.lights) { if (f.ceil) continue;   // (v2.22.11: in a hung ceiling: corridor_ceiling.ts draws it)
     const src = `${lvl.sheet}: ${f.n === 2 ? 'a pair of fixtures' : 'a fixture'}, type F1${f.circuit.startsWith('ERPC') ? '-E, on the emergency panel' : ''}, circuit ${f.circuit}`, n0 = w.solids.length;
     const T = f.along === 'z', ax: V3 = T ? [0, 0, 1] : [1, 0, 0], sd: V3 = T ? [1, 0, 0] : [0, 0, 1];
     for (let k = 0; k < f.n; k++) { const m = f.n === 2 ? (k ? 1 : -1) * i(25.36) : 0, K = new Kit(w, { o: [f.x + ax[0] * m, yOf(f.y), f.z + ax[2] * m], z: ax, y: UP, d: sd }, src, 'arch:light'); reflector(K, w); lamps++; }
@@ -43,7 +44,7 @@ export function levelElec(w: World, lvl: LevelElec, errors: string[]): number {
     if (vt) { const K = new Kit(w, { o: p, z: [1, 0, 0], y: UP, d: [0, 0, 1] }, src, `${LAY}:light`); K.turn(O, 'y', [[-i(1.1), i(2.3)], [i(1.18), i(2.3)]], 'cast_iron', 'its box, on the conduit', 'box'); K.turn(O, 'y', [[-i(2), i(1.9)], [-i(1.1), i(1.9)]], 'cast_iron', 'its collar', 'box'); K.turn(O, 'y', [[-i(5.6), i(1.1)], [-i(4.8), i(1.55)], [-i(2), i(1.6)]], 'lamp', 'its glass globe', 'lamp');
       for (const s of [-1, 1]) { K.box(s * i(1.85) - i(0.09), -i(6), -i(0.09), s * i(1.85) + i(0.09), -i(2), i(0.09), 'galv_deck', "its guard's wire", 'guard'); K.box(-i(0.09), -i(6), s * i(1.85) - i(0.09), i(0.09), -i(2), s * i(1.85) + i(0.09), 'galv_deck', "its guard's wire", 'guard'); } K.box(-i(1.94), -i(6.18), -i(0.09), i(1.94), -i(6), i(0.09), 'galv_deck', "its guard's wire", 'guard'); K.box(-i(0.09), -i(6.18), i(0.09), i(0.09), -i(6), i(1.94), 'galv_deck', "its guard's wire", 'guard'); K.box(-i(0.09), -i(6.18), -i(1.94), i(0.09), -i(6), -i(0.09), 'galv_deck', "its guard's wire", 'guard');
       bulb(w, [p[0], p[1] - i(5.8), p[2]], [0, -1, 0], i(1.2), lvl.lamps(c.circuit, p[0], p[2]), src); }
-    else { const bare = !/janitor/.test(c.what), o: V3 = [p[0], p[1] - i(0.12) - (bare ? i(2.04) : 0), p[2]], K = new Kit(w, { o, z: [1, 0, 0], y: UP, d: [0, 0, 1] }, src, 'arch:light'); if (bare) K.box(-i(2.04), i(0.12), -i(2.04), i(2.04), i(2.14), i(2.04), 'conduit_paint', 'its outlet box, 4", on the slab', 'holder'); K.turn(O, 'y', [[0, i(3.05)], [i(0.12), i(3.05)]], WHITE, 'the plate over its outlet box', 'holder'); lampholder(K, 'y'); bulb(w, [p[0], o[1] - i(7.3), p[2]], [0, -1, 0], i(1.3), lvl.lamps(c.circuit, p[0], p[2]), src); }
+    else { const bare = !/janitor/.test(c.what), o: V3 = [p[0], p[1] - i(0.12) - (bare ? i(2.04) : i(0.0625) /* (under the ceiling's tees) */), p[2]], K = new Kit(w, { o, z: [1, 0, 0], y: UP, d: [0, 0, 1] }, src, 'arch:light'); if (bare) K.box(-i(2.04), i(0.12), -i(2.04), i(2.04), i(2.14), i(2.04), 'conduit_paint', 'its outlet box, 4", on the slab', 'holder'); K.turn(O, 'y', [[0, i(3.05)], [i(0.12), i(3.05)]], WHITE, 'the plate over its outlet box', 'holder'); lampholder(K, 'y'); bulb(w, [p[0], o[1] - i(7.3), p[2]], [0, -1, 0], i(1.3), lvl.lamps(c.circuit, p[0], p[2]), src); }
   }
   // ---------------------------------------------------------------- on the walls
   for (const [n, s] of D.wall.entries()) {
@@ -82,12 +83,20 @@ export function levelElec(w: World, lvl: LevelElec, errors: string[]): number {
     }
     for (const [x, z] of N.walls) box(x, z, "a box over a switch"); for (const [x, z] of N.free) box(x, z, 'a box');
     for (const [x, y, z] of N.low ?? []) { const K = new Kit(w, { o: at([x, y, z]), z: [1, 0, 0], y: UP, d: [0, 0, 1] }, src, `${LAY}:wire`), h = i(2.04); K.box(-h, -i(2.14), -h, h, -0.002, h, 'conduit_paint', "a 4\" box on the beam's concrete, where the line parts", 'box'); K.box(-h - i(0.06), -i(2.2), -h - i(0.06), h + i(0.06), -i(2.14), h + i(0.06), 'conduit_paint', 'its cover', 'box'); }
-    for (const [k, [name, pts]] of [...N.runs, ...N.down].entries()) {
+    for (const [k, [name, pts]] of [...N.runs, ...N.down].entries()) { if (/into the wall/.test(name)) continue;   // (v2.22.11: home through the slab, below)
       const into = (v: number[]) => N.walls.some(([x, z, n]) => { const o = D.wall[n].out; return Math.hypot(v[0] - x, v[2] - z) < 0.3 && (v[0] - x) * o[0] + (v[2] - z) * o[2] < -0.1; }); if (into(pts[0])) pts.reverse();   // (out of the back of a box on the wall, straight into the wall: no locknut to be seen)
-      const wall = /into the wall/.test(name) || into(pts[pts.length - 1]), [p, q] = pts.slice(-2), l = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]), e = wall ? q : q.map((v, j) => v + (p[j] - v) / l * i(0.5));
+      const wall = into(pts[pts.length - 1]), [p, q] = pts.slice(-2), l = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]), e = wall ? q : q.map((v, j) => v + (p[j] - v) / l * i(0.5));
       conduitRun(w, { name, size: '0.75', pts: [...pts.slice(0, -1), e] }, `${src}: ${name}`, `${LAY}:wire:${k}`, `${LAY}:wire`, { hang: 10, clip: true }, errors);
       if (!wall) mitred(w, [at(e), at(q)], i(0.56), 'conduit_paint', `${src}: its locknut and bushing`, `${LAY}:wire:hub`);
     } }
+  // v2.22.11 (the user: "everything NEEDS to have a beginning and end point ... appropriate connections and origins/destinations"): each circuit's way home: up into the slab, in it to closet C, into its panel or the wireway over it (tools/plans/home_runs.py)
+  { const WAY = `${lvl.sheet}: the circuits' numbers and their panel; the way ASSUMED`, H2 = HOMES as unknown as Record<string, [string, number[][], string][]> & { gutters: Record<string, number[]> };
+    for (const [k, [name, pts]] of ((globalThis as { NO_HOMES?: boolean }).NO_HOMES /* (tools/plans/b6_dump.ts: the walls are not fitted to them) */ ? [] : H2[lvl.lv.toLowerCase()] ?? []).entries()) { if (!pts.length) continue; const [p, q] = pts.slice(-2), e = q.map((v, j) => v + (p[j] - v) / Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) * i(0.5));
+      conduitRun(w, { name, size: '0.75', pts: [...pts.slice(0, -1), e] }, `${WAY}: ${name}`, `${LAY}:wire:home:${k}`, `${LAY}:wire`, { clip: false }, errors); mitred(w, [at(e), at(q)], i(0.56), 'conduit_paint', `${WAY}: its locknut and bushing`, `${LAY}:wire:hub`); }
+    for (const [panel, [x0, y0, z0, x1, y1, z1]] of Object.entries(H2.gutters)) { if (y0 < lvl.FL || y0 > lvl.FL + 9) continue; const K = new Kit(w, { o: [0, 0, 0], z: [1, 0, 0], y: UP, d: [0, 0, 1] }, `a wireway over ${panel}, where its circuits come down from the slab before the beam's concrete (the trade's auxiliary gutter; ASSUMED)`, `${LAY}:gutter`), t = i(0.06), a = yOf(y0), b = yOf(y1);
+      K.collide = true; K.box(x0, a, z0, x1, b, z1 - t, 'conduit_paint', 'a wireway over the panel', 'box'); K.collide = false; K.box(x0 - i(0.05), a - i(0.05), z1 - t, x1 + i(0.05), b + i(0.05), z1, 'conduit_paint', 'its cover', 'cover');
+      for (const x of [x0 + 0.08, (x0 + x1) / 2, x1 - 0.08]) for (const y of [a + 0.06, b - 0.06]) K.slotted([x, y, z1], 1, i(0.3), 'satin_chrome', "its cover's screw", 'cover');
+      for (const x of [x0 + (x1 - x0) * 0.3, x0 + (x1 - x0) * 0.7]) mitred(w, [[x, yOf(y0 - 0.3), z0 + 0.25], [x, a, z0 + 0.25]], i(1.1), 'conduit_paint', 'a nipple from the wireway down into the panel', `${LAY}:gutter`); } }
   // v2.20.16 (the user: "the outlets that have conduits dropping to the floor are properly run through encased ... conduit lines"): the receptacles' circuits, cast in the slab from outlet to outlet (tools/plans/b4_floor.py)
   for (const [k, [name, pts]] of SLAB.runs.entries()) conduitRun(w, { name, size: '0.75', pts }, `${lvl.sheet}: "conduit run concealed in floor": the receptacles', ${name} (its way ASSUMED)`, `${LAY}:wire:floor:${k}`, `${LAY}:wire`, { clip: false, bare: pts[0][1] < lvl.FL + 0.1 }, errors);
   return lamps;

@@ -40,7 +40,7 @@ class Level:
                 if w != v: V[i][k] = w; A2[i, k] = w; n += 1
         print(s.lv, 'edges brought onto their neighbours\'', n)
     def write(s):
-        at = {tuple(b[:6]): i for i, b in reversed(list(enumerate(s.D['boxes'])))}; q = json.loads(s.praw); split = json.dumps(q['split'], separators=(',', ':')); assert s.praw.count(split) == 1      # (the paint's `split` goes by the boxes' numbers)
+        at = {tuple(b[:6]): i for i, b in reversed(list(enumerate(s.D['boxes'])))}; q = json.loads(s.praw); j0 = s.praw.index('{', s.praw.index('"split"') + 7); split = s.praw[j0:json.JSONDecoder().raw_decode(s.praw, j0)[1]]; assert s.praw.count(split) == 1      # (the paint's `split` goes by the boxes' numbers)
         open(s.P, 'w', encoding='utf-8', newline='\n').write(put(s.D) + s.raw[len(s.raw.rstrip('\n')):]); open(s.Q, 'w', encoding='utf-8', newline='\n').write(s.praw.replace(split, json.dumps({str(at[s.of[k]]): v for k, v in q['split'].items()}, separators=(',', ':'))).replace(s.C, ''.join(s.code))); print(s.lv, len(s.D['boxes']), 'boxes')
 B3, B4 = Level('b3'), Level('b4'); D = B3.D
 # ---- 1

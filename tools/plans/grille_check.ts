@@ -7,7 +7,7 @@ for (const s of w.solids) if (/:grille$/.test(s.tag) && /frame/.test(s.src)) { c
 let n = 0, ends = 0, bad = 0; const seen: string[] = [];
 for (const [k, L] of by) for (let i = 0; i + 3 < L.length; i += 4) {   // (four pieces to a frame)
   const F = L.slice(i, i + 4).map(box), f = [0, 1, 2].map(a => Math.min(...F.map(b => b[a]))).concat([3, 4, 5].map(a => Math.max(...F.map(b => b[a])))), ax = [0, 1, 2].reduce((m, a) => (f[a + 3] - f[a] < f[m + 3] - f[m] ? a : m), 0), tag = k.split('|')[0].replace(/grille$/, ''); n++;
-  if (!/: register (\d+ x|[^:]*)[^:]*: its frame/.test(k) && !/_register/.test(tag)) { ends++; continue; }
+  if (!/: register (\d+ x|[^:]*)[^:]*: its frame/.test(k) && !/(?<!toilet_exhaust)_register/.test(tag) /* (v2.22.11: those of B2's restrooms end a neck of their own, up into TX S7-1) */) { ends++; continue; }
   // the duct's own sheets behind it: the pieces of its name that its middle looks on to within 9" and that are longer than the register is deep
   const o = [0, 1, 2].filter(a => a !== ax), c = f.slice(0, 3).map((v, a) => (v + f[a + 3]) / 2), own = tag.replace(/_register.*:$/, ':').replace('ACR-S5-1:', 'ACR-S5-1_north:'), D = w.solids.filter(s => (s.tag === `${own}duct` || s.tag === `${own}taper`) && !s.src.includes('register ')).map(box).filter(b => o.every(a => b[a] < c[a] && b[a + 3] > c[a] || b[a] < f[a + 3] && b[a + 3] > f[a]) && b[ax] < f[ax + 3] + 1.4 && b[ax + 3] > f[ax] - 1.4);      // (v2.21.10: 9" had been enough till a register got a neck through the wall beside its duct)
   if (!D.length) { bad++; console.log('NOTHING BEHIND', k, c.map(v => v.toFixed(2))); continue; }

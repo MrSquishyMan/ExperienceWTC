@@ -7,7 +7,7 @@ import { solidAABB, type Solid, type World } from '../world/world';
 import type { Built } from './dev_view';
 
 /** what is between the car and something that stays is stretched: how much of the car's way its foot and its head go */
-const WAY: Record<string, [number, number]> = { hoistrope: [1, 0], carrope: [0, 1], cablea: [0.5, 0], cableb: [0.5, 1], cableloop: [0.5, 0.5], cabler: [0.5, 1e-4] /* (its upper end made fast in the shaft) */, plunger: [0, 1], plungerb: [0, 0.5] };
+const WAY: Record<string, [number, number]> = { hoistrope: [1, 0], carrope: [0, 1], cablea: [0.5, 0], cableb: [0.5, 1], cableloop: [0.5, 0.5], cabler: [0.5, 1e-4] /* (its upper end made fast in the shaft) */, plunger: [2 / 3, 1], plungerb: [0, 1 / 3], headb: [1 / 3, 1 / 3], plungerc: [1 / 3, 2 / 3], headc: [2 / 3, 2 / 3] /* (v2.22.11: F.E. 5's jack of three stages) */ };
 const LIT: Record<string, number> = { s: 0xff4030, f: 0xfff0d0, tubes: 0xffffff }, colour = (n: string) => LIT[n] ?? (/^s\d[a-g]$|^read/.test(n) ? LIT.s : /^(fB?\d+|b6)$/.test(n) ? LIT.f /* (v2.20.5: B6's number as all the others) */ : /^lan/.test(n) ? (n[3] === 'u' ? LIT.f : LIT.s) : 0), QUICK = 9;   // (a control's way in a ninth of a second)
 /** the groups an elevator is drawn in: each moves by itself */
 export function liftGroups(w: World, l: Lift): Map<string, { at: V3; parts: Solid[] }> {

@@ -26,12 +26,21 @@ export function buildCorridorCeiling(w: World, D: CeilingData, O: CeilingOf): { 
     for (const [x, z, e0, e1] of Z.hangers as number[][]) box(x - i(0.5), e0, z - i(0.0625), x + i(0.5), e1, z + i(0.0625), 'galv_sheet', `${AB}: a strap hanger`, `${T}:hanger`);
   }
   // a step: the board's face toward the high ceiling, a metal T under it
-  for (const [ax, n0, u0, u1, sg, lo, high, t0, t1] of D.steps as [string, number, number, number, number, number, number, number, number][]) {
+  for (const [ax, n0, u0, u1, sg, lo, high, t0, t1, parts] of D.steps as [string, number, number, number, number, number, number, number, number, number[][]?][]) {
     const hi = high - i(0.0625), src = `${O.step}; A-AB-218 rev 5, "section at ceiling break": 5/8" gypsum board`, X = ax === 'x', put = (a0: number, a1: number, e0: number, e1: number, v0: number, v1: number, mat: string, what: string, solid = false) => { const [p, q] = a0 < a1 ? [a0, a1] : [a1, a0]; if (X) box(v0, e0, p, v1, e1, q, mat, what, `${T}:step`, solid); else box(p, e0, v0, q, e1, v1, mat, what, `${T}:step`, solid); };
-    put(n0, n0 - sg * i(0.625), lo, hi, u0, u1, 'paint', src, true); put(n0 - sg * i(0.7), n0 + sg * i(1), lo - i(0.0625), lo, t0, t1, WHITE, `${src}, the metal T under it`);
+    for (const [a0, e0, a1, e1] of parts ?? [[u0, lo, u1, hi]]) put(n0, n0 - sg * i(0.625), e0, e1, a0, a1, 'paint', src, true);
+    put(n0 - sg * i(0.7), n0 + sg * i(1), lo - i(0.0625), lo, t0, t1, WHITE, `${src}, the metal T under it`);
   }
   // the fixtures: 1'-0" x 4'-0", recessed, a lamp behind a white lens
   for (const [x0, z0, x1, z1, h, d] of D.fixtures as number[][]) {
+    if (d < 2.5) {      // (v2.22.11: conduits lie right over the tile: a fixture on the ceiling's face, as the user's picture of B1 shows one: 3 1/2" deep, its lens round its lower edge)
+      const src = `${O.light}, on the ceiling's face, for there is no room over it (the telephone company's conduits)`, D_ = i(3.5), X = x1 - x0 > z1 - z0, e = i(0.5), at = w.solids.length, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, g = i(0.09);
+      box(x0 + e, h - g - i(1.1), z0 + e, x1 - e, h - g, z1 - e, WHITE, `${src}: its housing`, 'arch:light:housing');
+      for (const s of [-1, 1]) box(X ? (s < 0 ? x0 + e : x1 - e - i(0.5)) : x0 + e, h - D_ - i(0.06), X ? z0 + e : (s < 0 ? z0 + e : z1 - e - i(0.5)), X ? (s < 0 ? x0 + e + i(0.5) : x1 - e) : x1 - e, h - g - i(1.1), X ? z1 - e : (s < 0 ? z0 + e + i(0.5) : z1 - e), WHITE, `${src}: its end`, 'arch:light:frame');
+      box(X ? x0 + e + i(0.5) : x0 + e + i(0.3), h - D_, X ? z0 + e + i(0.3) : z0 + e + i(0.5), X ? x1 - e - i(0.5) : x1 - e - i(0.3), h - g - i(1.1), X ? z1 - e - i(0.3) : z1 - e - i(0.5), 'lamp_lens', `${src}: its lens`, 'arch:light:lens', false, 63);
+      if (w.solids.length > at) w.emitter({ c: [cx, yOf(h) - D_ - i(0.1), cz], u: [(x1 - x0) / 2 - i(1), 0, 0], v: [0, 0, (z1 - z0) / 2 - i(1)], n: [0, -1, 0], lumens: 950, color: AGED, circuit: O.lamps(cx, cz), src: `${src}; 950 lm ASSUMED` });
+      continue;
+    }
     const src = O.light, f = i(0.75), y = yOf(h), at = w.solids.length;
     for (const [a0, b0, a1, b1] of [[x0, z0, x1, z0 + f], [x0, z1 - f, x1, z1], [x0, z0 + f, x0 + f, z1 - f], [x1 - f, z0 + f, x1, z1 - f]]) box(a0, h - i(0.09), b0, a1, h + i(0.8), b1, WHITE, `${src}: its frame`, 'arch:light:frame');
     // (v2.21.10, the user: "smoother, not like 4 shaded rectangular lines": one lens; its light fades from the tube to its sides in the game's material (unreal/scripts/build_ways.py M_LampLens))

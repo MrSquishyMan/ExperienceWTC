@@ -42,7 +42,7 @@ export function buildB4Elec(w: World): string {
   wallPhone(w, { at: [25.4163, 268.5, -7.7], out: [-1, 0, 0] }, "E-A-4 rev 1: the fire line's outlying telephone station in Stairway B (its form B6's, ASSUMED)", 'b4', "the fire line's telephone in Stairway B", 'FA-PHONE-B4', ['FIRE LINE', 'TELEPHONE']);
   // v2.20.16 (the user: "you can restore the B4 alarm stuff"): E-A-1's "flush wall mounted outlying public fire alarm communication station" in the corridor (E-A-4 rev 1)
   breakGlass(w, { at: [2.9997, 268.5, -14.1], out: [-1, 0, 0] }, 'b4', 'FA-STATION-B4', "the fire alarm's break-glass station, B4");
-  speaker(w, [-0.5003, 272, -93.0837], `${E4}: the recessed ceiling speaker of the north lobby`, 'fa:b4'); speaker(w, [-4.5003, 272, 15.9163], `${E4}: the recessed ceiling speaker by F.E. 50`, 'fa:b4');   // (v2.21.5)
+  speaker(w, [-0.5003, 272, -92.7087], `${E4}: the recessed ceiling speaker of the north lobby`, 'fa:b4'); speaker(w, [-4.5003, 272, 15.9163], `${E4}: the recessed ceiling speaker by F.E. 50`, 'fa:b4');   // (v2.21.5)
   // v2.20.18 (the user: "thought we said since subgrade was 0% it did not?"): no newer pull stations below grade: NIST NCSTAR 1-4C has the subgrade's part of the new system at 0 % on Sept 11, 2001; the break-glass station of 1967 stays
   // ---------------------------------------------------------------- closet C
   // ---------------------------------------------------------------- v2.20.16 (the user: "the ref plant vest has no light in it"): the vestibule before the refrigeration plant's stair, as A-A-10 has it (E-A-4 is older): one fixture on

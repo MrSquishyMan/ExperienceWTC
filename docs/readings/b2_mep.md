@@ -26,6 +26,10 @@ The plan gives none but words: "in haunch", "up", "dn", "bottom duct down 3"", "
 - **ACWS-1A and ACWR-1A** (M-7: axes 7'-10" and 6'-8" over the floor, risers 2'-2" and 1'-6" apart, in line with ACWR-1): from Stairway B's landing into closet C-35, short elbows (ASSUMED).  They run at E 95'-8", 5" east of their place, so that the stair's door swings clear.  Over the landing 6'-2" stay free, as the sheet has it.
 - **PATH's 2" steam**, pitched on the sheet: along the exhaust to E 32'-8", a 1/2" line over the covering and down through the duct's top to the open head over each access door.  B3's riser now goes over to M-A-11's place under B2's slab, clear of the shaft's wall (v2.22.8: and at N 69.9, 10" south of the sheet's mark, clear of the shaft's access door A-28).
 
+## Where the air goes (v2.22.11): which fan each riser belongs to
+- **Toilet exhaust TX S7-1 and S7-1A** (B2's, and B1's S7-27 / 28 later) join over the Concourse and go up shaft S7-51 to **E-7-16** on the 7th floor: M-A-117 rev 6 (riser diagram), M-A-20 rev 5, M-A-141 rev 12 ("toilet exhaust below 1st fl.", 10,195 cfm).
+- Supplies IS, returns RA and relief VS "S7-n": to B6's fans, riser by riser in `src/world/systems.ts` (`RISER`), after M-A-116 rev 6.  PATH's exhaust is the Subgrade's own.  Nothing of B2 is left under "Other Equipment".
+
 ## Checks (v2.22.3)
 Nothing overlaps (the ducts among themselves: `tools/plans/duct_overlaps.ts`, two seconds; then `tools/scoped.mjs`); every pipe's end meets something (`ends_check.ts`); the pictures looked at against the sheet.
 
@@ -39,6 +43,8 @@ Generator `tools/plans/b2_plumb.py`, fixtures `src/building/b2_sanitary.ts`.
 - **B1's drains** under its slab on to SL-2: 3" waste, falling 1/16" in a foot.
 - **Janitor's closet by 903** as on B3 (its details, P-A-17, not at hand: ASSUMED), with mop, bucket and broom.
 - **Moved for B2:** B3's basin vent and the drains under B2's slab where walls or ceilings stood in them.
+- **By column 903 (v2.22.11):** the janitor's closet's, the restrooms' and the locker's branches (3" waste, 2" vent, cold and hot water, circulation) had ended in the air: all five now go over corridor no. 3's ceiling, under the telephone conduits, to the wet column at 903; waste falling 1/8" in a foot, its trap in the closet.  Way and heights ASSUMED, both ends P-A-7's.
+- **Plugged outlets** (P-A-7 rev 7, "P.O."): waste connections left in the floor for tenants' fixtures, closed with a brass plate; on the drains on purpose.
 - **Not built:** what revision 6 clouds as "HOLD"; the kitchen unit and vending (detail 5), the showers and drying room (detail 1), the closet by 1204 with its 2" indirect waste (the tenants' rooms); SL-4 in Stair K-1 (outside the tower); the two 4" soils "up" at E 70'-8" and 54'-5", N 125'-8" (they come with B1's rooms).
 
 ## Sprinklers (v2.22.4): SP-5 rev 7 (north) and SP-6 rev 8 (south), WTC-510.00, as installed 2-12-75

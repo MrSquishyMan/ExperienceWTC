@@ -25,7 +25,7 @@ export const LAYERS: { url: string; w: number; h: number }[] = [
   { url: slurry, w: 2.5 * M, h: 2.5 * M }, { url: rock, w: 2 * M, h: 2 * M }, { url: fill, w: 1.3 * M, h: 1.3 * M }, { url: filter_stone, w: 2 * M, h: 2 * M }, { url: ballast, w: 3 * M, h: 3 * M }, { url: cmu_paint, w: 80 / 12, h: 64 / 12 }, { url: sfrm, w: 3, h: 3 }, { url: cmu_glazed, w: 80 / 12, h: 64 / 12 }, { url: vinyl, w: 4, h: 4 }, { url: acoustic, w: 3, h: 3 },
 ];
 /** a material's layer + 1; 0: none, its flat colour (four bits of a vertex: 15 at most) */
-export const TEX_OF: Record<string, number> = { cmu: 1, concrete: 2, slab: 2, slab_trowel: 2, concrete_rough: 2, steel_primer: 3, steel: 4, galv_deck: 5, slurry: 6, rock: 7, fill: 8, filter_stone: 9, ballast: 10, cmu_yellow: 11, cmu_cream: 11, spray_glaze: 11, sfrm: 12, glazed_blue: 13, glazed_orange: 13, glazed_yellow: 13, glazed_slate: 13, vinyl_tile: 14, acoustic_tile: 15 };
+export const TEX_OF: Record<string, number> = { cmu: 1, concrete: 2, slab: 2, slab_trowel: 2, dustproof: 2, concrete_rough: 2, steel_primer: 3, steel: 4, galv_deck: 5, slurry: 6, rock: 7, fill: 8, filter_stone: 9, ballast: 10, cmu_yellow: 11, cmu_cream: 11, spray_glaze: 11, sfrm: 12, glazed_blue: 13, glazed_orange: 13, glazed_yellow: 13, glazed_slate: 13, vinyl_tile: 14, acoustic_tile: 15 };
 /** painted: the texture is the relief alone, near white, the face has the paint's own colour (v2.15.9) */
 export const TINTED = new Set(['cmu_yellow', 'cmu_cream', 'spray_glaze', 'glazed_blue', 'glazed_orange', 'glazed_yellow', 'glazed_slate']);
 const SIZE = 1024;

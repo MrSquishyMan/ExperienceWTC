@@ -12,7 +12,7 @@ import { Player } from './engine/player';
 import { Input } from './engine/input';
 import { openPacks, readPack, PACK, type Columns, type PackHead, type Works } from './page/pack';
 import { floorAt, floorOf, NEWEST, OUTSIDE, PAGE_FLOORS, WHOLE } from './page/floors';
-import { lockedShut, lockOf, placeDoor, stepDoor, useDoor, type Door } from './gen/door';
+import { lockedShut, lockOf, lockWorks, placeDoor, stepDoor, useDoor, type Door } from './gen/door';
 import { HELD, hintOf, landingOf, moveOf, offered, pairAt, press, release, stepLift, type Control, type Lift } from './gen/lift';
 import type { World } from './world/world';
 import { elOf, fmtFt } from './core/units';
@@ -324,7 +324,7 @@ function frame(app: App, dt: number) {
     if (c?.control.id === 'climb') { const w = c.control.way3!.map(q => [q[0], q[1] + c.lift.state.pos, q[2]] as V3); player.through = [w[1], player.p[1] > (w[0][1] + w[2][1]) / 2 ? w[0] : w[2]]; }
     else if (c) { press(c.lift, c.control.id); if (moveOf(c.control.id) === 'push') { const at = c.control.at; app.sound?.button([at[0], at[1] + (landingOf(c.control.id) ? 0 : c.lift.state.pos), at[2]]); } lastPress = k.has('KeyE') ? 'KeyE' : 'Use'; if (!HELD.has(c.control.id)) toast(hintOf(c.lift, c.control), 1200); }
     else if (it) { app.plant!.use(it); doorT = 0; }
-    else if (d && !d.valve && !d.lift) { const k = lockAt(app, d); if (k) { k.keyed = !k.keyed; app.sound?.lock(lockOf(k)!.at, !!k.keyed); toast(k.keyed ? 'locked' : 'unlocked', 1500); } else if (d.locked) toast(`locked: ${d.locked}`); else if (lockedShut(d, player.p)) toast('locked'); else useDoor(d, player.p); }
+    else if (d && !d.valve && !d.lift) { const k = lockAt(app, d); if (k) { k.keyed = !k.keyed; app.sound?.lock(lockOf(k)!.at, !!k.keyed); toast(k.lock!.latch ? (k.keyed ? 'bolted' : 'the bolt is drawn back') : k.keyed ? 'locked' : 'unlocked', 1500); } else if (d.locked) toast(`locked: ${d.locked}`); else if (lockedShut(d, player.p)) toast(shutWord(d, player.p)); else useDoor(d, player.p); }
     else if (coverAt(app) && !player.ladder) app.covers!.use(coverAt(app)!, player.p);
     else if (!player.ladder || k.has('KeyE')) player.useLadder();   // v2.6.9: take hold of a ladder (E or a click); E lets go
   }
@@ -334,7 +334,7 @@ function frame(app: App, dt: number) {
     // v2.16.0: the elevator: a button held as long as E is down (a click or a tap: for a second and a half)
     if (!(app.world?.lifts ?? []).some(l => l.state.held)) heldFor = 0;
     for (const l of app.world?.lifts ?? []) {
-      l.dead = !!l.power && !!app.plant && !app.plant.isFed(l.power); l.dark = !!l.lights && !!app.plant && !app.plant.isFed(l.lights); if (l.state.held) { heldFor += dt; if (lastPress === 'KeyE' ? !input.keys.has('KeyE') : heldFor > 1.5) release(l); }
+      l.dead = !!l.power && !!app.plant && !app.plant.isFed(l.power); l.dark = !!l.lights && !!app.plant && !app.plant.isFed(l.lights); l.shutoff = !!l.oil && !!app.plant && !app.plant.isOpen(l.oil); l.sinks = !!l.lower && !!app.plant?.by.has(l.lower) && app.plant.isOpen(l.lower); if (l.state.held) { heldFor += dt; if (lastPress === 'KeyE' ? !input.keys.has('KeyE') : heldFor > 1.5) release(l); }
       const q = l.doors[0].hinge, p = player.p; stepLift(l, dt, Math.abs(p[0] - q[0]) < (l.doors[0].reach ?? 2.25) + 0.35 && Math.abs(p[2] - q[2] - 0.4) < 1.3 && Math.abs(p[1] - q[1] - (l.state.key ? l.floors[l.state.keyAt].y : l.state.cab ? l.state.pos : 0)) < 3, true);
     }
     // (v2.20.3, the user: "the elevator cab doors stay at the floor it starts at on any trip, then when the bell rings they quickly zap back into place": the car's own leaves go with it, not only when they open or shut)
@@ -430,9 +430,11 @@ function doorAt(app: App): Door | undefined {
 const eyeOf = (app: App): V3 => { const p = app.player!.cam.position; return [p.x, p.y, p.z]; };
 /** v2.15.23: the door whose key cylinder is under the middle of the view (within 2 1/2") */
 function lockAt(app: App, d: Door): Door | null {
-  const hit = app.player?.pick(), k = lockOf(d); if (!hit || !k) return null; const e = eyeOf(app), v = app.player!.cam.getWorldDirection(new THREE.Vector3());
+  const hit = app.player?.pick(), k = lockOf(d); if (!hit || !k || !lockWorks(d, app.player!.p)) return null; const e = eyeOf(app), v = app.player!.cam.getWorldDirection(new THREE.Vector3());
   return [k.at, k.back].some(a => a && Math.hypot(e[0] + v.x * hit.t - a[0], e[1] + v.y * hit.t - a[1], e[2] + v.z * hit.t - a[2]) < 2.5 / 12) ? k.door : null;
 }
+/** v2.22.11: why a locked door does not open, in a word: a toilet stall is occupied, or bolted by oneself */
+const shutWord = (d: Door, p: V3) => !lockOf(d)?.door.lock!.latch ? 'locked' : lockWorks(d, p) ? 'bolted' : 'occupied';
 /** v2.19.10: the trench cover under the middle of the view */
 function coverAt(app: App) { const h = app.player?.pick(); return h && app.covers?.of(h.solid); }
 /** v2.19.10: the valve, the switch, the button under the middle of the view */
@@ -457,8 +459,8 @@ function doorHint(app: App): string {   // (looked for eight times a second)
   const p = app.player?.p; if (!p || !app.doors.some(d => Math.hypot(d.hinge[0] - p[0], d.hinge[1] - p[1], d.hinge[2] - p[2]) < 20)) return (doorSaid = '');
   const c = controlAt(app); if (c) return (doorSaid = `${app.input.touch ? 'USE' : 'E'}   ${hintOf(c.lift, c.control)}`);
   const it = plantAt(app); if (it) return (doorSaid = app.plant!.hint(it, app.input.touch ? 'USE' : 'E'));
-  const d = doorAt(app), q = d && lockAt(app, d); if (d?.valve || d?.lift) return (doorSaid = ''); if (q) return (doorSaid = `${app.input.touch ? 'USE' : 'E'}   ${q.keyed ? 'unlock' : 'lock'} the door`);
-  if (d && lockedShut(d, p)) return (doorSaid = 'locked'); return (doorSaid = !d ? '' : d.locked ? `locked: ${d.locked}` : `${app.input.touch ? 'USE' : 'E'}   ${d.target > 0.5 ? 'close' : 'open'} the door`);
+  const d = doorAt(app), q = d && lockAt(app, d); if (d?.valve || d?.lift) return (doorSaid = ''); if (q) return (doorSaid = `${app.input.touch ? 'USE' : 'E'}   ${q.lock!.latch ? (q.keyed ? 'draw the bolt back' : 'bolt the stall') : q.keyed ? 'unlock the door' : 'lock the door'}`);
+  if (d && lockedShut(d, p)) return (doorSaid = shutWord(d, p)); return (doorSaid = !d ? '' : d.locked ? `locked: ${d.locked}` : `${app.input.touch ? 'USE' : 'E'}   ${d.target > 0.5 ? 'close' : 'open'} the door`);
 }
 /** v2.0.38: the raw screenshot (P).  Long side 4K (?photo=<px> to change it), 32 sub-pixel samples (?photosamples=<n>), every small plate
  *  drawn whatever the distance; saved as a download */

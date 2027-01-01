@@ -199,13 +199,9 @@ for r in PW['rooms']:
     for l in r['lights']: c = [l[0], l[1] - i(1.0 if r['unit'] == 'ACS-S5-2' else .8), l[2]]; L.append(node(f"the casing's light at {l[0]:.0f}, {l[2]:.0f}", 'CL', c, [[go(c, d, i(2.3)), d] for d in SIDE]))
     n0 = len(J); tree(L, s)
     for j in J[n0:]: j['o'].update(own=r['unit'], casing=f'^mech:ahu:{own}:(casing|flange|frame|stiffener|rib|safing)', lo=243, hi=max(l[1] for l in r['lights']) + (7 if r['unit'].startswith('VS-S5-9') else 1.2))   # (VS-S5-9's lights stand on both sides of its filters: over the casing's roof from one to the other)
-# ---- the first fire alarm (E-A-2 rev 1: the panel's and the T.S.C.'s wires "to C.P.B.", 1 1/4" between them; E-A-98, E-A-107, E-A-130: horns, station, telephone): to the terminal cabinet, the ways ASSUMED
+# ---- the first fire alarm's own conduits: since v2.22.11 tools/plans/fa_ways.ts (E-A-2 rev 1, E-A-98, E-A-107: horns and station to the C.P.B., the smoke detection panel to its T.S.C.)
 def dev(n, s, h, d, dz=0.0):
     p = on(s, h, d); a = 2 if s['out'][0] else 0; p[a] += dz; return node(n, 'FA', p, [[p, 'y+']])
-t = FA['terminals']; k = 0
-for n, s, h, d in [(f"the horn, {q['n']}", q, i(2.6), i(1)) for q in FA['horns'] if q.get('at')] + [('the emergency station', FA['station'], .48, .17), ('the emergency telephone', FA['phone'], .58, .15)]:
-    edge(dev(n, s, h, d), dev('the terminal cabinet', t, 1.0, .24, -.42 + .18 * k), fa=1); k += 1
-edge(dev('the terminal cabinet', t, 1.0, .24, -.42 + .18 * k), dev('the smoke detection panel', FA['panel'], 1.6, .29, -1.2), fa=1, size='1.25'); edge(dev('the smoke detection panel', FA['panel'], 1.6, .29, .3), HOME('the smoke detection panel'), fa=1, size='1.25')
 BOX = {}
 def PULL(b):   # (one of the alarm loop's pull boxes: a knockout on each side, two where it is wide enough)
     if b['n'] not in BOX: BOX[b['n']] = node('the pull box ' + b['n'], 'FA', b['at'], [[[p[0], p[1] + e, p[2]] if d[0] != 'y' else p, d] for d in SIDE for e in ((.1, -.1) if d[0] != 'y' else (0,)) for p in [go(b['at'], d, i(2.34))]])

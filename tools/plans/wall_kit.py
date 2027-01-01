@@ -7,6 +7,7 @@ IN = 1 / 12
 LT = 5 / 16 * IN                                    # a lintel's flat leg
 FILLED = 'the user, v2.15.4 ("meet the top of the concrete with the CMU and fill that one sliver with concrete"); A-A-9 A/9, B/9, C/9: the beam\'s and the slab\'s concrete out to the wall\'s face'
 GROUT = 'the joint round the steel where it stands in or passes through the block, filled with grout, 1/8" behind the face (the user, v2.15.5); no sheet: ASSUMED'
+CUTB = 'a cut block where the steel leaves more than a joint (the user, 2027-01-01: no large grouted spots); no sheet: ASSUMED'
 
 class Walls:
     def __init__(self, B, cast_in):
@@ -126,7 +127,7 @@ class Walls:
             m = _re.match(r'col:\w+:\d+', b.tag)
             if m: q = col.setdefault(m[0], [b.lo.copy(), b.hi.copy()]); q[0] = np.minimum(q[0], b.lo); q[1] = np.maximum(q[1], b.hi)
         P = [(b.lo, b.hi, b) for b in list(self.B) + list(self.done) + list(self.INSIDE)] + [(a, b, None) for a, b in col.values()]
-        LO, HI = np.array([p[0] for p in P]), np.array([p[1] for p in P]); new, area = [], 0.
+        LO, HI = np.array([p[0] for p in P]), np.array([p[1] for p in P]); new, area, cut_ = [], 0., 0
         for name, axis, n0, n1, u0, u1, bot, top, holes in self.walls:
             k, u = (2, 0) if axis == 'x' else (0, 2)
             for way in ((-1, 1) if not name.startswith('column ') else (int(name.split()[2]),)):      # (a column's block: its outer faces alone)
@@ -157,9 +158,15 @@ class Walls:
                     if d.min() < .004 or max(d[u], d[1]) < .03: continue
                     if d[u] * d[1] > 6 and d[k] < deep - .01: continue      # (a steel plate's whole face, an inch behind the wall's: the tower's corners)
                     a, b = a + .0016, b - .0016; a[k], b[k] = (a[k] - .0016, b[k]) if way < 0 else (a[k], b[k] + .0016)      # (a hair clear of its neighbours, its face kept)
+                    if not fl and min(d[u], d[1]) >= .5 and d[k] >= .1:      # (v2.22.11, the user: "no large grouted spots": six inches and more each way is a cut block, out to the wall's face)
+                        o_, h_ = a.copy(), b.copy(); cut_ += 1
+                        if way < 0: o_[k], h_[k] = a[k] - IN / 8, a[k]
+                        else: o_[k], h_[k] = b[k], b[k] + IN / 8
+                        if not ((LO < h_ - 1e-4) & (HI > o_ + 1e-4)).all(1).any() and not any((p_ < h_ - 1e-4).all() and (q_ > o_ + 1e-4).all() for p_, q_ in new): a[k], b[k] = (a[k] - IN / 8, b[k]) if way < 0 else (a[k], b[k] + IN / 8)
+                        new.append((a, b)); self.boxes.append([round(float(q), 5) for q in (*a, *b)] + ['cmu', self.src(CUTB)]); continue
                     new.append((a, b)); area += d[u] * d[1] * 144; self.boxes.append([round(float(q), 5) for q in (*a, *b)] + ['cmu' if fl else 'grout', s])
         for a, b in new: self.done.append(Body(a, b, 'here', False))
-        print(f'closed in the faces: {len(new)} pieces, {area:.0f} sq in')
+        print(f'closed in the faces: {len(new)} pieces, {area:.0f} sq in; {cut_} of them cut blocks')
     def cut_prisms(self, axis, v, where=lambda n: True):
         """v2.21.7: the slant-cut pieces of walls along `axis` that run through the cross wall at v, cut in two there: each room's part has its own finish (level_paint.py takes the most of a whole piece)"""
         out, n = [], 0

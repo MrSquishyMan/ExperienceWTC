@@ -215,5 +215,54 @@ class Level:
                 todo = nx
             if todo != [g]: boxes.remove(g); boxes.extend(todo); thin_ += 1
         print('hairs of grout in a course, cut away:', thin_)
+        if getattr(self, 'under', None): self.top_out(self.under)
         kit.write(ROOT + out, source)
         print(len(boxes), 'boxes', len(kit.prisms), 'cut pieces', dict(collections.Counter(b[6] for b in boxes)), len(self.doors), 'doors')
+    def top_out(self, U):
+        """v2.22.11 (RULES 227; the user: walls "should not extend through the slab" over them, nor stand in its depressions): every wall ends at El U, the underside of the floor over it.  Where its thickness stands out past that
+        floor's edge, in a shaft, the floor's concrete runs out to the wall's face (tag 'edge'); over a beam that runs in the wall, and where no floor comes to it, nothing: the next level's wall begins there"""
+        kit, boxes, src = self.kit, self.boxes, self.kit.src; F = self.TOP; n = cut = 0; bare = []
+        near = [b for b in self.B if b.hi[1] > U + .02 and b.lo[1] < F]; CO = [b for b in near if block_cut.CONC.match(b.tag)]; ST = [b for b in near if re.match(rf'str:{self.over}:beam', b.tag) and min(b.hi[0] - b.lo[0], b.hi[2] - b.lo[2]) > .2]
+        co = [(float(b.lo[0]), float(b.lo[2]), float(b.hi[0]), float(b.hi[2])) for b in CO] + [(g[0], g[2], g[3], g[5]) for g in boxes if g[6] == 'edge' and g[4] > F - .02 and g[1] < F - .1]
+        def less(rs, o, e=2e-3):
+            out = []
+            for x0, z0, x1, z1 in rs:
+                a0, b0, a1, b1 = max(x0, o[0]), max(z0, o[1]), min(x1, o[2]), min(z1, o[3])
+                if a1 - a0 < e or b1 - b0 < e: out.append((x0, z0, x1, z1)); continue
+                out += [q for q in ((x0, z0, x1, b0), (x0, b1, x1, z1), (x0, b0, a0, b1), (a1, b0, x1, b1)) if q[2] - q[0] > e and q[3] - q[1] > e]
+            return out
+        for g in list(boxes):
+            if g[6] not in ('cmu', 'grout', 'parge', 'insul') or g[4] < U + .003: continue
+            r = [(g[0], g[2], g[3], g[5])]
+            if g[6] in ('cmu', 'parge'):
+                for o in co:
+                    if o[0] < g[3] and o[2] > g[0] and o[1] < g[5] and o[3] > g[2]: r = less(r, o)
+                bare += r
+            n += 1; cut += (g[3] - g[0]) * (g[5] - g[2])
+            if g[1] > U - .01: boxes.remove(g)
+            else: g[4] = U
+        for p in list(kit.prisms):
+            P = p['pts']
+            if max(q[1] for q in P) < U + .003: continue
+            Q = []
+            for a, b in zip(P, P[1:] + P[:1]):
+                if a[1] <= U: Q.append(list(a))
+                if (a[1] - U) * (b[1] - U) < 0: t = (U - a[1]) / (b[1] - a[1]); Q.append([round(a[0] + (b[0] - a[0]) * t, 5), U])
+            Q = [q for i, q in enumerate(Q) if abs(q[0] - Q[i - 1][0]) + abs(q[1] - Q[i - 1][1]) > 1e-4]
+            if len(Q) > 2: p['pts'] = Q
+            else: kit.prisms.remove(p)
+        xs = sorted({round(v, 4) for r in bare for v in (r[0], r[2])}); zs = sorted({round(v, 4) for r in bare for v in (r[1], r[3])}); cells = set()      # (the bare places, each once, in rectangles)
+        for r in bare:
+            for i in range(xs.index(round(r[0], 4)), xs.index(round(r[2], 4))):
+                for j in range(zs.index(round(r[1], 4)), zs.index(round(r[3], 4))): cells.add((i, j))
+        put, skip = 0., collections.Counter(); kit.INSIDE = self.INSIDE = []      # (the columns' block ends below)
+        while cells:
+            i, j = min(cells); i1, j1 = i + 1, j + 1
+            while (i1, j) in cells: i1 += 1
+            while all((k, j1) in cells for k in range(i, i1)): j1 += 1
+            cells -= {(a, b) for a in range(i, i1) for b in range(j, j1)}; x0, x1, z0, z1 = xs[i], xs[i1], zs[j], zs[j1]; a = (x1 - x0) * (z1 - z0)
+            if min(x1 - x0, z1 - z0) < .02: continue
+            if any(min(b.hi[0], x1) - max(b.lo[0], x0) > .6 * (x1 - x0) and min(b.hi[2], z1) - max(b.lo[2], z0) > .6 * (z1 - z0) for b in ST): skip['over a beam'] += a; continue
+            if not any(o[0] < x1 + .05 and o[2] > x0 - .05 and o[1] < z1 + .05 and o[3] > z0 - .05 for o in co): skip['no floor beside it'] += a; continue
+            kit.cast((x0, U, z0), (x1, F, z1), f'the floor over it, its concrete run out to the face of the wall under it, {round(F - U, 2)} ft (RULES 227)'); put += a
+        print(f'walls\' tops at El {U}: {n} pieces cut, {cut:.0f} sq ft in plan; the floor\'s concrete run out over {put:.1f} sq ft; left open', {k: round(v, 1) for k, v in skip.items()})

@@ -172,4 +172,6 @@ if __name__ == '__main__':
     json.dump(JOBS, open(SITE + 'jobs_f.json', 'w'))
     if '--dry' in sys.argv: sys.exit()
     r = subprocess.run(['node', '--max-old-space-size=6000', 'tools/plans/route3d.mjs', SITE + 'jobs_f.json', SITE + 'out_f.json', SITE + 'laid_f.json'], capture_output=True, text=True); print(r.stdout[-14000:], r.stderr[-600:]); O = R(SITE + 'out_f.json'); print('no way:', [k for k, v in O.items() if not v])
+    # v2.22.11: the corridor's pair of horns (E-A-2 rev 1, E-A-98 rev 1: two on one box), the first panel's alarm and trouble bell (E-A-107; their places ASSUMED), closet C's communication pull box (E-A-2 rev 1); the conduits of these devices: tools/plans/fa_ways.ts
+    ON['horns'].append(dict(n='corridor, the other of the pair', at=[12.7, 249.2, 17.291], out=[0, 0, -1])); ON['bells'] = [dict(at=[x, 249.8, 42.958], out=[0, 0, 1]) for x in (25.0, 25.7)]; ON['cpb'] = dict(at=[13.3, 249.1, 10.79], out=[0, 0, -1])
     json.dump(dict(src='tools/plans/b6_fire.py', devices=DEV, boxes=[dict(n=n, at=c) for n, c in BOX.items()], cabinets=CAB, troughs=TROUGH, depth=[BK, FR], walls=ON, pulls=PULLS, own=OWN, runs=[dict(name=j['name'], size=j['size'], pts=O[j['name']]) for j in JOBS if O[j['name']]]), open('data/tower_a/b6_fire.json', 'w', newline='\n'), indent=1)

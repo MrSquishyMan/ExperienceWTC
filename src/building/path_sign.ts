@@ -8,7 +8,7 @@ import type { World } from '../world/world';
 import type { P2 } from '../gen/plate';
 import { Kit } from '../gen/kit';
 import { light, printed, textWidth } from '../gen/lettering';
-import { noSmoking } from './exit_sign';
+import { noSmoking, round, skin } from './exit_sign';
 
 const i = (v: number) => v / 12, UP: V3 = [0, 1, 0], WHITE = 'enamel', INK = 'black_paint', RED = 'sign_red', R = i(0.07);
 type R4 = [number, number, number, number];
@@ -25,29 +25,29 @@ const rounded = (a0: number, b0: number, a1: number, b1: number, r: number): P2[
 export function pathSign(w: World, o: V3, z: V3, into: V3, lv: keyof typeof WAYS) {
   const S = WAYS[lv], src = `the user, 2026-12-31 (photographs of the 107th floor's and of a lobby below grade): the emergency exit path sign, Floor ${S.floor} (its size ASSUMED)`, W = i(9), H = i(6), T = i(0.12);
   const K = new Kit(w, { o, z, y: UP, d: into }, src, 'arch:sign'), F = new Kit(w, { o: K.at(0, 0, -T), z, y: UP, d: into }, src, 'arch:sign'), X = (v: number) => -W + i(v), Y = (v: number) => H - i(v), HEAD = 2;
-  // (each layer a skin on the one before: plate, field, corridors, ways)
-  const flat = (P: P2[], k: number, mat: string, what: string, tag = 'mark') => F.prism([0, 0, 0], [1, 0, 0], UP, [0, 0, 1], P, -(k + 1) * R, -k * R, mat, what, tag);
   K.box(-W, -H, -T, W, Y(HEAD), 0, INK, 'its plate, black', 'plate'); K.box(-W, Y(HEAD), -T, W, H, 0, 'aluminum', 'its head, metal', 'plate');
   const say = (t: string, x: number, y: number, h: number, mat: string, k = 0) => printed(k ? new Kit(w, { ...F.f, o: F.at(0, 0, -k * R) }, src, 'arch:sign') : F, t, x, Y(y), i(h), mat, 'its letters', 'letter', false, true);
   say(light('1 World Trade Center'), X(0.55), 1.32, 0.66, INK); { const t = `Floor ${S.floor}`, h = 0.92; say(t, W - i(0.6) - textWidth(t) * i(h), 1.4, h, INK); }
   ['In Case of Fire', 'Use Stairs Unless', 'Otherwise Instructed'].forEach((t, n) => say(light(t), X(0.55), 3.2 + 0.86 * n, 0.56, WHITE)); noSmoking(F, X(1.55), Y(10.6), i(0.82), -1, RED, INK, WHITE);
   // the plan: 8 3/4" square, a foot of the tower 0.0385" (212 ft over all)
   const cx = W - i(4.85), cy = Y(HEAD + 5), half = i(4.45), k = i(8.1) / 212, at = ([x, y]: P2): P2 => [cx + x * k, cy - y * k], D = 103.6, c = 6.9;
-  flat(rounded(cx - half, cy - half, cx + half, cy + half, i(0.4)), 0, 'gauge_face', 'the field of its plan', 'field');
-  flat(([[-D, -D + c], [-D + c, -D], [D - c, -D], [D, -D + c], [D, D - c], [D - c, D], [-D + c, D], [-D, D - c]] as P2[]).map(at).reverse(), 1, 'panel_grey', "the tower's footprint, its corners cut");
+  // (v2.22.11, the user: "nearest exit sign at F.E. 50 should be flat not 3D": printed: its field, and on that one skin of all the rest; till then each colour a plate on the last one)
+  skin(F, [{ P: [rounded(cx - half, cy - half, cx + half, cy + half, i(0.4))], mat: 'gauge_face', what: 'the field of its plan' }], R, 'field');
+  const foot = (([[-D, -D + c], [-D + c, -D], [D - c, -D], [D, -D + c], [D, D - c], [D - c, D], [-D + c, D], [-D, D - c]] as P2[]).map(at)), halls: P2[][] = [], red: P2[][] = [];
   const wide = 3.4, D1 = D - 1.2, q = (v: number) => Math.max(-D1, Math.min(D1, v));   // (the corridors broader than they are, as on such signs)
   // (all of them together cut into strips from west to east, none over another)
   const W4 = S.white.map(([x0, y0, x1, y1]): R4 => [q(x0 - wide), q(y0 - wide), q(x1 + wide), q(y1 + wide)]), xs = [...new Set(W4.flatMap(r => [r[0], r[2]]))].sort((a, b) => a - b);
   for (let j = 0; j + 1 < xs.length; j++) { const m = (xs[j] + xs[j + 1]) / 2, L = W4.filter(r => r[0] < m && r[2] > m).map(r => [r[1], r[3]]).sort((a, b) => a[0] - b[0]), U: number[][] = []; for (const [a, b] of L) { const l = U[U.length - 1]; if (l && a <= l[1]) l[1] = Math.max(l[1], b); else U.push([a, b]); }
-    for (const [a, b] of U) flat(([[xs[j], b], [xs[j + 1], b], [xs[j + 1], a], [xs[j], a]] as P2[]).map(at), 2, WHITE, 'a corridor, white'); }
-  { const [x, y] = at(S.here); F.turn([x, y, 0], 'd', [[-4 * R, i(0.17)], [-3 * R, i(0.17)]], RED, 'where one stands', 'mark'); }
+    for (const [a, b] of U) halls.push(([[xs[j], b], [xs[j + 1], b], [xs[j + 1], a], [xs[j], a]] as P2[]).map(at)); }
+  { const [x, y] = at(S.here); red.push(round(x, y, i(0.17))); }   // (where one stands)
   for (const { pts, stair, name } of S.ways) {
     const t = i(0.05), Q = pts.map(at), n = Q.length - 1;
     for (let j = 0; j < n; j++) { const [a, b] = [Q[j], Q[j + 1]], hor = Math.abs(a[1] - b[1]) < 1e-9, s = Math.sign(hor ? b[0] - a[0] : b[1] - a[1]), from = !j && pts[0][0] === S.here[0] && pts[0][1] === S.here[1] ? i(0.17) : t, to = j === n - 1 ? -i(0.34) : t;   // (each leg from the last one's far edge to its own corner's)
-      const u0 = (hor ? a[0] : a[1]) + s * from, u1 = (hor ? b[0] : b[1]) + s * to, lo = Math.min(u0, u1), hi = Math.max(u0, u1); flat(hor ? [[lo, a[1] - t], [hi, a[1] - t], [hi, a[1] + t], [lo, a[1] + t]] : [[a[0] - t, lo], [a[0] + t, lo], [a[0] + t, hi], [a[0] - t, hi]], 3, RED, `the way to ${stair}`); }
-    const e = Q[n], b = Q[n - 1], l = Math.hypot(e[0] - b[0], e[1] - b[1]), u: P2 = [(e[0] - b[0]) / l, (e[1] - b[1]) / l], g = i(0.34), v = i(0.17); flat([[e[0] - u[0] * g - u[1] * v, e[1] - u[1] * g + u[0] * v], [e[0] - u[0] * g + u[1] * v, e[1] - u[1] * g - u[0] * v], e], 3, RED, `the way to ${stair}, its arrow`);
+      const u0 = (hor ? a[0] : a[1]) + s * from, u1 = (hor ? b[0] : b[1]) + s * to, lo = Math.min(u0, u1), hi = Math.max(u0, u1); red.push(hor ? [[lo, a[1] - t], [hi, a[1] - t], [hi, a[1] + t], [lo, a[1] + t]] : [[a[0] - t, lo], [a[0] + t, lo], [a[0] + t, hi], [a[0] - t, hi]]); }
+    const e = Q[n], b = Q[n - 1], l = Math.hypot(e[0] - b[0], e[1] - b[1]), u: P2 = [(e[0] - b[0]) / l, (e[1] - b[1]) / l], g = i(0.34), v = i(0.17); red.push([[e[0] - u[0] * g - u[1] * v, e[1] - u[1] * g + u[0] * v], [e[0] - u[0] * g + u[1] * v, e[1] - u[1] * g - u[0] * v], e]);
     const h = 0.38, [x, y] = at([pts[n][0] + name[0], pts[n][1] + name[1]]); printed(new Kit(w, { ...F.f, o: F.at(0, 0, -2 * R) }, src, 'arch:sign'), stair, x, y - i(h) * 0.36, i(h), INK, 'its letters', 'letter', false);
   }
+  skin(F, [{ P: red, mat: RED, what: 'the ways out, their arrows and where one stands' }, { P: halls, mat: WHITE, what: 'the corridors, white' }, { P: [foot], mat: 'panel_grey', what: "the tower's footprint, its corners cut" }], 2 * R);
   for (const a of [-1, 1]) for (const b of [-1, 1]) F.slotted([a * (W - i(0.28)), b * (H - i(0.28)), 0], -1, i(0.26), 'satin_chrome', 'a screw', 'screw');
 }
 /** the floor's number in an entrance's jamb: 3" x 4", black, white figures; o: its middle on the jamb's face, z to the reader's right, into: from the reader into the jamb */

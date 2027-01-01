@@ -161,6 +161,19 @@ bool AWTCDoor::OnLock(const FVector& P) const
 	return FVector::Dist(At + FRotator(0.f, Turn, 0.f).RotateVector(K->LockBack - K->LockAt), P) < ON_LOCK;
 }
 
+bool AWTCDoor::ByHand(const FVector& From) const
+{
+	const AWTCDoor* K = KeyLeaf(); if (!K) return false;
+	FVector At, Out; K->LockNow(At, Out); const double Side = FVector::DotProduct(From - At, Out);
+	if (K->bLatch) return Side > 0.0;
+	return Side < 0.0 && !K->LockBack.IsZero() && K->Movers.ContainsByPredicate([](const FWTCDoorMover& M) { return M.Key != 0.f; });   // (a second cylinder has no piece that turns)
+}
+
+bool AWTCDoor::LockWorks(const FVector& From) const
+{
+	const AWTCDoor* K = KeyLeaf(); return K && (!K->bLatch || (K->Open == 0.f && ByHand(From)));
+}
+
 bool AWTCDoor::IsLockedShut() const
 {
 	const AWTCDoor* K = KeyLeaf();
@@ -231,7 +244,7 @@ void AWTCDoor::Place()
 		if (N < 1) continue;
 		const float X = (M.bCar ? bOnly : bCab) ? 0.f : FMath::Clamp(Open, 0.f, 1.f) * N;
 		const int32 K = FMath::Min(FMath::FloorToInt32(X), N - 1);
-		const FVector P = FMath::Lerp(M.At[K], M.At[K + 1], static_cast<double>(X - K)) + FVector(0.0, 0.0, M.bCar ? CarShift : 0.0);
+		const FVector P = FMath::Lerp(M.At[K], M.At[K + 1], static_cast<double>(X - K)) + FVector(0.0, 0.0, M.bCar ? CarShift : 0.0) + (M.Slide.IsZero() ? FVector::ZeroVector : FRotator(0.f, FMath::Lerp(M.Yaw[K], M.Yaw[K + 1], X - K) - M.Yaw[0], 0.f).RotateVector(M.Slide * FMath::SmoothStep(0.f, 1.f, Thrown)));
 		const FRotator R(M.Press * FMath::SmoothStep(0.f, 1.f, Pressed), FMath::Lerp(M.Yaw[K], M.Yaw[K + 1], X - K), M.Roll * FMath::SmoothStep(0.f, 1.f, Pressed) - M.Key * FMath::SmoothStep(0.f, 1.f, Thrown));
 		for (const TObjectPtr<AWTCDoorPiece>& A : M.Pieces) if (A) A->SetActorLocationAndRotation(P, R);
 	}

@@ -326,7 +326,7 @@ door('Tenant Storage', 'x', N(197, 8), N(197, 2), VS2, 3, 7, -1, -1, 'A-2 / P, 1
 
 # ------------------------------------------------------------------------------------------------ 10b. Freight Elevator 5's pit and its machine room (v2.21.6, the user: "that should be added to the elevator
 # round ... We did forget the pit on b4 for the hydraulic freight elevator"): on no construction sheet; the lease exhibit and the REOA plan of B4 fitted to the columns (half a foot): docs/readings/b3_pits.md
-F2 = 'the later plans of B4 (the lease exhibit, the REOA plan)'; F2N, F2S, F2W, F2E = N(122.906), N(114.26), E(28, 4), E(15, 8)      # (its clear hoistway: north - south between the casings of B3's beams 5348 and 5705)
+F2 = 'the later plans of B4 (the lease exhibit, the REOA plan), the survey of B2 (S-002)'; F2N, F2S, F2W, F2E = N(122.906), N(114.26), E(28, 10), E(15, 8)      # (its clear hoistway: north - south between the casings of B3's beams 5348 and 5705) (v2.22.11: 6" farther west: the survey S-002 laid on its columns (0.7") has the shaft E 28'-10" - 15'-10" inside, E 29'-5" over all, the opening E 27'-3" - 17'-3")
 FP = f'{F2}: Freight Elevator 5\'s pit: 8" block (ASSUMED), its inside faces in line with the beams\' concrete over them'; FM = f'{F2}: its machine room, right west of the pit; 6" block (ASSUMED)'
 NMR = -20.6771   # (v2.21.10, the user: "unusually close to that column; the plan's gap is wider": N 124'-3", under beam 5348, flush with its concrete, 3'-2" from the shaft by 608; it had stood at N 127'-1", 4" from it, to take VS-S5-4's duct in)
 FS, FN, FR = E(23, 7), E(25, 4), E(35, 4)             # the pit's south and north doors, the machine room's

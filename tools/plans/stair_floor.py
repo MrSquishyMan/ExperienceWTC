@@ -41,6 +41,17 @@ def stripe(L, rects, h=4 / 12):
     if not Q: return []
     xs = sorted({v for q in Q + rects for v in (q[0], q[2])}); zs = sorted({v for q in Q + rects for v in (q[1], q[3])}); X = (np.array(xs[1:]) + xs[:-1]) / 2; Z = (np.array(zs[1:]) + zs[:-1]) / 2
     on = lambda K: np.any([np.outer((X > q[0]) & (X < q[2]), (Z > q[1]) & (Z < q[3])) for q in K], axis=0); return merge(on(Q) & on(rects), xs, zs)
+def close(rects, stand, e=.0125):
+    """v2.22.11 (the user: "the finish floor of the landings has slits"): two pieces that face each other over a hair (left where a door frame's rounded corner made a row of cells too thin to hold a point) meet: one goes on to the other, where nothing stands between"""
+    for k in (0, 1):
+        for i, r in enumerate(rects):
+            o = 1 - k; gaps = [q[k] - r[k + 2] for q in rects if q is not r and 1e-5 < q[k] - r[k + 2] <= e and min(q[o + 2], r[o + 2]) - max(q[o], r[o]) > 1e-4]
+            if not gaps: continue
+            t = list(r); t[k], t[k + 2] = r[k + 2], r[k + 2] + min(gaps)
+            if any(a[0] < t[2] - 1e-5 and b[0] > t[0] + 1e-5 and a[2] < t[3] - 1e-5 and b[2] > t[1] + 1e-5 for a, b, *_ in stand): continue
+            if any(q is not r and min(q[2], t[2]) - max(q[0], t[0]) > 1e-5 and min(q[3], t[3]) - max(q[1], t[1]) > 1e-5 for q in rects): continue
+            r[k + 2] = round(t[k + 2], 4)
+    return rects
 out = []
 for name, el, seed, R, lines in ROOMS:
     if ONLY and not name.endswith(ONLY) and name in OLD: out.append(OLD[name]); continue
@@ -76,6 +87,7 @@ for name, el, seed, R, lines in ROOMS:
             P = [r for p in P for r in ([p] if a[0] >= p[2] or b[0] <= p[0] or a[2] >= p[3] or b[2] <= p[1] else
                  [(p[0], p[1], a[0], p[3]), (b[0], p[1], p[2], p[3]), (max(p[0], a[0]), p[1], min(p[2], b[0]), a[2]), (max(p[0], a[0]), b[2], min(p[2], b[0]), p[3])]) if r[2] - r[0] > .0104 and r[3] - r[1] > .0104]
         rects += [[round(v, 4) for v in p] for p in P]
+    rects = close(rects, stand)
     print('  ', len(rects), 'pieces,', round(sum((r[2] - r[0]) * (r[3] - r[1]) for r in rects), 1), 'sq ft, x', min(r[0] for r in rects), max(r[2] for r in rects), 'z', min(r[1] for r in rects), max(r[3] for r in rects))
     out.append(dict(name=name, el=round(y + 302, 4), rects=rects, lines=stripe(lines, rects)))
 json.dump(dict(src='tools/plans/stair_floor.py', rooms=out), open(ROOT + 'stair_floor.json', 'w', encoding='utf-8', newline='\n'), separators=(',', ':'))

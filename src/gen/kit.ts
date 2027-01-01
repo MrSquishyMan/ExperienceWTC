@@ -64,16 +64,16 @@ export class Kit {
   }
   /** a flat head Phillips screw, its head a hair proud of the face at O, seen from `out` (+1 / -1 along the axis) */
   screw(O: V3, ax: 'z' | 'y' | 'd', out: number, dia: number, mat: string, what: string, tag: string) {
-    const t = 0.012 / 12, r = dia / 2, a = out * t, b = out * 1.5 * t, w = dia * 0.09, l = dia * 0.27;
-    this.turn(O, ax, [[0, r], [a, r * 0.94]], mat, what, tag);
+    const t = 0.012 / 12, r = dia / 2, a = out * t, b = out * 1.65 * t, w = dia * 0.09, l = dia * 0.27;
+    this.turn(O, ax, out > 0 ? [[0, r], [a, r * 0.94]] : [[a, r * 0.94], [0, r]] /* (v2.22.11: along the axis, or its faces look inward) */, mat, what, tag); const g0 = Math.min(a, b), g1 = Math.max(a, b);
     for (const [u0, u1, v0, v1] of [[-l, l, -w, w], [-w, w, w, l], [-w, w, -l, -w]]) {
-      const lo: V3 = ax === 'z' ? [a, u0, v0] : ax === 'y' ? [u0, a, v0] : [u0, v0, a], hi: V3 = ax === 'z' ? [b, u1, v1] : ax === 'y' ? [u1, b, v1] : [u1, v1, b];
+      const lo: V3 = ax === 'z' ? [g0, u0, v0] : ax === 'y' ? [u0, g0, v0] : [u0, v0, g0], hi: V3 = ax === 'z' ? [g1, u1, v1] : ax === 'y' ? [u1, g1, v1] : [u1, v1, g1];
       this.box(O[0] + lo[0], O[1] + lo[1], O[2] + lo[2], O[0] + hi[0], O[1] + hi[1], O[2] + hi[2] , 'black_paint', `${what}, the recess of its head`, tag);
     }
   }
   /** a slotted screw's head on a face at O, 0.07" high, along d (v2.15.14): two halves, the slot between them open down to the face */
   slotted(O: V3, out: number, dia: number, mat: string, what: string, tag: string) {
-    for (const s of [1, -1]) this.turn(O, 'd', [[0, dia / 2], [out * 0.07 / 12, dia * 0.4]], mat, `${what}, slotted`, tag, [0, s, -dia * 0.08]);
+    for (const s of [1, -1]) this.turn(O, 'd', out > 0 ? [[0, dia / 2], [0.07 / 12, dia * 0.4]] : [[out * 0.07 / 12, dia * 0.4], [0, dia / 2]], mat, `${what}, slotted`, tag, [0, s, -dia * 0.08]);
   }
   /**
    * Bent sheet: `path`, its visible face in section (a, b), the metal `g` thick on the right of the way it runs, the bends 1/16" inside; along L from l0 to l1.

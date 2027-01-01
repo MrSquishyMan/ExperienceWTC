@@ -6,21 +6,32 @@ import type { V3 } from '../core/math';
 import type { World } from '../world/world';
 import type { P2 } from '../gen/plate';
 import { Kit } from '../gen/kit';
-import { light, printed, textWidth } from '../gen/lettering';
+import { light, painted, printed, textWidth } from '../gen/lettering';
 import REENTRY from '../../data/tower_a/reentry.json';
 const IN = 1 / 12, i = (v: number) => v * IN, UP: V3 = [0, 1, 0], WHITE = 'enamel', RAISED = i(0.07), INK = 'black_paint';
 export const EXIT_W = i(16), EXIT_H = i(18.9);
 /** an outline from (a0, b0) to (a1, b1) with its corners round: r at the foot's and at the top's */
 const rounded = (a0: number, b0: number, a1: number, b1: number, foot: number, top: number): P2[] => ([[a1, b0, foot, -90], [a1, b1, top, 0], [a0, b1, top, 90], [a0, b0, foot, 180]] as number[][]).flatMap(([a, b, r, t]) => r ? [0, 30, 60, 90].map((u): P2 => { const g = (t + u) * Math.PI / 180, sa = a === a1 ? -1 : 1, sb = b === b1 ? -1 : 1; return [a + sa * r + r * Math.cos(g), b + sb * r + r * Math.sin(g)]; }) : [[a, b] as P2]);
-/** no smoking: a ring and a bar over a lit cigarette, r its size, seen from the frame's -d; q: which way the reader's left lies on z */
-export function noSmoking(F: Kit, cx: number, cy: number, r: number, q: number, ring: string, field: string, INK = 'black_paint') {
-  const R = RAISED, disc = (k: number, a: number, b: number, mat: string, what: string) => F.turn([cx, cy, 0], 'd', [[-b, r * k], [-a, r * k]], mat, what, 'mark');
-  disc(1, 0, R, ring, 'no smoking: its ring'); disc(0.82, R, 2 * R, field, 'no smoking: its field');
-  for (const [a, b] of [[-0.65, 0.4], [0.45, 0.52], [0.57, 0.63]]) { const z = [cx - q * a * r, cx - q * b * r]; F.box(Math.min(...z), cy - 0.17 * r, -3 * R, Math.max(...z), cy, -2 * R, INK, 'no smoking: the cigarette', 'mark'); }   // (its burning end in two strips)
-  printed(new Kit(F.w, { ...F.f, o: F.at(0, 0, -2 * R) }, F.src, F.tag), light('S'), cx - q * 0.3 * r, cy + 0.1 * r, 0.5 * r, INK, 'no smoking: its smoke', 'letter', q > 0, true);
-  const a = 0.82 * r * Math.SQRT1_2, b = 0.09 * r * Math.SQRT1_2; F.prism([cx, cy, 0], [1, 0, 0], UP, [0, 0, 1], ([[a - b, -a - b], [a + b, -a + b], [-a + b, a + b], [-a - b, a - b]] as P2[]).map(([u, v]): P2 => [-q * u, v]), -4 * R, -3 * R, ring, 'no smoking: its bar', 'mark');
+/** v2.22.11 (the user, of the sign at F.E. 50: "should be flat not 3D"): what is printed on a plate in several colours, `L` from the top down, each its convex outlines: one skin, no piece over another and no edge to be seen: each colour is cut out of the
+ *  ones under it.  `at`: how far it stands before F's face (F looks into the wall) */
+export interface Ink { P: P2[][]; mat: string; what: string }
+export function skin(F: Kit, L: Ink[], at = RAISED, tag = 'mark') {
+  const K = new Kit(F.w, { ...F.f, d: F.f.d.map(v => -v) as V3 }, F.src, F.tag), area = (p: P2[]) => p.reduce((v, a, n) => { const b = p[(n + 1) % p.length]; return v + a[0] * b[1] - b[0] * a[1]; }, 0) / 2, ccw = (p: P2[]) => area(p) < 0 ? [...p].reverse() : p, over: P2[][] = [];
+  const half = (p: P2[], a: P2, b: P2, s: number): P2[] => { const f = (q: P2) => s * ((b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0])), O: P2[] = []; p.forEach((q, n) => { const r = p[(n + 1) % p.length], u = f(q), v = f(r); if (u >= 0) O.push(q); if (u * v < 0) O.push([q[0] + (r[0] - q[0]) * u / (u - v), q[1] + (r[1] - q[1]) * u / (u - v)]); }); return O; };
+  const minus = (p: P2[], c: P2[]): P2[][] => { const out: P2[][] = []; let rest = p; for (let n = 0; n < c.length && rest.length > 2; n++) { const a = c[n], b = c[(n + 1) % c.length], o = half(rest, a, b, -1); if (o.length > 2 && area(o) > 1e-9) out.push(o); rest = half(rest, a, b, 1); if (rest.length < 3 || area(rest) < 1e-9) return [p]; /* (they do not meet) */ } return out; };
+  for (const { P, mat, what } of L) { const own: P2[][] = []; for (const p of P) { let R = [ccw(p)]; for (const c of [...over, ...own]) R = R.flatMap(r => minus(r, c)); for (const r of R) { const so = K.prism([0, 0, 0], [1, 0, 0], UP, [0, 0, 1], r, at - RAISED, at, mat, what, tag); painted(K, so); so.seams = 63; /* (the page draws no line where two pieces of a print meet) */ } own.push(ccw(p)); } over.push(...own); }
 }
-/** o: the plate's middle on the face it hangs on; z along it, `into` from the reader to it; lines: floor, stairway, level */
+export const round = (cx: number, cy: number, r: number, n = 24): P2[] => Array.from({ length: n }, (_, k): P2 => { const t = 2 * Math.PI * (k + 0.5) / n, e = r / Math.cos(Math.PI / n); return [cx + e * Math.cos(t), cy + e * Math.sin(t)]; });
+/** no smoking: a ring and a bar over a lit cigarette, r its size, seen from the frame's -d; q: which way the reader's left lies on z (v2.22.11: printed, flat) */
+export function noSmoking(F: Kit, cx: number, cy: number, r: number, q: number, ring: string, field: string, INK = 'black_paint') {
+  const R = RAISED, a = 0.82 * r * Math.SQRT1_2, b = 0.09 * r * Math.SQRT1_2, O = round(cx, cy, r), I = round(cx, cy, 0.82 * r);
+  skin(F, [{ P: [O], mat: field, what: 'no smoking: its field' }]);
+  skin(F, [{ P: [...O.map((p, n) => { const m = (n + 1) % O.length; return [p, O[m], I[m], I[n]]; }), ([[a - b, -a - b], [a + b, -a + b], [-a + b, a + b], [-a - b, a - b]] as P2[]).map(([u, v]): P2 => [cx - q * u, cy + v])], mat: ring, what: 'no smoking: its ring and its bar' },
+    { P: [[-0.65, 0.4], [0.45, 0.52], [0.57, 0.63]].map(([u, v]): P2[] => { const z = [cx - q * u * r, cx - q * v * r], x0 = Math.min(...z), x1 = Math.max(...z), y0 = cy - 0.17 * r; return [[x0, y0], [x1, y0], [x1, cy], [x0, cy]]; }), mat: INK, what: 'no smoking: the cigarette' }], 2 * R);   // (its burning end in two strips)
+  printed(new Kit(F.w, { ...F.f, o: F.at(0, 0, -R) }, F.src, F.tag), light('S'), cx - q * 0.3 * r, cy + 0.1 * r, 0.42 * r, INK, 'no smoking: its smoke', 'letter', q > 0, true);
+}
+/** o: the plate's middle on the face it hangs on; z along it, `into` from the reader to it; lines: floor, stairway, level.  v2.22.11 (the user: "below-grade reentry floors need the Emergency Exit signs on the stair doors to reflect that. The interior ones
+ *  do, but the corridor side sign does not"): on a floor of re-entry (reentry.json: B6 and B2, Stairway B) its line says so; their words for that line are not given: ASSUMED after the inner sign's "RE-ENTRY ON THIS FLOOR" */
 export function exitSign(w: World, o: V3, z: V3, into: V3, lines: string[], where: string) {
   const src = `the user, 2026-12-29 (picture of the sign from B3, Stairway B): "Emergency EXIT" at ${where}`, T = i(0.06), fl = -into[2] * z[0] + into[0] * z[2] < 0, q = fl ? 1 : -1;   // (fl: z runs from right to left as it is read; the reader's right: into x up)
   const K = new Kit(w, { o, z, y: UP, d: into }, src, 'arch:sign'), F = new Kit(w, { o: K.at(0, 0, -T), z, y: UP, d: into }, src, 'arch:sign'), W = EXIT_W / 2, H = EXIT_H / 2;
@@ -33,7 +44,7 @@ export function exitSign(w: World, o: V3, z: V3, into: V3, lines: string[], wher
   text('Emergency', 1.34, 2.8, 1.89, WHITE, 13.6);
   { const h = 4.49, n = 13.6; let x = 1.19; for (const g of 'EXIT') { text(g, x, 8.51, h, 'sign_red'); x += wide(g, h) + (n - [...'EXIT'].reduce((v, e) => v + wide(e, h), 0)) / 3; } }
   rule(8.91); text(light('No Trespassing-Authorized Personnel Only'), 1, 9.66, 0.46, INK, 12.56); rule(10.03);
-  text('Fire door up-to', 1, 11.19, 0.87); text('street level only', 1, 12.29, 0.87); text('No Re-Entry', 1, 13.37, 0.87); rule(13.86);
+  text('Fire door up-to', 1, 11.19, 0.87); text('street level only', 1, 12.29, 0.87); text(reentryHere(lines.slice(0, 2)) ? 'Re-Entry on this floor' : 'No Re-Entry', 1, 13.37, 0.87, INK, 13.9); rule(13.86);
   [['Floor', lines[0], 0], ['Stairway', lines[1], 0.5], ['Level', lines[2], 1]].forEach(([a, b, at]) => { const x = (l: number) => 1 + (13.95 - l) * (at as number), s = light(a as string); text(s, x(wide(s, 0.43)), 14.54, 0.43); text(b as string, x(wide(b as string, 0.86)), 15.57, 0.86); }); rule(15.9);
   ['Use only during emergency', 'Violators will be prosecuted', 'Keep this door closed'].forEach((t, n) => text(light(t), 1, 16.63 + 0.7 * n, 0.44));
   noSmoking(F, X(13.96), Y(17.29), i(0.98), q, 'sign_red', 'sign_cream');

@@ -145,6 +145,7 @@ export class Plant {
   private cold(u: string) { return Math.min(this.supplyOf(`CHWS-L-${u}`), this.supplyOf(`CHWR-L-${u}`)); }
   private reading(u: string, reads: string): number {
     if (reads === 'main') return this.isFed(u) ? 0.66 : 0;
+    if (reads === 'oil') { const v = this.w.lifts.find(l => l.power === u)?.state.vel ?? 0; return v > 0 ? 0.47 : v < 0 ? 0.31 : 0.38; }   // (v2.22.11: a hydraulic elevator's, of 1,000 psi: what its car's weight makes, more as the pump lifts it, less as its oil runs back: ASSUMED)
     if (reads === 'set') return (this.setOf(u) - 30) / 90;
     if (reads === 'air') return 0.62 * this.speedOf(u) ** 2;
     if (reads === 'stm') return 0.58 * this.supplyOf(`STM-${u}`);
@@ -216,6 +217,7 @@ export class Plant {
     const { id, kind, system } = d.plant!, on = this.isOn(d), n = this.countAlarms();
     if (kind === 'set') { const u = id.slice(4), at = `set to ${this.setOf(u)} F, its air ${this.tempOf(u).toFixed(0)} F`; return at + (!this.isFed(`AIR-${u}`) ? ' (no control air: it holds nothing)' : this.speedOf(u) < 0.1 ? ' (the fan stands)' : ''); }
     if (kind === 'key' || kind === 'access') return '';
+    { const l = this.w.lifts.find(q => q.oil === id || q.lower === id); if (l) return l.oil === id ? (on ? 'oil can go to and from its jack' : 'no oil goes to or from its jack: the car stands') : on ? (l.shutoff ? 'the shutoff valve holds the oil' : l.state.pos > 0 ? 'its oil runs back into the tank: the car sinks' : 'the car is down') : 'shut, as it should be'; }   // (v2.22.11)
     if (kind === 'ack') return !n ? 'no alarm' : this.acked >= n ? "the panel's sounder is quiet" : 'the panel sounds';
     if (kind === 'silence') return !n ? 'no alarm' : this.silenced >= n ? 'the horns are quiet' : 'the horns sound';
     if (id.startsWith('SV-')) return on ? (this.blows(id) ? 'steam blows down into the plenum' : 'nothing blows: its tank has no steam') : "it lifts by itself when the tank's pressure is too high";
@@ -229,7 +231,7 @@ export class Plant {
     if (!H.length) return own ? `its ${own}` : kind === 'valve' || d.label.includes('spare') ? '' : on ? 'live' : 'dead';
     const M = H.filter(u => this.speed.has(u)); if (M.length === 1) return this.machine(M[0], id);
     if (M.length > 1) return `${M.length} machines hang on it, ${M.filter(u => this.runs(u)).length} run`;
-    const one = H[0], fed = this.isFed(one);
+    const one = H[0], fed = this.isFed(one), car = this.w.lifts.find(l => !!l.power && H.includes(l.power)); if (car) return `${car.name} ${this.isFed(car.power!) ? 'has its current' : 'is dead: its car, its doors, its lights'}`;   // (v2.22.11)
     if (one.startsWith('FILTER ')) return `the filter's drive is ${fed ? 'live' : 'dead'}`;
     if (one.startsWith('SUMP ')) return !fed ? 'the pump cannot start' : this.pumping().has(`RUN-SUMP-${/^SUMP F/.test(one) ? 'FE50' : one.slice(5)}`) ? 'the pump runs: water in its pit' : 'the pump waits for its float';
     const all = H.reduce((s, k) => s + this.lamps(k), 0); if (all && H.every(k => this.lamps(k))) return `${all} lights ${H.every(k => this.isLit(k)) ? 'burn' : H.some(k => this.isLit(k)) ? 'hang on it, part of them burn' : 'are dark'}`;   // (v2.20.13: one switch, several circuits of lamps)

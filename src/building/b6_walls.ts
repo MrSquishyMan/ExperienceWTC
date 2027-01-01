@@ -81,6 +81,8 @@ export function buildWalls(w: World, D: WallData, T: string, name: string, P?: P
 }
 
 /** a door in its buck (door_set.ts), over its concrete curb */
+/** A-A-6 rev 33, the door schedule: the types with the dot under F.P. and none under F.P.S.C. */
+const FP_ONLY = new Set(['A-4', 'A-9', 'A-11', 'A-18', 'A-22', 'A-25', 'A-28', 'A-30', 'B-5', 'B-9', 'B-10', 'B-13', 'B-15', 'C-1', 'C-7', 'C-8', 'C-9', 'C-11', 'C-12', 'C-14', 'C-16', 'C-17', 'C-18', 'C-20']);
 function door(w: World, q: DoorDef, T: string) {
   const X = q.axis === 'x', s = q.swing, access = /door A-28 /.test(q.src), face = (s > 0 ? q.n[1] : q.n[0]) + s * 0.5 * IN, deep = q.n[1] - q.n[0] + (access ? 0.5 : 1) * IN, y0 = yOf(q.base + q.curb), W = q.w / 2 + 0.5 * IN;
   const at = (u: number, y: number, d: number): V3 => X ? [q.m + u, y, face - s * d] : [face - s * d, y, q.m + u];
@@ -94,9 +96,8 @@ function door(w: World, q: DoorDef, T: string) {
   // (v2.20.8, the user: "stair doors should be locked on non re-entry floors": by the plate on the stair's side of the leaf)
   const plate = ([...SIGNS.signs, ...SIGNS4.signs, ...SIGNS3.signs, ...SIGNS2.signs] as OnDoor[]).find(g => g.on === 'door' && g.kind === 'reentry' && g.door === q.name && g.base === q.base && Math.abs((g.m ?? q.m) - q.m) < 0.02), shutIn = !!plate && !reentryHere(plate.lines);
   const [, type, buck] = /door (\S+) \/ (\w+)/.exec(q.src)!, plenum = buck.startsWith('Z');
-  // (v2.21.10, the user: "closers on far too many doors: only stairs, bathrooms, plenums, the first doors from a floor's corridor to tenant areas; closets, elevator pits etc. not": by the doors' places.  A-A-6's column F.P.S.C., self-closing,
-  // has its dot for nearly every type, the pits' A-3 and the closets' A-5, C-2, C-10 and C-13 among them; F.P. alone: A-4, B-10, C-1, C-7 - C-9, C-18)
-  const shuts = /stair|vestibule|toilet|plenum|storage|lobby|corridor|refrigeration|electrical shop|lockers|unassigned|register room|east hall|the parking/i.test(q.name) && !/^the space/.test(q.name) && !['C-18', 'C-8', 'A-4', 'C-1'].includes(type);
+  // (v2.22.11, the user: "If the plans say to add or not add a closer to a door then that supersedes my recommendation": A-A-6 rev 33's columns F.P.S.C. (fireproof, self-closing: a closer) and F.P. (none), type by type; v2.21.10 had gone by the doors' places)
+  const shuts = !FP_ONLY.has(type);
   // (v2.21.10, the user: "certain doors start locked: elevator pits, mechanical rooms on levels that are no full-floor MER, large plenums, shaft doors")
   const shut0 = /^the pit|fan room|machine room|plenum|(A\.C\.|steam|exhaust) shaft/i.test(q.name);
   // (the plenum's doors: the closer on the push side, its arms inside the deep buck: a beam's casing stands on the head of the one west of 501)

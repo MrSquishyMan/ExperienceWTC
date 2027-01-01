@@ -54,6 +54,10 @@ public:
 	 *  stored light every frame (else the day's stays on surfaces for many seconds into a night a hundred thousand times darker) */
 	void SetTurning(bool bOn);
 	void SeeMirrors(const FVector& Eye);      // (asked every picture)
+	/** v2.22.11 (the user: "cant see myself in mirrors when in first person"): a mirror is near and light is drawn: one's own body is there for it to show */
+	bool IsMirrorNear() const { return bMirrorsNear && !bPlainNow; }
+	/** v2.22.11: the light that falls on a place from the lamps round it, lux, on faces turned to +X, -X, +Y, -Y, +Z, -Z: what lights a moving body in a mirror (Lumen keeps the lamps' light only for what stands still: there it was black) */
+	void LightAt(const FVector& P, const AActor* Without, FLinearColor (&Cube)[6]) const;
 	/** v2.14.10: the eye alone adapts at once (it was put somewhere else, not walked there) */
 	void SetEyeAtOnce(bool bOn);
 	/** v2.8.9: the eye after sunset, 0 by day to 1 by night: dim light is seen as dim (wtc.DuskEV), one who is out in the dark adapts further than

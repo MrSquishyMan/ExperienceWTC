@@ -139,6 +139,7 @@ W('Electric closet and hoistway 35, south wall', 'x', N(96, 11.5), S8, EC, E(81,
 door('Electric Closet C', 'x', N(96, 11.5), S8, ED, 2.5, 7, -1, 1, 'C-1 / P, 1', A15, key='push')
 CB = f'{A15}: conc. curb, 4" wide, 6" high, round the conduits\' opening in Electric Closet C\'s slab'
 kit.put('z', E(92, 6), E(92, 2), N(101, 7.5), N(96, 11.5), FL, FL + 6 * IN, 'curb', CB, extra=kit.INSIDE)
+kit.put('x', -IF - 2 * IN, -IF, 8.4167, 28.75, FL, FL + .5, 'cmu', A14 + ': the corridor\'s facing tile down to its floor before the band\'s 6" step (SCA-8 "(+6")")')   # v2.22.11 (the user: "the concrete shows through the wall")
 for no, x0, x1 in ((36, E(162, 8), E(162, 2)), (41, E(151, 11), E(151, 5)), (42, E(136, 5), E(135, 11)), (47, E(125, 1), E(124, 7)), (35, E(82, 2), E(81, 8)), (30, E(71, 5), E(70, 11)), (29, E(55, 11), E(55, 5)), (24, E(45, 2), E(44, 8))): W(f'Hoistway of elevator {no}, side wall', 'z', x0, x1, N(107, 1), S8, 0, s=P8)
 for no, x0, x1 in (('36', w0, E(162, 2)), ('41 and 42', E(151, 11), E(135, 11)), ('47', E(125, 1), E(117, 3)), ('30 and 29', E(71, 5), E(55, 5)), ('24', E(45, 2), e1)):
     W(f'Hoistway of elevator {no}, north wall', 'x', N(107, 1), N(106, 7), x0, x1, 0, s=P8 + ' (N 107\'-1" / 106\'-7")'); W(f'Hoistway of elevator {no}, south wall', 'x', N(96, 11.5), S8, x0, x1, 0, s=P8 + ' (N 96\'-11 1/2" / 96\'-5 1/2")')
@@ -247,9 +248,9 @@ for r in ('109 112 115', '127 130', '133 136 139 142 145 148 151', '157 159', '2
 L.diagonal(-1, U('301', 'E'), IF, 'southeast', f'{A14}: the 6" wall across the southeast corner, from 301 to 259, up to the floor over it')
 
 # ------------------------------------------------------------------------------------------------ 13. Freight Elevator 5's hoistway, as on B3; open to the hall south of it
-F2 = 'the later plans of B2 (the lease exhibit, the REOA plan, the survey S-002)'; F2N, F2S, F2W, F2E = N(122.906), N(114.26), E(28, 4), E(15, 8); FP = f'{F2}: Freight Elevator 5\'s hoistway: 8" block (ASSUMED), over B3\'s'
-W('Freight Elevator 5\'s hoistway, south wall', 'x', F2S, F2S + 8 * IN, E(29), E(15), 0, s=FP, holes=[(E(27), E(17), FL, FL + 8, 1)]); W('Freight Elevator 5\'s hoistway, north wall', 'x', F2N - 8 * IN, F2N, E(29), E(15), 0, s=FP)
-W('Freight Elevator 5\'s hoistway, west wall', 'z', E(29), F2W, F2N, F2S, 0, s=FP); W('Freight Elevator 5\'s hoistway, east wall', 'z', F2E, E(15), F2N, F2S, 0, s=FP)
+F2 = 'the later plans of B2 (the lease exhibit, the REOA plan, the survey S-002)'; F2N, F2S, F2W, F2E = N(122.906), N(114.26), E(28, 10), E(15, 8); FP = f'{F2}: Freight Elevator 5\'s hoistway: 8" block (ASSUMED), over B3\'s'
+W('Freight Elevator 5\'s hoistway, south wall', 'x', F2S, F2S + 8 * IN, E(29, 6), E(15), 0, s=FP, holes=[(E(27, 3), E(17, 3), FL, FL + 8, 1)]); W('Freight Elevator 5\'s hoistway, north wall', 'x', F2N - 8 * IN, F2N, E(29, 6), E(15), 0, s=FP)
+W('Freight Elevator 5\'s hoistway, west wall', 'z', E(29, 6), F2W, F2N, F2S, 0, s=FP); W('Freight Elevator 5\'s hoistway, east wall', 'z', F2E, E(15), F2N, F2S, 0, s=FP)
 
 # ------------------------------------------------------------------------------------------------ 14. where the floor is open to the sub-grade, which is not built: open, nothing before it (RULES 175)
 S('x', -(F + .02), U('130', 'E'), U('133', 'W')); S('x', -(F + .6 * IN), JW - 2.5, JW + 2.5); S('z', -(F + .6 * IN), DW2 - 2.5, DW2 + 2.5); S('x', F + .6 * IN, VM - 3, VM + 3); S('x', -IF, E(5, 9), O); S('z', O, -IF, NE2)
@@ -265,5 +266,6 @@ KEY = {'the Electrical Shop': -1, 'the closet': -1, 'the east hall': -1, 'the Pu
 for d in L.doors:
     o = (-1 if d['n'][0] < 0 else 1) if d['name'].startswith('the pit of') else 1 if d['name'] == 'the closet' and d['n'][0] > 70 else KEY.get(d['name'])
     if o: d['key'] = 'pull' if o == d['swing'] else 'push'
+L.under = 293.62                                       # B1's underside (RULES 227)
 TILED = ('Corridor, ', 'Corridor 2', 'Corridor 3, north wall of', 'Lobby', 'Passage', 'F.E. 50 shaft, south')
 L.finish('data/tower_a/b2_walls.json', 'tools/plans/b2_walls.py (docs/readings/b2_architecture.md)', lambda n: n.startswith(TILED), ('A-A-14 / A-A-15: column', 'A-A-14: column'))

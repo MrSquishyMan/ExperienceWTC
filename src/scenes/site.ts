@@ -30,6 +30,7 @@ import { buildB6Pads } from '../building/b6_pads';
 import { buildB6Walls } from '../building/b6_walls';
 import { buildB4Walls } from '../building/b4_walls';
 import { buildB3Walls } from '../building/b3_walls';
+import { buildLobbyReveals } from '../building/lobby_reveal';
 import { buildB2Walls } from '../building/b2_walls';
 import { buildMemorial } from '../building/b2_memorial';
 import { buildPitRails } from '../building/b2_rails';
@@ -38,6 +39,8 @@ import { buildB2Fittings } from '../building/b2_fittings';
 import { buildB3Ceiling, buildB3Toilets } from '../building/b3_ceiling';
 import { cutTabs } from '../building/b4_tabs';
 import { buildShaftFill } from '../building/shaft_fill';
+import { keepWebsClear } from '../building/webs';
+import { dustproof } from '../building/dustproof';
 import { buildB4Ceiling } from '../building/b4_ceiling';
 import { buildB4Fittings } from '../building/b4_fittings';
 import { buildB3Fittings } from '../building/b3_fittings';
@@ -76,12 +79,13 @@ export const START: { p: V3; yaw: number; pitch: number } = { p: [-98, yOf(309.5
  *  at the concourse) */
 export const BENCH_SPAWN: { p: V3; yaw: number; pitch: number } = { p: [-85, yOf(242) + 5.4, 88], yaw: -0.76, pitch: 0.1 };
 
-export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; faces?: false; cullPart?: [number, number] } = {}): { world: World; report: BuildReport; layers: Set<Layer> } {
+export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; faces?: false; raw?: boolean; cullPart?: [number, number] } = {}): { world: World; report: BuildReport; layers: Set<Layer> } {
   const w = new World('Site');
   // v2.1.2: a hidden layer is not built at all (not drawn, not traced, not walked on: the light and the body follow the menu's
   // layers); `layers` tells which layers the site has, built or not
-  const layers = new Set<Layer>();
+  const layers = new Set<Layer>(), report0: string[] = [];
   w.skip = (tag: string) => { const l = layerOf(tag); layers.add(l); return !!opts.hide?.has(l); };
+  if (!opts.raw) report0.push(keepWebsClear(w));   // v2.22.11: nothing is built into an open web (raw: tools/plans/webs.py's own look at what would be)
   const ter = new Terrain({
     min: SITE_EXTENT.min, max: SITE_EXTENT.max, cell: 10, bottom: yOf(MODEL_BOTTOM_EL), texel: 2,
     grade: (x) => yOf(gradeEl(Math.floor(x / 10) * 10 + 5)), rockTop: () => yOf(ROCK_TOP_EL),
@@ -95,7 +99,7 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   // Tower B the same (v2.1.3): its foundations from R-74 and Tower A's design (the user), built in Tower A's frame turned to Tower B;
   // the east half over the PATH keeps its rock at El 243 (src/building/foundations.ts, tools/plans/foundations_b.py)
   const fdnB = buildFoundations(w, ter, 'B');
-  const report: BuildReport = { notes: [...fdn.notes, ...fdnB.notes] };
+  const report: BuildReport = { notes: [...report0, ...fdn.notes, ...fdnB.notes] };
   report.notes.push(...buildTowerA_extWall(w).notes);
   const per = buildPerimeterColumns(w), core = buildCoreColumns(w), inner = buildInteriorColumns(w);
   report.notes.push(...per.notes, ...core.notes, ...inner.notes);
@@ -137,6 +141,7 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   report.notes.push(...buildB6Walls(w).notes);   // v2.15.1: the masonry and the doors of B6 and of B5's rooms (A-A-8, 9, 11, 18)
   report.notes.push(...cutTabs(w, 'B4').notes, ...cutTabs(w, 'B3').notes, ...cutTabs(w, 'B2').notes);   // v2.20.3 (B3: v2.21.1): the beam seats' stiffeners back into the columns' block
   report.notes.push(...buildB4Walls(w).notes);   // v2.20.1: B4's masonry and doors (A-A-10, 11, 18)
+  buildLobbyReveals(w);   // v2.22.11: the lobbies' raised floors out through their doorways
   report.notes.push(...buildB3Walls(w).notes);   // v2.21.1: B3's masonry and doors (A-A-12, 13, 18)
   report.notes.push(...buildB2Walls(w).notes);   // v2.22.1: B2's masonry and doors (A-A-14, 15, 18, T-A-A-284)
   report.notes.push(...buildShaftFill(w).notes);   // v2.20.3: the floors' concrete in shafts and stairs flush with the block
@@ -170,6 +175,7 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   const cullF = cullHidden(w, s => s.tag.startsWith('fdn:') || s.tag.startsWith('arch:fdn:') || s.tag.startsWith('arch:path:') || s.tag.endsWith(':B4'), [], { part: opts.cullPart });
   report.notes.push(`Towers A and B columns, trusses and foundations: ${cull.hidden + cullF.hidden} of ${cull.tested + cullF.tested} faces hidden (covered or inside a closed box)`);
   }
+  report.notes.push(dustproof(w));   // v2.22.11: the floors' finish
   report.notes.push(...sprayB6(w).notes);   // v2.15.10: the sprayed fireproofing round the bare steel of B6 and B5 (after the hidden faces: a coat is drawn from the steel's own)
   w.sky = makeSky();
   w.exposure = 0.002;

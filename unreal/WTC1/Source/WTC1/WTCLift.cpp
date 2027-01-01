@@ -177,6 +177,7 @@ bool AWTCLift::IsOn(FName Name) const { const bool* B = const_cast<AWTCLift*>(th
 
 bool AWTCLift::IsLit(FName N) const
 {
+	if (Dead()) return false;   // (v2.22.11, the user: "when an elevator is disconnected from its power source it should completely die")
 	{
 		// v2.19.13: the read-outs' bars (src/gen/lift.ts BARS), the floors called
 		const FString T = N.ToString();
@@ -247,9 +248,9 @@ void AWTCLift::Press(FName Id)
 		if (S.bKey) { if (S.KeyAt == Here) if (AWTCDoor* D = KeyDoor()) D->Tell(false); }
 		else if (const TArray<TObjectPtr<AWTCDoor>>* P = PairAt(Here); P && !P->IsEmpty() && (*P)[0] && (Open() == 0.f || (Inspecting() && Here && S.bCab)) && (*P)[0]->GetOpen() == 0.f) { Key(true, Here); (*P)[0]->Tell(true); }
 	}
-	else if (bHere) { if (S.bAtt && S.bAnn && !S.bFire) ++S.Buzzes; if (bAnswers && !Halted()) { if (Here) { S.Want = Is == TEXT("hall") ? 1 : -1; Call(Here); } else { S.bB6 = true; if (FMath::Abs(S.Pos) < 0.02f) Tell(true); } } }
+	else if (bHere) { if (S.bAtt && S.bAnn && !S.bFire && !Dead()) ++S.Buzzes; if (bAnswers && !Halted()) { if (Here) { S.Want = Is == TEXT("hall") ? 1 : -1; Call(Here); } else { S.bB6 = true; if (FMath::Abs(S.Pos) < 0.02f) Tell(true); } } }
 	else if (Id == TEXT("speed")) S.Speed = S.Speed % 3 + 1;
-	else if (bool* B = SwitchOf(Id)) { *B = !*B; if (Id == TEXT("gen")) Tell(S.bGen); }
+	else if (bool* B = SwitchOf(Id)) { *B = !*B; if (Id == TEXT("gen") && !Dead()) Tell(S.bGen); }
 	else if (!Halted())
 	{
 		const FString F = Id.ToString();
@@ -284,8 +285,12 @@ bool AWTCLift::Dead() const
 	return P && !P->IsFed(Power);
 }
 
+bool AWTCLift::OilShut() const { const AWTCPlant* P = OilValve.IsNone() ? nullptr : AWTCPlant::Of(GetWorld()); return P && !P->IsOpen(OilValve); }
+bool AWTCLift::Sinks() const { const AWTCPlant* P = LowerValve.IsNone() ? nullptr : AWTCPlant::Of(GetWorld()); return P && P->Has(LowerValve) && P->IsOpen(LowerValve); }
+
 bool AWTCLift::IsDark() const
 {
+	if (Dead()) return true;
 	if (Lights.IsNone()) return false;
 	const AWTCPlant* P = AWTCPlant::Of(GetWorld());
 	return P && !P->IsFed(Lights);
@@ -341,7 +346,12 @@ void AWTCLift::Tick(float Dt)
 	// v2.19.15 (the user: "a more mechanical vrmmmmm"): the motor comes up and runs down with the car (src/ui/plant_sound.ts)
 	Turns = FMath::FInterpTo(Turns, FMath::Sqrt(FMath::Min(1.f, FMath::Abs(S.Vel) / FMath::Max(0.1f, Fast))), Dt, 10.f);
 	if (Hum && Hum->IsPlaying()) { Hum->SetPitchMultiplier(0.55f + 0.45f * Turns); Hum->SetVolumeMultiplier((0.55f + 0.45f * Turns) * (!PumpAt.IsZero() && S.Vel < 0.f ? 0.3f : 1.f)); }
-	if (const bool bDark = IsDark(); bDark != bDarkShown) { bDarkShown = bDark; Show(); }
+	if (const bool bDark = IsDark(), bDead = Dead(); bDark != bDarkShown || bDead != bDeadShown)
+	{
+		// (v2.22.11: dead, the relays that held its calls fall off; the doors stand where they are)
+		if (bDead && GetNetMode() != NM_Client) { S.Calls.Reset(); S.bB6 = S.bLantern = false; S.Want = 0; ForceNetUpdate(); }
+		bDarkShown = bDark; bDeadShown = bDead; Show();
+	}
 	// what is heard, once each
 	const FVector Here = ChimeAt();
 	auto Once = [this, &Here](const TCHAR* Path) { if (USoundWave* W = LoadObject<USoundWave>(nullptr, Path)) UGameplayStatics::PlaySoundAtLocation(this, W, Here, 1.f, 1.f, 0.f, Around); };
@@ -376,7 +386,12 @@ void AWTCLift::Tick(float Dt)
 void AWTCLift::Travel(float Dt)
 {
 	// (src/gen/lift.ts travel)
-	if (Halted() || S.bKey) { S.Vel = 0.f; return; }
+	// v2.22.11 (src/gen/lift.ts): the manual lowering valve: 20 ft a minute, with current or without; the shutoff valve: no oil comes to its jack
+	if (!S.bKey && Sinks() && !OilShut() && Open() == 0.f && Target() < 0.5f && S.Pos > 0.f)
+	{
+		const float Was = S.Vel; S.Pos = FMath::Max(0.f, S.Pos - Dt / 3.f); S.Vel = S.Pos > 0.f ? -1.f / 3.f : 0.f; bWent = true; if (Was != S.Vel) { Show(); ForceNetUpdate(); } return;
+	}
+	if (Halted() || S.bKey || OilShut() || Sinks()) { const bool bWasGoing = S.Vel != 0.f; S.Vel = 0.f; if (bWasGoing) { Show(); ForceNetUpdate(); } return; }
 	// (v2.19.13: in service to every floor called: on the way it goes first, then back; with no call it stands, between two floors it goes to the nearest)
 	const bool bShut = Open() == 0.f && Target() < 0.5f, bBy = Inspecting(); const float Over = S.bLimit ? OVER : 0.f, Acc = bBy ? ACC : GAIN, Before = S.Vel; float To = S.Pos; int32 At = -1;
 	if (bShut && S.bGen)

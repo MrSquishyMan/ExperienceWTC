@@ -109,6 +109,14 @@ export interface SkyDef {
   label: string;
 }
 
+/** v2.22.11: a panel's leaves (its controls ride on them) and its controls: each where it stands on its leaf shut, from the leaf's hinge (ft, the site's axes); `unit`: the plant's machine it starts and stops ('' none built: the panel keeps its state),
+ *  `name`: what it bears, `where`: its section, `purges`: what a key keeps going in smoke; `parts`: one of each part about its own middle, where that is from the control's (off), its half width and height */
+export interface Board {
+  name: string; /** what feeds its lamps and its control wires */ feed: string; tag: string; right: V3; out: V3; /** how far its buttons stand out */ up: number; leaves: Door[];
+  items: { leaf: number; kind: 'unit' | 'key'; at: V3; colour: 'g' | 'w' | 'b' | 'k'; on: boolean; unit: string; name: string; where: string; purges: string[] }[];
+  parts: { role: string; off: V3; half: [number, number]; solids: Solid[] }[];
+}
+
 export interface ProbeRegion { min: V3; max: V3; spacing: number }
 
 export class World {
@@ -146,6 +154,8 @@ export class World {
   readonly sounders: { kind: 'horn' | 'panel' | 'water' | 'blow' | 'intake' | 'hum'; of: string; at: V3; /** v2.19.1: the way a horn blows */ out?: V3; /** v2.19.13: a unit's intake in the plenum's wall: its air, cfm; v2.21.10: a panel's hum: how loud against a motor control centre's */ size?: number }[] = [];
   /** v2.19.13: a display that says how the fire alarm stands (src/world/panel.ts): whose, its own words (one line; '' the panel's two lines), its middle, the way its text runs, the way it faces, its width, its signs' height, a line's height (ft), what it is shown with */
   readonly screens: { of: string; own: string; at: V3; right: V3; out: V3; w: number; h: number; line: number; tag: string }[] = [];
+  /** v2.22.11: panels of remote controls and key switches too many for a door's piece each ("Big Blue"): the game draws them as copies of a few parts and works them (WTCBoard); the page shows them as they stand at the start */
+  readonly boards: Board[] = [];
   sky: SkyDef | null = null;
   probes: ProbeRegion | null = null;
   /** default exposure guess (auto exposure takes over) */
@@ -156,9 +166,26 @@ export class World {
   /** v2.1.2: solids whose tag this returns true for are not built (a hidden layer); solid() hands back an unregistered solid */
   skip: ((tag: string) => boolean) | null = null;
 
+  /** v2.22.11 (RULES 225): places kept clear of whatever a builder lays there (the webs of beams and columns that stand open: src/building/webs.ts): a straight piece whose tag `of` names is built round them */
+  clear: { lo: V3; hi: V3; of: RegExp }[] = [];
+
   constructor(readonly name: string) {}
 
+  /** the piece less the places kept clear: its parts, each with its own faces; null: nothing of it is in one */
+  private round(d: SolidDef): SolidDef[] | null {
+    const ax = d.axes ?? [[1, 0, 0], [0, 1, 0], [0, 0, 1]] as [V3, V3, V3]; if (d.yaw || !ax.every(a => a.some(v => Math.abs(v) > 0.99999))) return null;
+    const of = ax.map(a => a.findIndex(v => Math.abs(v) > 0.99999)), at = (k: number) => of.indexOf(k), lo = [0, 1, 2].map(k => d.c[k] - d.h[at(k)]), hi = [0, 1, 2].map(k => d.c[k] + d.h[at(k)]), E = 1e-3;
+    const meets = (a: number[], b: number[], q: { lo: V3; hi: V3 }) => [0, 1, 2].every(k => a[k] < q.hi[k] - E && b[k] > q.lo[k] + E), Q = this.clear.filter(q => meets(lo, hi, q) && q.of.test(d.tag ?? '')); if (!Q.length) return null;
+    let P: [number[], number[]][] = [[lo, hi]];
+    for (const q of Q) P = P.flatMap(([a, b]) => { if (!meets(a, b, q)) return [[a, b]]; const out: [number[], number[]][] = [], m = [...a], n = [...b]; for (const k of [1, 0, 2]) { if (q.lo[k] > m[k] + E) { const e = [...n]; e[k] = q.lo[k]; out.push([[...m], e]); m[k] = q.lo[k]; } if (q.hi[k] < n[k] - E) { const e = [...m]; e[k] = q.hi[k]; out.push([e, [...n]]); n[k] = q.hi[k]; } } return out; });
+    return P.filter(([a, b]) => [0, 1, 2].every(k => b[k] - a[k] > 4e-3)).map(([a, b]) => {
+      const c = [0, 1, 2].map(k => (a[k] + b[k]) / 2) as V3, h = of.map(k => (b[k] - a[k]) / 2) as V3, off = [0, 1, 2].map(i => ax[i].reduce((t, v, k) => t + v * (c[k] - d.c[k]), 0));
+      return { ...d, c, h, cuts: (d.cuts ?? []).map(q => { const l = Math.hypot(q[0], q[1], q[2]); return [q[0] / l, q[1] / l, q[2] / l, q[3] / l - (q[0] * off[0] + q[1] * off[1] + q[2] * off[2]) / l] as Plane; }) };
+    }).filter(p => (p.cuts ?? []).every(q => -(Math.abs(q[0]) * p.h[0] + Math.abs(q[1]) * p.h[1] + Math.abs(q[2]) * p.h[2]) < q[3] - 1e-3)).map(p => ({ ...p, cuts: p.cuts!.filter(q => Math.abs(q[0]) * p.h[0] + Math.abs(q[1]) * p.h[1] + Math.abs(q[2]) * p.h[2] > q[3] + 1e-5) }));
+  }
+
   solid(d: SolidDef): Solid {
+    if (this.clear.length && d.tag?.startsWith('arch:')) { const P = this.round(d); if (P) { const was = this.clear; this.clear = []; const S = P.map(p => this.solid(p)); let out = S[0]; if (!out) { const k = this.skip; this.skip = () => true; out = this.solid(d); this.skip = k; } this.clear = was; return out; } }
     const glass = d.glass ?? false;
     const s: Solid = {
       id: this.solids.length, c: [...d.c] as V3, h: [...d.h] as V3, yaw: d.yaw ?? 0, mat: d.mat,

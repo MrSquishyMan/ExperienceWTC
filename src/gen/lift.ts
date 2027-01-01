@@ -15,7 +15,7 @@ export interface Control { id: string; label: string; at: V3; out: V3; r: number
   both?: boolean; far?: number; slide?: V3; way3?: [V3, V3, V3] }
 export interface Lift {
   /** v2.21.10: its pieces' tag without a car's or a door's part ('elev:fe50'); how fast it goes (ft a second; else TRAVEL.fast); the switch or breaker its machine hangs on (src/world/plant.ts), and is that shut now */
-  tag: string; fast?: number; power?: string; dead?: boolean; /** what its car's light hangs on, and is that off now; where its pump stands: heard there as it goes up, its valve as it goes down (a hydraulic elevator) */ lights?: string; dark?: boolean; pump?: V3;
+  tag: string; fast?: number; power?: string; dead?: boolean; /** v2.22.11: a hydraulic elevator's valves by their names in the plant: the shutoff in its oil line (shut: the car stands), the manual lowering valve (open: it sinks, with current or without); how they stand now */ oil?: string; lower?: string; shutoff?: boolean; sinks?: boolean; /** what its car's light hangs on, and is that off now; where its pump stands: heard there as it goes up, its valve as it goes down (a hydraulic elevator) */ lights?: string; dark?: boolean; pump?: V3;
   name: string; controls: Control[]; doors: Door[];
   /** v2.20.3: its entrances over B6 (`doors` is B6's, with the car's own leaves): the floor's place in `floors`, its hoistway doors; its buttons and keyholes are the controls `hall@2`, `halld@2`, `hkey@2`, `hin@2` */
   landings: { floor: number; doors: Door[] }[];
@@ -67,7 +67,7 @@ export const pairAt = (l: Lift, floor: number): Door[] => floor ? l.landings.fin
 
 /** v2.18.4: on inspection it goes as long as UP or DOWN is held, at 75 ft a minute (codes: no more than 150; ASSUMED), its door shut; from B6 to its highest floor, and with the limits bypassed 6" past either end.
  *  v2.19.13: in service 1200 ft a minute (L-A-14), gathering speed at 4 ft/s2 (ASSUMED); with no call it stands where it is; off inspection between two floors it goes to the nearest */
-export const TRAVEL = { v: 1.25, acc: 1.6, over: 0.5, fast: 20, gain: 4 };
+export const TRAVEL = { v: 1.25, acc: 1.6, over: 0.5, fast: 20, gain: 4, /** v2.22.11: the manual lowering valve open: 20 ft a minute (ASSUMED) */ sink: 1 / 3 };
 /** v2.19.1: how far the hoistway door is opened with its key: its keyhole and the release behind it stay in sight */
 export const KEYED = 0.88;
 /** automatic service: how long the door stands open (the manual, p. 2-9: "door opening times are adjustable": ASSUMED) */
@@ -106,12 +106,12 @@ export function press(l: Lift, id: string) {
   const here = landingOf(id);
   if (here && here.is[1] !== 'a') {   // (v2.19.1: the hoistway door's key: its two leaves alone, the car's stay shut; the car stands still as long as they are open; v2.20.3: one landing's at a time; v2.20.16: on inspection from the open car too, by the release on its back)
     const P = pairAt(l, here.at); if (s.key) { if (s.keyAt === here.at) for (const q of P) q.target = 0; } else if ((l.doors[0].open === 0 || inspecting(s) && here.at && s.cab) && P[0]?.open === 0) { s.key = true; s.keyAt = here.at; for (const q of P) { q.only = true; q.hold = false; q.target = KEYED; } } return; }
-  if (here) { if (s.att && s.ann && !s.fire) s.buzzes++; if (answers(s) && !halted(l)) { if (here.at) { s.want = here.is === 'hall' ? 1 : -1; call(l, here.at); } else { s.b6 = true; if (Math.abs(s.pos) < 0.02) tell(l, true); } } return; }
+  if (here) { if (s.att && s.ann && !s.fire && !l.dead) s.buzzes++; if (answers(s) && !halted(l)) { if (here.at) { s.want = here.is === 'hall' ? 1 : -1; call(l, here.at); } else { s.b6 = true; if (Math.abs(s.pos) < 0.02) tell(l, true); } } return; }
   if (id === 'stop') { s.stop = !s.stop; return; }              // (push to stop, pull to run)
   if (id === 'speed') { s.speed = s.speed % 3 + 1; return; }
   if ((SWITCH as readonly string[]).includes(id)) {
     const k = id as Switch; s[k] = !s[k];
-    if (k === 'gen') tell(l, s.gen);                              // (p. 2-12: STOP shuts the door and stops the generator, START opens it and puts the car back in service)
+    if (k === 'gen' && !l.dead) tell(l, s.gen);                              // (p. 2-12: STOP shuts the door and stops the generator, START opens it and puts the car back in service)
     return;
   }
   if (halted(l)) return;
@@ -136,7 +136,10 @@ export function stepLift(l: Lift, dt: number, inWay: boolean, travels = false) {
 function step(l: Lift, dt: number, inWay: boolean, travels: boolean) {
   const s = l.state, d = l.doors[0], shutting = d.target < 0.5 && d.open > 0;
   for (const q of l.doors) q.hold = halted(l) && !s.key;
+  // (v2.22.11, the user: "when an elevator is disconnected from its power source it should completely die": no lamp, no bell, no door, and the relays that held its calls fall off; no battery: none is on a sheet or in the manual)
+  if (l.dead) { s.calls = []; s.b6 = s.lantern = false; s.want = 0; }
   if (s.key) { const P = pairAt(l, s.keyAt), k = P[0]; if (k.target < 0.5 && k.open > 0 && inWay) for (const q of P) q.target = KEYED; else if (k.open === 0 && k.target < 0.5) { s.key = false; s.keyAt = 0; for (const q of P) q.only = false; } s.vel = 0; return; }
+  if (travels && l.sinks && !l.shutoff && d.open === 0 && s.pos > 0) { s.pos = Math.max(0, s.pos - TRAVEL.sink * dt); s.vel = s.pos ? -TRAVEL.sink : 0; s.went = true; return; }      // (the oil let back into its tank by hand)
   if (halted(l)) { s.vel = 0; return; }
   if (travels) travel(l, dt);
   if (shutting && inWay && !s.fire) { tell(l, true); return; }    // (the door's safety shoe and light ray)
@@ -148,6 +151,7 @@ function step(l: Lift, dt: number, inWay: boolean, travels: boolean) {
 }
 /** the car's way (v2.18.4; v2.19.13: to every floor called: on the way it goes first, then back) */
 function travel(l: Lift, dt: number) {
+  if (l.shutoff || l.sinks) { l.state.vel = 0; return; }      // (v2.22.11: no oil comes to its jack, or none stays)
   const s = l.state, d = l.doors[0], shut = d.open === 0 && d.target < 0.5, over = s.limit ? TRAVEL.over : 0, insp = inspecting(s), acc = insp ? TRAVEL.acc : TRAVEL.gain; let to = s.pos, at = -1;
   if (shut && s.gen) {
     if (insp) { const a = asked(s); to = a > 0 ? l.floors.filter(f => f.stop).pop()!.y + over : a < 0 ? -over : s.pos; }
@@ -168,6 +172,7 @@ const onward = (l: Lift): number => { const s = l.state, C = [...(s.b6 ? [0] : [
 const BARS: Record<string, string> = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', B: 'cdefg' };
 /** what lights: each glow group, on or off */
 export function lit(l: Lift, name: string): boolean {
+  if (l.dead) return false;      // (v2.22.11)
   const s = l.state, bar = /^s(\d)([a-g])$/.exec(name); if (bar) return (BARS[l.floors[nearestFloor(l)].n.padStart(3)[+bar[1]]] ?? '').includes(bar[2]);
   const fl = /^([fud])(B?\d+)$/.exec(name); if (fl) return s.calls.some(k => l.floors[k].n === fl[2] && (fl[1] === 'f' || (l.floors[k].y - s.pos) * (fl[1] === 'u' ? 1 : -1) > 0.02));      // (v2.20.4, Manual No. 20, p. 2-23: the number, and the arrow of the way the car goes to it)
   const lan = /^lan([ud])@(\d+)$/.exec(name); if (lan) return s.lantern && s.cab && standsAt(l) === +lan[2] && onward(l) === (lan[1] === 'u' ? 1 : -1);

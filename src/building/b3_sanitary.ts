@@ -19,8 +19,12 @@ export function buildB3Sanitary(w: World): { notes: string[] } {
   stalls(K, at(59.4167, 121.75), E, S, [0, 59.4167 - 56.25, 59.4167 - 53.0833], 127.125 - 121.75, "the women's stalls", 0, [0, 0], true); stalls(K, at(44.8333, 127.125), S, E, [0, 127.125 - 123.9167, 127.125 - 121.1667, 127.125 - 118.6667], 50.6667 - 44.8333, "the men's stalls", 1.3334, [1, 1, 0]);
   // the women's: the mirror over the two basins, the tall one on the west wall, the towels in the end of the pipe chase, the way to its pipes, the napkin vendor by the door, the rail in the first stall
   const mid = (a: number[]) => (Math.min(...a) + Math.max(...a)) / 2; mirror(K, at(51, mid(T.basins_w)), N, W, 4, 6, 4); mirror(K, at(59.4167, 118.4), S, E, 1, 6, 2);
-  towels(K, at(52.05, 120), E, S); access(K, at(53.0833, 120.95), N, W); vendor(K, at(54.2, 115.1667), W, N); handRail(K, at(59.4167, 124.35), S, E);
-  // the men's: over their three basins, the tall one on the chase by the stalls, the towels in that chase's end
-  mirror(K, at(49.3333, mid(T.basins_m)), S, E, 4, 6, 6); mirror(K, at(40.3333, 120.9), N, W, 1, 6, 2); towels(K, at(39.37, 118.5), E, S); access(K, at(40.3333, 124.6), N, W); handRail(K, at(47.75, 127.125), E, S);
+  // v2.22.11 (the user: "in restrooms, make sure the towel dispenser is always in an accessible location near the sinks"): both cabinets beside the basins, in the south walls' 6" block: 3 1/2" in it, 2 1/2" before it in a collar (till then in the ends of the pipe chases, the men's beside the urinals)
+  towels(K, at(53.45, 115.1667), E, N, 3.5, -1, 2.5); vendor(K, at(55.2, 115.1667), W, N);
+  access(K, at(53.0833, 120.95), N, W, { kind: 'drain', r: 0.44, of: "the drain valve of B3's toilets' cold water", from: [[51.683, 276.0845, -18.017], [51.683, 275.94, -18.017], [51.683, 275.94, -17.367], [51.25, 275.94, -17.367]].map(([a, b, c]): V3 => [a, yOf(b), c]) }); handRail(K, at(59.4167, 124.35), S, E);
+  // the men's: over their three basins, the tall one on the chase by the stalls; the way to the urinals' waste
+  mirror(K, at(49.3333, mid(T.basins_m)), S, E, 4, 6, 6); mirror(K, at(40.3333, 124.2), N, W, 1, 6, 2); towels(K, at(46.3, 111.1667), E, N, 3.5, 1, 2.5);
+  access(K, at(40.3333, 121), N, W, { kind: 'clean', r: 1.19, of: "the cleanout of B3's urinals' waste", from: [[64.85, 275.168, -17.417], [64.85, 275.94, -17.417], [63.85, 275.94, -17.417]].map(([a, b, c]): V3 => [a, yOf(b), c]) });
+  handRail(K, at(47.75, 127.125), E, S);
   return { notes: [`B3's toilets: ${T.women.length + T.men.length} closets, ${T.basins_w.length + T.basins_m.length} basins, ${T.urinals.length} urinals, five stalls; mirrors, soap, towel cabinets, a napkin vendor`] };
 }

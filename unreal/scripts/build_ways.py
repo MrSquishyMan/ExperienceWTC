@@ -74,7 +74,26 @@ def lamps(info):
             q = X(unreal.MaterialExpressionTextureSample, -500, 200); q.set_editor_property('texture', tex); q.set_editor_property('sampler_type', unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_GRAYSCALE)
             base = X(unreal.MaterialExpressionConstant3Vector, -300, -200); base.set_editor_property('constant', unreal.LinearColor(*d['base'], 1.0)); r = X(unreal.MaterialExpressionConstant, -300, 0); r.set_editor_property('r', d['rough'])
             mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(r, '', P.MP_ROUGHNESS); mel.connect_material_property(q, 'R', P.MP_OPACITY_MASK)
-            m.set_editor_property('used_with_nanite', True); mel.recompile_material(m); eal.save_loaded_asset(m); M[mat] = m
+            m.set_editor_property('used_with_nanite', True); m.set_editor_property('used_with_instanced_static_meshes', True); mel.recompile_material(m); eal.save_loaded_asset(m); M[mat] = m
+        # (v2.22.11: "Big Blue"'s buttons and lights (WTCBoard): instances: 0 - 2 their own colour, 3 how bright they burn (0 .. 1), 4 how much of the colour is left unlit; brightest in the middle (the stills of 1996): the lens is
+        #  some 3.3 cm wide and its texture's places run in metres from its middle; 110 cd/m2 at the most, as the EXIT letters: ASSUMED)
+        name = 'M_Board'
+        if eal.does_asset_exist(f'{F}/{name}'): m = eal.load_asset(f'{F}/{name}'); mel.delete_all_material_expressions(m)
+        else: m = tools.create_asset(name, F, unreal.Material, unreal.MaterialFactoryNew())
+        X = lambda cls, x, y: mel.create_material_expression(m, cls, x, y); P = unreal.MaterialProperty
+        def datum(i, y): e = X(unreal.MaterialExpressionPerInstanceCustomData, -1200, y); e.set_editor_property('const_default_value', 0.0); e.set_editor_property('data_index', i); return e
+        def sums(text, ins, kind, y):
+            e = X(unreal.MaterialExpressionCustom, -700, y); e.set_editor_property('code', text); e.set_editor_property('output_type', kind); L = []
+            for n in ins: q = unreal.CustomInput(); q.set_editor_property('input_name', n); L.append(q)
+            e.set_editor_property('inputs', L); return e
+        T3, D5 = unreal.CustomMaterialOutputType.CMOT_FLOAT3, [datum(k, 100 * k) for k in range(5)]; on = X(unreal.MaterialExpressionCollectionParameter, -1200, 600); on.set_editor_property('collection', c); on.set_editor_property('parameter_name', 'On'); uv = X(unreal.MaterialExpressionTextureCoordinate, -1200, 700)
+        own = sums('return float3(R, G, B) * lerp(U, 1.0, sqrt(saturate(L)));', ['R', 'G', 'B', 'L', 'U'], T3, 0); lit = sums('float2 q = UV / 0.0165; return float3(R, G, B) * L * On * 110.0 * lerp(0.45, 1.0, exp(-1.3 * dot(q, q)));', ['R', 'G', 'B', 'L', 'On', 'UV'], T3, 300)
+        for k, n in enumerate(('R', 'G', 'B', 'L', 'U')): mel.connect_material_expressions(D5[k], '', own, n)
+        for k, n in enumerate(('R', 'G', 'B', 'L')): mel.connect_material_expressions(D5[k], '', lit, n)
+        mel.connect_material_expressions(on, '', lit, 'On'); mel.connect_material_expressions(uv, '', lit, 'UV'); r = X(unreal.MaterialExpressionConstant, -300, 500); r.set_editor_property('r', 0.25)
+        mel.connect_material_property(own, '', P.MP_BASE_COLOR); mel.connect_material_property(lit, '', P.MP_EMISSIVE_COLOR); mel.connect_material_property(r, '', P.MP_ROUGHNESS)
+        for k in ('used_with_nanite', 'used_with_instanced_static_meshes'): m.set_editor_property(k, True)
+        mel.recompile_material(m); eal.save_loaded_asset(m)
         # (v2.20.6: the glass of the hose cabinets' doors: clear; Nanite draws no clear material: its plain mesh is drawn instead, below)
         name = 'M_Glass'
         if eal.does_asset_exist(f'{F}/{name}'): m = eal.load_asset(f'{F}/{name}'); mel.delete_all_material_expressions(m)
@@ -256,10 +275,10 @@ def build():
     piece = {a.get_actor_label(): a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCDoorPiece)}; D = []
     for i, d in enumerate(info.get('doors', [])):
         a = eas.spawn_actor_from_class(unreal.WTCDoor, v3(d['hinge'])); a.set_actor_label(f"Door {i:02d} ({d['label']})"); a.set_folder_path('Doors')
-        for k, v in (('index', i), ('label', d['label']), ('layer', d['layer']), ('locked', d['locked']), ('closer', d['closer']), ('lift', bool(d.get('lift'))), ('rate', float(d.get('rate', 0.9))), ('reach', float(d['reach'])), ('lock_at', v3(d['lock']['at'] if d.get('lock') else (0, 0, 0))), ('lock_out', v3(d['lock']['out'] if d.get('lock') else (0, 0, 0))), ('lock_back', v3((d.get('lock') or {}).get('back') or (0, 0, 0))), ('bar', bool((d.get('lock') or {}).get('bar'))), ('start_keyed', bool(d.get('keyed'))),
+        for k, v in (('index', i), ('label', d['label']), ('layer', d['layer']), ('locked', d['locked']), ('closer', d['closer']), ('lift', bool(d.get('lift'))), ('rate', float(d.get('rate', 0.9))), ('reach', float(d['reach'])), ('lock_at', v3(d['lock']['at'] if d.get('lock') else (0, 0, 0))), ('lock_out', v3(d['lock']['out'] if d.get('lock') else (0, 0, 0))), ('lock_back', v3((d.get('lock') or {}).get('back') or (0, 0, 0))), ('bar', bool((d.get('lock') or {}).get('bar'))), ('latch', bool((d.get('lock') or {}).get('latch'))), ('start_keyed', bool(d.get('keyed'))),
                      ('valve_axis', v3(d['valve']['axis'] if d.get('valve') else (0, 0, 0))), ('turns', float(d['valve']['turns']) if d.get('valve') else 0.0), ('rest', float(d['valve'].get('rest', 0)) if d.get('valve') else 0.0), ('push', float(d['valve'].get('push', 0)) if d.get('valve') else 0.0),
                      ('start_open', bool(d.get('start'))), ('plant_id', (d.get('plant') or {}).get('id', 'None')), ('plant_kind', (d.get('plant') or {}).get('kind', 'None')), ('plant_system', (d.get('plant') or {}).get('system', '')),
-                     ('movers', [struct(unreal.WTCDoorMover, pieces=[piece[n] for n in m['meshes']], at=[v3(p) for p in m['at']], yaw=[float(y) for y in m['yaw']], press=float(m.get('press', 0)), roll=float(m.get('roll', 0)), key=float(m.get('key', 0)), car=bool(m.get('car')), cord=v3(m.get('cord', (0, 0, 0))), snap_axis=v3(m.get('snap', {}).get('axis', (0, 0, 0))), snap_drop=v3(m.get('snap', {}).get('drop', (0, 0, 0))), snap_turns=float(m.get('snap', {}).get('turns', 0)), snap_from=float(m.get('snap', {}).get('from', 0))) for m in d['movers']])): a.set_editor_property(k, v)
+                     ('movers', [struct(unreal.WTCDoorMover, pieces=[piece[n] for n in m['meshes']], at=[v3(p) for p in m['at']], yaw=[float(y) for y in m['yaw']], press=float(m.get('press', 0)), roll=float(m.get('roll', 0)), key=float(m.get('key', 0)), slide=v3(m.get('slide', (0, 0, 0))), car=bool(m.get('car')), cord=v3(m.get('cord', (0, 0, 0))), snap_axis=v3(m.get('snap', {}).get('axis', (0, 0, 0))), snap_drop=v3(m.get('snap', {}).get('drop', (0, 0, 0))), snap_turns=float(m.get('snap', {}).get('turns', 0)), snap_from=float(m.get('snap', {}).get('from', 0))) for m in d['movers']])): a.set_editor_property(k, v)
         for m in a.get_editor_property('movers'):
             for p in m.get_editor_property('pieces'): p.set_editor_property('door', a)
         D.append(a)
@@ -270,7 +289,7 @@ def build():
     for o in [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCLift)]: eas.destroy_actor(o)
     for l in info.get('lifts', []):
         a = eas.spawn_actor_from_class(unreal.WTCLift, v3(l['controls'][0]['at'])); a.set_actor_label(l['name']); a.set_folder_path('Elevators'); names = sorted({p['glow'] for p in l['pieces'] if p['glow']})
-        for k, v in (('label', l['name']), ('circuit', l['circuit']), ('fast', float(l.get('fast', 20))), ('power', l.get('power') or 'None'), ('half', float(l.get('half', 2.6))), ('lights', l.get('lights') or 'None'), ('pump_at', v3(l.get('pump') or (0, 0, 0))), ('car', [struct(unreal.WTCLiftPart, piece=piece[q['mesh']], a=float(q['a']), b=float(q['b']), z0=float(q['z0']), z1=float(q['z1'])) for q in l['car']]), ('doors', [D[i] for i in l['doors']]),
+        for k, v in (('label', l['name']), ('circuit', l['circuit']), ('fast', float(l.get('fast', 20))), ('power', l.get('power') or 'None'), ('half', float(l.get('half', 2.6))), ('lights', l.get('lights') or 'None'), ('oil_valve', l.get('oil') or 'None'), ('lower_valve', l.get('lower') or 'None'), ('pump_at', v3(l.get('pump') or (0, 0, 0))), ('car', [struct(unreal.WTCLiftPart, piece=piece[q['mesh']], a=float(q['a']), b=float(q['b']), z0=float(q['z0']), z1=float(q['z1'])) for q in l['car']]), ('doors', [D[i] for i in l['doors']]),
                      ('controls', [struct(unreal.WTCLiftControl, id=c['id'], label=c['label'], move=c['move'], at=v3(c['at']), out=v3(c['out']), r=float(c['r']), pieces=[piece[p['mesh']] for p in l['pieces'] if p['control'] == i], way=float(c['way']), far=float(c['far']), both=bool(c['both']), slide=v3(c['slide']), rides=c.get('rides', ''),
                                           pivot=v3(c['pivot']), axis=v3(c['axis']), swing=float(c['swing']), cord=[piece[n] for n in c['cord']], cord_a=v3(c['cord_a']), cord_b=v3(c['cord_b']), through=[v3(p) for p in c['through']]) for i, c in enumerate(l['controls'])]),
                      ('floors', [struct(unreal.WTCLiftFloor, name=f['n'], y=float(f['y']), stop=bool(f['stop'])) for f in l['floors']]),   # v2.19.13
@@ -297,6 +316,15 @@ def build():
     a.set_editor_property('screens', [struct(unreal.WTCScreen, of=q['of'], own=q['own'], at=v3(q['at']), right=v3(q['right']), out=v3(q['out']), w=float(q['w']), h=float(q['h']), line=float(q['line']), layer=q.get('layer', '')) for q in info.get('screens', [])])   # v2.19.13
     a.set_editor_property('net_sources', net['sources']); a.set_editor_property('net_loads', [struct(unreal.WTCNetLoad, at=l[0], name=l[1]) for l in net['loads']])
     log(f"the plant: {len(a.get_editor_property('items'))} valves and switches, {len(a.get_editor_property('rotors'))} machines, {len(a.get_editor_property('vents'))} grilles, {len(a.get_editor_property('feeds'))} feeds")
+    # v2.22.11: "Big Blue" (WTCBoard): its buttons and lights on its five leaves
+    for o in [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCBoard)]: eas.destroy_actor(o)
+    for b in info.get('boards', []):
+        L = [D[k] for k in b['leaves']]; mid = [sum(info['doors'][k]['hinge'][j] for k in b['leaves']) / len(L) for j in range(3)]; mid[2] += 120.0
+        a = eas.spawn_actor_from_class(unreal.WTCBoard, v3(mid)); a.set_actor_label(f"{b['name']} (remote central control panel)"); a.set_folder_path('Plant'); colour = {'g': 0, 'w': 1, 'b': 2, 'k': 3}
+        for k, v in (('label', b['name']), ('layer', b['layer']), ('feed', b['feed']), ('leaves', L), ('right', v3(b['right'])), ('out', v3(b['out'])), ('up_to', float(b['up'])),
+                     ('items', [struct(unreal.WTCBoardItem, leaf=int(q['leaf']), key=q['kind'] == 'key', at=v3(q['at']), colour=colour[q['colour']], on=bool(q['on']), unit=q['unit'] or 'None', name=q['name'], where=q['where'], purges=q['purges']) for q in b['items']]),
+                     ('parts', [struct(unreal.WTCBoardPart, role=q['role'], off=v3(q['off']), half=v2(q['half']), pieces=[piece[m] for m in q['meshes']]) for q in b['parts']])): a.set_editor_property(k, v)
+        log(f"{b['name']}: {len(b['items'])} controls and keys on {len(L)} leaves")
     # v2.20.15: the sprinkler heads, and the water on the floor
     for o in [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCWater)]: eas.destroy_actor(o)
     a = eas.spawn_actor_from_class(unreal.WTCWater, unreal.Vector(0, 0, 0)); a.set_actor_label('Water (sprinkler heads, wet floors)'); a.set_folder_path('Plant')

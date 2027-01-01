@@ -72,6 +72,9 @@ def mirror():      # the restrooms' mirrors, shaded: what is seen in them, and w
     pc.set_option('view', 0); con('t.MaxFPS 0'); con('r.VSync 0'); view((0, 0, El(279)), (0, -20 * FT, El(279))); yield 4.0; far = var()
     for n, p, q in (('men', (58 * FT, -11.3 * FT, El(279.3)), (54.3 * FT, -11.3 * FT, El(278.5))), ('women', (50 * FT, -14.5 * FT, El(279.3)), (44.5 * FT, -14.5 * FT, El(277)))): view(p, q); yield 5.0; yield from pace(3.0); shot(f'mirror_{n}'); yield 1.0
     near = var(); con(B_ + ' 0'); yield 3.0; yield from pace(3.0); check('near a mirror what is bright mirrors again, at next to no cost', far == 0 and near == 3 and PACE[-2] < PACE[-1] * 1.2, f'{far}, {near}; ms a picture: the men\'s {PACE[-3]:.1f}, the women\'s {PACE[-2]:.1f}, there the plain way {PACE[-1]:.1f}')
+    # v2.22.11 (the user: "cant see myself in mirrors when in first person"): on foot one's own body is in it (to be looked at: lit, its head on, nothing of it before the eyes), and gone again away from a mirror
+    con(B_ + ' 3'); view((57 * FT, -12.2 * FT, El(279.4)), (54.3 * FT, -11.3 * FT, El(278.6)), False); yield 4.0; check("before the men's mirror on B3 one's own body stands there for it", pawn.in_mirror() and not pawn.is_figure_drawn()); shot('mirror_self'); yield 1.0; pawn.set_torch(True); yield 2.0; shot('mirror_self_torch'); yield 1.0; pawn.set_torch(False)
+    view((0, 0, El(279.4)), (0, -20 * FT, El(279))); yield 2.0; check('and away from a mirror it is not', not pawn.in_mirror())
     con('t.MaxFPS 60'); pc.set_option('view', 0 if os.environ.get('WTC_LIT') else 1)
 
 def body():

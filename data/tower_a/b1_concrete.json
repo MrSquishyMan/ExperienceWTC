@@ -1334,7 +1334,7 @@
 {
 "x0": 59.083,
 "z0": -19.323,
-"x1": 75.2497,
+"x1": 74.7497,
 "z1": -10.677,
 "top": 294.0,
 "t": 0.375
@@ -15725,6 +15725,54 @@
 {
 "pts": [
 [
+40.6771,
+49.8333
+],
+[
+49.3229,
+49.8333
+],
+[
+49.3229,
+50.2994
+],
+[
+40.6771,
+49.8672
+]
+],
+"bot": 292.7917,
+"top": 293.625,
+"tag": "bank",
+"src": "the bank widened round the southernmost conduit at 7270, whose sleeve cuts SCA-10's \"53'-9\"\" (ASSUMED), 14 1/2\" (8-AB4-13.4 K-K)"
+},
+{
+"pts": [
+[
+20.6771,
+-54.5298
+],
+[
+29.3229,
+-53.8453
+],
+[
+29.3229,
+-53.7917
+],
+[
+20.6771,
+-53.7917
+]
+],
+"bot": 292.7917,
+"top": 293.625,
+"tag": "bank",
+"src": "the bank widened round the northernmost conduit at 5786, whose sleeve lies 5\" beyond SCA-10's \"157'-4 1/2\"\" (ASSUMED), 14 1/2\" (8-AB4-13.4 K-K)"
+},
+{
+"pts": [
+[
 90.8434,
 -53.3281
 ],
@@ -19906,8 +19954,8 @@
 "strings": {}
 },
 {
-"what": "the hoistway of Freight Elevator 5 by column 708 (the lease exhibits, WTC-581 M-3; between the two beams' casings; cut into the slab later)",
-"x0": 75.2497,
+"what": "the hoistway of Freight Elevator 5 by column 708 (the lease exhibits, WTC-581 M-3, the survey S-002; between the two beams' casings; cut into the slab later)",
+"x0": 74.7497,
 "x1": 87.9163,
 "z0": -19.323,
 "z1": -10.677,

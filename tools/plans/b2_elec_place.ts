@@ -5,6 +5,7 @@
 // usage: node node_modules/esbuild/bin/esbuild tools/plans/b2_elec_place.ts --bundle --platform=node --format=esm --outfile=<tmp>/b2ep.mjs --loader:.json=json && node --max-old-space-size=8192 <tmp>/b2ep.mjs data/tower_a/b2_elec.json
 import { buildSite } from '../../src/scenes/site';
 import { place, type Row, type W } from './elec_place';
+import CEIL from '../../data/tower_a/b2_ceiling.json';
 const C = 103.583, L = (n: number) => `LPCSL1A-${n}`, R = (n: number) => `RPCSL1A-${n}`, E = (n: number) => `ERPCSL2A-${n}`, xz = (e: number, n: number): [number, number] => [C - e, C - n];
 /** a line of so many 4' fixtures end to end, its middle: hung in pairs, 3" between them */
 const PARTS: Record<number, [number, 1 | 2][]> = { 1: [[0, 1]], 2: [[0, 2]], 3: [[-2.233, 2], [4.342, 1]], 4: [[-4.342, 2], [4.342, 2]], 6: [[-8.683, 2], [0, 2], [8.683, 2]] };
@@ -13,8 +14,8 @@ type F = [at: number, n: number, circuit?: string];
 const ew = (n: number, c: string, ...es: F[]): Row => [C - n, es.flatMap(([e, k, own]) => PARTS[k].map(([d, m]): [number, 1 | 2, string] => [C - e + d, m, own ?? c]))];
 /** lights that run north and south: a line at E e */
 const ns = (e: number, c: string, ...nn: F[]): Row => [C - e, nn.flatMap(([n, k, own]) => PARTS[k].map(([d, m]): [number, 1 | 2, string] => [C - n + d, m, own ?? c])), undefined, 'z'];
-/** under the telephone conduits and the sprinklers' main of corridors no. 3 and 4 */
-const low = (q: Row): Row => [q[0], q[1], 6.87, q[3]];
+/** v2.22.11: the fixtures in the ceilings of corridors no. 3 and 4, the hall, the way to the south (circuit 1) and of the restrooms on no. 4 (12): south of N 99' */
+const RECESSED = (CEIL.fixtures as number[][]).filter(q => q[1] > C - 99).map(([x0, z0, x1, z1, h]) => ({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, ...(z1 - z0 > x1 - x0 ? { along: 'z' as const } : {}), circuit: L(h > 291.32 ? 1 : 12), ceil: h }));
 const ROWS: Row[] = [
   // ---- maintenance storage, telephone equipment
   ...[198.2, 188.1].map(n => ew(n, L(3), [164.5, 2], [152.5, 2], [142.5, 1], [134.5, 1], [124.5, 2], [114.5, 1])),
@@ -23,7 +24,7 @@ const ROWS: Row[] = [
   ...[198.9, 188.75, 178.9].flatMap(e => [ns(e, L(5), [139.1, 3], [125.1, 2], [113.1, 2]), ns(e, L(18), [101, 2], [87, 3])]), ns(168.8, L(5), [119, 3]), ns(158.8, L(5), [114.9, 3]), ns(158.8, L(18), [100.9, 2], [87, 3]), ns(168.8, L(18), [87, 3]),
   ew(123.5, L(7), [143.7, 3]), ew(116.6, L(7), [143.7, 3]), ew(109.5, L(7), [147.8, 1], [139.6, 1]), ew(122.4, L(7), [122.7, 6]), ew(115.4, L(7), [126.7, 4]), ns(128.5, L(7), [103.1, 1]),
   // ---- electrical maintenance shop, its offices
-  ns(97.9, L(4), [190.6, 2], [180.6, 1], [164.7, 1], [154.8, 2]), ...[88.65, 78.65, 68.7, 61.7].map(e => ns(e, L(4), [190.6, 2], [178.7, 2], [166.7, 2], [154.8, 2])), ew(190.9, L(6), [54, 2]), ew(185, L(6), [54, 2]), ew(178.8, L(6), [54, 2]), ew(172.4, L(6), [56, 1]), ...[165.7, 158.6, 151.3].map(n => ew(n, L(6), [54, 2], [42.7, 2])),
+  ns(97.9, L(4), [190.6, 2], [180.6, 1], [164.7, 1], [154.8, 2]), ...[88.65, 78.65, 68.7, 61.7].map(e => ns(e, L(4), [190.6, 2], [178.7, 2], [166.7, 2], [154.8, 2])), ew(190.9, L(6), [54, 2]), ew(185, L(6), [54, 2]), ew(178.8, L(6), [54, 2]), ew(172.4, L(6), [56, 1]), ...[165.7, 158.6, 152.7].map(n => ew(n, L(6), [54, 2], [42.7, 2])),      // (the last row 1'-5" north of E-A-6's: clear of "Big Blue"'s leaves, which open 2'-6" into the shop)
   // ---- the pump room ("FD", "pendant mount at bottom level of beams")
   ...[[29, 191.8, E(7)], [29, 181, L(1)], [14, 191.9, L(1)], [14, 181, L(1)]].map(([e, n, c]): Row => [C - (e as number), [[C - (n as number), 1, c as string]], 7.9, 'z']),
   // ---- the east side: electrical supervisors' offices, mechanical offices, corridor no. 7's (Freight Elevator 5's hoistway came later: what would hang in it is left out)
@@ -32,9 +33,9 @@ const ROWS: Row[] = [
   // ---- the janitors' office, the security lockers
   ew(119.8, L(9), [78.5, 2]), ew(115.8, L(9), [80.5, 3]), ew(107.9, L(9), [78.5, 2]), ew(99.7, L(9), [76.5, 1]), ...[66.6, 58.4, 50.6].map(e => ns(e, L(9), [120.4, 1], [114.4, 1], [109.2, 1]))   /* (three on a line, parted by the supply and the sprinklers' lines across them) */, ns(50.4, L(9), [102.2, 2]),
   // ---- the restrooms, the locker rooms and the police register room by them
-  ns(40.5, L(12), [120.4, 1], [114.4, 1]), ns(43.4, L(12), [114.4, 1]), ew(87.3, L(12), [92.6, 2]), ew(85.5, L(12), [82, 2], [72.3, 1], [61.9, 2], [50.1, 2], [35.8, 2]), ...[165.5, 157.5, 149.5, 143.1].map(e => ns(e, L(12), [46.3, 3])), ew(33.8, L(12), [162.5, 2], [146.3, 2]),
+  ns(40.5, L(12), [120.4, 1], [114.4, 1]), ns(43.4, L(12), [114.4, 1]), ew(87.3, L(12), [92.6, 2]), ew(85.5, L(12), [50.1, 2], [35.8, 2]), ...[165.5, 157.5, 149.5, 143.1].map(e => ns(e, L(12), [46.3, 3])), ew(33.8, L(12), [162.5, 2], [146.3, 2]),
   // ---- corridors no. 3, 4, 5, the hall between them, the way to no. 5
-  ...[146.8, 138.5, 128.5].map(e => low(ns(e, L(1), [93.6, 1]))) /* (the first one 1'-8" east: clear of the shop's door as it swings) */, ...[118.6, 108.7].map(e => low(ns(e, L(1), [91.4, 2]))), ns(103.6, L(1), [80.6, 1], [68.5, 1], [54.5, 2]), ...[98.5, 88.6, 78.6, 68.6, 58.6, 48.6, 38.6].map(e => low(ns(e, L(1), [93.6, 1]))), ...[163.5, 153.5, 143.5, 133.4, 123.4, 113.4].map(e => ns(e, L(1), [57.7, 1])),
+  ns(103.6, L(1), [54.5, 2]),   /* (v2.22.11: no. 3, no. 4, the hall and the way: in their ceiling, b2_ceiling.json) */ ...[163.5, 153.5, 143.5, 133.4, 123.4, 113.4].map(e => ns(e, L(1), [57.7, 1])),
   ...[91.9, 80.3, 68.6].map(e => ns(e, L(15), [54.4, 2])),
   // ---- south: lunch room, lockers, offices, corridor no. 6, mechanical maintenance shop
   ...[199.7, 187.6, 175.6].map(e => ns(e, L(11), [73.8, 2], [62.9, 2], [52.1, 2], [41.2, 2], [30.2, 2])), ...[52.2, 43.2, 34].map(n => ew(n, L(13), [136.1, 1])), ew(47.5, L(13), [122.8, 2]), ew(35.3, L(13), [122.8, 2]), ...[168.7, 160.1, 151.5, 143.1, 134.5, 126, 117.4].map(e => ns(e, L(13), [23.9, 1], [15.8, 1, e === 126 || e === 151.5 ? E(9) : undefined], [7.7, 1])),
@@ -66,4 +67,4 @@ const WALL: W[] = [
   ...pit('3 and 4', 10, [73.4, 62.3, '-z']), ...pit('1 and 2', 14, [52.3, 62.3, '-z']),
 ];
 place({ src: 'T-A-A-284 rev 15, E-A-6 rev 1 (12-18-67), E-A-115 rev 1; tools/plans/b2_elec_place.ts', floor: 284, build: () => buildSite({ faces: false }).world, own: /^elec:b2:(?!bank)/, ownSrc: /^(E-A-6 rev 1|T-A-A-284 rev 15(, E-A-6 rev 1)?): (a pair of fixtures|a fixture, type|the A\.C|the lampholder)/, slab: /^arch:b1:slab/, over: /^arch:b1/, faces: /^arch:(b2w|b1:casing|tile|ceil)|^arch:b2/,
-  rows: [[ROWS, 1]], vt: VT, rose: ROSE, wall: [...WALL, ...PIT.map(([p, c, x, , , s]): W => ['lamp', x, s * 24.04, s < 0 ? '-z' : 'z', 6.5, E(c), `a lampholder in the pit of elevators ${p}`])] });
+  rows: [[ROWS, 1]], recessed: RECESSED, vt: VT, rose: ROSE, wall: [...WALL, ...PIT.map(([p, c, x, , , s]): W => ['lamp', x, s * 24.04, s < 0 ? '-z' : 'z', 6.5, E(c), `a lampholder in the pit of elevators ${p}`])] });

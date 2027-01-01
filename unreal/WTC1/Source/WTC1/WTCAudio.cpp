@@ -82,7 +82,7 @@ USoundAttenuation* UWTCAudio::MakeFade(UObject* Outer, float In, float Out, floa
 float UWTCAudio::Walls(const UWorld* World, const FVector& Ear, const FVector& At, const AActor* Without)
 {
 	const double D = FVector::Dist(Ear, At); if (!World || D < 45.0) return 0.f; const FVector V = (At - Ear) / D; FCollisionQueryParams Q(SCENE_QUERY_STAT(WTCWalls), false, Without); double Db = 0.0, T = 0.0;
-	static const TSet<FString> Heavy = { TEXT("concrete"), TEXT("slab"), TEXT("slab_trowel"), TEXT("concrete_rough"), TEXT("cmu"), TEXT("cmu_yellow"), TEXT("cmu_cream"), TEXT("spray_glaze"), TEXT("glazed_blue"), TEXT("glazed_orange"), TEXT("glazed_yellow"), TEXT("glazed_slate"), TEXT("rock"), TEXT("fill"), TEXT("paint"), TEXT("hm_door"), TEXT("wall_tile") };
+	static const TSet<FString> Heavy = { TEXT("concrete"), TEXT("slab"), TEXT("slab_trowel"), TEXT("dustproof"), TEXT("concrete_rough"), TEXT("cmu"), TEXT("cmu_yellow"), TEXT("cmu_cream"), TEXT("spray_glaze"), TEXT("glazed_blue"), TEXT("glazed_orange"), TEXT("glazed_yellow"), TEXT("glazed_slate"), TEXT("rock"), TEXT("fill"), TEXT("paint"), TEXT("hm_door"), TEXT("wall_tile") };
 	auto Is = [](const FHitResult& H) { const UStaticMeshComponent* C = Cast<UStaticMeshComponent>(H.GetComponent()); const UStaticMesh* M = C ? C->GetStaticMesh() : nullptr; return M && Heavy.Contains(AWTCWays::MaterialOfMesh(M->GetName())); };
 	for (int32 N = 0; N < 14 && T < D && Db < 66.0; ++N)
 	{

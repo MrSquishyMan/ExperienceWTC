@@ -224,8 +224,12 @@ export function wallPhone(w: World, s: { at: number[]; out: number[] }, src: str
 }
 
 type Spot = { at: number[]; out: number[] } | null;
+/** a panel's alarm bell (red gong) and its trouble bell (steel) */
+function bells(w: World, list: Spot[] | undefined, src: string) {
+  (list ?? []).filter((q): q is NonNullable<Spot> => !!q).forEach((s, n) => { const H = front(w, at(s.at), s.out as V3, `${src} ${n ? 'trouble' : 'alarm'} bell (its form and place ASSUMED)`, 'bell'); H.box(-i(2), -i(2), 0.004, i(2), i(2), i(1.6), 'conduit_paint', 'its box', 'box'); H.turn([0, 0, i(1.6)], 'd', [[0, i(3)], [i(0.5), i(3)], [i(1.3), i(2.4)], [i(1.7), i(1.2)], [i(1.8), i(0.4)]], n ? 'steel' : RED, 'its gong', 'bell'); H.turn([0, 0, i(3.4)], 'd', [[0, i(0.35)], [i(0.2), i(0.3)]], 'satin_chrome', "its gong's nut", 'bell'); });
+}
 function walls(w: World) {
-  const S = P.walls as unknown as { panel: Spot; terminals: Spot; horns: { n: string; at?: number[]; out?: number[] }[]; station: Spot; phone: Spot; td: Spot; fuse: Spot; path?: { panel: Spot; terminals: Spot; bells: Spot[] } };
+  const S = P.walls as unknown as { panel: Spot; terminals: Spot; horns: { n: string; at?: number[]; out?: number[] }[]; station: Spot; phone: Spot; td: Spot; fuse: Spot; bells: Spot[]; cpb: Spot; path?: { panel: Spot; terminals: Spot; bells: Spot[] } };
   const box = (s: Spot, src: string, tag: string, W: number, H: number, D: number, mat: string, what: string): Kit | null => { if (!s) return null; const K = front(w, at(s.at), s.out as V3, src, tag); K.box(-W / 2, -H / 2, 0.004, W / 2, H / 2, D - i(0.1), mat, what, 'box'); K.box(-W / 2 + i(0.15), -H / 2 + i(0.15), D - i(0.1), W / 2 - i(0.15), H / 2 - i(0.15), D, mat, 'its cover', 'cover'); return K; };
   let K = box(S.panel, `E-A-107, E-A-2 rev 1; ${C82} E-3 ("existing high voltage smoke detection panel"): the first smoke detection panel, 23 zones (its form ASSUMED)`, 'smoke_panel', 3, 3.2, 0.58, 'panel_grey', 'its box');
   if (K) {   // v2.19.8 (the user: "if a smoke detector goes off the light on the SDP should illuminate"): a zone to each unit that has detectors, the 23rd a spare (which zone is whose: ASSUMED; WTC-861.082 took this panel's own detectors out and left it hanging)
@@ -240,8 +244,11 @@ function walls(w: World) {
     if (K) { plate(K, 'PATH SMOKE DETECTION PANEL', 0, 1.35, i(1.1), i(28), 0.58); const Z = ['ACS-S5-S6', 'ACS-S5-S7', 'ACR-S5-S6', 'ACR-S5-S7', 'VS-S5-S11', 'VS-S5-S4', 'E-S5-S18', ...Array.from({ length: 10 }, (_, n) => `ESC P-${n + 1}`)];
       Z.forEach((u, n) => { const z = -1.2 + (n % 8) * 0.343, y = 0.85 - Math.floor(n / 8) * 0.55; K!.box(z - i(1.3), y - i(1.7), 0.58, z + i(1.3), y + i(1.7), 0.58 + i(0.08), 'equip_paint', `zone ${n + 1}'s module`, 'module'); led(K!, z, y + i(0.8), 0.58 + i(0.08), i(0.26), `FA-Z-${n < 5 ? u : `PATH-${n + 1}`}`); text(K!, `ZONE ${n + 1}`, z, y - i(0.55), i(0.42), i(2.2), 0.58 + i(0.08), BLK); text(K!, u, z, y - i(1.3), i(0.42), i(2.3), 0.58 + i(0.08), BLK); }); }
     K = box(S.path.terminals, "E-P-43 rev 7: the terminal strip cabinet of PATH's smoke detection panel (its form ASSUMED)", 'terminals', 1.1, 2, 0.48, 'panel_grey', 'its box'); if (K) plate(K, 'T.S.C.', 0, 0.75, i(0.9), i(7), 0.48);
-    (S.path.bells ?? []).filter((q): q is NonNullable<Spot> => !!q).forEach((s, n) => { const H = front(w, at(s.at), s.out as V3, `E-P-42 rev 6: PATH's ${n ? 'trouble' : 'alarm'} bell (its form and place ASSUMED)`, 'bell'); H.box(-i(2), -i(2), 0.004, i(2), i(2), i(1.6), 'conduit_paint', 'its box', 'box'); H.turn([0, 0, i(1.6)], 'd', [[0, i(3)], [i(0.5), i(3)], [i(1.3), i(2.4)], [i(1.7), i(1.2)], [i(1.8), i(0.4)]], n ? 'steel' : RED, 'its gong', 'bell'); H.turn([0, 0, i(3.4)], 'd', [[0, i(0.35)], [i(0.2), i(0.3)]], 'satin_chrome', "its gong's nut", 'bell'); });
+    bells(w, S.path.bells, "E-P-42 rev 6: PATH's");
   }
+  bells(w, S.bells, 'E-A-107 rev 1: the first smoke detection panel\'s');      // v2.22.11 (over it: their place ASSUMED)
+  // v2.22.11 (the user: "it lands in the electrical closet pull box where there is nothing else for the FA system"): the first alarm's own pull box, where E-A-2 rev 1 and E-A-98 rev 1 bring sub-level 5's horns and station together and go up to sub-level 3's (the conduits: tools/plans/fa_ways.ts)
+  K = box(S.cpb, 'E-A-2 rev 1, E-A-98 rev 1: "C.P.B.", the communication pull box in electric closet C (its size ASSUMED)', 'cpb', 10 / 12, 1, 0.5, 'panel_grey', 'its box'); if (K) { plate(K, 'C.P.B.', 0, 0.28, i(0.8), i(5), 0.5); plate(K, 'FIRE ALARM', 0, 0.14, i(0.6), i(5), 0.5, RED); for (const u of [-1, 1]) for (const v of [-1, 1]) K.slotted([u * i(4.5), v * i(5.5), 0.5], 1, i(0.3), 'satin_chrome', "its cover's screw", 'cover'); }
   K = box(S.terminals, 'E-A-107: the terminal cabinet of the first smoke detection panel (its form ASSUMED)', 'terminals', 1.1, 2, 0.48, 'panel_grey', 'its box'); if (K) plate(K, 'T.S.C.', 0, 0.75, i(0.9), i(7), 0.48);
   for (const h of S.horns) {   // E-A-130: a horn on a wall bracket, its box behind
     if (!h.at) continue; w.sounders.push({ kind: 'horn', of: 'FA-ALARM', at: at(h.at), out: h.out as V3 }); horn4050(front(w, at(h.at), h.out as V3, `E-A-98, E-A-130: a fire alarm horn, ${h.n}: a Simplex 4050 (the user, 2026-12-31; its form after their photograph, its size ASSUMED)`, 'horn'));

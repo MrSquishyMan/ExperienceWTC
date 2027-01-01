@@ -239,10 +239,10 @@ for r in ('109 112 115', '121 124', '127 130', '133 136', '145 148 151', '201 20
 L.diagonal(-1, U('301', 'E'), IF, 'southeast', f'{A12}: the 6" wall across the southeast corner, from 301 to 259, up to the floor over it')
 
 # ------------------------------------------------------------------------------------------------ 10b. Freight Elevator 5's hoistway and the lobby before it (v2.21.6: the user; docs/readings/b3_pits.md)
-F2 = 'the later plans of B3 (the lease exhibit, the REOA plan, WTC-581 M-3)'; F2N, F2S, F2W, F2E = N(122.906), N(114.26), E(28, 4), E(15, 8); FP = f'{F2}: Freight Elevator 5\'s hoistway: 8" block (ASSUMED), over its pit\'s walls'; FB = f'{F2}: the lobby before it; 6" block (ASSUMED)'
-FE5D = (E(27), E(17), FL, FL + 8, 1)            # its freight doors: 10'-0" x 8'-0" (the width as the survey plan of B2, S-002wtc_284, has it: v2.21.10; the height ASSUMED)
-W('Freight Elevator 5\'s hoistway, south wall', 'x', F2S, F2S + 8 * IN, E(29), E(15), 0, s=FP, holes=[FE5D]); W('Freight Elevator 5\'s hoistway, north wall', 'x', F2N - 8 * IN, F2N, E(29), E(15), 0, s=FP)
-W('Freight Elevator 5\'s hoistway, west wall', 'z', E(29), F2W, F2N, F2S, 0, s=FP); W('Freight Elevator 5\'s hoistway, east wall', 'z', F2E, E(15), F2N, F2S, 0, s=FP)
+F2 = 'the later plans of B3 (the lease exhibit, the REOA plan, WTC-581 M-3), the survey of B2 (S-002)'; F2N, F2S, F2W, F2E = N(122.906), N(114.26), E(28, 10), E(15, 8); FP = f'{F2}: Freight Elevator 5\'s hoistway: 8" block (ASSUMED), over its pit\'s walls'; FB = f'{F2}: the lobby before it; 6" block (ASSUMED)'
+FE5D = (E(27, 3), E(17, 3), FL, FL + 8, 1)            # its freight doors: 10'-0" x 8'-0" (the width as the survey plan of B2, S-002wtc_284, has it: v2.21.10; the height ASSUMED)
+W('Freight Elevator 5\'s hoistway, south wall', 'x', F2S, F2S + 8 * IN, E(29, 6), E(15), 0, s=FP, holes=[FE5D]); W('Freight Elevator 5\'s hoistway, north wall', 'x', F2N - 8 * IN, F2N, E(29, 6), E(15), 0, s=FP)
+W('Freight Elevator 5\'s hoistway, west wall', 'z', E(29, 6), F2W, F2N, F2S, 0, s=FP); W('Freight Elevator 5\'s hoistway, east wall', 'z', F2E, E(15), F2N, F2S, 0, s=FP)
 # (v2.21.10, the user: "the extra walls round F.E. 5 are not needed yet": the lobby before it, 6" block with a pair of doors in its east wall, came with a later contract: E 15'-6" / 15'-0" and N 104'-0" / 103'-6" of the later plans)
 
 # ------------------------------------------------------------------------------------------------ 11. where the floor is open to the sub-grade, which is not built: open, nothing before it (RULES 175)
