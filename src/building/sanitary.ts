@@ -6,6 +6,7 @@ import type { V3 } from '../core/math';
 import { mover } from '../gen/door';
 import { Kit } from '../gen/kit';
 import { printed } from '../gen/lettering';
+import { RUN_ENDS } from '../gen/mep';
 import { openLater } from '../gen/openings';
 import type { P2 } from '../gen/plate';
 import { World } from '../world/world';
@@ -15,6 +16,12 @@ const i = (v: number) => v / 12, CHINA = 'china', M = 'satin_chrome', SS = 'sati
 export type Poly = P2[];
 export interface Ctx { w: World; /** what its sources are */ src: string; /** b3 */ lv: string; /** the letters in its valves' names: CW-B3-... */ up: string }
 const T = (st: P2[]): P2[] => st.map(([a, b]) => [i(a), i(b)]);
+/** v2.22.12 (the user: "you still have all the bathrooms ... not wired to anything ... inlets to the right spot, and outlets to the right spot"): where a fixture meets its pipes: a point of the wall's face (or the floor), the way out of the room, the system, the size (P-A-1 rev 6, "Fixture Connection Schedule").
+ *  The pipes' generators (b2_plumb.py, b3_plumb.py) lead a branch to each; `unplumbed` names those no pipe's end comes to: none may be left (tools/plans/fixture_check.ts, in the offline suite) */
+export interface Joint { p: V3; d: V3; sys: 'CW' | 'HW' | 'W' | 'S'; size: number; what: string }
+const JOINTS = new WeakMap<World, Joint[]>(); const joint = (w: World, K: Kit, z: number, y: number, sys: Joint['sys'], size: number, what: string, down = false) => { const L = JOINTS.get(w) ?? []; L.push({ p: K.at(i(z), i(y), down ? i(12) : 0), d: down ? [0, -1, 0] : K.dir(0, 0, -1), sys, size, what }); JOINTS.set(w, L); };
+export const jointsOf = (w: World) => JOINTS.get(w) ?? [];
+export const unplumbed = (w: World) => jointsOf(w).filter(j => !RUN_ENDS.some(e => e.tag.startsWith('plumb:') && Math.hypot(e.p[0] - j.p[0], e.p[1] - j.p[1], e.p[2] - j.p[2]) < 0.03 && -(e.d[0] * j.d[0] + e.d[1] * j.d[1] + e.d[2] * j.d[2]) > 0.9 && e.what.includes(` ${j.sys}: `))).map(j => `${j.what}: no ${j.size}" ${j.sys} at ${j.p.map(v => v.toFixed(3)).join(', ')}`);
 /** an outline round a centre (inches): a half-width, how far to the back and to the front; `n` flats, one of them square to the wall at the back */
 const egg = (a: number, back: number, front: number, n = 28): Poly => Array.from({ length: n }, (_, k) => { const t = 2 * Math.PI * (k + 0.5) / n, s = Math.sin(t), c = Math.cos(t), r = 1 / Math.hypot(s / a, c / (c > 0 ? back : front)); return [r * s, -r * c] as P2; });
 /** how far a rounded rectangle [x0, y0, x1, y1] (the axis in it) reaches along a direction; r: its corners' radius at y0 and at y1 */
@@ -38,6 +45,7 @@ export function shell(K: Kit, O: V3, ax: [V3, V3, V3], S: Poly, st: Station[], m
     for (let k = 0; k < n; k++) {
       if (o.skip?.includes(k)) continue; const p = S[k], q = S[(k + 1) % n], u = In[k], v = In[(k + 1) % n], P = (a: P2, s: number, d: number, l: number): V3 => [i(a[0] * s), i(a[1] * s + d), i(l)];
       const A = [P(p, o0, d0, l0), P(q, o0, d0, l0), P(q, o1, d1, l1), P(p, o1, d1, l1)], B = hollow ? [P(u, i0, d0, l0), P(v, i0, d0, l0), P(v, i1, d1, l1), P(u, i1, d1, l1)] : [P([0, 0], 1, d0, l0), P([0, 0], 1, d1, l1)], all = [...A, ...B], c = [0, 1, 2].map(x => all.reduce((s, a) => s + a[x], 0) / all.length) as V3;
+      if (j === st.length - 2 && o.cut?.some(([a, b, e, h]) => all.every(P => a * P[0] + b * P[1] + e * P[2] > i(h) - 1e-4))) continue;   // (v2.22.12: nothing of it is left)
       const lo = [0, 1].map(x => Math.min(...all.map(a => a[x]))), hi = [0, 1].map(x => Math.max(...all.map(a => a[x]))), more: [number, number, number, number][] = [];
       const plane = (a: V3, b: V3, e: V3) => { const f = [0, 1, 2].map(x => b[x] - a[x]), g = [0, 1, 2].map(x => e[x] - a[x]); let N: V3 = [f[1] * g[2] - f[2] * g[1], f[2] * g[0] - f[0] * g[2], f[0] * g[1] - f[1] * g[0]]; const L = Math.hypot(...N); if (L < 1e-12) return; N = N.map(x => x / L) as V3; let h = dt(N, a); if (dt(N, c) > h) { N = N.map(x => -x) as V3; h = -h; } if (Math.max(Math.abs(N[0]), Math.abs(N[1])) > 1 - 1e-9) return; more.push([...N, h]); };
       plane(A[0], A[1], o0 * Math.hypot(...p) > o1 * Math.hypot(...p) ? A[3] : A[2]); if (hollow) plane(B[0], B[1], B[2]); plane(A[0], A[3], hollow ? B[i0 > 1e-6 ? 0 : 3] : B[0]); plane(A[1], A[2], hollow ? B[1] : B[0]);
@@ -60,8 +68,9 @@ function works(w: World, K: Kit, b: World, p: V3, id: string, label: string, axi
   w.doors.push({ leaf: m.parts[0].s, hinge: p, closedYaw: 0, swing: 1, open: 0, target: 0, label, locked: '', reach: 0.2, ...(closer ? { closer: true } : {}), movers: [m], parts: m.parts, valve: { axis, turns }, plant: { id, kind: 'valve', system: id.slice(0, 2), normal: false } });
 }
 /** an exposed flush valve on a spud at height y0 (inches), 4 3/4" from the wall; the supply comes out of the wall beside it */
-function flushValve(K: Kit, y0: number, what: string, r: number, id: string, spout: V3) {
-  const D = i(4.75), O: V3 = [0, 0, D], c = y0 + 11.5, W = `${what}'s flush valve`;
+function flushValve(K: Kit, y0: number, what: string, r: number, id: string, spout: V3, size: number, name: string, c = y0 + 11.5) {
+  joint(K.w, K, 4.75, c, 'CW', size, `${name}, its flush valve`);
+  const D = i(4.75), O: V3 = [0, 0, D], W = `${what}'s flush valve`;
   K.turn(O, 'y', T([[y0, r + 0.45], [y0 + 0.9, r + 0.45], [y0 + 1, r]]), M, `${W}: the nut on the spud`, 'valve'); K.turn(O, 'y', T([[y0 + 1, r], [c - 2.6, r]]), M, `${W}: its flush tube`, 'valve');
   K.turn(O, 'y', T([[c - 2.6, r + 0.3], [c - 1.7, r + 0.3], [c - 1.5, 1.1], [c + 0.9, 1.2], [c + 1, 1.5], [c + 2, 1.5], [c + 2.4, 1.15], [c + 2.6, 0.5]]), M, `${W}: its body and cover`, 'valve');
   K.turn([0, i(c), D], 'z', T([[1.215, 0.8], [2, 0.8], [2.1, 0.52], [3.9, 0.52]]), M, `${W}: its tailpiece and nut`, 'valve'); K.turn([i(4.75), i(c), 0], 'd', T([[0.01, 1.4], [0.12, 1.4], [0.35, 0.8], [0.35, 0.53], [3.6, 0.53], [3.6, 0.82], [6.1, 0.82], [6.3, 0.5]]), M, `${W}: the stop on its supply`, 'valve');
@@ -70,21 +79,29 @@ function flushValve(K: Kit, y0: number, what: string, r: number, id: string, spo
   const { z, y, d } = K.f, up = (d[1] * z[2] - d[2] * z[1]) * y[0] + (d[2] * z[0] - d[0] * z[2]) * y[1] + (d[0] * z[1] - d[1] * z[0]) * y[2];   // (its outer end goes down)
   works(K.w, K, b, K.at(-i(1.3), i(c), D), id, `the flush valve of ${what}`, d, Math.sign(up) * 0.04, spout, [i(1.2), 0, i(0.4)], true);
 }
-/** a floor-set closet, its bowl elongated, 14 3/4" to the rim, a black seat open in front */
-export function closet(C: Ctx, o: V3, z: V3, d: V3, name: string, id: string) {
+/** a closet, its bowl elongated, 14 3/4" to the rim, a black seat open in front.  `hung` (v2.22.12): on the wall, clear of the floor, its outlet into the chase (A-AB-214 rev 7, elevations A, B, E, G; P-A-1 rev 6: "wall hung, flush valve", rim 1'-3", soil 4", vent 1 1/2", cold water 1 1/4", "24" above fixture"); else set on
+ *  the floor (B3: no chase behind the women's), its outlet down through it */
+export function closet(C: Ctx, o: V3, z: V3, d: V3, name: string, id: string, hung = false) {
   const K = new Kit(C.w, { o, z, y: Y, d }, `${C.src}: ${name}`, `plumb:${C.lv}:fixture:closet`), D0 = 17.2, B = egg(7, 8, 10.8), N = 'a water closet', up: [V3, V3, V3] = [X, Z, Y], F = egg(4.7, 10.4, 8.4), at = (v: number): V3 => [0, 0, i(v)]; K.collide = true;
-  shell(K, at(15.2), up, F, [[0, 1.1, 0], [0.7, 1.1, 0]], CHINA, `${N}: its foot`, 'bowl'); shell(K, at(15.2), up, F, [[0.7, 0.96, 0], [2, 0.9, 0], [4.5, 0.86, 0, -0.1], [7, 0.86, 0, 0], [9, 0.9, 0, 0.3]], CHINA, `${N}: its foot`, 'bowl');
-  for (const s of [-1, 1]) K.turn([i(s * 4.86), 0, i(15)], 'y', T([[0.7, 0.3], [1.15, 0.29], [1.45, 0.16]]), CHINA, `${N}: the cap over a bolt of its foot`, 'bowl');
+  if (!hung) {
+    shell(K, at(15.2), up, F, [[0, 1.1, 0], [0.7, 1.1, 0]], CHINA, `${N}: its foot`, 'bowl'); shell(K, at(15.2), up, F, [[0.7, 0.96, 0], [2, 0.9, 0], [4.5, 0.86, 0, -0.1], [7, 0.86, 0, 0], [9, 0.9, 0, 0.3]], CHINA, `${N}: its foot`, 'bowl');
+    for (const s of [-1, 1]) K.turn([i(s * 4.86), 0, i(15)], 'y', T([[0.7, 0.3], [1.15, 0.29], [1.45, 0.16]]), CHINA, `${N}: the cap over a bolt of its foot`, 'bowl');
+    joint(C.w, K, 0, 0, 'S', 4, `${name}, its outlet`, true);
+  } else {   // the trapway from under the bowl back to the wall, its foot 3" over the floor there; cut level under the bowl
+    const R = [-6.6, -5.2, 6.6, 5.2], dir = rays(28, R, 3.4, 1), W: Poly = dir.map(([c, s]) => { const r = reach(R, 3.4, 1, c, s); return [r * c, r * s]; }), mid = 8.2;
+    for (const [a, b] of [[[0.02, 1, 0], [3, 0.97, 0, 0.15]], [[3, 0.97, 0, 0.15], [6.5, 0.86, 0, 0.8]], [[6.5, 0.86, 0, 0.8], [10, 0.7, 0, 1.75]], [[10, 0.7, 0, 1.75], [13.5, 0.52, 0, 2.7]], [[13.5, 0.52, 0, 2.7], [17, 0.34, 0, 3.6]]] as Station[][]) shell(K, [0, i(mid), 0], [X, Y, Z], W, [a, b], CHINA, `${N}: its trapway, on the wall`, 'bowl', { cut: [[0, 1, 0, 8.999 - mid]] });
+    joint(C.w, K, 0, 5.5, 'S', 4, `${name}, its outlet`);
+  }
   shell(K, at(D0), up, B, [[9, 0.57, 0, -0.5], [9.6, 0.615, 0, -0.4]], CHINA, `${N}: its bowl`, 'bowl'); shell(K, at(D0), up, B, [[9.6, 0.615, 0.36, -0.4], [10.6, 0.73, 0.52, -0.2], [11.8, 0.86, 0.655], [13, 0.95, 0.735], [14.1, 1, 0.765], [14.5, 1, 0.77], [14.8, 0.975, 0.79]], CHINA, `${N}: its bowl`, 'bowl');
   K.collide = false; shell(K, at(D0), up, B, [[9.6, 0.13, 0, -2.2], [9.65, 0.13, 0, -2.2]], 'black_paint', `${N}: its outlet, under the water`, 'water'); shell(K, at(D0), up, B, [[9.66, 0.355, 0, -0.4], [10.2, 0.44, 0, -0.3]], 'glass', `${N}: the water in it`, 'water'); K.collide = true;
   // the shelf behind the rim, the spud on it: from the bowl's back flats to 3" from the wall
   const back = B.map((p, k) => [p, B[(k + 1) % B.length]] as const).filter(([p, q]) => p[1] < 0 && q[1] < 0 && Math.abs(p[0]) < 4.4 && Math.abs(q[0]) < 4.4), xs = back.flat().map(p => p[0]), lo = Math.min(...xs), hi = Math.max(...xs);
-  for (const [p, q] of back) K.prism([0, 0, 0], X, Z, Y, [[i(p[0]), i(3)], [i(q[0]), i(3)], [i(q[0]), i(D0 + q[1])], [i(p[0]), i(D0 + p[1])]], i(13.4), i(14.8), CHINA, `${N}: the shelf behind its rim`, 'bowl').seams = 63;
-  K.prism([0, 0, 0], X, Z, Y, [[i(lo), i(3.2)], [i(lo + 0.5), i(3)], [i(hi - 0.5), i(3)], [i(hi), i(3.2)], [i(hi - 0.5), i(8.4)], [i(lo + 0.5), i(8.4)]], i(9.02), i(13.4), CHINA, `${N}: its inlet`, 'bowl').seams = 63;
+  for (const [p, q] of back) K.prism([0, 0, 0], X, Z, Y, [[i(p[0]), i(hung ? 0.02 : 3)], [i(q[0]), i(hung ? 0.02 : 3)], [i(q[0]), i(D0 + q[1])], [i(p[0]), i(D0 + p[1])]], i(13.4), i(14.8), CHINA, `${N}: the shelf behind its rim`, 'bowl').seams = 63;
+  K.prism([0, 0, 0], X, Z, Y, hung ? [[i(-5.6), i(0.02)], [i(5.6), i(0.02)], [i(hi), i(8.4)], [i(lo), i(8.4)]] : [[i(lo), i(3.2)], [i(lo + 0.5), i(3)], [i(hi - 0.5), i(3)], [i(hi), i(3.2)], [i(hi - 0.5), i(8.4)], [i(lo + 0.5), i(8.4)]], i(9.02), i(13.4), CHINA, `${N}: its inlet`, 'bowl').seams = 63;
   // the seat, open in front, on its hinge
   const cut = [12, 13, 14]; shell(K, at(D0), up, B, [[15.1, 0.99, 0.68], [15.5, 1.03, 0.7], [15.85, 1.0, 0.72], [16, 0.95, 0.77]], 'black_gloss', `${N}: its seat, open in front`, 'seat', { skip: cut });
   for (const s of [-1, 1]) { K.box(i(s * 2.75 - 0.6), i(14.8), i(8.2), i(s * 2.75 + 0.6), i(15.6), i(9.0), M, `${N}: its seat's hinge`, 'seat'); K.turn([i(s * 2.75), i(15.6), i(8.6)], 'y', T([[0, 0.4], [0.2, 0.32], [0.28, 0.15]]), M, `${N}: its seat's hinge, the post's cap`, 'seat'); for (const t of [[4.6, 11.5], [4.2, 24.6]]) K.box(i(s * t[0] * 1.27 - 0.5), i(14.8), i(t[1]), i(s * t[0] * 1.27 + 0.5), i(15.1), i(t[1] + 0.9), 'rubber', `${N}: its seat's bumper`, 'seat'); }
-  flushValve(K, 14.8, N, 0.75, id, K.at(0, i(12.4), i(D0 - 4.6)));
+  flushValve(K, 14.8, N, 0.75, id, K.at(0, i(12.4), i(D0 - 4.6)), 1.25, name, hung ? 39 : 26.3);
 }
 /** a wall-hung basin 20" x 18", its rim 2'-8" over the floor; its taps (the hot one on the left), its trap and stops */
 export function basin(C: Ctx, o: V3, z: V3, d: V3, name: string, id: string, H = 32) {
@@ -102,7 +119,7 @@ export function basin(C: Ctx, o: V3, z: V3, d: V3, name: string, id: string, H =
   K.turn([0, 0, i(2.6)], 'y', T([[H, 1.1], [H + 0.3, 1.05], [H + 0.5, 0.75], [H + 1.6, 0.7]]), M, `${N}: its spout's foot`, 'tap'); mitred(C.w, [K.at(0, i(H + 1.6), i(2.6)), K.at(0, i(H + 2.3), i(2.6)), K.at(0, i(H + 3), i(3.5)), K.at(0, i(H + 2.75), i(6)), K.at(0, i(H + 2.1), i(6.7)), K.at(0, i(H + 1.5), i(6.75))], i(0.45), M, `${C.src}: ${name}: ${N}: its spout`, `plumb:${C.lv}:fixture:basin:tap`);
   // the trap, and the two stops with their tubes
   K.turn(O, 'y', T([[H - 8.4, 0.625], [H - 7.1, 0.625], [H - 7.1, 0.95], [H - 6.6, 0.95]]), M, `${N}: its tailpiece`, 'trap'); const y = 19.4; mitred(C.w, [K.at(0, i(H - 8.4), i(D0)), K.at(0, i(y - 1.2), i(D0)), K.at(0, i(y - 2.2), i(D0 - 0.6)), K.at(0, i(y - 2.2), i(D0 - 2.4)), K.at(0, i(y - 1.2), i(D0 - 3)), K.at(0, i(y - 0.55), i(D0 - 3)), K.at(0, i(y), i(D0 - 3.6)), K.at(0, i(y), i(0.5))], i(0.62), M, `${C.src}: ${name}: ${N}: its trap`, `plumb:${C.lv}:fixture:basin:trap`);
-  K.turn([0, i(y), 0], 'd', T([[0.01, 1.7], [0.12, 1.7], [0.5, 0.9]]), M, `${N}: the plate round its waste on the wall`, 'plate');
+  K.turn([0, i(y), 0], 'd', T([[0.01, 1.7], [0.12, 1.7], [0.5, 0.9]]), M, `${N}: the plate round its waste on the wall`, 'plate'); joint(C.w, K, 0, y, 'W', 1.5, `${name}, its waste`); joint(C.w, K, -4, y - 1, 'CW', 0.5, `${name}, its cold water`); joint(C.w, K, 4, y - 1, 'HW', 0.5, `${name}, its hot water`);
   for (const s of [-1, 1]) { K.turn([i(s * 4), i(y - 1), 0], 'd', T([[0.01, 1.1], [0.1, 1.1], [0.35, 0.55], [0.35, 0.34], [1.6, 0.34], [1.6, 0.5], [2.9, 0.5], [2.9, 0.2], [3.4, 0.2], [3.4, 0.62], [3.75, 0.62]]), M, `${N}: a stop`, 'stop'); K.turn([i(s * 4), 0, i(2.25)], 'y', T([[y - 0.5, 0.19], [f(-3.6), 0.19]]), M, `${N}: the tube to its tap`, 'stop'); }
 }
 /** a wall-hung urinal, its flat frame leaning, its lip 2'-0" over the floor (A-AB-214, elevation D); `waste`: how high over the floor its waste goes into the wall (inches) */
@@ -112,7 +129,7 @@ export function urinal(C: Ctx, o: V3, z: V3, d: V3, name: string, waste: number,
   shell(K, O, out, P, [[0.02, 1, 0], [1.6, 1, 0]], CHINA, `${N}: its back`, 'bowl', { inner: V }); shell(K, O, out, P, [[1.6, 1, 0.8], [3, 1, 0.9], [6, 1, 0.965], [15, 1, 1]], CHINA, `${N}: its bowl and its frame`, 'bowl', { inner: V, cut: [[0, 4.4 / 19 / k, 1 / k, 11.4 / k]] });
   { const L = rays(28, [-5.4, -5.18, 5.4, 5.2], 1, 3), W: Poly = L.map(([c, s]) => { const r = reach([-5.4, -5.18, 5.4, 5.2], 1, 3, c, s); return [r * c, r * s]; }); shell(K, [0, 0, i(5.2)], [X, Z, Y], W, [[18.2, 0.34, 0], [18.8, 0.46, 0], [20.2, 0.64, 0], [22, 0.84, 0], [24, 1, 0]], CHINA, `${N}: the body under its bowl`, 'bowl'); }
   K.collide = false; K.turn([0, 0, i(8)], 'y', T([[26.045, 0.95], [26.12, 0.85]]), M, `${N}: its strainer`, 'waste'); for (const [a, b] of [[0, 0], [0.42, 0], [-0.42, 0], [0, 0.42], [0, -0.42]]) K.turn([i(a), 0, i(8 + b)], 'y', T([[26.12, 0.12], [26.13, 0.12]]), 'black_paint', `${N}: a hole of its strainer`, 'waste');
-  K.turn([0, 0, i(4.75)], 'y', T([[43, 1.35], [43.35, 1.3], [43.6, 1]]), CHINA, `${N}: its spud`, 'bowl'); flushValve(K, 43.6, N, 0.5, id, K.at(0, i(40), i(2.6)));
+  K.turn([0, 0, i(4.75)], 'y', T([[43, 1.35], [43.35, 1.3], [43.6, 1]]), CHINA, `${N}: its spud`, 'bowl'); flushValve(K, 43.6, N, 0.5, id, K.at(0, i(40), i(2.6)), 1, name); joint(C.w, K, 0, waste, 'W', 2, `${name}, its waste`);
   mitred(C.w, [K.at(0, i(18.18), i(5.05)), K.at(0, i(waste - 1.3), i(5.05)), K.at(0, i(waste - 2.2), i(4.4)), K.at(0, i(waste - 2.2), i(3.4)), K.at(0, i(waste), i(2.3)), K.at(0, i(waste), i(0.45))], i(0.85), M, `${C.src}: ${name}: ${N}: its trap`, `plumb:${C.lv}:fixture:urinal:trap`); K.turn([0, i(waste), 0], 'd', T([[0.01, 1.95], [0.12, 1.95], [0.45, 1.15]]), M, `${N}: the plate round its waste on the wall`, 'plate');
 }
 /** a row of stalls along a wall's line: the kit's z along the fronts, d out from the stalls; `cuts`: the ends and the divisions (ft along z); `deep`: from the fronts back to the wall; `free`: the last division is a panel too, its first `free` ft short of the wall;
@@ -127,7 +144,7 @@ export function stalls(C: Ctx, o: V3, z: V3, d: V3, cuts: number[], deep: number
   // what hangs on the divisions (or on the walls at the row's ends): the paper holder 2'-2" over the floor, 2'-5" from the wall; the napkin disposal
   const side = (k: number, s: 0 | 1) => { const e = k + s, c = cuts[e], inner = e > 0 && (e < n || free > 0), f = !inner ? c : e === n ? c : s ? c - t / 2 : c + t / 2; return new Kit(w, { o: K.at(f, 0, -deep + i(29)), z: K.dir(0, 0, 1), y: Y, d: K.dir(s ? -1 : 1, 0, 0) }, K.src, `arch:${C.lv}c:stall`); };
   paper.forEach((s, k) => { const Q = side(k, s), W = 'a paper holder (A-AB-214: 2\'-2" over the floor)', yp = i(26); Q.box(-i(2.9), yp - i(1.2), 0.001, i(2.9), yp + i(2.6), i(0.12), M, `${W}: its plate`, 'paper'); for (const e of [-1, 1]) Q.box(e < 0 ? -i(2.75) : i(2.55), yp - i(0.8), i(0.12), e < 0 ? -i(2.55) : i(2.75), yp + i(0.8), i(2.7), M, `${W}: an arm`, 'paper'); Q.turn([0, yp, i(2.05)], 'z', T([[-2.2, 2.05 - 0.15], [2.2, 2.05 - 0.15]]), 'paper_white', `${W}: the roll`, 'paper'); for (const e of [-1, 1]) Q.turn([i(e * 2.55), yp, i(2.05)], 'z', T(e > 0 ? [[-0.35, 0.55], [0, 0.55]] : [[0, 0.55], [0.35, 0.55]]), M, `${W}: its spindle`, 'paper'); Q.box(-i(2.5), yp + i(2.0), i(0.12), i(2.5), yp + i(2.12), i(3.2), M, `${W}: its hood`, 'paper');
-    if (bin) { const J = side(k, s ? 0 : 1), U = 'a napkin disposal (A-AB-214: in the women\'s stalls)', yb = i(24); J.box(-i(3.8), yb, 0.001, i(3.8), yb + i(10), i(3.4), SS, `${U}: its box`, 'bin'); J.prism([0, 0, 0], Z, Y, X, [[0.001, yb + i(10)], [i(3.4), yb + i(10)], [i(0.6), yb + i(12.2)], [0.001, yb + i(12.2)]], -i(3.8), i(3.8), SS, `${U}: its lid`, 'bin'); J.box(-i(2.2), yb + i(7), i(3.4), i(2.2), yb + i(8.6), i(3.42), 'black_paint', `${U}: its label`, 'bin'); } });
+    if (bin) { const J = side(k, s ? 0 : 1), U = 'a napkin disposal (A-AB-214: in the women\'s stalls)', yb = i(24); J.box(-i(3.8), yb, 0.001, i(3.8), yb + i(10), i(3.4), SS, `${U}: its box`, 'bin'); J.prism([0, 0, 0], Z, Y, X, [[0.001, yb + i(10)], [i(3.4), yb + i(10)], [i(0.6), yb + i(12.2)], [0.001, yb + i(12.2)]], -i(3.8), i(3.8), SS, `${U}: its lid`, 'bin'); J.box(-i(2.2), yb + i(7), i(3.4), i(2.2), yb + i(8.6), i(3.45), 'black_paint', `${U}: its label`, 'bin'); } });
   doors.forEach(([a, b], k) => {
     const wb = new World('stall'), L = new Kit(wb, { ...K.f, o: [0, 0, 0] }, K.src, K.tag), W = DW, H = y1 - y0, pin = dt / 2, dy = 0.0; L.collide = true;
     L.box(g, 0, -pin - i(0.0), W - g, H, -pin + dt, PANEL, "a stall's door", 'leaf'); for (const [y, v] of [[-i(0.08), i(2.2)], [H - i(2.2), H + i(0.08)]]) L.turn([0, 0, 0], 'y', [[y, i(0.17)], [v, i(0.17)]], M, "a stall's door, its hinge", 'leaf');
@@ -156,7 +173,7 @@ export function mirror(C: Ctx, o: V3, z: V3, d: V3, y0: number, y1: number, wide
 }
 /** a soap dispenser over a basin */
 export function soap(C: Ctx, o: V3, z: V3, d: V3, y = i(39.5)) {
-  const K = wall(C, o, z, d, ': a soap dispenser'); K.box(-i(2.6), y, 0.002, i(2.6), y + i(4.6), i(0.1), SS, 'a soap dispenser: its plate', 'soap'); K.box(-i(2.3), y + i(0.9), i(0.1), i(2.3), y + i(4.3), i(2.7), SS, 'a soap dispenser: its tank', 'soap'); K.box(-i(0.35), y + i(1.6), i(2.7), i(0.35), y + i(3.4), i(2.72), 'glass_dark', 'a soap dispenser: its gauge', 'soap');
+  const K = wall(C, o, z, d, ': a soap dispenser'); K.box(-i(2.6), y, 0.002, i(2.6), y + i(4.6), i(0.1), SS, 'a soap dispenser: its plate', 'soap'); K.box(-i(2.3), y + i(0.9), i(0.1), i(2.3), y + i(4.3), i(2.7), SS, 'a soap dispenser: its tank', 'soap'); K.box(-i(0.35), y + i(1.6), i(2.7), i(0.35), y + i(3.4), i(2.76), 'glass_dark', 'a soap dispenser: its gauge', 'soap');
   K.turn([0, 0, i(1.7)], 'y', [[y - i(0.75), i(0.42)], [y - i(0.6), i(0.5)], [y + i(0.35), i(0.5)], [y + i(0.35), i(0.3)], [y + i(0.9), i(0.3)]], 'black_paint', 'a soap dispenser: its valve, pushed up', 'soap'); K.turn([0, y + i(4.3), i(1.4)], 'y', [[0, i(0.35)], [i(0.12), i(0.28)]], SS, 'a soap dispenser: the cap it is filled by', 'soap');
 }
 /** a small sheet leaf on a piano hinge: `make` builds it in a kit of its own, whose zero is the hinge's pin (the kit's z along the wall still); side: the hinge's side on z; d: the pin's place before the wall */
@@ -193,7 +210,7 @@ const K0 = (o: V3, d: V3, v: number): V3 => [o[0] + d[0] * v, o[1] + d[1] * v, o
 /** the napkin vendor on the women's wall: its head 5'-2" over the floor */
 export function vendor(C: Ctx, o: V3, z: V3, d: V3) {
   const K = wall(C, o, z, d, ': the napkin vendor'), y0 = i(39), y1 = i(62), a = i(5.5), N = 'the napkin vendor'; K.collide = true; K.box(-a, y0, 0.002, a, y1, i(4), 'enamel', `${N}: its cabinet`, 'vendor'); K.collide = false; K.box(-a + i(0.4), y0 + i(0.4), i(4), a - i(0.4), y1 - i(0.4), i(4.06), SS, `${N}: its door`, 'vendor');
-  K.turn([i(2.6), i(54), 0], 'd', [[i(4.06), i(1.1)], [i(4.2), i(1.1)], [i(4.5), i(0.8)]], SS, `${N}: its coin knob`, 'vendor'); K.box(i(2.6) - i(0.85), i(54) - i(0.16), i(4.5), i(2.6) + i(0.85), i(54) + i(0.16), i(5), SS, `${N}: its coin knob's grip`, 'vendor'); K.box(-i(2.6), i(53.2), i(4.06), i(0.4), i(54.8), i(4.08), 'sign_red', `${N}: its label`, 'vendor'); K.box(-i(3.2), i(41), i(4.06), i(3.2), i(44), i(4.08), 'black_paint', `${N}: where it gives`, 'vendor'); K.box(-i(3.4), i(40.8), i(4.08), i(3.4), i(41), i(4.8), SS, `${N}: its tray`, 'vendor'); K.turn([-i(3.2), i(59), 0], 'd', [[i(4.06), i(0.42)], [i(4.2), i(0.4)]], SS, `${N}: its lock`, 'vendor');
+  K.turn([i(2.6), i(54), 0], 'd', [[i(4.06), i(1.1)], [i(4.2), i(1.1)], [i(4.5), i(0.8)]], SS, `${N}: its coin knob`, 'vendor'); K.box(i(2.6) - i(0.85), i(54) - i(0.16), i(4.5), i(2.6) + i(0.85), i(54) + i(0.16), i(5), SS, `${N}: its coin knob's grip`, 'vendor'); K.box(-i(2.6), i(53.2), i(4.06), i(0.4), i(54.8), i(4.12), 'sign_red', `${N}: its label`, 'vendor'); K.box(-i(3.2), i(41), i(4.06), i(3.2), i(44), i(4.12), 'black_paint', `${N}: where it gives`, 'vendor'); K.box(-i(3.4), i(40.8), i(4.08), i(3.4), i(41), i(4.8), SS, `${N}: its tray`, 'vendor'); K.turn([-i(3.2), i(59), 0], 'd', [[i(4.06), i(0.42)], [i(4.2), i(0.4)]], SS, `${N}: its lock`, 'vendor');
 }
 /** a stainless access door to the pipes, 1'-0 3/4" square, its foot 1'-4 3/4" over the floor (section P).  v2.22.11 (the user: "as should the little square door near the floor"): it opens, its frame through the wall (`thick`, in), on what it is there for, joined to the line behind
  *  (world places, the first on that line's end): `drain`: the drain valve at the end of a cold water main, its hose end capped; `clean`: a waste line's cleanout, its plug before the door.  Neither is on a sheet: ASSUMED */

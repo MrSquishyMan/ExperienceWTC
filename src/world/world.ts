@@ -113,8 +113,12 @@ export interface SkyDef {
  *  `name`: what it bears, `where`: its section, `purges`: what a key keeps going in smoke; `parts`: one of each part about its own middle, where that is from the control's (off), its half width and height */
 export interface Board {
   name: string; /** what feeds its lamps and its control wires */ feed: string; tag: string; right: V3; out: V3; /** how far its buttons stand out */ up: number; leaves: Door[];
-  items: { leaf: number; kind: 'unit' | 'key'; at: V3; colour: 'g' | 'w' | 'b' | 'k'; on: boolean; unit: string; name: string; where: string; purges: string[] }[];
-  parts: { role: string; off: V3; half: [number, number]; solids: Solid[] }[];
+  /** v2.22.12: what each kind of its controls does (src/building/big_blue.ts MEANING): buttons or an indicator, what its lights follow, its three parts' colours (linear, and how much is left of them unlit) and
+   *  how bright each burns (off, on, alarm), what the hint says then */
+  kinds: { what: string; push: boolean; shows: string; looks: number[][]; burns: number[][]; states: string[] }[];
+  /** (kind: of `kinds`, -1: a key) */
+  items: { leaf: number; kind: number; at: V3; on: boolean; unit: string; name: string; where: string; purges: string[] }[];
+  parts: { kind: number; role: string; off: V3; half: [number, number]; solids: Solid[] }[];
 }
 
 export interface ProbeRegion { min: V3; max: V3; spacing: number }

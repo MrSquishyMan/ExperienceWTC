@@ -1,4 +1,4 @@
-"""v2.21.11: what is new, tried alone in the game window (python unreal/run.py trial; WTC_ONLY=lift,bath,pit,plant,body,hand,mirror: these alone).  unreal/import/trial_log.txt, shots/trial."""
+"""v2.21.11: what is new, tried alone in the game window (python unreal/run.py trial; WTC_ONLY=lift,bath,pit,plant,body,hand,mirror,board: these alone).  unreal/import/trial_log.txt, shots/trial."""
 import glob, json, math, os, shutil, time
 import unreal
 
@@ -101,9 +101,37 @@ def hand():
             view(a + unreal.Vector(0, 0, 5.4 * FT), a + unreal.Vector(0, 12 * FT, 0), False); yield 0.4; pawn.drive(1.0, 0.0, False, False, False); yield 3.0; pawn.drive(0.0, 0.0, False, False, False); yield 2.0; b, p = W.get_item_at(n), pawn.get_actor_location(); g = math.dist((b.x, b.y), (p.x, p.y)) / FT; check('its bucket comes after, five feet behind', 3.6 < g < 5.6, f'{g:.1f} ft'); pawn.set_person(1); yield 1.2; shot('mop_follow'); yield 0.4; pawn.set_person(0)
         W.put_down(pawn); yield 1.0; check(f'{what}: out of the hand again', W.held_by(pawn) < 0)
 
+def board():      # v2.22.12: "Big Blue": its START and STOP work B6's fans, its lights follow them; dark without power; a purge key keeps a fan going in smoke; a leaf swings with its controls
+    b = INFO['boards'][0]; B = unreal.GameplayStatics.get_actor_of_class(world, unreal.WTCBoard); I = b['items']; off = {p['role']: V(p['off']) for p in b['parts']}; out = V(b['out']); u = 'ACS-S5-1'; byname = lambda f: next(i for i, q in enumerate(I) if f(q))
+    at = lambda i, r: V(INFO['doors'][b['leaves'][I[i]['leaf']]]['movers'][0]['at'][0]) + V(I[i]['at']) + off[r]; i = byname(lambda q: q['unit'] == u); light = lambda k: [round(B.get_light(k, p), 2) for p in range(3)]
+    def push(k, r):
+        p = at(k, r); e = p + out * (2.2 * FT); e.z = El(289.5); view(e, p, False); yield 1.2; want = dict(start='START', stop='STOP', key='key')[r]; cam = pc.get_editor_property('player_camera_manager'); aims = [0, -0.5, 0.5, -1, 1, -1.5, 1.5]      # (standing the eye moves by some mm: a button is 9 mm high)
+        for dz in aims:
+            c = cam.get_camera_location(); view(c, p + unreal.Vector(0, 0, dz), False); yield 0.4; push.hint = str(pawn.get_hint())
+            if want in push.hint: break
+        pawn.use(); yield 1.6
+    pc.set_option('view', 0); mid = sum((at(byname(lambda q, n=n: q['leaf'] == n), 'status') for n in range(5)), V((0, 0, 0))) * 0.2; mid.z = El(287.6); view(mid + out * (9 * FT), mid); yield 5.0; shot('board'); yield 1.0; p = at(i, 'status'); view(p + out * (1.3 * FT), p); yield 4.0; shot('board_near'); yield 1.0
+    l0, r0 = light(i), P.runs(u); yield from push(i, 'stop'); h1, l1, r1 = push.hint, light(i), P.runs(u); shot('board_stopped'); yield 0.6; yield from push(i, 'start'); h2, l2, r2 = push.hint, light(i), P.runs(u)
+    check(f'"Big Blue": STOP stops {u}, its lights follow, START brings it back', r0 and l0[1] > 0.9 and l0[2] == 0 and not r1 and l1[1] == 0 and l1[2] > 0.5 and r2 and l2 == l0 and u in h1, f'{l0} > {l1} > {l2}; {h1!r}; {h2!r}')
+    k = byname(lambda q: q['name'] == 'ACR-108-1'); s0 = B.is_on(k); yield from push(k, 'stop' if s0 else 'start'); s1 = B.is_on(k); yield from push(k, 'start' if s0 else 'stop'); check('a unit not built yet keeps its state on the panel', s0 != s1 and B.is_on(k) == s0, push.hint)
+    cb = next(f['from'] for f in INFO['feeds'] if f['to'] == 'BIG-BLUE'); byid[cb].toggle(); yield 1.2; dark = light(i); on = B.is_powered(); yield from push(i, 'stop'); still = P.runs(u); byid[cb].toggle(); yield 1.0; check(f'{cb} off: all dark, its buttons dead', dark == [0, 0, 0] and not on and still and light(i) == l0 and B.is_powered(), f'{dark}, {push.hint!r}')
+    q = next(q for q in INFO['alarms'] if q['unit'] == u); n = byname(lambda q: q['kind'] < 0 and u in q['purges']); w = byname(lambda q: q['unit'] == u and b['kinds'][q['kind']]['shows'] == 'detector'); calm = light(w); byid[q['id']].toggle(); yield 1.0; a = P.runs(u), light(i); alarm = light(w), P.get_smoke(u); yield from push(n, 'key'); c = P.runs(u), light(i), B.is_purging(u); yield 24.0; drawn = P.get_spill(u), P.get_smoke(u), P.runs('ACR-S5-1'); h = push.hint; yield from push(n, 'key'); e = P.runs(u)
+    if byid[q['id']].is_opening(): byid[q['id']].toggle()
+    yield 0.8; byid['FA-RESET'].toggle(); yield 2.0; check('smoke stops it, its key at PURGE keeps it going, back at AUTO it stands till the reset', not a[0] and a[1][2] > 0.5 and c[0] and c[2] and not e and P.runs(u) and not B.is_purging(u), f'{a} > {c} > {e}; {h!r}')
+    check('its detector\'s indicator: white on line, red too in smoke, white again after the reset', calm[1] > 0.9 and calm[2] == 0 and alarm[0][2] > 0.9 and light(w) == calm, f'{calm} > {alarm[0]} > {light(w)}')
+    check('the purge opens the spill, runs the return fan and draws the smoke off', alarm[1] == 1.0 and drawn[0] > 0.99 and drawn[1] < alarm[1] and drawn[2] and P.get_smoke(u) == -1.0, f'spill {drawn[0]:.2f}, smoke {alarm[1]:.2f} > {drawn[1]:.2f}')
+    m = at(w, 'status'); e = m + out * (2.2 * FT); e.z = El(289.5); view(e, m, False); yield 1.6; hw = ''
+    for dz in (0, -0.5, 0.5, -1, 1, -1.5, 1.5):      # (as `push`: a few mm beside it is the leaf itself, whose hint is its own)
+        c = pc.get_editor_property('player_camera_manager').get_camera_location(); view(c, m + unreal.Vector(0, 0, dz), False); yield 0.4; hw = str(pawn.get_hint())
+        if u in hw: break
+    if u in hw: pawn.use(); yield 1.0
+    check('an indicator cannot be pressed and says what it shows', u in hw and not hw.startswith('E ') and light(w) == calm, repr(hw))
+    leaf = D[b['leaves'][1]]; p = V(INFO['doors'][b['leaves'][1]]['movers'][0]['at'][0]); view(p + out * (6 * FT) + unreal.Vector(0, 0, 4.5 * FT), p + unreal.Vector(0, 0, 3.6 * FT)); yield 0.5; leaf.toggle(); yield 3.0; shot('board_open'); yield 0.8; o = leaf.get_open(); leaf.toggle(); yield 3.0; check('its leaf swings open and shut', o > 0.99 and leaf.get_open() < 0.01, f'{o:.2f}')
+    pc.set_option('view', 0 if os.environ.get('WTC_LIT') else 1)
+
 def steps():
     pc.explore(); pc.set_mouse_free(True); pc.set_option('view', 0 if os.environ.get('WTC_LIT') else 1); pawn.drive(0.0, 0.0, False, False, False); yield 5.0
-    for n, f in (('lift', lift5), ('bath', bath), ('pit', pit), ('plant', plant), ('body', body), ('hand', hand), ('mirror', mirror)):
+    for n, f in (('lift', lift5), ('bath', bath), ('pit', pit), ('plant', plant), ('body', body), ('hand', hand), ('mirror', mirror), ('board', board)):
         if not ONLY or n in ONLY: yield from f()
 G = steps(); W_ = {'until': time.time()}
 def tick(dt):

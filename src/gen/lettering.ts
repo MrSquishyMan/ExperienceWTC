@@ -17,6 +17,8 @@ const adv = (c: string) => glyph(c)?.adv ?? SPACE;
 const pad = (SHEET.spread as number), lead = (c: string) => { const g = glyph(c); return g ? g.box[0] + pad : 0; }, trail = (c: string) => { const g = glyph(c); return g ? g.adv - g.box[2] + pad : 0; };
 /** v2.20.7: the same words in the lighter weight (Roboto Regular, on the same sheet) */
 export const light = (t: string) => [...t].map(c => c === ' ' ? c : String.fromCharCode(0xE000 + c.charCodeAt(0))).join('');
+/** v2.22.12 (the user: "the font on the electrical panels is called Gorton"): the same words as an engraving machine cuts them (our own strokes, on the same sheet): capitals alone, for engraved and printed plates, never raised */
+export const gorton = (t: string) => [...t.toUpperCase()].map(c => c === ' ' ? c : String.fromCharCode(0xE200 + c.charCodeAt(0))).join('');
 /** a line's length from ink to ink, its letters 1 high */
 export const textWidth = (t: string): number => t.length ? [...t].reduce((v, c) => v + adv(c), -lead(t[0]) - trail(t[t.length - 1])) : 0;
 /** where each letter of a line starts */
@@ -41,7 +43,7 @@ export function letter(K: Kit, t: string, z: number, y: number, h: number, up: n
     so.text = { t, o: local([q[0] - so.c[0], q[1] - so.c[1], q[2] - so.c[2]]), u: local([Z[0] * f * h, Z[1] * f * h, Z[2] * f * h]), v: local([Y[0] * h, Y[1] * h, Y[2] * h]) }; return;
   }
   for (const [c, x] of places(t)) {
-    const g = glyph(c); if (!g) continue;
+    const g = glyph(c); if (!g) continue; if (!g.coarse.length) throw new Error(`the engraver's letters are never raised: ${t}`);
     const L = (h < 0.9 / 12 ? g.coarse : g.fine) as P2[][];   // (a small letter's bends in fewer strips)
     for (const p of L) {
       const so = K.prism([0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], p.map(([a, b]): P2 => [z + f * (x0 + x + a) * h, y + b * h]), -up, 0, mat, what, tag);

@@ -161,11 +161,11 @@ export function buildCar(w: World, o: { x: number; front: number; top: number; p
   // one black window flush in the transom, a thin bright line round it, the arrow of the car's way at its left, the figures leaning a little, all in red.  Measured on the photographs by the door's leaves: some 11 1/2" x 3 7/8"; till then A-AB-225
   // rev 1's plate of 1968 with its two jewels
   const RW = 5.75, RH = 1.95, R = new Kit(w, { o: [O[0], O[1] + i(96.8), O[2] - i(front)], z: [-1, 0, 0], y: UP, d: [0, 0, 1] }, 'the user, 2026-12-29 (photographs of the cars\' floor displays); its size measured on them', 'elev:fe50:car:readout');
-  for (const [x0, y0, x1, y1] of [[-RW, RH - 0.06, RW, RH], [-RW, -RH, RW, -RH + 0.06], [-RW, -RH + 0.06, -RW + 0.06, RH - 0.06], [RW - 0.06, -RH + 0.06, RW, RH - 0.06]]) R.box(i(x0), i(y0), -i(0.03), i(x1), i(y1), 0, SS, 'the line round its window', 'plate');
-  R.box(-i(RW - 0.06), -i(RH - 0.06), -i(0.015), i(RW - 0.06), i(RH - 0.06), 0, BK, 'the read-out\'s window', 'window'); figures(w, R, 1.95, 0, 1.2, 0.58, 2.05, 0.115, 0.1, glow, 0.16);   // (v2.20.13, the user: "upper elevator floor display is tweaking": the bars stood 0.02" before the window and the two flickered through each other)
+  for (const [x0, y0, x1, y1] of [[-RW, RH - 0.06, RW, RH], [-RW, -RH, RW, -RH + 0.06], [-RW, -RH + 0.06, -RW + 0.06, RH - 0.06], [RW - 0.06, -RH + 0.06, RW, RH - 0.06]]) R.box(i(x0), i(y0), -i(READ.line), i(x1), i(y1), 0, SS, 'the line round its window', 'plate');
+  R.box(-i(RW - 0.06), -i(RH - 0.06), -i(READ.window), i(RW - 0.06), i(RH - 0.06), 0, BK, 'the read-out\'s window', 'window'); figures(w, R, 1.95, 0, 1.2, 0.58, 2.05, 0.115, READ.bars, glow, 0.16);   // (v2.20.13, the user: "upper elevator floor display is tweaking": the bars stood 0.02" before the window and the two flickered through each other)
 
   for (const s of [1, -1]) {   // the arrow: a shaft and a head of two strokes, up and down in one place: the same bars but for the head's, so that only the lit ones are seen
-    const o1 = -i(s > 0 ? 0.1 : 0.2), o0 = o1 - i(0.01), A = 'the arrow of the car\'s way in its read-out', x = i(-4.1), piece = (P: P2[]) => R.prism([x, 0, 0], [1, 0, 0], UP, [0, 0, 1], (s > 0 ? P : P.map(([a, b]): P2 => [a, -b]).reverse()).map(([a, b]): P2 => [i(a), i(b)]), o0, o1, 'lens_amber', A, s > 0 ? 'up' : 'down');
+    const o1 = -i(READ.bars + (s > 0 ? 0 : 0.1)), o0 = o1 - i(0.01), A = 'the arrow of the car\'s way in its read-out', x = i(-4.1), piece = (P: P2[]) => R.prism([x, 0, 0], [1, 0, 0], UP, [0, 0, 1], (s > 0 ? P : P.map(([a, b]): P2 => [a, -b]).reverse()).map(([a, b]): P2 => [i(a), i(b)]), o0, o1, 'lens_amber', A, s > 0 ? 'up' : 'down');
     piece([[-0.085, -1.15], [0.085, -1.15], [0.085, 0.95], [-0.085, 0.95]]); piece([[0, 1.32], [-0.7, 0.46], [-0.57, 0.34], [0, 1.06]]); piece([[0, 1.32], [0, 1.06], [0.57, 0.34], [0.7, 0.46]]);
   }
 
@@ -245,6 +245,8 @@ export function buildCar(w: World, o: { x: number; front: number; top: number; p
   return { controls: stations(w, O, controls, { cab, tel, fp }, glow), glow };
 }
 
+/** v2.22.12 (the user: "F.E. 5 is having clipping issues with the main floor indicator": its window lay 0.015" before the transom, and the steel came through it): how far the parts of a read-out over a car's door stand before the transom, in inches: its window, the bars, the line round it */
+export const READ = { window: 0.1, bars: 0.19, line: 0.3 };
 /** v2.19.13: three figures of seven bars each, their middle at x, y (inches): h: half a figure's height, u: half its width, g: from figure to figure, th: half a bar's thickness, o: how far the window's face stands out;
  *  the bars of the same place in every read-out of the car light together (src/gen/lift.ts BARS); those that are out are just seen */
 export function figures(w: World, K: Kit, x: number, y: number, h: number, u: number, g: number, th: number, o: number, glow: Record<string, Solid[]>, lean = 0) {   // (lean: how far a figure leans to the right, its height by this)
@@ -358,8 +360,8 @@ export function stations(w: World, O: V3, out: Control[], b: { cab: { x: number;
     add(id, label, at(x + 0.14, y, -1), OUT, 1.05, pushPull(w, K, x + 0.14, y, 'the STOP button', id), { way: 0.4 });
   }
   // the read-out over the buttons: a dark window 3 1/2" x 1 3/4", in it three red figures of seven bars each (the user: "should utilize a red segmented display"); the bars that are out are just seen
-  box(K, [P4 / 2 - 1.95, 76.7, -0.16], [P4 / 2 + 1.95, 78.9, 0], SS, 'the floor indicator\'s frame', 'window'); box(K, [P4 / 2 - 1.75, 76.9, -0.18], [P4 / 2 + 1.75, 78.7, -0.16], BK, 'the floor indicator\'s window', 'window');
-  figures(w, K, P4 / 2, 77.8, 0.62, 0.36, 1.08, 0.072, 0.18, glow);
+  box(K, [P4 / 2 - 1.95, 76.7, -0.16], [P4 / 2 + 1.95, 78.9, 0], SS, 'the floor indicator\'s frame', 'window'); box(K, [P4 / 2 - 1.75, 76.9, -0.25], [P4 / 2 + 1.75, 78.7, -0.16], BK, 'the floor indicator\'s window', 'window');
+  figures(w, K, P4 / 2, 77.8, 0.62, 0.36, 1.08, 0.072, 0.34, glow);
   for (const x of [0.9, P4 - 1.025]) for (const y of [7, 50, 92.8]) K.slotted([i(x), i(y), 0], -1, i(0.3), SS, 'a screw', 'screw');
 
   // ------------------------------------------------ on the front wall: z west (to the right as it is read), d south into the wall; o in the station's middle, on the floor

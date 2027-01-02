@@ -1,5 +1,5 @@
 // v2.15.10: the sprayed fireproofing's check: where its coat would come out through a wall, a slab or a casing it should be hidden in, and which steel stands bare -> data/tower_a/b6_spray.json, the faces where the coat stops (-1: a piece wholly built in).
-// usage: npx esbuild tools/plans/b6_spray.ts --bundle --platform=node --format=esm --outfile=<tmp>/spray.mjs --loader:.json=json ; node --max-old-space-size=8192 <tmp>/spray.mjs data/tower_a/b6_spray.json [<tmp>/seen.json]
+// usage: npx esbuild tools/plans/b6_spray.ts --bundle --platform=node --format=esm --outfile=<tmp>/spray.mjs --loader:.json=json ; node --max-old-space-size=8192 <tmp>/spray.mjs data/tower_a/b6_spray.json [<tmp>/seen.json: { seen2, seen3, seen4 }]
 import { buildSite } from '../../src/scenes/site';
 import { solidAABB, dirToWorld, type Solid } from '../../src/world/world';
 import { solidFace } from '../../src/world/cutgeom';
@@ -59,8 +59,8 @@ for (const s of w.solids) {
 console.log(`B${LV}'s bracing open to a room or a shaft: ${list.length} pieces: ${[...bays].map(([g, n]) => `${g} (${n})`).join(', ')}`);
 }
 if (new Set(w.solids.filter(s => hold[sprayKey(s)] !== undefined).map(sprayKey)).size !== Object.keys(hold).length) throw new Error('keys');
-const seen2 = process.argv[3] ? (JSON.parse(fs.readFileSync(process.argv[3], 'utf8')) as { tag: string; key: string }[]).filter(q => !/^col:|:platform:/.test(q.tag)).map(q => q.key) : (JSON.parse(fs.readFileSync(process.argv[2], 'utf8')) as { seen2?: string[] }).seen2 ?? [];   // (v2.22.2: argv 3: what tools/plans/seen_steel.ts found on B2; without it the list is kept)
-const seen3 = (JSON.parse(fs.readFileSync(process.argv[2], 'utf8')) as { seen3?: string[] }).seen3 ?? [], keys = new Set(w.solids.map(sprayKey)); for (const k of [...seen3, ...seen2]) if (!keys.has(k)) throw new Error(`seen3: no such piece ${k}`);   // (v2.21.7: kept: found by a ray count)
-fs.writeFileSync(process.argv[2], JSON.stringify({ src: 'tools/plans/b6_spray.ts: the faces of the sprayed steel that lie against a wall, a slab or a casing (bits); -1: built in all round', open4: open[4], open3: open[3], seen3, open2: open[2], seen2, air: AIR, over: OVER, hold }).replace(/,"/g, ',\n"'));
+// (v2.22.12: argv 3 may be { seen2, seen3, seen4 }, what seen_steel.ts found on each level, added to the lists that stand)
+const old = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')) as Record<string, string[] | undefined>, more = (process.argv[3] ? JSON.parse(fs.readFileSync(process.argv[3], 'utf8')) : {}) as Record<string, string[] | undefined>, lst = (k: string) => [...new Set([...(old[k] ?? []), ...(more[k] ?? [])])], seen2 = lst('seen2'), seen3 = lst('seen3'), seen4 = lst('seen4'), keys = new Set(w.solids.map(sprayKey)); for (const k of [...seen4, ...seen3, ...seen2]) if (!keys.has(k)) throw new Error(`seen3: no such piece ${k}`);   // (v2.21.7: kept: found by a ray count)
+fs.writeFileSync(process.argv[2], JSON.stringify({ src: 'tools/plans/b6_spray.ts: the faces of the sprayed steel that lie against a wall, a slab or a casing (bits); -1: built in all round', open4: open[4], seen4, open3: open[3], seen3, open2: open[2], seen2, air: AIR, over: OVER, hold }).replace(/,"/g, ',\n"'));
 console.log(`${AIR.length} pieces of the framing of B3 to B1 and of the struts in the open air, ${Object.keys(OVER).length} of them sprayed to a slab's underside alone`);
 console.log(`${n} pieces sprayed; ${none} built in all round, ${part} with a face against a wall or a slab; coat passing the edge of something on a part of a face:`); for (const [k, v] of [...left].sort((a, b) => b[1] - a[1]).slice(0, 25)) console.log(v, k, '|', eg.get(k));

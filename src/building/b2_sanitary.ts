@@ -16,7 +16,7 @@ export const FIX = { sec: { c: [125.9, 123.2, 120.6], b: [117.75, 115.75, 113.5]
 const way = (P: number[][]) => P.map(([a, b, c]): V3 => [a, yOf(b), c]);
 export function buildB2Sanitary(w: World): { notes: string[] } {
   const y = yOf(FL), at = (e: number, n: number): V3 => [C - e, y, C - n], ctx = (d: number, what: string): Ctx => ({ w, src: `${what} (P-A-7 rev 7, detail ${d}; the fixtures' make ASSUMED)`, lv: 'b2', up: 'B2' }); let c = 0, u = 0;
-  const flush = (K: Ctx, o: V3, z: V3, d: V3, name: string) => closet(K, o, z, d, `${name}, closet`, `CW-B2-C${++c}-FLUSH`), uri = (K: Ctx, o: V3, z: V3, d: V3, name: string, waste: number) => urinal(K, o, z, d, `${name}, urinal`, waste, `CW-B2-U${++u}-FLUSH`);
+  const flush = (K: Ctx, o: V3, z: V3, d: V3, name: string) => closet(K, o, z, d, `${name}, closet ${++c}`, `CW-B2-C${c}-FLUSH`, true), uri = (K: Ctx, o: V3, z: V3, d: V3, name: string, waste: number) => urinal(K, o, z, d, `${name}, urinal ${++u}`, waste, `CW-B2-U${u}-FLUSH`);
   const wash = (K: Ctx, o: V3, z: V3, d: V3, name: string, id: string) => { basin(K, o, z, d, `${name}, basin ${id.slice(1)}`, id); soap(K, o, z, d); };
   { // detail 4: the security toilet, its fixtures on the chase E 34'-11", the urinals across on E 45'-2"
     const K = ctx(4, 'the security toilet'), T = 'the security toilet', e = 34 + 11 / 12, q = 45 + 2 / 12; for (const n of FIX.sec.c) flush(K, at(e, n), N, W, T); FIX.sec.b.forEach((n, k) => wash(K, at(e, n), N, W, T, `S${k + 1}`)); for (const n of FIX.sec.u) uri(K, at(q, n), S, E, T, 10.1);
@@ -24,21 +24,21 @@ export function buildB2Sanitary(w: World): { notes: string[] } {
   }
   { // detail 3: three restrooms on one chase, N 81'-5"
     const n = 81 + 5 / 12, f = n + 5; let K = ctx(3, "the men's restroom off corridor no. 4"), T = "the men's off corridor no. 4";
-    wash(K, at(85.55, n), E, N, T, 'M1'); wash(K, at(83.55, n), E, N, T, 'M2'); uri(K, at(80.7, n), E, N, T, 10.1); flush(K, at(77.65, n), E, N, T); stalls(K, at(75.9167, f), W, N, [0, 79.1 - 75.9167], 5, 'its stall', 0.001, [1]);
+    wash(K, at(85.55, n), E, N, T, 'M1'); wash(K, at(83.55, n), E, N, T, 'M2'); uri(K, at(80.7, n), E, N, T, 13.4); flush(K, at(77.65, n), E, N, T); stalls(K, at(75.9167, f), W, N, [0, 79.1 - 75.9167], 5, 'its stall', 0.001, [1]);
     mirror(K, at(84.55, n), E, N, 4, 6, 3.8); mirror(K, at(75.9167, 88.2), N, W, 1, 6, 2); towels(K, at(87.2, n), E, N, 5, -1, 0, 0.48);
     K = ctx(3, "the secretaries' restroom"); T = "the secretaries'"; flush(K, at(74.5, n), E, N, T); wash(K, at(71.5, n), E, N, T, 'X1'); stalls(K, at(75.4167, f), E, N, [0, 75.4167 - 73.1], 5, 'its stall', 0.001, [0], true); mirror(K, at(71.5, n), E, N, 4, 6, 2); mirror(K, at(68.4167, 87.6), N, W, 1, 6, 2); towels(K, at(69.25, n), E, N, 5, 1, 0, 0.48); vendor(K, at(68.4167, 84.6), N, W);
     K = ctx(3, "the women's restroom"); T = "the women's"; flush(K, at(66.65, n), E, N, T); flush(K, at(63.95, n), E, N, T); wash(K, at(61.1, n), E, N, T, 'W1'); wash(K, at(59.05, n), E, N, T, 'W2'); stalls(K, at(67.9167, f), E, N, [0, 67.9167 - 65.2, 67.9167 - 62.45], 5, 'its stalls', 0.001, [0, 0], true);
     mirror(K, at(60.075, n), E, N, 4, 6, 4); mirror(K, at(67.9167, 88.2), S, E, 1, 6, 2); towels(K, at(57.2, n), E, N, 5); vendor(K, at(55.9167, 83), N, W);
   }
   { // detail 2: the men's toilets: two rows of six closets, two of six basins, seven urinals and five basins along the south wall
-    const K = ctx(2, "the men's toilets"), T = "the men's toilets", a = 169, b = 154 + 2 / 12, d = 152.5, e = 140 + 7 / 12, s = 29 + 10 / 12, cuts = [54, 51.375, 48.75, 46.1, 43.5, 40.9, 38.25].map(v => 54 - v); let k = 0;
+    const K = ctx(2, "the men's toilets"), T = "the men's toilets", a = 169, b = 154 + 2 / 12, d = 152.5, e = 140 + 11 / 12 /* (v2.22.12: this chase and the south one 1'-0" deep, as P-A-7 draws them) */, s = 30 + 2 / 12, cuts = [54, 51.375, 48.75, 46.1, 43.5, 40.9, 38.25].map(v => 54 - v); let k = 0;
     for (const n of FIX.big.c) flush(K, at(a, n), S, E, T); for (const n of FIX.big.c) flush(K, at(b, n), N, W, T); stalls(K, at(a - 5, 54), S, E, cuts, 5, 'its west row of stalls', 0.001, [1, 1, 1, 1, 1, 0]); stalls(K, at(b + 5, 54), S, W, cuts, 5, 'its east row of stalls', 0.001, [1, 1, 1, 1, 1, 0]);
     for (const n of FIX.big.b) wash(K, at(d, n), S, E, T, `L${++k}`); for (const n of FIX.big.b) wash(K, at(e, n), N, W, T, `L${++k}`); for (const v of FIX.big.u) uri(K, at(v, s), E, N, T, 13.1); for (const v of FIX.big.s) wash(K, at(v, s), E, N, T, `L${++k}`);
     for (const n of [50.65, 44.2]) { mirror(K, at(d, n), S, E, 4, 6, 6); mirror(K, at(e, n), N, W, 4, 6, 6); } for (const v of [149.2, 143.9]) mirror(K, at(v, s), E, N, 4, 6, 5);
     // (v2.22.11: the south wall's five basins have a cabinet of their own by the door; the west chase's end is 13" wide: its access door 9")
     towels(K, at(d, 39.6), S, E, 5); towels(K, at(e, 39.6), N, W, 5, -1); towels(K, at(139 + 11 / 12, 32.05), N, W, 3.5, 1, 2.5);
-    const drain = (of: string, P: number[][]) => ({ kind: 'drain' as const, r: 0.44, of: `the drain valve of ${of}`, from: way(P) }); access(K, at(153 + 4 / 12, 37 + 10 / 12), W, S, drain("the east row's cold water", [[-49.817, 286.6, 64.299], [-49.817, 286.6, 64.85], [-49.817, 285.94, 64.85], [-49.817, 285.94, 65.05]]));
-    access(K, at(C + 66, 37 + 10 / 12), W, S, drain("the west row's cold water", [[-66.122, 286.6, 64.299], [-66.122, 286.6, 64.395], [-65.9, 286.6, 64.395], [-65.9, 286.6, 64.85], [-65.9, 285.79, 64.85], [-65.9, 285.79, 65.05]]), 4.5);   // (round the vent)
+    const drain = (of: string, P: number[][]) => ({ kind: 'drain' as const, r: 0.44, of: `the drain valve of ${of}`, from: way(P) }); access(K, at(153 + 4 / 12, 37 + 10 / 12), W, S, drain("the east row's cold water", [[-50.077, 287.2604, 64.299], [-50.077, 287.2604, 64.85], [-50.077, 285.94, 64.85], [-50.077, 285.94, 65.05]]));
+    access(K, at(C + 66, 37 + 10 / 12), W, S, drain("the west row's cold water", [[-65.896, 287.2604, 64.699], [-65.896, 287.2604, 64.85], [-65.896, 285.79, 64.85], [-65.896, 285.79, 65.05]]), 4.5);
   }
   // ---- the floor drains: the pump room's two "C" (P-A-7: 3" F.D.), the men's toilets' (P-A-6 takes a 3" waste up there: ASSUMED), two for the tenants' rooms south of it, whose partitions are not built (P-A-7: "K")
   const D: [number, number, string, RegExp, number][] = [[37.2, 191.6, 'P-A-7 rev 7: 3" floor drain "C", the pump room', /^arch:b2c:finish/, 284], [37.2, 182.2, 'P-A-7 rev 7: 3" floor drain "C", the pump room', /^arch:b2c:finish/, 284],

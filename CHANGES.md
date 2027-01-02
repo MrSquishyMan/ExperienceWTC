@@ -40,6 +40,19 @@ B2 (Sub-level 1, El 284'-0") is built in B3's order (22.0 – 22.9), at the leve
 - **Floors** of the basement are dustproof concrete: smooth, a little polished.
 - **Toilet exhaust** below the Concourse belongs to fan E-7-16 on the 7th floor; every duct stands under its own fan.
 
+### Your review of v2.22.12 ("Like half the work is still missing")
+
+You were right: several answers were true where your pictures pointed and not everywhere.  Now each is counted over B6 to B2.
+
+- **Restrooms:** all 68 fixtures of B2 and B3 stand on their own pipes (drain, vent, cold, hot), each at its own inlet or outlet; B2's toilets hang on the wall, as A-AB-214 and P-A-1 have them.
+- **Electrical:** all 1,479 electrical things of B6 to B2 (lights, signs, switches, receptacles, alarm stations, speakers, detectors, panels, the elevators' buttons) have a line that is followed from end to end to where the current or the signal comes from; 591 had none.  251 new conduits, 7,500 ft, most of them in the slabs.  Circuits and panels are the sheets', the ways are ASSUMED.
+- **Ceilings:** 54 openings closed on B2, B3 and B4, the smeared hole by the duct among them; the lights that hung under the grid sit in it.
+- **"Big Blue":** green controls are momentary buttons in silver bezels; the white ones are indicators (white: the detector on line, red: smoke; your and your friend's reading, ASSUMED until the engineer has been asked); a fourth kind was found in the film (dark blue over cream over red, four of them).  SMOKE PURGE opens the spill, shuts the return and runs B6's fans until the smoke is out.  Its conduits go on to both motor control centers.
+- **Gorton** is the lettering of every engraved electrical plate, drawn by ourselves.
+- **Freight Elevator 5:** both floor indicators stand clear of the steel; the gate stays, its mesh lighter.
+- **Fireproofing** now also on everything in view on B3 and B4, and on column 903's side in shaft 7.  Five riser clamps in fitted openings are gone.  Lettering, holes and small plates that lay too close to their backing stand clear of it.
+- **Testing:** the doors' test in the game no longer tries every door again after every build (it had grown to 50 minutes): new and changed ones, and one of each kind.  Whether a leaf touches anything is still worked out for all of them, in minutes.
+
 ### Handed on
 
 - **For your word** (all marked ASSUMED in the model; the full lists stand in `docs/readings/b2_architecture.md`, `b2_mep.md`, `b2_electrical.md`):

@@ -4,7 +4,7 @@ import type { V3 } from '../core/math';
 import { yOf } from '../core/units';
 import type { World } from '../world/world';
 import { Kit } from '../gen/kit';
-import { conduitRun, duplex, facePlate, feed, front, handle, mitred, text, toggleSwitch } from './b6_elec';
+import { conduitRun, duplex, facePlate, feed, front, graved, handle, mitred, toggleSwitch } from './b6_elec';
 import { keyIn } from '../gen/hardware';
 import HOMES from '../../data/tower_a/home_runs.json';
 import { COOL, DIM, lampholder, reflector, stemFittings } from './b6_lights';
@@ -60,7 +60,7 @@ export function levelElec(w: World, lvl: LevelElec, errors: string[]): number {
     else if (s.kind === 'pilot') {   // "SP": switch and pilot light combination
       toggleSwitch(w, K, -i(1.07), 0, 0.002, s.what, id, true); const f = facePlate(K, i(1.07), 0, i(1.02), i(1.95), 0.002, CHROME, "its pilot light's plate", 'switch'); K.turn([i(1.07), 0, f], 'd', [[0, i(0.42)], [i(0.1), i(0.42)], [i(0.16), i(0.36)]], CHROME, "its pilot light's bezel", 'switch'); K.turn([i(1.07), 0, f + i(0.16)], 'd', [[0, i(0.3)], [i(0.12), i(0.27)], [i(0.2), i(0.15)]], 'exit_red', 'its pilot light', `glow:${lvl.lamps(s.circuit, s.at[0], s.at[2])}`);
     } else if (s.kind === 'key2' || s.kind === 'key1') {   // "S k S k": two switches worked by a key, their keys in them (as the lock-outs' are)
-      const one = s.kind === 'key1', f = wide(i(one ? 1.4 : 2.3), one ? "the key switch's plate" : "the key switches' plate"); for (const e of one ? [1] : [-1, 1]) { const Z = one ? -i(0.2) : e * i(1.05); K.turn([Z, 0, f], 'd', [[0, i(0.5)], [i(0.12), i(0.5)], [i(0.18), i(0.44)]], CHROME, "a key switch's face", 'switch'); text(K, 'ON', Z, i(0.72), i(0.24), i(0.8), f, 'black_paint'); text(K, 'OFF', Z + i(0.86) * e, -i(0.12), i(0.2), i(0.5), f, 'black_paint');
+      const one = s.kind === 'key1', f = wide(i(one ? 1.4 : 2.3), one ? "the key switch's plate" : "the key switches' plate"); for (const e of one ? [1] : [-1, 1]) { const Z = one ? -i(0.2) : e * i(1.05); K.turn([Z, 0, f], 'd', [[0, i(0.5)], [i(0.12), i(0.5)], [i(0.18), i(0.44)]], CHROME, "a key switch's face", 'switch'); graved(K, 'ON', Z, i(0.72), i(0.24), i(0.8), f, 'black_paint'); graved(K, 'OFF', Z + i(0.86) * e, -i(0.12), i(0.2), i(0.5), f, 'black_paint');
         handle(w, K, Z, 0, f + i(0.18), H => { H.turn(O, 'd', [[0, i(0.34)], [i(0.06), i(0.34)]], CHROME, "a key switch's plug", 'switch'); keyIn(H, i(0.06), 'brass', 'its key', 'switch'); }, 'd', 0.25 * e, one ? s.what : `${s.what}: ${e < 0 ? 'the south part' : 'the north part'}`, `${id}${one ? '' : e < 0 ? 'a' : 'b'}`, 'switch', true); }
       for (const e of [-1, 1]) K.slotted([0, e * i(1.72), f], 1, i(0.27), CHROME, "its plate's screw", 'switch'); }
     else if (s.kind === 'lamp') { K.box(-i(2.04), -i(2.04), 0.002, i(2.04), i(2.04), i(1.7), 'conduit_paint', 'its outlet box, 4"', 'box'); const L = new Kit(w, { ...K.f, o: K.at(0, 0, i(1.7)), d: [-K.f.d[0], 0, -K.f.d[2]] }, src, `${LAY}:light`); lampholder(L, 'd'); bulb(w, K.at(0, 0, i(1.7 + 7.2)), K.f.d, i(1.3), lvl.lamps(s.circuit, s.at[0], s.at[2]), src); }
@@ -105,6 +105,6 @@ export function levelElec(w: World, lvl: LevelElec, errors: string[]): number {
 export function speaker(w: World, p: number[], src: string, lay: string, out?: V3 /* (v2.22.5: in a wall, looking out along it) */) {
   const y: V3 = out ? [-out[0], 0, -out[2]] : UP, z: V3 = out ? [Math.abs(out[2]), 0, Math.abs(out[0])] : [1, 0, 0], K = new Kit(w, { o: at(p), z, y, d: [z[1] * y[2] - z[2] * y[1], z[2] * y[0] - z[0] * y[2], z[0] * y[1] - z[1] * y[0]] }, `${src} (its form ASSUMED)`, `${lay}:speaker`), R = i(5.25), t = i(0.16); K.fine = true;
   K.turn(O, 'y', [[-t, R - i(0.3)], [-t * 0.5, R - i(0.08)], [-0.001, R]], WHITE, 'its baffle, 10 1/2" round', 'baffle'); K.fine = false;
-  for (let r = 0; r <= 6; r++) for (let k = 0; k < (r ? 6 * r : 1); k++) { const u = 2 * Math.PI * k / (6 * r || 1), q = r * i(0.62), h = i(0.13); K.box(q * Math.cos(u) - h, -t - 0.0012, q * Math.sin(u) - h, q * Math.cos(u) + h, -t, q * Math.sin(u) + h, 'black_paint', "its baffle's holes", 'hole'); }
+  for (let r = 0; r <= 6; r++) for (let k = 0; k < (r ? 6 * r : 1); k++) { const u = 2 * Math.PI * k / (6 * r || 1), q = r * i(0.62), h = i(0.13); K.box(q * Math.cos(u) - h, -t - i(0.05) /* (v2.22.12: any nearer and the game's rounding swallows them) */, q * Math.sin(u) - h, q * Math.cos(u) + h, -t, q * Math.sin(u) + h, 'black_paint', "its baffle's holes", 'hole'); }
   for (let k = 0; k < 4; k++) { const u = Math.PI / 4 + Math.PI / 2 * k; K.turn([i(4.45) * Math.cos(u), 0, i(4.45) * Math.sin(u)], 'y', [[-t - i(0.07), i(0.13)], [-t, i(0.17)]], CHROME, "its baffle's screw", 'baffle'); }
 }

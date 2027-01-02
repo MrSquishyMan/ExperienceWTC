@@ -6,9 +6,10 @@ import { yOf } from '../core/units';
 import type { V3 } from '../core/math';
 import type { World } from '../world/world';
 import { Kit } from '../gen/kit';
+import { openLater } from '../gen/openings';
 
 const i = (v: number) => v / 12, WHITE = 'enamel', AGED: V3 = [1.0, 1.0, 0.84];   // (v2.20.7: old cool white tubes behind lenses gone yellow; the other levels' are [0.98, 1, 1.06])
-export interface CeilingData { zones: { name: string; h: number; src: string; tiles: number[][]; edge: number[][]; carriers: number[][]; hangers: number[][]; run: number[][]; web: number[][]; cross: number[][] }[]; fixtures: number[][]; floor: number[][]; ramps: unknown[]; steps: unknown[]; saddles: unknown[] }
+export interface CeilingData { zones: { name: string; h: number; src: string; tiles: number[][]; edge: number[][]; carriers: number[][]; hangers: number[][]; run: number[][]; web: number[][]; cross: number[][]; /** v2.22.12: the plates round the pipes that go up through it: x, z, the pipe's radius, the plate's */ plates?: number[][] }[]; fixtures: number[][]; floor: number[][]; ramps: unknown[]; steps: unknown[]; saddles: unknown[] }
 export interface CeilingOf { /** its solids' tag */ T: string; name: string; FL: number; /** the sheets of its steps, of its lights */ step: string; light: string; /** the circuit of the light at x, z */ lamps: (x: number, z: number) => string; /** v2.21.2: another floor than vinyl asbestos tile: its material, its source */ floor?: [mat: string, src: string]; /** the glazed block's rounded corners (b6_walls.ts, Paint.round): the tile goes in to them */ round?: { r: number; at: [number, number, number, number][] } }
 export function buildCorridorCeiling(w: World, D: CeilingData, O: CeilingOf): { notes: string[] } {
   const T = O.T;
@@ -17,17 +18,24 @@ export function buildCorridorCeiling(w: World, D: CeilingData, O: CeilingOf): { 
   let n = 0;
   for (const Z of D.zones) {
     const h = Z.h, AB = `${Z.src}; A-AB-218 rev 5`;
-    for (const [x0, z0, x1, z1] of Z.tiles as number[][]) { box(x0, h, z0, x1, h + i(0.75), z1, 'acoustic_tile', `${AB}: 12" x 12" acoustic tile`, `${T}:tile`, true); n++; }
+    for (const [x0, z0, x1, z1, thick] of Z.tiles as number[][]) { box(x0, h, z0, x1, h + (thick ?? i(0.75)) /* (v2.22.12: thinner where a pipe or a duct's joint lies on it) */, z1, 'acoustic_tile', `${AB}: 12" x 12" acoustic tile`, `${T}:tile`, true); n++; }
     for (const [x0, z0, x1, z1] of Z.edge as number[][]) box(x0, h - i(0.0625), z0, x1, h, z1, WHITE, `${AB}: the metal edge channel at the wall, 1" wide`, `${T}:edge`);
     const TEE = `${AB}; the metal tees between the tiles, 9/16" wide (the user, 2026-12-28: "the separators ... the little metal grids"; size ASSUMED)`;
     for (const [x0, z0, x1, z1] of [...Z.run, ...Z.cross] as number[][]) box(x0, h - i(0.0625), z0, x1, h, z1, WHITE, TEE, `${T}:tee`);
     for (const [x0, z0, x1, z1] of Z.web as number[][]) box(x0, h, z0, x1, h + i(0.75), z1, WHITE, `${TEE}: a runner's web`, `${T}:tee`);
     for (const [x0, z0, x1, z1, e0, e1] of Z.carriers as number[][]) box(x0, e0, z0, x1, e1, z1, 'galv_sheet', `${AB}: 2" carrier channels 4'-6" apart`, `${T}:carrier`);
+    for (const [x, z, r, R] of Z.plates ?? []) {   // (v2.22.12: a round hole, and a plate round the pipe under it: ASSUMED)
+      openLater(w, { k: 1, c: [x, 0, z], from: yOf(h) - i(0.1), to: yOf(h) + i(0.8), round: { n: 24, r: r + i(0.06) }, on: s => s.tag === `${T}:tile` || s.tag === `${T}:tee` || s.tag === `${T}:edge` });
+      const K = new Kit(w, { o: [x, yOf(h), z], z: [1, 0, 0], y: [0, 1, 0], d: [0, 0, 1] }, `${AB}: the plate round a pipe through the ceiling (ASSUMED)`, `${T}:plate`); K.fine = true; K.turn([0, 0, 0], 'y', [[-i(0.125), R], [-i(0.0625), R]], WHITE, 'a plate round a pipe', 'ring');
+      openLater(w, { k: 1, c: [x, 0, z], from: yOf(h) - i(0.2), to: yOf(h), round: { n: 24, r: r + i(0.02) }, on: s => s.tag.startsWith(`${T}:plate`) });
+    }
     for (const [x, z, e0, e1] of Z.hangers as number[][]) box(x - i(0.5), e0, z - i(0.0625), x + i(0.5), e1, z + i(0.0625), 'galv_sheet', `${AB}: a strap hanger`, `${T}:hanger`);
   }
   // a step: the board's face toward the high ceiling, a metal T under it
-  for (const [ax, n0, u0, u1, sg, lo, high, t0, t1, parts] of D.steps as [string, number, number, number, number, number, number, number, number, number[][]?][]) {
-    const hi = high - i(0.0625), src = `${O.step}; A-AB-218 rev 5, "section at ceiling break": 5/8" gypsum board`, X = ax === 'x', put = (a0: number, a1: number, e0: number, e1: number, v0: number, v1: number, mat: string, what: string, solid = false) => { const [p, q] = a0 < a1 ? [a0, a1] : [a1, a0]; if (X) box(v0, e0, p, v1, e1, q, mat, what, `${T}:step`, solid); else box(p, e0, v0, q, e1, v1, mat, what, `${T}:step`, solid); };
+  for (const [ax, n0, u0, u1, sg, lo, high, t0, t1, parts, holes, end] of D.steps as [string, number, number, number, number, number, number, number, number, number[][]?, number[][]?, number?][]) {
+    const TS = `${T}:step${end ? ':end' : ''}`;   // (v2.22.12: the board at a ceiling's open end, up to the concrete)
+    const hi = high - i(0.0625), src = `${O.step}; A-AB-218 rev 5, "section at ceiling break": 5/8" gypsum board`, X = ax === 'x', put = (a0: number, a1: number, e0: number, e1: number, v0: number, v1: number, mat: string, what: string, solid = false) => { const [p, q] = a0 < a1 ? [a0, a1] : [a1, a0]; if (X) box(v0, e0, p, v1, e1, q, mat, what, TS, solid); else box(p, e0, v0, q, e1, v1, mat, what, TS, solid); };
+    for (const [u, el, r] of holes ?? []) openLater(w, { k: X ? 2 : 0, c: X ? [u, yOf(el), 0] : [0, yOf(el), u], from: n0 - i(0.8), to: n0 + i(0.8), round: { n: 16, r }, on: s => s.tag === TS });   // (v2.22.12: round what goes through it)
     for (const [a0, e0, a1, e1] of parts ?? [[u0, lo, u1, hi]]) put(n0, n0 - sg * i(0.625), e0, e1, a0, a1, 'paint', src, true);
     put(n0 - sg * i(0.7), n0 + sg * i(1), lo - i(0.0625), lo, t0, t1, WHITE, `${src}, the metal T under it`);
   }

@@ -21,12 +21,13 @@ import { buildFire } from './b6_fire';
 import { buildB4Sprink } from './b4_sprink';
 import { buildB3Sprink } from './b3_sprink';
 import { buildB2Sprink } from './b2_sprink';
+import { buildDeviceWays } from './device_ways';
 import { hangAll } from '../gen/mep';
 import { cutOpenings } from '../gen/openings';
 import { openCovers } from './grating_cover';
 import { placeRibs } from '../gen/ribs';
 
 export function buildB6Mech(w: World): { notes: string[] } {
-  const u = buildUnits(w); buildB4Fan(w); buildB3Fans(w); buildB2Fans(w); buildFaucets(w); const gear = buildGear(w), ducts = buildDucts(w) + buildB4Ducts(w) + buildB3Ducts(w) + buildB2Ducts(w), pipes = buildPipes(w), plumb = buildPlumb(w), elec = `${buildElec(w)}; ${buildB4Elec(w)}; ${buildB3Elec(w)}; ${buildB2Elec(w)}`, fire = `${buildFire(w)}; ${buildB4Sprink(w)}; ${buildB3Sprink(w)}; ${buildB2Sprink(w)}; ${buildStairGear(w)}`, open = (openCovers(w), cutOpenings(w)), hung = hangAll(w), ribs = placeRibs(w);
+  const u = buildUnits(w); buildB4Fan(w); buildB3Fans(w); buildB2Fans(w); buildFaucets(w); const gear = buildGear(w), ducts = buildDucts(w) + buildB4Ducts(w) + buildB3Ducts(w) + buildB2Ducts(w), pipes = buildPipes(w), plumb = buildPlumb(w), elec = `${buildElec(w)}; ${buildB4Elec(w)}; ${buildB3Elec(w)}; ${buildB2Elec(w)}`, fire = `${buildFire(w)}; ${buildB4Sprink(w)}; ${buildB3Sprink(w)}; ${buildB2Sprink(w)}; ${buildStairGear(w)}; ${buildDeviceWays(w)}`, open = (openCovers(w), cutOpenings(w)), hung = hangAll(w), ribs = placeRibs(w);
   return { notes: [`B6's machines: ${Object.keys(u.fans).length} fans, ${Object.keys(u.coils).length} air handlers' casings, ${gear}, ${ducts} ducts, ${pipes.pipes} pipes with ${pipes.valves} valves; ${plumb}; ${elec}; ${fire}; ${open.openings} openings through ${open.solids} pieces of wall, slab and casing; ${hung}; ${ribs}`] };
 }

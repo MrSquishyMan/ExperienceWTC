@@ -33,6 +33,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogWTCPlant, Log, All);
 namespace
 {
 	constexpr float FT = 30.48f;
+	constexpr float DAMPER_S = 20.f, CLEAR_S = 90.f;   // v2.22.12, ASSUMED: a pneumatic operator's way from end to end; the time a purge takes to clear an area of its smoke (some ten changes of air an hour would take longer: shortened)
 	constexpr float UP_S = 10.f, DOWN_S = 25.f;     // ASSUMED: a belted fan comes up to its speed, and runs down (v2.19.13, the user: "a touch longer")
 	const float QUIET = FMath::Pow(10.f, -UWTCAudio::SILENT_DB / 20.f);   // nothing left to hear (v2.19.15)
 	constexpr double SEEN = 60.0 * FT;              // a wheel farther off is not turned: it cannot be made out
@@ -170,10 +171,36 @@ bool AWTCPlant::IsStopped(FName Unit) const
 		if (!Smells(A.Id)) continue;
 		bool bStops = A.Stops.Contains(Unit);
 		if (!bStops && A.Cross.Contains(Unit)) for (const FWTCAlarm& B : Alarms) if (B.Unit == A.Unit && B.bCasing != A.bCasing && Smells(B.Id)) { bStops = true; break; }
-		// v2.22.11 (WTC-499.18 E-1 note 6, "smoke purge (by-pass) operation"): its smoke purge key at "Big Blue" stands on PURGE: it keeps running
+		// v2.22.11 (WTC-499.18 E-1 note 6, "smoke purge (by-pass) operation"): its smoke purge key at "Big Blue" stands on PURGE: it keeps running (and draws the smoke off: Purge)
 		if (bStops) { const AWTCBoard* Blue = AWTCBoard::Of(GetWorld()); return !Blue || !Blue->IsPurging(Unit); }
 	}
 	return false;
+}
+
+int32 AWTCPlant::WatchOf(FName Unit) const
+{
+	if (!UWTCSettings::Read().IsSystemWorking(TEXT("firealarm"))) return 0;
+	int32 N = 0;
+	for (const FWTCAlarm& A : Alarms) if (A.Unit == Unit) { if (Smells(A.Id)) return 2; N = 1; }
+	return N;
+}
+
+void AWTCPlant::Purge(float Dt)
+{
+	// v2.22.12 (the user: "smoke purge means the fans ... suck air out of an area that is on fire or smokey and exhausts the smoke"): the key's relay at each unit's dampers (O&M Manual No. 15, figure 4.14): the return air damper shuts, the spill
+	// damper opens, the supplies take outside air alone; the return and exhaust fans blow what they draw outside.  A detector in alarm stands for smoke in its unit's area: it goes while the area is purged, and stays while it is not
+	const AWTCBoard* Blue = AWTCBoard::Of(GetWorld());
+	for (const TPair<FName, float>& P : Speed)
+	{
+		float& V = Spill.FindOrAdd(P.Key, 0.f); const bool bOn = Blue && Blue->IsPurging(P.Key);
+		if (bOn || V > 0.f) V = FMath::Clamp(V + (bOn ? Dt : -Dt) / DAMPER_S, 0.f, 1.f);
+	}
+	for (const FWTCAlarm& A : Alarms) if (Smells(A.Id) && !Smoke.Contains(A.Unit)) Smoke.Add(A.Unit, 1.f);
+	for (auto It = Smoke.CreateIterator(); It; ++It)
+	{
+		if (WatchOf(It.Key()) != 2) { It.RemoveCurrent(); continue; }
+		if (Blue && GetSpill(It.Key()) > 0.9f && Blue->IsDrawnOff(It.Key(), [this](FName U) { return GetSpeed(U); })) It.Value() = FMath::Max(0.f, It.Value() - Dt / CLEAR_S);
+	}
 }
 
 bool AWTCPlant::Smells(FName Id) const { const TObjectPtr<AWTCDoor>* D = ById.Find(Id); return D && InAlarm(*D); }
@@ -315,7 +342,7 @@ void AWTCPlant::Look()
 void AWTCPlant::Tick(float Dt)
 {
 	Super::Tick(Dt);
-	if ((Since += Dt) > 0.2f) { Since = 0.f; Look(); }
+	if ((Since += Dt) > 0.2f) { Purge(Since); Since = 0.f; Look(); }
 
 	FVector Eye = FVector::ZeroVector; FRotator Dir;
 	if (const APlayerController* PC = GetWorld()->GetFirstPlayerController()) PC->GetPlayerViewPoint(Eye, Dir);

@@ -212,7 +212,7 @@ def walk():
     print(open(os.path.join(IMPORT, 'walk_log.txt'), encoding='utf-8').read())
 
 def doors():
-    """v2.15.15: every door opened by the body and shut by its closer (scripts/doors.py)"""
+    """v2.15.15: doors opened by the body and shut by their closers (scripts/doors.py); v2.22.12: the new and changed ones and one of each kind (door_memory.py); WTC_ALL=1: every one, 50 min"""
     env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'doors.py'}
     with defaults(): editor(GAME, env)
     print(open(os.path.join(IMPORT, 'doors_log.txt'), encoding='utf-8').read())

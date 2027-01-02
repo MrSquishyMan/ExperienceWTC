@@ -723,13 +723,13 @@
      51.583
     ],
     [
-     -66.122,
-     280.44773,
+     -66.157,
+     280.44792,
      51.583
     ],
     [
-     -66.122,
-     284.85,
+     -66.157,
+     284.4688,
      51.583
     ]
    ],
@@ -823,33 +823,34 @@
     ],
     [
      -45.317,
-     280.54129,
-     50.983
+     280.53929,
+     50.483
     ],
     [
      -45.317,
      282.76,
-     50.983
+     50.483
     ],
     [
      -49.217,
      282.78,
-     50.983
+     50.483
     ],
     [
      -49.217,
-     284.1,
-     50.983
+     284.0,
+     50.483
     ],
     [
      -49.472,
-     284.85,
-     50.983
+     284.4688,
+     50.483
     ]
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-6 rev 7: \"4\" soil above duct\", \"el. +7'-7\" bot. duct\""
+   "src": "P-A-6 rev 7: \"4\" soil above duct\", \"el. +7'-7\" bot. duct\"",
+   "close": true
   },
   {
    "name": "2\" waste by column 1002",
@@ -863,17 +864,17 @@
      47.983
     ],
     [
-     -36.502,
-     280.57228,
-     48.648
+     -36.472,
+     280.5725,
+     48.678
     ],
     [
-     -36.502,
-     280.58444,
+     -36.472,
+     280.58451,
      50.983
     ],
     [
-     -36.502,
+     -36.472,
      284.85,
      50.983
     ]
@@ -1124,17 +1125,18 @@
     [
      36.383,
      277.53562,
-     22.893
+     22.908
     ],
     [
      36.383,
-     284.85,
-     22.893
+     284.4688,
+     22.908
     ]
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-6 rev 7: \"run below exist. duct\""
+   "src": "P-A-6 rev 7: \"run below exist. duct\"",
+   "close": true
   },
   {
    "name": "4\" soil to SL-2, from the south",
@@ -1179,7 +1181,7 @@
     ],
     [
      69.933,
-     284.85,
+     284.4688,
      -16.417
     ]
    ],
@@ -1468,12 +1470,12 @@
     [
      45.753,
      274.0,
-     -22.517
+     -22.542
     ],
     [
      45.753,
      272.64,
-     -22.517
+     -22.542
     ],
     [
      45.753,
@@ -1515,12 +1517,12 @@
     [
      49.253,
      274.0,
-     -22.517
+     -22.542
     ],
     [
      49.253,
      272.64,
-     -22.517
+     -22.542
     ],
     [
      49.253,
@@ -1544,23 +1546,23 @@
    "ins": 0,
    "pts": [
     [
-     53.913,
+     53.91633,
      274.0,
      -21.867
     ],
     [
-     53.913,
+     53.91633,
      272.64,
      -21.867
     ],
     [
-     53.913,
+     53.91633,
      272.62,
      -19.717
     ],
     [
-     53.913,
-     270.74066,
+     53.91633,
+     270.74064,
      -19.717
     ]
    ],
@@ -1575,13 +1577,13 @@
    "ins": 0,
    "pts": [
     [
-     53.913,
+     53.91633,
      274.0,
      -16.367
     ],
     [
-     53.913,
-     270.7581,
+     53.91633,
+     270.75809,
      -16.367
     ],
     [
@@ -1606,12 +1608,12 @@
    "ins": 0,
    "pts": [
     [
-     53.913,
+     53.91633,
      274.0,
      -18.967
     ],
     [
-     53.913,
+     53.91633,
      270.74473,
      -18.967
     ],
@@ -1670,28 +1672,19 @@
     ],
     [
      53.413,
-     281.72,
+     282.75,
      -10.017
     ],
     [
      53.413,
-     281.72,
-     -11.717
-    ],
-    [
-     57.633,
-     281.72,
-     -11.717
-    ],
-    [
-     57.633,
-     285.2,
-     -11.717
+     282.75,
+     -11.837
     ]
    ],
    "valves": [],
    "red": [],
-   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED, up in the chase of B2's security toilet"
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
   },
   {
    "name": "2\" waste of B3's urinals",
@@ -1743,7 +1736,7 @@
    "ins": 0,
    "pts": [
     [
-     65.283,
+     65.16633,
      275.09202,
      -13.497
     ],
@@ -1764,7 +1757,7 @@
    "ins": 0,
    "pts": [
     [
-     65.283,
+     65.16633,
      275.10466,
      -11.247
     ],
@@ -1785,7 +1778,7 @@
    "ins": 0,
    "pts": [
     [
-     65.283,
+     65.16633,
      275.1173,
      -8.997
     ],
@@ -1868,7 +1861,7 @@
    "name": "1\" hot water to B3's toilets",
    "sys": "HW",
    "size": 1,
-   "ins": 1,
+   "ins": 0.25,
    "pts": [
     [
      91.35,
@@ -1901,19 +1894,24 @@
      -15.367
     ],
     [
-     53.633,
+     53.74,
      281.45,
      -15.367
     ],
     [
-     53.633,
+     53.74,
      281.45,
-     -14.317
+     -14.2
     ],
     [
-     53.633,
-     276.2,
-     -14.317
+     53.74,
+     276.6,
+     -14.2
+    ],
+    [
+     53.74,
+     276.6,
+     -8.317
     ]
    ],
    "valves": [
@@ -1932,34 +1930,889 @@
    ],
    "red": [],
    "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
-   "end": "blind"
+   "end": "plug",
+   "r": 1.0
   },
   {
    "name": "1\" cold water to B3's basins",
    "sys": "CW",
    "size": 1,
-   "ins": 1,
+   "ins": 0.25,
    "pts": [
     [
-     53.233,
-     281.43793,
+     53.08,
+     281.43814,
      -15.817
     ],
     [
-     53.233,
-     281.43793,
+     53.08,
+     281.43814,
      -14.417
     ],
     [
-     53.233,
-     276.2,
+     53.08,
+     276.6,
      -14.417
+    ],
+    [
+     53.08,
+     276.6,
+     -9.017
     ]
    ],
    "valves": [],
    "red": [],
    "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
-   "end": "blind"
+   "end": "plug",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/4\" cold water to the women's closets",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     51.683,
+     276.65,
+     -18.017
+    ],
+    [
+     51.683,
+     276.65,
+     -23.792
+    ],
+    [
+     45.35717,
+     276.65,
+     -23.792
+    ],
+    [
+     45.35717,
+     276.2021,
+     -23.792
+    ],
+    [
+     45.35717,
+     276.2021,
+     -23.542
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "close": true,
+   "inblock": -1,
+   "r": 1.0
+  },
+  {
+   "name": "1 1/4\" cold water, the women's second closet",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     48.85717,
+     276.65,
+     -23.792
+    ],
+    [
+     48.85717,
+     276.2021,
+     -23.792
+    ],
+    [
+     48.85717,
+     276.2021,
+     -23.542
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "close": true,
+   "inblock": -1,
+   "r": 1.0
+  },
+  {
+   "name": "1 1/4\" cold water, the men's first closet",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     51.683,
+     276.65,
+     -21.47117
+    ],
+    [
+     52.283,
+     276.65,
+     -21.47117
+    ],
+    [
+     52.283,
+     276.2021,
+     -21.47117
+    ],
+    [
+     52.91633,
+     276.2021,
+     -21.47117
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/4\" cold water, the men's second closet",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     51.683,
+     276.65,
+     -18.57117
+    ],
+    [
+     52.283,
+     276.65,
+     -18.57117
+    ],
+    [
+     52.283,
+     276.2021,
+     -18.57117
+    ],
+    [
+     52.91633,
+     276.2021,
+     -18.57117
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/4\" cold water, the men's third closet",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     51.683,
+     277.1,
+     -18.017
+    ],
+    [
+     51.683,
+     277.1,
+     -17.117
+    ],
+    [
+     52.75,
+     277.1,
+     -17.117
+    ],
+    [
+     52.75,
+     277.1,
+     -15.97117
+    ],
+    [
+     52.75,
+     276.2021,
+     -15.97117
+    ],
+    [
+     52.91633,
+     276.2021,
+     -15.97117
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "close": true,
+   "inblock": -1,
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste, the men's basin 1",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     54.24967,
+     275.6271,
+     -13.667
+    ],
+    [
+     53.413,
+     275.6271,
+     -13.667
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, the men's basin 1",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     53.08,
+     276.6,
+     -14.00033
+    ],
+    [
+     53.08,
+     275.5438,
+     -14.00033
+    ],
+    [
+     54.24967,
+     275.5438,
+     -14.00033
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste, the men's basin 2",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     54.24967,
+     275.6271,
+     -11.337
+    ],
+    [
+     53.413,
+     275.6271,
+     -11.337
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, the men's basin 2",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     53.08,
+     276.6,
+     -11.67033
+    ],
+    [
+     53.08,
+     275.5438,
+     -11.67033
+    ],
+    [
+     54.24967,
+     275.5438,
+     -11.67033
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, the men's basin 2",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     53.74,
+     276.6,
+     -11.00367
+    ],
+    [
+     53.74,
+     275.5438,
+     -11.00367
+    ],
+    [
+     54.24967,
+     275.5438,
+     -11.00367
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste, the men's basin 3",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     54.24967,
+     275.6271,
+     -8.917
+    ],
+    [
+     53.413,
+     275.6271,
+     -8.917
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, the men's basin 3",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     53.08,
+     276.6,
+     -9.25033
+    ],
+    [
+     53.08,
+     275.5438,
+     -9.25033
+    ],
+    [
+     54.24967,
+     275.5438,
+     -9.25033
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, the men's basin 3",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     53.74,
+     276.6,
+     -8.58367
+    ],
+    [
+     53.74,
+     275.5438,
+     -8.58367
+    ],
+    [
+     54.24967,
+     275.5438,
+     -8.58367
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste, the women's basin 2",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     52.583,
+     275.6271,
+     -13.00033
+    ],
+    [
+     53.413,
+     275.6271,
+     -13.00033
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, the women's basin 2",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     53.08,
+     276.6,
+     -12.667
+    ],
+    [
+     53.08,
+     275.5438,
+     -12.667
+    ],
+    [
+     52.583,
+     275.5438,
+     -12.667
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, the women's basin 2 and the men's basin 1",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     52.583,
+     275.5438,
+     -13.33367
+    ],
+    [
+     54.24967,
+     275.5438,
+     -13.33367
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water down to the two basins",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     53.74,
+     276.6,
+     -13.33367
+    ],
+    [
+     53.74,
+     275.5438,
+     -13.33367
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, the men's basin 1",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     53.413,
+     275.33198,
+     -13.667
+    ],
+    [
+     53.413,
+     278.6,
+     -13.667
+    ],
+    [
+     53.413,
+     278.6,
+     -10.017
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, the men's basin 3",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     53.413,
+     275.35887,
+     -8.917
+    ],
+    [
+     53.413,
+     278.6,
+     -8.917
+    ],
+    [
+     53.413,
+     278.6,
+     -10.017
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, the men's basin 2",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     53.413,
+     275.34517,
+     -11.337
+    ],
+    [
+     53.413,
+     278.6,
+     -11.337
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, the women's basin 2",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     53.413,
+     275.33575,
+     -13.00033
+    ],
+    [
+     53.413,
+     278.6,
+     -13.00033
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste, the women's basin 1",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     52.583,
+     275.6271,
+     -15.337
+    ],
+    [
+     52.75,
+     275.6271,
+     -15.337
+    ],
+    [
+     52.75,
+     274.87,
+     -15.337
+    ],
+    [
+     52.75,
+     274.862,
+     -14.017
+    ],
+    [
+     53.413,
+     274.855,
+     -14.017
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "close": true,
+   "inblock": 0,
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, the women's basin 1",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     53.08,
+     277.0,
+     -14.417
+    ],
+    [
+     52.75,
+     277.0,
+     -14.417
+    ],
+    [
+     52.75,
+     277.0,
+     -15.00367
+    ],
+    [
+     52.75,
+     275.5438,
+     -15.00367
+    ],
+    [
+     52.583,
+     275.5438,
+     -15.00367
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "close": true,
+   "inblock": -1,
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, the women's basin 1",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     53.74,
+     277.4,
+     -14.2
+    ],
+    [
+     52.75,
+     277.4,
+     -14.2
+    ],
+    [
+     52.75,
+     277.4,
+     -15.67033
+    ],
+    [
+     52.75,
+     275.5438,
+     -15.67033
+    ],
+    [
+     52.583,
+     275.5438,
+     -15.67033
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "close": true,
+   "inblock": -1,
+   "r": 1.0
+  },
+  {
+   "name": "1 1/4\" cold water to the men's urinals",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     67.3,
+     280.8,
+     -15.817
+    ],
+    [
+     67.3,
+     278.6021,
+     -15.817
+    ],
+    [
+     65.755,
+     278.6021,
+     -15.817
+    ],
+    [
+     65.755,
+     278.6021,
+     -8.717
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "end": "plug",
+   "r": 1.0
+  },
+  {
+   "name": "1\" cold water, the men's urinal 1",
+   "sys": "CW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     65.755,
+     278.6021,
+     -13.89283
+    ],
+    [
+     65.16633,
+     278.6021,
+     -13.89283
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
+  },
+  {
+   "name": "1\" cold water, the men's urinal 2",
+   "sys": "CW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     65.755,
+     278.6021,
+     -11.64283
+    ],
+    [
+     65.16633,
+     278.6021,
+     -11.64283
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
+  },
+  {
+   "name": "1\" cold water, the men's urinal 3",
+   "sys": "CW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     65.755,
+     278.6021,
+     -9.39283
+    ],
+    [
+     65.16633,
+     278.6021,
+     -9.39283
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
+  },
+  {
+   "name": "2\" vent of B3's urinals",
+   "sys": "V",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     65.953,
+     275.10135,
+     -11.837
+    ],
+    [
+     65.953,
+     282.1,
+     -11.837
+    ],
+    [
+     57.633,
+     282.1,
+     -11.837
+    ],
+    [
+     57.633,
+     285.2,
+     -11.837
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED, up in the chase of B2's security toilet",
+   "r": 1.0
+  },
+  {
+   "name": "2\" vent of B3's closets",
+   "sys": "V",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     51.3,
+     270.75427,
+     -19.717
+    ],
+    [
+     51.3,
+     282.75,
+     -19.717
+    ],
+    [
+     51.3,
+     282.75,
+     -11.837
+    ],
+    [
+     57.633,
+     282.75,
+     -11.837
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "the toilets of B3 (REOA 2002): on no plumbing sheet: ASSUMED",
+   "r": 1.0
   }
  ],
  "toilets": {
@@ -1974,7 +2827,7 @@
   ],
   "basins_w": [
    118.92,
-   116.58
+   116.58333333333333
   ],
   "basins_m": [
    117.25,

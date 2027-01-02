@@ -1,5 +1,5 @@
 """v2.20.2: B4's corridor and its two lobbies (E.L. 264'-0"): the suspended ceiling with its light fixtures, and the vinyl asbestos floor -> data/tower_a/b4_ceiling.json.  How: level_ceiling.py.
-usage: python tools/plans/b4_ceiling.py <b4_solids.json>   (tools/plans/b6_dump.ts <out> 262 276)
+usage: OVER=<over.tsv> python tools/plans/b4_ceiling.py <b4_solids.json>   (tools/plans/b6_dump.ts <out> 262 276; tools/plans/ceil_dump.ts <out> b4)
 Sources: A-A-10 rev 14, plan and sections A, C, D: +7'-6" between N 177'-6" and the core's north side and from N 56'-2" to the south lobby, +8'-0" elsewhere; the fixtures 1'-0" x 4'-0" across the corridor, 10'-0"
 apart (north) and 11'-0" (south); A-A-4 rev 19."""
 import os, sys
@@ -29,4 +29,4 @@ OWN |= {(W, N(197, 7), X, B1): MN - .5, (W, B1, X, B2): ZM, **{q: (round((E(128,
 FIX = [(mid, z) for z in NS + SS] + [(x, MN) for x in (mid, mid + 7, mid + 14)] + [(x, z) for x in (mid, mid - 10) for z in (N(91, 8), N(84, 8))] + [(mid, MS), (mid - 8, MS)]
 R0, R1 = N(197, 7), N(185, 7)                                # the ramp: 6" over 12'-0" (data/tower_a/b4_concrete.json)
 ceiling(sys.argv[1], 'data/tower_a/b4_walls.json', 'data/tower_a/b4_ceiling.json' if len(sys.argv) < 3 else sys.argv[2], FL, mid, N(193, 2), ZONES, FIX, OWN | {q: (15., REV[1][1] + 7 * IN) for q in REV}, [('x', REV[1][1], REV[1][0], REV[1][2], 1, HI, 273.08, REV[1][0] + 1 / 12, REV[1][2] - 1 / 12)] + [('x', z, W, X, s, LO, HI, W + 1 / 12, X - 1 / 12) for z, s in ((B1, 1), (B2, -1), (B3, 1), (B4, -1))],
-        [(r, FL) for r in ((W, R1, X, N(14, 3)), WIDE, LOBS)] + [(LOBN, FL + .5)] + [(r, FL + .5) for r in REVF], [('x', W, X, R0, R1, FL + .5, FL)], 'A-A-10 rev 14, A-A-4 rev 19, A-AB-218 rev 5 (tools/plans/b4_ceiling.py)', 'arch:b4c', over=lies_over(os.environ['OVER'], 270.7, 273.7) if os.environ.get('OVER') else ())
+        [(r, FL) for r in ((W, R1, X, N(14, 3)), WIDE, LOBS)] + [(LOBN, FL + .5)] + [(r, FL + .5) for r in REVF], [('x', W, X, R0, R1, FL + .5, FL)], 'A-A-10 rev 14, A-A-4 rev 19, A-AB-218 rev 5 (tools/plans/b4_ceiling.py)', 'arch:b4c', over=lies_over(os.environ['OVER'], 270.7, 273.7) if os.environ.get('OVER') else (), ends=(0,))

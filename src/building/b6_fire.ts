@@ -9,7 +9,7 @@ import { yOf } from '../core/units';
 import type { V3 } from '../core/math';
 import { World } from '../world/world';
 import { Kit } from '../gen/kit';
-import { letter, textWidth } from '../gen/lettering';
+import { gorton, letter, textWidth } from '../gen/lettering';
 import { inch as i, sub, unit, len, pipeRun, OD } from '../gen/mep';
 import { breakGlass } from './break_glass';
 import { conduitRun, handle, lever, mitred } from './b6_elec';
@@ -22,7 +22,9 @@ const O: V3 = [0, 0, 0], UP: V3 = [0, 1, 0], RED = 'fa_red', BLK = 'black_paint'
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const front = (w: World, o: V3, d: V3, src: string, tag: string) => new Kit(w, { o, z: cross(UP, d), y: UP, d }, src, tag.startsWith('fa:') ? tag : `fa:b6:${tag}`);
 const text = (K: Kit, t: string, z: number, y: number, h: number, room: number, d: number, mat = 'enamel', up = i(0.07)) => { const F = new Kit(K.w, { ...K.f, o: K.at(0, 0, d + up) }, K.src, K.tag); letter(F, t, z, y, Math.min(h, room / textWidth(t)), up, mat, 'its letters', 'text', false, false, true); };
-const plate = (K: Kit, t: string, z: number, y: number, h: number, room: number, d: number, mat = BLK, ink = 'enamel') => { K.box(z - room / 2 - i(0.25), y - h * 0.9, d, z + room / 2 + i(0.25), y + h * 0.9, d + i(0.06), mat, 'its nameplate', 'plate'); text(K, t, z, y - h / 2, h, room, d + i(0.06), ink); };
+/** v2.22.12: an engraved plate's words (b6_elec.ts graved) */
+const graved = (K: Kit, t: string, z: number, y: number, h: number, room: number, d: number, mat = 'enamel') => text(K, gorton(t), z, y, h, room, d, mat);
+const plate = (K: Kit, t: string, z: number, y: number, h: number, room: number, d: number, mat = BLK, ink = 'enamel') => { K.box(z - room / 2 - i(0.25), y - h * 0.9, d, z + room / 2 + i(0.25), y + h * 0.9, d + i(0.06), mat, 'its nameplate', 'plate'); graved(K, t, z, y - h / 2, h, room, d + i(0.06), ink); };
 /** a little lamp that burns while `circuit` does (export.ts, WTCPlant): an alarm's, the power's, a trouble's */
 const led = (K: Kit, z: number, y: number, d: number, r: number, circuit: string, mat = 'exit_red') => { K.turn([z, y, d], 'd', [[0, r * 1.35], [i(0.1), r * 1.35]], BLK, "a lamp's bezel", 'bezel'); K.turn([z, y, d + i(0.1)], 'd', [[0, r], [i(0.16), r * 0.8]], mat, `a lamp (${circuit})`, `glow:${circuit}`); };
 
@@ -168,7 +170,7 @@ function cabinets(w: World) {
     }
     if (c.n === 'XL3-1' || c.n === 'XL3-2') {   // the first computer panel, kept: its display module behind the window, its cards, its supply and batteries
       const y1 = H - i(9.6), y0 = H - i(15.8); K.box(-i(6), y0, P0, i(6), y1, F - i(0.45), 'equip_paint', 'its display module', 'board'); const f = F - i(0.45), Q = c.n === 'XL3-1'; K.box(-i(4.4), y1 - i(2.4), f, i(4.4), y1 - i(0.8), f + i(0.05), 'gauge_face', 'its display', 'board'); screen(w, K, c.n, Q ? '1 WTC B6 MER' : 'XL3 SYSTEM', 0, y1 - i(1.6), f + i(0.05), i(8), i(0.6), 0);
-      text(K, 'POWER', -i(2.5), y1 - i(4.3), i(0.34), i(2.4), f); text(K, 'ALARM', i(2.5), y1 - i(4.3), i(0.34), i(2.4), f);
+      graved(K, 'POWER', -i(2.5), y1 - i(4.3), i(0.34), i(2.4), f); graved(K, 'ALARM', i(2.5), y1 - i(4.3), i(0.34), i(2.4), f);
       board(K, -hw + i(1.6), H - i(8.8), hw - i(1.6), H - i(1.4), P0, 'its processor'); for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) { const cw = (W - i(3.4)) / 4, z = -hw + i(1.7) + (k + 0.5) * cw, y = H - i(24) - r * i(7.6); board(K, z - cw * 0.44, y, z + cw * 0.44, y + i(6.8), P0, `its module ${r * 4 + k + 1}`); }
       for (const s of [-1, 1]) battery(K, s < 0 ? -hw + i(1.6) : i(0.3), i(0.72), s < 0 ? -i(0.3) : hw - i(1.6), i(7.4), P0, F - i(0.9)); for (const s of [-1, 1]) K.turn([s * (hw - i(1.05)), 0, P0 + i(0.8)], 'y', [[i(8), i(0.3)], [H - i(1.6), i(0.3)]], s < 0 ? 'rubber' : RED, 'its wires, laced', 'wire');
     }
@@ -234,7 +236,7 @@ function walls(w: World) {
   let K = box(S.panel, `E-A-107, E-A-2 rev 1; ${C82} E-3 ("existing high voltage smoke detection panel"): the first smoke detection panel, 23 zones (its form ASSUMED)`, 'smoke_panel', 3, 3.2, 0.58, 'panel_grey', 'its box');
   if (K) {   // v2.19.8 (the user: "if a smoke detector goes off the light on the SDP should illuminate"): a zone to each unit that has detectors, the 23rd a spare (which zone is whose: ASSUMED; WTC-861.082 took this panel's own detectors out and left it hanging)
     plate(K, 'SMOKE DETECTION PANEL', 0, 1.35, i(1.1), i(28), 0.58); const U = [...new Set(P.devices.map(d => d.unit).filter(u => !/-S\d+$/.test(u.slice(5)))) /* (PATH's are on PATH's own) */].sort((a, b) => a.replace(/\d+/g, q => q.padStart(3, '0')).localeCompare(b.replace(/\d+/g, q => q.padStart(3, '0'))));
-    for (let n = 0; n < 23; n++) { const z = -1.2 + (n % 8) * 0.343, y = 0.85 - Math.floor(n / 8) * 0.55, u = U[n]; K.box(z - i(1.3), y - i(1.7), 0.58, z + i(1.3), y + i(1.7), 0.58 + i(0.08), 'equip_paint', `zone ${n + 1}'s module`, 'module'); led(K, z, y + i(0.8), 0.58 + i(0.08), i(0.26), `FA-Z-${u ?? `SPARE-${n + 1}`}`); text(K, `ZONE ${n + 1}`, z, y - i(0.55), i(0.42), i(2.2), 0.58 + i(0.08), BLK); text(K, u ?? 'SPARE', z, y - i(1.3), i(0.42), i(2.3), 0.58 + i(0.08), BLK); }
+    for (let n = 0; n < 23; n++) { const z = -1.2 + (n % 8) * 0.343, y = 0.85 - Math.floor(n / 8) * 0.55, u = U[n]; K.box(z - i(1.3), y - i(1.7), 0.58, z + i(1.3), y + i(1.7), 0.58 + i(0.08), 'equip_paint', `zone ${n + 1}'s module`, 'module'); led(K, z, y + i(0.8), 0.58 + i(0.08), i(0.26), `FA-Z-${u ?? `SPARE-${n + 1}`}`); graved(K, `ZONE ${n + 1}`, z, y - i(0.55), i(0.42), i(2.2), 0.58 + i(0.08), BLK); graved(K, u ?? 'SPARE', z, y - i(1.3), i(0.42), i(2.3), 0.58 + i(0.08), BLK); }
   }
   // v2.19.14: PATH's own first panel, north of its control center (E-P-43 rev 7, E-P-42 rev 6: "17 zones, 20 detectors", a terminal strip cabinet beside it, an alarm and a trouble bell; WTC-861.082 E-3 has it still in 1999:
   //   "existing high voltage smoke detection panel"): a lamp to each of PATH's five machines, the escalators' and the other rooms' zones by their names (which zone is which: the order of E-P-42's schedule)
@@ -242,7 +244,7 @@ function walls(w: World) {
     for (const y of [245.55, 247.45]) strut(w, -29, y - 0.0677, -21, y + 0.0677, 102.08, `E-P-43 rev 7: PATH's smoke detection panel, before the braced bay between columns 221 and 224`, true);
     K = box(S.path.panel, `E-P-43 rev 7, E-P-42 rev 6; ${C82} E-3 ("existing high voltage smoke detection panel"): PATH's smoke detection panel, 17 zones (its form ASSUMED)`, 'smoke_panel', 3, 3.2, 0.58, 'panel_grey', 'its box');
     if (K) { plate(K, 'PATH SMOKE DETECTION PANEL', 0, 1.35, i(1.1), i(28), 0.58); const Z = ['ACS-S5-S6', 'ACS-S5-S7', 'ACR-S5-S6', 'ACR-S5-S7', 'VS-S5-S11', 'VS-S5-S4', 'E-S5-S18', ...Array.from({ length: 10 }, (_, n) => `ESC P-${n + 1}`)];
-      Z.forEach((u, n) => { const z = -1.2 + (n % 8) * 0.343, y = 0.85 - Math.floor(n / 8) * 0.55; K!.box(z - i(1.3), y - i(1.7), 0.58, z + i(1.3), y + i(1.7), 0.58 + i(0.08), 'equip_paint', `zone ${n + 1}'s module`, 'module'); led(K!, z, y + i(0.8), 0.58 + i(0.08), i(0.26), `FA-Z-${n < 5 ? u : `PATH-${n + 1}`}`); text(K!, `ZONE ${n + 1}`, z, y - i(0.55), i(0.42), i(2.2), 0.58 + i(0.08), BLK); text(K!, u, z, y - i(1.3), i(0.42), i(2.3), 0.58 + i(0.08), BLK); }); }
+      Z.forEach((u, n) => { const z = -1.2 + (n % 8) * 0.343, y = 0.85 - Math.floor(n / 8) * 0.55; K!.box(z - i(1.3), y - i(1.7), 0.58, z + i(1.3), y + i(1.7), 0.58 + i(0.08), 'equip_paint', `zone ${n + 1}'s module`, 'module'); led(K!, z, y + i(0.8), 0.58 + i(0.08), i(0.26), `FA-Z-${n < 5 ? u : `PATH-${n + 1}`}`); graved(K!, `ZONE ${n + 1}`, z, y - i(0.55), i(0.42), i(2.2), 0.58 + i(0.08), BLK); graved(K!, u, z, y - i(1.3), i(0.42), i(2.3), 0.58 + i(0.08), BLK); }); }
     K = box(S.path.terminals, "E-P-43 rev 7: the terminal strip cabinet of PATH's smoke detection panel (its form ASSUMED)", 'terminals', 1.1, 2, 0.48, 'panel_grey', 'its box'); if (K) plate(K, 'T.S.C.', 0, 0.75, i(0.9), i(7), 0.48);
     bells(w, S.path.bells, "E-P-42 rev 6: PATH's");
   }

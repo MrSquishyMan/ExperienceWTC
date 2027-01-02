@@ -28,5 +28,9 @@ if _name:
         if _n[0] < 120: return
         unreal.unregister_slate_post_tick_callback(_h)
         unreal.log(f'WTC_RUN: {_path}')
-        exec(compile(open(_path, encoding='utf-8').read(), _path, 'exec'), {'__file__': _path, '__name__': '__wtc__'})
+        try: exec(compile(open(_path, encoding='utf-8').read(), _path, 'exec'), {'__file__': _path, '__name__': '__wtc__'})
+        except Exception:      # (v2.22.12: a script that breaks off at its start leaves no window standing)
+            import traceback; unreal.log_error(traceback.format_exc())
+            if _game: unreal.SystemLibrary.execute_console_command(unreal.find_object(None, '/Game/Maps/Site.Site'), 'quit')
+            else: unreal.SystemLibrary.quit_editor()
     _h = unreal.register_slate_post_tick_callback(_wait)

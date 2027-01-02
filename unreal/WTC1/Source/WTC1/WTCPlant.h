@@ -239,6 +239,14 @@ public:
 	bool HasCurrent(FName Unit) const;
 	/** v2.17.3: the fire alarm holds this machine stopped */
 	UFUNCTION(BlueprintCallable, Category = "WTC") bool IsStopped(FName Unit) const;
+	/** v2.22.12: a unit's own smoke detectors: 0 it has none (or the fire alarm is off), 1 on line, 2 one of them in alarm */
+	UFUNCTION(BlueprintCallable, Category = "WTC") int32 WatchOf(FName Unit) const;
+	/** v2.22.12: its dampers: 0 return air mixed with outside air, 1 on smoke purge: the spill open, the return shut, outside air alone ("Big Blue"'s keys) */
+	UFUNCTION(BlueprintCallable, Category = "WTC") float GetSpill(FName Unit) const { const float* V = Spill.Find(Unit); return V ? *V : 0.f; }
+	/** v2.22.12: how much smoke is left in its area since a detector of it gave the alarm, 0 .. 1; -1: no alarm */
+	UFUNCTION(BlueprintCallable, Category = "WTC") float GetSmoke(FName Unit) const { const float* V = Smoke.Find(Unit); return V ? *V : -1.f; }
+	/** is it one of the machines that turn here */
+	bool HasMachine(FName Unit) const { return Speed.Contains(Unit); }
 	/** how many detectors and stations are in alarm (all, or of one unit) */
 	UFUNCTION(BlueprintCallable, Category = "WTC") int32 CountAlarms() const;
 	/** a lamp's circuit is lit: fed, or one of the alarm's own (FA-ALARM, FA-TROUBLE, a detector's by its id) */
@@ -257,6 +265,9 @@ private:
 	TMap<FName, TObjectPtr<AWTCDoor>> ById;
 	TMap<FName, FName> FedBy;
 	TMap<FName, float> Speed;
+	/** v2.22.12: the smoke purge: each machine's dampers; the smoke in the areas whose detectors are in alarm */
+	TMap<FName, float> Spill, Smoke;
+	void Purge(float Dt);
 	TArray<float> Angle;
 	TArray<bool> Was;
 	UPROPERTY() TArray<TObjectPtr<UInstancedStaticMeshComponent>> Air;

@@ -5,6 +5,7 @@ import { World, solidAABB } from '../src/world/world';
 import { decodeBaked } from '../src/world/cull_baked';
 import { solidFace, clipPoly, polyArea, type Plane } from '../src/world/cutgeom';
 import { worldFaces, polyDepth, obbDepth } from '../src/world/overlap';
+import { jointsOf, unplumbed } from '../src/building/sanitary';
 import { embedded } from './embed';
 import { FLOOR_EL, FLOORS } from '../data/floors';
 import { yOf } from '../src/core/units';
@@ -55,6 +56,8 @@ const proc = (globalThis as unknown as { process?: { env: Record<string, string 
 const baked = proc?.env.CULL && proc.getBuiltinModule ? await decodeBaked(proc.getBuiltinModule('fs').readFileSync(proc.env.CULL, 'utf8')) : null;
 for (const [name, w] of [['site', buildSite(on('faces') || on('zfight') ? { baked } : { faces: false }).world]] as [string, World][]) {
   if (on('data')) check(`${name}: every solid and emitter names its source`, w.solids.every(s => s.src.length > 0) && w.emitters.every(e => e.src.length > 0 && e.circuit.length > 0));
+  // v2.22.12 (the user: "you still have all the bathrooms ... not wired to anything"): every fixture's waste, cold and hot water has a pipe's end at its plate
+  if (on('data')) { const u = unplumbed(w); check(`${name}: every fixture of the restrooms has its drain and its water (${jointsOf(w).length} joints)`, !u.length, u.slice(0, 4).join('; ')); }
   // v2.20.13 (the user: "light switches don't work", "toggle buttons do not"): nothing one can throw or press has nothing on it; a machine under a starter hangs on its STOP
   if (on('data')) {
     const at = new Set(w.feeds.map(f => f.from.split('/')[0])), up = new Map(w.feeds.map(f => [f.to, f.from])), burn = new Set(w.emitters.map(e => e.circuit)), ids = new Set(w.doors.flatMap(d => d.plant ? [d.plant.id] : []));

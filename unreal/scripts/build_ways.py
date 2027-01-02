@@ -320,10 +320,11 @@ def build():
     for o in [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCBoard)]: eas.destroy_actor(o)
     for b in info.get('boards', []):
         L = [D[k] for k in b['leaves']]; mid = [sum(info['doors'][k]['hinge'][j] for k in b['leaves']) / len(L) for j in range(3)]; mid[2] += 120.0
-        a = eas.spawn_actor_from_class(unreal.WTCBoard, v3(mid)); a.set_actor_label(f"{b['name']} (remote central control panel)"); a.set_folder_path('Plant'); colour = {'g': 0, 'w': 1, 'b': 2, 'k': 3}
+        a = eas.spawn_actor_from_class(unreal.WTCBoard, v3(mid)); a.set_actor_label(f"{b['name']} (remote central control panel)"); a.set_folder_path('Plant')
         for k, v in (('label', b['name']), ('layer', b['layer']), ('feed', b['feed']), ('leaves', L), ('right', v3(b['right'])), ('out', v3(b['out'])), ('up_to', float(b['up'])),
-                     ('items', [struct(unreal.WTCBoardItem, leaf=int(q['leaf']), key=q['kind'] == 'key', at=v3(q['at']), colour=colour[q['colour']], on=bool(q['on']), unit=q['unit'] or 'None', name=q['name'], where=q['where'], purges=q['purges']) for q in b['items']]),
-                     ('parts', [struct(unreal.WTCBoardPart, role=q['role'], off=v3(q['off']), half=v2(q['half']), pieces=[piece[m] for m in q['meshes']]) for q in b['parts']])): a.set_editor_property(k, v)
+                     ('kinds', [struct(unreal.WTCBoardKind, what=q['what'], push=bool(q['push']), shows=q['shows'], looks=[unreal.LinearColor(*c) for c in q['looks']], burns=[float(x) for r in q['burns'] for x in r], states=q['states']) for q in b['kinds']]),   # (v2.22.12: what each colour does: big_blue.ts MEANING)
+                     ('items', [struct(unreal.WTCBoardItem, leaf=int(q['leaf']), kind=int(q['kind']), at=v3(q['at']), on=bool(q['on']), unit=q['unit'] or 'None', name=q['name'], where=q['where'], purges=q['purges']) for q in b['items']]),
+                     ('parts', [struct(unreal.WTCBoardPart, kind=int(q['kind']), role=q['role'], off=v3(q['off']), half=v2(q['half']), pieces=[piece[m] for m in q['meshes']]) for q in b['parts']])): a.set_editor_property(k, v)
         log(f"{b['name']}: {len(b['items'])} controls and keys on {len(L)} leaves")
     # v2.20.15: the sprinkler heads, and the water on the floor
     for o in [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCWater)]: eas.destroy_actor(o)

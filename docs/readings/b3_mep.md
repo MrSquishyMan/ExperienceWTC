@@ -28,7 +28,7 @@ Sheet: **P-A-6 rev 7** (10-16-67 to 1-9-74), laid on the tower's columns (1.3" a
 - **The drains of B2's rooms** hang under its slab as the sheet draws them (its revisions 4, 5 and 7), pitched 1/16" to the foot (ASSUMED).  Its notes kept: "run below existing duct", "above duct", "drop tight to wall & run under elev. pit"; the south-west duct by column 1002 is raised to "el. +7'-7" bot. duct".
 - **Not built:** what the sheet marks **"HOLD"** (revision 6, 5-1-73): a 4" soil at SL-1 and an ejector by 351.
 - **Three fire hose stations:** by columns 604 and 905 in cabinets in the corridor's walls, and in Stair J-4 (Exhibit K-A has the same three: F-SL-1, F-SL-2, F-SL-3).
-- **The toilets of 2002:** five closets with flush valves, five basins, three urinals, five stalls with doors, their soil, waste, vent and water: on no plumbing sheet, **all ASSUMED**.
+- **The toilets of 2002:** five closets with flush valves, five basins, three urinals, five stalls with doors, their soil, waste, vent and water: on no plumbing sheet, **all ASSUMED**.  v2.22.12: every fixture on its own soil or waste, vent, cold and hot water (P-A-1's sizes); where the wall has no chase the pipes lie in its block (`inblock`); their vents join one 2" riser at E 45.95, N 115.42.
 - The 8" opening of SCA-5 in the janitor's closet's floor has no pipe or duct on any sheet: closed with concrete (ASSUMED).
 
 ## Sprinklers (v2.21.4)

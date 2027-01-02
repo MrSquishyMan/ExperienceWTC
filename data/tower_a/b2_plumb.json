@@ -747,12 +747,12 @@
     ],
     [
      69.183,
-     287.2,
+     286.6,
      -18.167
     ],
     [
      69.183,
-     287.2,
+     286.6,
      -9.617
     ]
    ],
@@ -807,13 +807,8 @@
     ],
     [
      69.583,
-     286.6,
+     287.2604,
      -18.617
-    ],
-    [
-     69.583,
-     286.6,
-     -9.617
     ]
    ],
    "valves": [
@@ -831,8 +826,7 @@
     }
    ],
    "red": [],
-   "src": "P-A-7 rev 7, part plan SL-2, detail 4",
-   "end": "plug"
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4"
   },
   {
    "name": "3/4\" hot water circulation from the security toilet",
@@ -906,6 +900,29 @@
    ]
   },
   {
+   "name": "2\" cold water along the security toilet's chase",
+   "sys": "CW",
+   "size": 2,
+   "ins": 1,
+   "pts": [
+    [
+     69.583,
+     287.2604,
+     -23.217
+    ],
+    [
+     69.583,
+     287.2604,
+     -9.317
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4",
+   "begin": "plug",
+   "end": "plug"
+  },
+  {
    "name": "4\" soil of the security toilet",
    "sys": "S",
    "size": 4,
@@ -913,12 +930,12 @@
    "pts": [
     [
      69.933,
-     284.85,
+     284.4688,
      -22.917
     ],
     [
      69.933,
-     284.85,
+     284.4688,
      -9.417
     ]
    ],
@@ -972,12 +989,12 @@
     [
      69.933,
      288.6,
-     -9.817
+     -9.917
     ],
     [
      69.933,
-     284.85,
-     -9.817
+     284.4688,
+     -9.917
     ]
    ],
    "valves": [],
@@ -1028,16 +1045,33 @@
      57.843,
      287.0,
      -18.617
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4"
+  },
+  {
+   "name": "1 1/4\" cold water along the urinals of the security toilet",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     57.843,
+     287.0,
+     -22.417
     ],
     [
      57.843,
      287.0,
-     -22.317
+     -17.417
     ]
    ],
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7, part plan SL-2, detail 4",
+   "begin": "plug",
    "end": "plug"
   },
   {
@@ -1075,12 +1109,12 @@
     [
      57.633,
      285.2,
-     -11.717
+     -11.837
     ],
     [
      57.633,
      288.6,
-     -11.717
+     -11.837
     ],
     [
      57.633,
@@ -1223,17 +1257,17 @@
      49.863
     ],
     [
-     -36.502,
+     -36.672,
      291.0,
      49.863
     ],
     [
-     -36.502,
+     -36.672,
      286.6,
      49.863
     ],
     [
-     -36.502,
+     -36.672,
      286.6,
      62.183
     ]
@@ -1267,17 +1301,27 @@
      50.283
     ],
     [
-     -36.502,
+     -36.877,
      291.0,
      50.283
     ],
     [
-     -36.502,
-     287.2,
+     -36.877,
+     290.2,
      50.283
     ],
     [
-     -36.502,
+     -36.877,
+     290.2,
+     49.983
+    ],
+    [
+     -36.877,
+     287.2,
+     49.983
+    ],
+    [
+     -36.877,
      287.2,
      62.183
     ]
@@ -1365,13 +1409,13 @@
    "ins": 0,
    "pts": [
     [
-     -66.122,
-     284.85,
+     -66.157,
+     284.4688,
      50.083
     ],
     [
-     -66.122,
-     284.85,
+     -66.157,
+     284.4688,
      64.983
     ]
    ],
@@ -1389,12 +1433,12 @@
    "pts": [
     [
      -49.472,
-     284.85,
+     284.4688,
      50.083
     ],
     [
      -49.472,
-     284.85,
+     284.4688,
      64.983
     ]
    ],
@@ -1411,12 +1455,12 @@
    "ins": 0,
    "pts": [
     [
-     -36.502,
+     -36.472,
      284.85,
      50.183
     ],
     [
-     -36.502,
+     -36.472,
      284.85,
      62.883
     ]
@@ -1434,22 +1478,22 @@
    "ins": 0,
    "pts": [
     [
-     -66.122,
-     284.85,
+     -66.157,
+     284.4688,
      64.633
     ],
     [
-     -66.122,
+     -66.157,
      288.6,
      64.633
     ],
     [
-     -66.122,
+     -66.157,
      288.6,
      50.963
     ],
     [
-     -66.122,
+     -66.157,
      291.0,
      50.963
     ],
@@ -1476,22 +1520,22 @@
      50.963
     ],
     [
-     -36.502,
+     -36.472,
      291.0,
      50.963
     ],
     [
-     -36.502,
+     -36.472,
      288.6,
      50.963
     ],
     [
-     -36.502,
+     -36.472,
      288.6,
      62.583
     ],
     [
-     -36.502,
+     -36.472,
      284.85,
      62.583
     ]
@@ -1574,7 +1618,7 @@
     ],
     [
      -49.472,
-     284.85,
+     284.4688,
      64.633
     ]
    ],
@@ -1587,7 +1631,7 @@
    "name": "2\" cold water to the closets, west",
    "sys": "CW",
    "size": 2,
-   "ins": 1,
+   "ins": 0.5,
    "pts": [
     [
      -61.167,
@@ -1600,19 +1644,19 @@
      49.863
     ],
     [
-     -66.122,
+     -65.896,
      291.46,
      49.863
     ],
     [
-     -66.122,
-     286.6,
+     -65.896,
+     287.2604,
      49.863
     ],
     [
-     -66.122,
-     286.6,
-     64.183
+     -65.896,
+     287.2604,
+     64.583
     ]
    ],
    "valves": [],
@@ -1625,21 +1669,21 @@
    "name": "2\" cold water to the closets, middle",
    "sys": "CW",
    "size": 2,
-   "ins": 1,
+   "ins": 0.5,
    "pts": [
     [
-     -49.817,
+     -50.077,
      291.0,
      49.863
     ],
     [
-     -49.817,
-     286.6,
+     -50.077,
+     287.2604,
      49.863
     ],
     [
-     -49.817,
-     286.6,
+     -50.077,
+     287.2604,
      64.183
     ]
    ],
@@ -1653,21 +1697,21 @@
    "name": "3/4\" hot water to the lavatories, middle",
    "sys": "HW",
    "size": 0.75,
-   "ins": 0.5,
+   "ins": 0,
    "pts": [
     [
-     -49.817,
+     -49.322,
      291.0,
      50.283
     ],
     [
-     -49.817,
-     287.2,
+     -49.322,
+     286.6,
      50.283
     ],
     [
-     -49.817,
-     287.2,
+     -49.322,
+     286.6,
      62.183
     ]
    ],
@@ -1684,9 +1728,9 @@
    "ins": 0,
    "pts": [
     [
-     -65.617,
+     -65.717,
      285.1,
-     74.263
+     74.248
     ],
     [
      -63.117,
@@ -1708,7 +1752,7 @@
     [
      -38.017,
      285.1,
-     74.263
+     74.248
     ],
     [
      -63.117,
@@ -1735,7 +1779,12 @@
     [
      -62.867,
      291.0,
-     74.263
+     74.248
+    ],
+    [
+     -62.867,
+     289.0,
+     74.248
     ]
    ],
    "valves": [],
@@ -1750,25 +1799,29 @@
    "ins": 0,
    "pts": [
     [
-     -65.317,
-     291.0,
-     74.263
-    ],
-    [
-     -38.417,
-     291.0,
-     74.263
-    ],
-    [
-     -38.417,
+     -65.467,
      285.1,
-     74.263
+     74.248
+    ],
+    [
+     -65.467,
+     289.0,
+     74.248
+    ],
+    [
+     -38.517,
+     289.0,
+     74.248
+    ],
+    [
+     -38.517,
+     285.1,
+     74.248
     ]
    ],
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7, part plan SL-3, detail 2",
-   "begin": "plug",
    "r": 1.0
   },
   {
@@ -1790,12 +1843,12 @@
     [
      -60.317,
      290.62,
-     74.263
+     74.028
     ],
     [
      -60.317,
      286.6,
-     74.263
+     74.028
     ]
    ],
    "valves": [],
@@ -1812,12 +1865,12 @@
     [
      -65.517,
      286.6,
-     74.263
+     74.028
     ],
     [
-     -39.017,
+     -38.317,
      286.6,
-     74.263
+     74.028
     ]
    ],
    "valves": [],
@@ -1845,17 +1898,17 @@
     [
      -59.867,
      290.62,
-     74.263
+     73.843
     ],
     [
      -59.867,
      287.2,
-     74.263
+     73.843
     ],
     [
-     -39.017,
+     -38.017,
      287.2,
-     74.263
+     73.843
     ]
    ],
    "valves": [],
@@ -1872,13 +1925,13 @@
    "pts": [
     [
      46.883,
-     284.85,
-     22.893
+     284.4688,
+     22.908
     ],
     [
      16.083,
-     284.85,
-     22.893
+     284.4688,
+     22.908
     ]
    ],
    "valves": [],
@@ -1936,37 +1989,27 @@
     [
      49.233,
      290.62,
-     23.383
+     22.908
     ],
     [
      47.283,
      290.62,
-     23.383
+     22.908
     ],
     [
      47.283,
      288.6,
-     23.383
+     22.908
     ],
     [
      16.283,
      288.6,
-     23.383
+     22.908
     ],
     [
      16.283,
-     285.62,
-     23.383
-    ],
-    [
-     16.283,
-     285.62,
-     22.893
-    ],
-    [
-     16.283,
-     284.85,
-     22.893
+     284.4688,
+     22.908
     ]
    ],
    "valves": [],
@@ -2024,22 +2067,32 @@
     [
      48.563,
      290.62,
-     22.723
+     21.383
+    ],
+    [
+     48.563,
+     290.15,
+     21.383
+    ],
+    [
+     48.563,
+     290.15,
+     23.153
     ],
     [
      46.883,
-     290.62,
-     22.723
+     290.15,
+     23.153
     ],
     [
      46.883,
-     287.2,
-     22.723
+     286.6,
+     23.153
     ],
     [
      16.583,
-     287.2,
-     22.723
+     286.6,
+     23.153
     ]
    ],
    "valves": [
@@ -2066,7 +2119,7 @@
    "name": "2\" cold water to the restrooms of corridor no. 4",
    "sys": "CW",
    "size": 2,
-   "ins": 1,
+   "ins": 0.5,
    "pts": [
     [
      62.6,
@@ -2106,22 +2159,42 @@
     [
      48.903,
      290.62,
-     23.053
+     22.643
     ],
     [
-     47.183,
+     45.4,
      290.62,
-     23.053
+     22.643
     ],
     [
-     47.183,
-     286.6,
-     23.053
+     45.4,
+     287.2604,
+     22.643
     ],
     [
-     16.583,
-     286.6,
-     23.053
+     36.7,
+     287.2604,
+     22.643
+    ],
+    [
+     36.5,
+     287.2604,
+     22.843
+    ],
+    [
+     33.2,
+     287.2604,
+     22.843
+    ],
+    [
+     33.0,
+     287.2604,
+     22.643
+    ],
+    [
+     17.35,
+     287.2604,
+     22.643
     ]
    ],
    "valves": [
@@ -2230,6 +2303,4395 @@
      "check"
     ]
    ]
+  },
+  {
+   "name": "4\" soil, closet 1 of B2's security toilet",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     68.66633,
+     284.4688,
+     -22.317
+    ],
+    [
+     69.933,
+     284.4688,
+     -22.317
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/4\" cold water, closet 1 of B2's security toilet",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     69.583,
+     287.2604,
+     -22.71283
+    ],
+    [
+     68.66633,
+     287.2604,
+     -22.71283
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "4\" soil, closet 2 of B2's security toilet",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     68.66633,
+     284.4688,
+     -19.617
+    ],
+    [
+     69.933,
+     284.4688,
+     -19.617
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/4\" cold water, closet 2 of B2's security toilet",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     69.583,
+     287.2604,
+     -20.01283
+    ],
+    [
+     68.66633,
+     287.2604,
+     -20.01283
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" vent, closet 2 of B2's security toilet",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     69.933,
+     284.4688,
+     -18.717
+    ],
+    [
+     69.933,
+     288.6,
+     -18.717
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "4\" soil, closet 3 of B2's security toilet",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     68.66633,
+     284.4688,
+     -17.017
+    ],
+    [
+     69.933,
+     284.4688,
+     -17.017
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/4\" cold water, closet 3 of B2's security toilet",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     69.583,
+     287.2604,
+     -17.41283
+    ],
+    [
+     68.66633,
+     287.2604,
+     -17.41283
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" vent, closet 3 of B2's security toilet",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     69.933,
+     284.4688,
+     -16.567
+    ],
+    [
+     69.933,
+     288.6,
+     -16.567
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin 1 of B2's security toilet",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     69.933,
+     284.4688,
+     -14.167
+    ],
+    [
+     69.933,
+     288.6,
+     -14.167
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin 1 of B2's security toilet",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     68.66633,
+     285.6271,
+     -14.167
+    ],
+    [
+     69.933,
+     285.6271,
+     -14.167
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin 1 of B2's security toilet",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     69.583,
+     287.2604,
+     -13.83367
+    ],
+    [
+     69.583,
+     285.5438,
+     -13.83367
+    ],
+    [
+     68.66633,
+     285.5438,
+     -13.83367
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin 1 of B2's security toilet",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     69.183,
+     286.6,
+     -14.50033
+    ],
+    [
+     69.183,
+     285.5438,
+     -14.50033
+    ],
+    [
+     68.66633,
+     285.5438,
+     -14.50033
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin 2 of B2's security toilet",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     69.933,
+     284.4688,
+     -12.167
+    ],
+    [
+     69.933,
+     288.6,
+     -12.167
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin 2 of B2's security toilet",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     68.66633,
+     285.6271,
+     -12.167
+    ],
+    [
+     69.933,
+     285.6271,
+     -12.167
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin 2 of B2's security toilet",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     69.583,
+     287.2604,
+     -11.83367
+    ],
+    [
+     69.583,
+     285.5438,
+     -11.83367
+    ],
+    [
+     68.66633,
+     285.5438,
+     -11.83367
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin 2 of B2's security toilet",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     69.183,
+     286.6,
+     -12.50033
+    ],
+    [
+     69.183,
+     285.5438,
+     -12.50033
+    ],
+    [
+     68.66633,
+     285.5438,
+     -12.50033
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste, basin 3 of B2's security toilet",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     68.66633,
+     285.6271,
+     -9.917
+    ],
+    [
+     69.933,
+     285.6271,
+     -9.917
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin 3 of B2's security toilet",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     69.583,
+     287.2604,
+     -9.58367
+    ],
+    [
+     69.583,
+     285.5438,
+     -9.58367
+    ],
+    [
+     68.66633,
+     285.5438,
+     -9.58367
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin 3 of B2's security toilet",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     69.183,
+     286.6,
+     -10.25033
+    ],
+    [
+     69.183,
+     285.5438,
+     -10.25033
+    ],
+    [
+     68.66633,
+     285.5438,
+     -10.25033
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" vent, closet 1 of B2's security toilet",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     69.933,
+     284.4688,
+     -21.867
+    ],
+    [
+     69.933,
+     289.2,
+     -21.867
+    ],
+    [
+     69.933,
+     289.2,
+     -19.167
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4",
+   "r": 1.0
+  },
+  {
+   "name": "2\" waste, urinal 1 of B2's security toilet",
+   "sys": "W",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     58.41633,
+     284.85,
+     -22.317
+    ],
+    [
+     57.633,
+     284.85,
+     -22.317
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1\" cold water, urinal 1 of B2's security toilet",
+   "sys": "CW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     57.843,
+     287.0,
+     -21.92117
+    ],
+    [
+     57.843,
+     288.6021,
+     -21.92117
+    ],
+    [
+     58.41633,
+     288.6021,
+     -21.92117
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "2\" waste, urinal 2 of B2's security toilet",
+   "sys": "W",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     58.41633,
+     284.85,
+     -20.267
+    ],
+    [
+     57.633,
+     284.85,
+     -20.267
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1\" cold water, urinal 2 of B2's security toilet",
+   "sys": "CW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     57.843,
+     287.0,
+     -19.87117
+    ],
+    [
+     57.843,
+     288.6021,
+     -19.87117
+    ],
+    [
+     58.41633,
+     288.6021,
+     -19.87117
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" vent, urinal 2 of B2's security toilet",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     57.633,
+     284.85,
+     -20.667
+    ],
+    [
+     57.633,
+     289.2,
+     -20.667
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "2\" waste, urinal 3 of B2's security toilet",
+   "sys": "W",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     58.41633,
+     284.85,
+     -18.117
+    ],
+    [
+     57.633,
+     284.85,
+     -18.117
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1\" cold water, urinal 3 of B2's security toilet",
+   "sys": "CW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     57.843,
+     287.0,
+     -17.72117
+    ],
+    [
+     57.843,
+     288.6021,
+     -17.72117
+    ],
+    [
+     58.41633,
+     288.6021,
+     -17.72117
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" vent, urinal 1 of B2's security toilet",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     57.633,
+     284.85,
+     -21.917
+    ],
+    [
+     57.633,
+     289.2,
+     -21.917
+    ],
+    [
+     57.633,
+     289.2,
+     -19.167
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" vent, urinal 3 of B2's security toilet",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     57.633,
+     284.85,
+     -17.717
+    ],
+    [
+     57.633,
+     288.6,
+     -17.717
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-2, detail 4"
+  },
+  {
+   "name": "4\" soil, closet 4 of B2's restrooms off corridor no. 4",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     25.933,
+     284.4688,
+     22.16633
+    ],
+    [
+     25.933,
+     284.4688,
+     22.908
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/4\" cold water, closet 4 of B2's restrooms off corridor no. 4",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     26.32883,
+     287.2604,
+     22.643
+    ],
+    [
+     26.32883,
+     287.2604,
+     22.16633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" vent, closet 4 of B2's restrooms off corridor no. 4",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     25.483,
+     284.4688,
+     22.908
+    ],
+    [
+     25.483,
+     288.6,
+     22.908
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "4\" soil, closet 5 of B2's restrooms off corridor no. 4",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     29.083,
+     284.4688,
+     22.16633
+    ],
+    [
+     29.083,
+     284.4688,
+     22.908
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/4\" cold water, closet 5 of B2's restrooms off corridor no. 4",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     29.47883,
+     287.2604,
+     22.643
+    ],
+    [
+     29.47883,
+     287.2604,
+     22.16633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" vent, closet 5 of B2's restrooms off corridor no. 4",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     28.633,
+     284.4688,
+     22.908
+    ],
+    [
+     28.633,
+     288.6,
+     22.908
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "4\" soil, closet 6 of B2's restrooms off corridor no. 4",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     36.933,
+     284.4688,
+     22.16633
+    ],
+    [
+     36.933,
+     284.4688,
+     22.908
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/4\" cold water, closet 6 of B2's restrooms off corridor no. 4",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     37.32883,
+     287.2604,
+     22.643
+    ],
+    [
+     37.32883,
+     287.2604,
+     22.16633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" vent, closet 6 of B2's restrooms off corridor no. 4",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     37.383,
+     284.4688,
+     22.908
+    ],
+    [
+     37.383,
+     288.6,
+     22.908
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "4\" soil, closet 7 of B2's restrooms off corridor no. 4",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     39.633,
+     284.4688,
+     22.16633
+    ],
+    [
+     39.633,
+     284.4688,
+     22.908
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/4\" cold water, closet 7 of B2's restrooms off corridor no. 4",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     40.02883,
+     287.2604,
+     22.643
+    ],
+    [
+     40.02883,
+     287.2604,
+     22.16633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" vent, closet 7 of B2's restrooms off corridor no. 4",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     39.183,
+     284.4688,
+     22.908
+    ],
+    [
+     39.183,
+     288.6,
+     22.908
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "2\" waste, urinal 4 of B2's restrooms off corridor no. 4",
+   "sys": "W",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     22.883,
+     285.125,
+     22.16633
+    ],
+    [
+     22.883,
+     285.125,
+     22.908
+    ],
+    [
+     22.883,
+     284.4688,
+     22.908
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1\" cold water, urinal 4 of B2's restrooms off corridor no. 4",
+   "sys": "CW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     23.27883,
+     287.2604,
+     22.643
+    ],
+    [
+     23.27883,
+     288.6021,
+     22.643
+    ],
+    [
+     23.27883,
+     288.6021,
+     22.16633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin M1 of B2's restrooms off corridor no. 4",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     18.033,
+     284.4688,
+     22.908
+    ],
+    [
+     18.033,
+     288.6,
+     22.908
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin M1 of B2's restrooms off corridor no. 4",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     18.033,
+     285.6271,
+     22.16633
+    ],
+    [
+     18.033,
+     285.6271,
+     22.908
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin M1 of B2's restrooms off corridor no. 4",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     17.69967,
+     287.2604,
+     22.643
+    ],
+    [
+     17.69967,
+     285.5438,
+     22.643
+    ],
+    [
+     17.69967,
+     285.5438,
+     22.16633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin M1 of B2's restrooms off corridor no. 4",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     18.36633,
+     286.6,
+     23.153
+    ],
+    [
+     18.36633,
+     285.5438,
+     23.153
+    ],
+    [
+     18.36633,
+     285.5438,
+     22.16633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin M2 of B2's restrooms off corridor no. 4",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     20.033,
+     284.4688,
+     22.908
+    ],
+    [
+     20.033,
+     288.6,
+     22.908
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin M2 of B2's restrooms off corridor no. 4",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     20.033,
+     285.6271,
+     22.16633
+    ],
+    [
+     20.033,
+     285.6271,
+     22.908
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin M2 of B2's restrooms off corridor no. 4",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     19.69967,
+     287.2604,
+     22.643
+    ],
+    [
+     19.69967,
+     285.5438,
+     22.643
+    ],
+    [
+     19.69967,
+     285.5438,
+     22.16633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin M2 of B2's restrooms off corridor no. 4",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     20.36633,
+     286.6,
+     23.153
+    ],
+    [
+     20.36633,
+     285.5438,
+     23.153
+    ],
+    [
+     20.36633,
+     285.5438,
+     22.16633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin X1 of B2's restrooms off corridor no. 4",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     32.083,
+     284.4688,
+     22.908
+    ],
+    [
+     32.083,
+     288.6,
+     22.908
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin X1 of B2's restrooms off corridor no. 4",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     32.083,
+     285.6271,
+     22.16633
+    ],
+    [
+     32.083,
+     285.6271,
+     22.908
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin X1 of B2's restrooms off corridor no. 4",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     31.74967,
+     287.2604,
+     22.643
+    ],
+    [
+     31.74967,
+     285.5438,
+     22.643
+    ],
+    [
+     31.74967,
+     285.5438,
+     22.16633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin X1 of B2's restrooms off corridor no. 4",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     32.41633,
+     286.6,
+     23.153
+    ],
+    [
+     32.41633,
+     285.5438,
+     23.153
+    ],
+    [
+     32.41633,
+     285.5438,
+     22.16633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin W1 of B2's restrooms off corridor no. 4",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     42.483,
+     284.4688,
+     22.908
+    ],
+    [
+     42.483,
+     288.6,
+     22.908
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin W1 of B2's restrooms off corridor no. 4",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     42.483,
+     285.6271,
+     22.16633
+    ],
+    [
+     42.483,
+     285.6271,
+     22.908
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin W1 of B2's restrooms off corridor no. 4",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     42.14967,
+     287.2604,
+     22.643
+    ],
+    [
+     42.14967,
+     285.5438,
+     22.643
+    ],
+    [
+     42.14967,
+     285.5438,
+     22.16633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin W1 of B2's restrooms off corridor no. 4",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     42.81633,
+     286.6,
+     23.153
+    ],
+    [
+     42.81633,
+     285.5438,
+     23.153
+    ],
+    [
+     42.81633,
+     285.5438,
+     22.16633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin W2 of B2's restrooms off corridor no. 4",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     44.533,
+     284.4688,
+     22.908
+    ],
+    [
+     44.533,
+     288.6,
+     22.908
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin W2 of B2's restrooms off corridor no. 4",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     44.533,
+     285.6271,
+     22.16633
+    ],
+    [
+     44.533,
+     285.6271,
+     22.908
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin W2 of B2's restrooms off corridor no. 4",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     44.19967,
+     287.2604,
+     22.643
+    ],
+    [
+     44.19967,
+     285.5438,
+     22.643
+    ],
+    [
+     44.19967,
+     285.5438,
+     22.16633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin W2 of B2's restrooms off corridor no. 4",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     44.86633,
+     286.6,
+     23.153
+    ],
+    [
+     44.86633,
+     285.5438,
+     23.153
+    ],
+    [
+     44.86633,
+     285.5438,
+     22.16633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\"); P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" vent, urinal 4 of B2's restrooms off corridor no. 4",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     22.483,
+     284.4688,
+     22.908
+    ],
+    [
+     22.483,
+     288.6,
+     22.908
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-4, detail 3 (\"drop tight under telephone ducts\")"
+  },
+  {
+   "name": "4\" soil, closet 8 of B2's men's toilets",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -65.417,
+     284.4688,
+     50.893
+    ],
+    [
+     -66.157,
+     284.4688,
+     50.893
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/4\" cold water, closet 8 of B2's men's toilets",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     -65.896,
+     287.2604,
+     51.28883
+    ],
+    [
+     -65.417,
+     287.2604,
+     51.28883
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" vent, closet 8 of B2's men's toilets",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -66.157,
+     284.4688,
+     51.343
+    ],
+    [
+     -66.157,
+     288.6,
+     51.343
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "4\" soil, closet 9 of B2's men's toilets",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -65.417,
+     284.4688,
+     53.523
+    ],
+    [
+     -66.157,
+     284.4688,
+     53.523
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/4\" cold water, closet 9 of B2's men's toilets",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     -65.896,
+     287.2604,
+     53.91883
+    ],
+    [
+     -65.417,
+     287.2604,
+     53.91883
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" vent, closet 9 of B2's men's toilets",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -66.157,
+     284.4688,
+     53.973
+    ],
+    [
+     -66.157,
+     288.6,
+     53.973
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "4\" soil, closet 10 of B2's men's toilets",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -65.417,
+     284.4688,
+     56.183
+    ],
+    [
+     -66.157,
+     284.4688,
+     56.183
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/4\" cold water, closet 10 of B2's men's toilets",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     -65.896,
+     287.2604,
+     56.57883
+    ],
+    [
+     -65.417,
+     287.2604,
+     56.57883
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" vent, closet 10 of B2's men's toilets",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -66.157,
+     284.4688,
+     56.633
+    ],
+    [
+     -66.157,
+     288.6,
+     56.633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "4\" soil, closet 11 of B2's men's toilets",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -65.417,
+     284.4688,
+     58.783
+    ],
+    [
+     -66.157,
+     284.4688,
+     58.783
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/4\" cold water, closet 11 of B2's men's toilets",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     -65.896,
+     287.2604,
+     59.17883
+    ],
+    [
+     -65.417,
+     287.2604,
+     59.17883
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" vent, closet 11 of B2's men's toilets",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -66.157,
+     284.4688,
+     59.233
+    ],
+    [
+     -66.157,
+     288.6,
+     59.233
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "4\" soil, closet 12 of B2's men's toilets",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -65.417,
+     284.4688,
+     61.383
+    ],
+    [
+     -66.157,
+     284.4688,
+     61.383
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/4\" cold water, closet 12 of B2's men's toilets",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     -65.896,
+     287.2604,
+     61.77883
+    ],
+    [
+     -65.417,
+     287.2604,
+     61.77883
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" vent, closet 12 of B2's men's toilets",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -66.157,
+     284.4688,
+     61.833
+    ],
+    [
+     -66.157,
+     288.6,
+     61.833
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "4\" soil, closet 13 of B2's men's toilets",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -65.417,
+     284.4688,
+     63.983
+    ],
+    [
+     -66.157,
+     284.4688,
+     63.983
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/4\" cold water, closet 13 of B2's men's toilets",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     -65.896,
+     287.2604,
+     64.37883
+    ],
+    [
+     -65.417,
+     287.2604,
+     64.37883
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "4\" soil, closet 14 of B2's men's toilets",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -50.58367,
+     284.4688,
+     50.893
+    ],
+    [
+     -49.472,
+     284.4688,
+     50.893
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/4\" cold water, closet 14 of B2's men's toilets",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     -50.077,
+     287.2604,
+     50.49717
+    ],
+    [
+     -50.58367,
+     287.2604,
+     50.49717
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "4\" soil, closet 15 of B2's men's toilets",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -50.58367,
+     284.4688,
+     53.523
+    ],
+    [
+     -49.472,
+     284.4688,
+     53.523
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/4\" cold water, closet 15 of B2's men's toilets",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     -50.077,
+     287.2604,
+     53.12717
+    ],
+    [
+     -50.58367,
+     287.2604,
+     53.12717
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "4\" soil, closet 16 of B2's men's toilets",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -50.58367,
+     284.4688,
+     56.183
+    ],
+    [
+     -49.472,
+     284.4688,
+     56.183
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/4\" cold water, closet 16 of B2's men's toilets",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     -50.077,
+     287.2604,
+     55.78717
+    ],
+    [
+     -50.58367,
+     287.2604,
+     55.78717
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" vent, closet 16 of B2's men's toilets",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -49.472,
+     284.4688,
+     55.733
+    ],
+    [
+     -49.472,
+     288.6,
+     55.733
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "4\" soil, closet 17 of B2's men's toilets",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -50.58367,
+     284.4688,
+     58.783
+    ],
+    [
+     -49.472,
+     284.4688,
+     58.783
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/4\" cold water, closet 17 of B2's men's toilets",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     -50.077,
+     287.2604,
+     58.38717
+    ],
+    [
+     -50.58367,
+     287.2604,
+     58.38717
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "4\" soil, closet 18 of B2's men's toilets",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -50.58367,
+     284.4688,
+     61.383
+    ],
+    [
+     -49.472,
+     284.4688,
+     61.383
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/4\" cold water, closet 18 of B2's men's toilets",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     -50.077,
+     287.2604,
+     60.98717
+    ],
+    [
+     -50.58367,
+     287.2604,
+     60.98717
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "4\" soil, closet 19 of B2's men's toilets",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -50.58367,
+     284.4688,
+     63.983
+    ],
+    [
+     -49.472,
+     284.4688,
+     63.983
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/4\" cold water, closet 19 of B2's men's toilets",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     -50.077,
+     287.2604,
+     63.58717
+    ],
+    [
+     -50.58367,
+     287.2604,
+     63.58717
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin 1 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -49.472,
+     284.4688,
+     51.283
+    ],
+    [
+     -49.472,
+     288.6,
+     51.283
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin 1 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -48.917,
+     285.6271,
+     50.783
+    ],
+    [
+     -49.472,
+     285.6271,
+     50.783
+    ],
+    [
+     -49.472,
+     285.6271,
+     51.283
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin 1 of B2's men's toilets",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -50.077,
+     287.2604,
+     50.44967
+    ],
+    [
+     -50.077,
+     285.5438,
+     50.44967
+    ],
+    [
+     -48.917,
+     285.5438,
+     50.44967
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin 1 of B2's men's toilets",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -49.322,
+     286.6,
+     51.11633
+    ],
+    [
+     -49.322,
+     285.5438,
+     51.11633
+    ],
+    [
+     -48.917,
+     285.5438,
+     51.11633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin 2 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -49.472,
+     284.4688,
+     52.933
+    ],
+    [
+     -49.472,
+     288.6,
+     52.933
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin 2 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -48.917,
+     285.6271,
+     52.933
+    ],
+    [
+     -49.472,
+     285.6271,
+     52.933
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin 2 of B2's men's toilets",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -50.077,
+     287.2604,
+     52.59967
+    ],
+    [
+     -50.077,
+     285.5438,
+     52.59967
+    ],
+    [
+     -48.917,
+     285.5438,
+     52.59967
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin 2 of B2's men's toilets",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -49.322,
+     286.6,
+     53.26633
+    ],
+    [
+     -49.322,
+     285.5438,
+     53.26633
+    ],
+    [
+     -48.917,
+     285.5438,
+     53.26633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin 3 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -49.472,
+     284.4688,
+     55.083
+    ],
+    [
+     -49.472,
+     288.6,
+     55.083
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin 3 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -48.917,
+     285.6271,
+     55.083
+    ],
+    [
+     -49.472,
+     285.6271,
+     55.083
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin 3 of B2's men's toilets",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -50.077,
+     287.2604,
+     54.74967
+    ],
+    [
+     -50.077,
+     285.5438,
+     54.74967
+    ],
+    [
+     -48.917,
+     285.5438,
+     54.74967
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin 3 of B2's men's toilets",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -49.322,
+     286.6,
+     55.41633
+    ],
+    [
+     -49.322,
+     285.5438,
+     55.41633
+    ],
+    [
+     -48.917,
+     285.5438,
+     55.41633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin 4 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -49.472,
+     284.4688,
+     57.233
+    ],
+    [
+     -49.472,
+     288.6,
+     57.233
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin 4 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -48.917,
+     285.6271,
+     57.233
+    ],
+    [
+     -49.472,
+     285.6271,
+     57.233
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin 4 of B2's men's toilets",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -50.077,
+     287.2604,
+     56.89967
+    ],
+    [
+     -50.077,
+     285.5438,
+     56.89967
+    ],
+    [
+     -48.917,
+     285.5438,
+     56.89967
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin 4 of B2's men's toilets",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -49.322,
+     286.6,
+     57.56633
+    ],
+    [
+     -49.322,
+     285.5438,
+     57.56633
+    ],
+    [
+     -48.917,
+     285.5438,
+     57.56633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin 5 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -49.472,
+     284.4688,
+     59.383
+    ],
+    [
+     -49.472,
+     288.6,
+     59.383
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin 5 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -48.917,
+     285.6271,
+     59.383
+    ],
+    [
+     -49.472,
+     285.6271,
+     59.383
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin 5 of B2's men's toilets",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -50.077,
+     287.2604,
+     59.04967
+    ],
+    [
+     -50.077,
+     285.5438,
+     59.04967
+    ],
+    [
+     -48.917,
+     285.5438,
+     59.04967
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin 5 of B2's men's toilets",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -49.322,
+     286.6,
+     59.71633
+    ],
+    [
+     -49.322,
+     285.5438,
+     59.71633
+    ],
+    [
+     -48.917,
+     285.5438,
+     59.71633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin 6 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -49.472,
+     284.4688,
+     61.883
+    ],
+    [
+     -49.472,
+     288.6,
+     61.883
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin 6 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -48.917,
+     285.6271,
+     61.533
+    ],
+    [
+     -49.472,
+     285.6271,
+     61.533
+    ],
+    [
+     -49.472,
+     285.6271,
+     61.883
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin 6 of B2's men's toilets",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -50.077,
+     287.2604,
+     61.19967
+    ],
+    [
+     -50.077,
+     285.5438,
+     61.19967
+    ],
+    [
+     -48.917,
+     285.5438,
+     61.19967
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin 6 of B2's men's toilets",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -49.322,
+     286.6,
+     61.86633
+    ],
+    [
+     -49.322,
+     285.5438,
+     61.86633
+    ],
+    [
+     -48.917,
+     285.5438,
+     61.86633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin 7 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -36.472,
+     284.85,
+     51.283
+    ],
+    [
+     -36.472,
+     288.6,
+     51.283
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin 7 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -37.33367,
+     285.6271,
+     50.783
+    ],
+    [
+     -36.472,
+     285.6271,
+     50.783
+    ],
+    [
+     -36.472,
+     285.6271,
+     51.283
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin 7 of B2's men's toilets",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -36.672,
+     286.6,
+     51.11633
+    ],
+    [
+     -36.672,
+     285.5438,
+     51.11633
+    ],
+    [
+     -37.33367,
+     285.5438,
+     51.11633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin 7 of B2's men's toilets",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -36.877,
+     287.2,
+     50.44967
+    ],
+    [
+     -36.877,
+     285.5438,
+     50.44967
+    ],
+    [
+     -37.33367,
+     285.5438,
+     50.44967
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin 8 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -36.472,
+     284.85,
+     52.933
+    ],
+    [
+     -36.472,
+     288.6,
+     52.933
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin 8 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -37.33367,
+     285.6271,
+     52.933
+    ],
+    [
+     -36.472,
+     285.6271,
+     52.933
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin 8 of B2's men's toilets",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -36.672,
+     286.6,
+     53.26633
+    ],
+    [
+     -36.672,
+     285.5438,
+     53.26633
+    ],
+    [
+     -37.33367,
+     285.5438,
+     53.26633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin 8 of B2's men's toilets",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -36.877,
+     287.2,
+     52.59967
+    ],
+    [
+     -36.877,
+     285.5438,
+     52.59967
+    ],
+    [
+     -37.33367,
+     285.5438,
+     52.59967
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin 9 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -36.472,
+     284.85,
+     55.083
+    ],
+    [
+     -36.472,
+     288.6,
+     55.083
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin 9 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -37.33367,
+     285.6271,
+     55.083
+    ],
+    [
+     -36.472,
+     285.6271,
+     55.083
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin 9 of B2's men's toilets",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -36.672,
+     286.6,
+     55.41633
+    ],
+    [
+     -36.672,
+     285.5438,
+     55.41633
+    ],
+    [
+     -37.33367,
+     285.5438,
+     55.41633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin 9 of B2's men's toilets",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -36.877,
+     287.2,
+     54.74967
+    ],
+    [
+     -36.877,
+     285.5438,
+     54.74967
+    ],
+    [
+     -37.33367,
+     285.5438,
+     54.74967
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin 10 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -36.472,
+     284.85,
+     57.233
+    ],
+    [
+     -36.472,
+     288.6,
+     57.233
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin 10 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -37.33367,
+     285.6271,
+     57.233
+    ],
+    [
+     -36.472,
+     285.6271,
+     57.233
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin 10 of B2's men's toilets",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -36.672,
+     286.6,
+     57.56633
+    ],
+    [
+     -36.672,
+     285.5438,
+     57.56633
+    ],
+    [
+     -37.33367,
+     285.5438,
+     57.56633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin 10 of B2's men's toilets",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -36.877,
+     287.2,
+     56.89967
+    ],
+    [
+     -36.877,
+     285.5438,
+     56.89967
+    ],
+    [
+     -37.33367,
+     285.5438,
+     56.89967
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin 11 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -36.472,
+     284.85,
+     59.383
+    ],
+    [
+     -36.472,
+     288.6,
+     59.383
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin 11 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -37.33367,
+     285.6271,
+     59.383
+    ],
+    [
+     -36.472,
+     285.6271,
+     59.383
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin 11 of B2's men's toilets",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -36.672,
+     286.6,
+     59.71633
+    ],
+    [
+     -36.672,
+     285.5438,
+     59.71633
+    ],
+    [
+     -37.33367,
+     285.5438,
+     59.71633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin 11 of B2's men's toilets",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -36.877,
+     287.2,
+     59.04967
+    ],
+    [
+     -36.877,
+     285.5438,
+     59.04967
+    ],
+    [
+     -37.33367,
+     285.5438,
+     59.04967
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin 12 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -36.472,
+     284.85,
+     61.533
+    ],
+    [
+     -36.472,
+     288.6,
+     61.533
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin 12 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -37.33367,
+     285.6271,
+     61.533
+    ],
+    [
+     -36.472,
+     285.6271,
+     61.533
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin 12 of B2's men's toilets",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -36.672,
+     286.6,
+     61.86633
+    ],
+    [
+     -36.672,
+     285.5438,
+     61.86633
+    ],
+    [
+     -37.33367,
+     285.5438,
+     61.86633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin 12 of B2's men's toilets",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -36.877,
+     287.2,
+     61.19967
+    ],
+    [
+     -36.877,
+     285.5438,
+     61.19967
+    ],
+    [
+     -37.33367,
+     285.5438,
+     61.19967
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "2\" waste, urinal 5 of B2's men's toilets",
+   "sys": "W",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     -65.167,
+     285.1,
+     73.41633
+    ],
+    [
+     -65.167,
+     285.1,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1\" cold water, urinal 5 of B2's men's toilets",
+   "sys": "CW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     -64.77117,
+     286.6,
+     74.028
+    ],
+    [
+     -64.77117,
+     288.6021,
+     74.028
+    ],
+    [
+     -64.77117,
+     288.6021,
+     73.41633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "2\" waste, urinal 6 of B2's men's toilets",
+   "sys": "W",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     -63.117,
+     285.1,
+     73.41633
+    ],
+    [
+     -63.117,
+     285.1,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1\" cold water, urinal 6 of B2's men's toilets",
+   "sys": "CW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     -62.72117,
+     286.6,
+     74.028
+    ],
+    [
+     -62.72117,
+     288.6021,
+     74.028
+    ],
+    [
+     -62.72117,
+     288.6021,
+     73.41633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" vent, urinal 6 of B2's men's toilets",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -63.467,
+     285.1,
+     74.248
+    ],
+    [
+     -63.467,
+     289.0,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "2\" waste, urinal 7 of B2's men's toilets",
+   "sys": "W",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     -61.027,
+     285.1,
+     73.41633
+    ],
+    [
+     -61.027,
+     285.1,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1\" cold water, urinal 7 of B2's men's toilets",
+   "sys": "CW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     -60.63117,
+     286.6,
+     74.028
+    ],
+    [
+     -60.63117,
+     288.6021,
+     74.028
+    ],
+    [
+     -60.63117,
+     288.6021,
+     73.41633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" vent, urinal 7 of B2's men's toilets",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -61.327,
+     285.1,
+     74.248
+    ],
+    [
+     -61.327,
+     289.0,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "2\" waste, urinal 8 of B2's men's toilets",
+   "sys": "W",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     -58.957,
+     285.1,
+     73.41633
+    ],
+    [
+     -58.957,
+     285.1,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1\" cold water, urinal 8 of B2's men's toilets",
+   "sys": "CW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     -58.56117,
+     286.6,
+     74.028
+    ],
+    [
+     -58.56117,
+     288.6021,
+     74.028
+    ],
+    [
+     -58.56117,
+     288.6021,
+     73.41633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" vent, urinal 8 of B2's men's toilets",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -59.257,
+     285.1,
+     74.248
+    ],
+    [
+     -59.257,
+     289.0,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "2\" waste, urinal 9 of B2's men's toilets",
+   "sys": "W",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     -56.887,
+     285.1,
+     73.41633
+    ],
+    [
+     -56.887,
+     285.1,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1\" cold water, urinal 9 of B2's men's toilets",
+   "sys": "CW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     -56.49117,
+     286.6,
+     74.028
+    ],
+    [
+     -56.49117,
+     288.6021,
+     74.028
+    ],
+    [
+     -56.49117,
+     288.6021,
+     73.41633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" vent, urinal 9 of B2's men's toilets",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -57.187,
+     285.1,
+     74.248
+    ],
+    [
+     -57.187,
+     289.0,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "2\" waste, urinal 10 of B2's men's toilets",
+   "sys": "W",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     -54.817,
+     285.1,
+     73.41633
+    ],
+    [
+     -54.817,
+     285.1,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1\" cold water, urinal 10 of B2's men's toilets",
+   "sys": "CW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     -54.42117,
+     286.6,
+     74.028
+    ],
+    [
+     -54.42117,
+     288.6021,
+     74.028
+    ],
+    [
+     -54.42117,
+     288.6021,
+     73.41633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" vent, urinal 10 of B2's men's toilets",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -55.117,
+     285.1,
+     74.248
+    ],
+    [
+     -55.117,
+     289.0,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "2\" waste, urinal 11 of B2's men's toilets",
+   "sys": "W",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     -52.747,
+     285.1,
+     73.41633
+    ],
+    [
+     -52.747,
+     285.1,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1\" cold water, urinal 11 of B2's men's toilets",
+   "sys": "CW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     -52.35117,
+     286.6,
+     74.028
+    ],
+    [
+     -52.35117,
+     288.6021,
+     74.028
+    ],
+    [
+     -52.35117,
+     288.6021,
+     73.41633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" vent, urinal 11 of B2's men's toilets",
+   "sys": "V",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -53.047,
+     285.1,
+     74.248
+    ],
+    [
+     -53.047,
+     289.0,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin 13 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -47.517,
+     285.1,
+     74.248
+    ],
+    [
+     -47.517,
+     289.0,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin 13 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -47.517,
+     285.6271,
+     73.41633
+    ],
+    [
+     -47.517,
+     285.6271,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin 13 of B2's men's toilets",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -47.85033,
+     286.6,
+     74.028
+    ],
+    [
+     -47.85033,
+     285.5438,
+     74.028
+    ],
+    [
+     -47.85033,
+     285.5438,
+     73.41633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin 13 of B2's men's toilets",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -47.18367,
+     287.2,
+     73.843
+    ],
+    [
+     -47.18367,
+     285.5438,
+     73.843
+    ],
+    [
+     -47.18367,
+     285.5438,
+     73.41633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin 14 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -45.217,
+     285.1,
+     74.248
+    ],
+    [
+     -45.217,
+     289.0,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin 14 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -45.217,
+     285.6271,
+     73.41633
+    ],
+    [
+     -45.217,
+     285.6271,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin 14 of B2's men's toilets",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -45.55033,
+     286.6,
+     74.028
+    ],
+    [
+     -45.55033,
+     285.5438,
+     74.028
+    ],
+    [
+     -45.55033,
+     285.5438,
+     73.41633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin 14 of B2's men's toilets",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -44.88367,
+     287.2,
+     73.843
+    ],
+    [
+     -44.88367,
+     285.5438,
+     73.843
+    ],
+    [
+     -44.88367,
+     285.5438,
+     73.41633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin 15 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -42.917,
+     285.1,
+     74.248
+    ],
+    [
+     -42.917,
+     289.0,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin 15 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -42.917,
+     285.6271,
+     73.41633
+    ],
+    [
+     -42.917,
+     285.6271,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin 15 of B2's men's toilets",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -43.25033,
+     286.6,
+     74.028
+    ],
+    [
+     -43.25033,
+     285.5438,
+     74.028
+    ],
+    [
+     -43.25033,
+     285.5438,
+     73.41633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin 15 of B2's men's toilets",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -42.58367,
+     287.2,
+     73.843
+    ],
+    [
+     -42.58367,
+     285.5438,
+     73.843
+    ],
+    [
+     -42.58367,
+     285.5438,
+     73.41633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste and vent, basin 16 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -40.717,
+     285.1,
+     74.248
+    ],
+    [
+     -40.717,
+     289.0,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule"
+  },
+  {
+   "name": "1 1/2\" waste, basin 16 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -40.717,
+     285.6271,
+     73.41633
+    ],
+    [
+     -40.717,
+     285.6271,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin 16 of B2's men's toilets",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -41.05033,
+     286.6,
+     74.028
+    ],
+    [
+     -41.05033,
+     285.5438,
+     74.028
+    ],
+    [
+     -41.05033,
+     285.5438,
+     73.41633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin 16 of B2's men's toilets",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -40.38367,
+     287.2,
+     73.843
+    ],
+    [
+     -40.38367,
+     285.5438,
+     73.843
+    ],
+    [
+     -40.38367,
+     285.5438,
+     73.41633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1 1/2\" waste, basin 17 of B2's men's toilets",
+   "sys": "W",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -38.517,
+     285.6271,
+     73.41633
+    ],
+    [
+     -38.517,
+     285.6271,
+     74.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" cold water, basin 17 of B2's men's toilets",
+   "sys": "CW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -38.85033,
+     286.6,
+     74.028
+    ],
+    [
+     -38.85033,
+     285.5438,
+     74.028
+    ],
+    [
+     -38.85033,
+     285.5438,
+     73.41633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "1/2\" hot water, basin 17 of B2's men's toilets",
+   "sys": "HW",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     -38.18367,
+     287.2,
+     73.843
+    ],
+    [
+     -38.18367,
+     285.5438,
+     73.843
+    ],
+    [
+     -38.18367,
+     285.5438,
+     73.41633
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7, part plan SL-3, detail 2; P-A-1 rev 6, fixture connection schedule",
+   "r": 1.0
+  },
+  {
+   "name": "water hammer arrestor of the security toilet",
+   "sys": "CW",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     69.583,
+     287.2604,
+     -21.517
+    ],
+    [
+     69.583,
+     288.1604,
+     -21.517
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"water hammer arrestor, see schedule on dwg. no. P-A-1\"",
+   "end": "plug"
+  },
+  {
+   "name": "water hammer arrestor of the security toilet's urinals",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     57.843,
+     287.0,
+     -21.317
+    ],
+    [
+     57.843,
+     287.9,
+     -21.317
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"water hammer arrestor, see schedule on dwg. no. P-A-1\"",
+   "end": "plug"
+  },
+  {
+   "name": "water hammer arrestor of the restrooms of corridor no. 4",
+   "sys": "CW",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     43.5,
+     287.2604,
+     22.643
+    ],
+    [
+     43.5,
+     288.1604,
+     22.643
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"water hammer arrestor, see schedule on dwg. no. P-A-1\"",
+   "end": "plug"
+  },
+  {
+   "name": "water hammer arrestor of the men's toilets, west",
+   "sys": "CW",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     -65.896,
+     287.2604,
+     50.483
+    ],
+    [
+     -65.896,
+     288.1604,
+     50.483
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"water hammer arrestor, see schedule on dwg. no. P-A-1\"",
+   "end": "plug"
+  },
+  {
+   "name": "water hammer arrestor of the men's toilets, middle",
+   "sys": "CW",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     -50.077,
+     287.2604,
+     50.983
+    ],
+    [
+     -50.077,
+     288.1604,
+     50.983
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"water hammer arrestor, see schedule on dwg. no. P-A-1\"",
+   "end": "plug"
+  },
+  {
+   "name": "water hammer arrestor of the men's toilets, east",
+   "sys": "CW",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     -36.672,
+     286.6,
+     50.383
+    ],
+    [
+     -36.672,
+     287.5,
+     50.383
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"water hammer arrestor, see schedule on dwg. no. P-A-1\"",
+   "end": "plug"
+  },
+  {
+   "name": "water hammer arrestor of the men's toilets, south",
+   "sys": "CW",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -59.217,
+     286.6,
+     74.028
+    ],
+    [
+     -59.217,
+     287.5,
+     74.028
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7: \"water hammer arrestor, see schedule on dwg. no. P-A-1\"",
+   "end": "plug"
   },
   {
    "name": "2\" cold water of the rack",

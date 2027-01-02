@@ -173,10 +173,16 @@ def steps():
         for q, to in stand(a, x):
             found += 1; hint = yield from hint_at(q, to)   # (flying it offers no hint)
             if d['label'] in hint or found == (90 if ONLY else 12): break
+        # (v2.22.12: a switch's lever is 1 cm wide: seen on its edge while the body sank, missed by E from the place itself: then from the next place, as one steps aside)
+        def press():
+            if pawn.use() or a.get_open() not in (0.0, 1.0): return
+            for k3, (q, to) in enumerate(stand(a, x)):
+                h = yield from hint_at(q, to)
+                if (d['label'] in h and pawn.use()) or k3 > 60: return
         if d['label'] not in hint: unreached.append(pid); log('     ', pid, 'not looked at:', repr(hint), f'({found} places tried)'); continue
         if n < 6: shot(f'valve_{n}'); yield 0.4
         # (v2.17.3: waited by the game's own clock: a stall of the picture is no fault of the valve)
-        now = lambda: unreal.GameplayStatics.get_time_seconds(world); sw = d['plant']['kind'] != 'valve' or pid.startswith('SV-'); r0, l0 = w.get_actor_rotation(), len(lines()); pawn.use(); t_ = now(); yield 0.09 if sw else 0.05 if pid.endswith(('-TAP', '-FLUSH')) else 0.4; mid = a.get_open(); over = pid.endswith(('-TAP', '-FLUSH')) and now() - t_ > 0.15; spun = w.get_actor_rotation() != r0
+        now = lambda: unreal.GameplayStatics.get_time_seconds(world); sw = d['plant']['kind'] != 'valve' or pid.startswith('SV-'); r0, l0 = w.get_actor_rotation(), len(lines()); yield from press(); t_ = now(); yield 0.09 if sw else 0.05 if pid.endswith(('-TAP', '-FLUSH')) else 0.4; mid = a.get_open(); over = pid.endswith(('-TAP', '-FLUSH')) and now() - t_ > 0.15; spun = w.get_actor_rotation() != r0
         while now() - t_ < (1.0 if sw else 6.0) and (sw or abs(a.get_open() - (0.0 if first else 1.0)) > 1e-3): yield 0.1
         yield 0.4
         turned = spun or w.get_actor_rotation() != r0; o1, s1, l1 = a.get_open(), state(pid), lines()
@@ -186,7 +192,7 @@ def steps():
                 back = yield from hint_at(q, to)
                 if d['label'] in back or k2 > 40: break
             if d['label'] not in back: log('     ', pid, 'turned, then not looked at again:', repr(back))
-        pawn.use(); t_ = now()
+        yield from press(); t_ = now()
         while now() - t_ < (1.0 if sw else 6.0) and (sw or abs(a.get_open() - (1.0 if first else 0.0)) > 1e-3): yield 0.1
         yield 0.4
         o2, s2, l2 = a.get_open(), state(pid), lines()

@@ -7,7 +7,7 @@ import { yOf } from '../core/units';
 import { World, type Solid } from '../world/world';
 import { Kit } from '../gen/kit';
 import { mover } from '../gen/door';
-import { breaker, feed, front, lever, mitred, pilot, text } from './b6_elec';
+import { breaker, feed, front, graved, lever, mitred, pilot, text } from './b6_elec';
 
 const i = (v: number) => v / 12, UP: V3 = [0, 1, 0], A = 'ASSUMED', GR = 'panel_grey', BK = 'breaker', CU = 'copper', BR = 'brass', SC = 'satin_chrome', BL = 'breaker';
 
@@ -98,7 +98,7 @@ export function controller5(w: World, at: number[], H: number): { up: Solid[]; d
 export function disconnect5(w: World, at: number[], d: V3) {
   const K = front(w, [at[0], yOf(at[1]), at[2]], d, `the disconnect switch of Freight Elevator 5's motor, 200 A, fused, by the door (${A})`, 'switch', 'elev:fe5'), W = i(6.6), H = 2.4, D = i(7.4); K.collide = true;
   K.box(-W, 0, 0, W, H, D, GR, 'its box', 'box'); K.collide = false; K.box(-W + i(0.4), i(0.5), D, W - i(0.4), H - i(0.5), D + i(0.35), GR, 'its door', 'box'); for (const y of [0.35, H - 0.35]) K.turn([-W + i(0.2), y, D + i(0.2)], 'y', [[-i(1.1), i(0.18)], [i(1.1), i(0.18)]], SC, "its door's hinge", 'box'); for (const y of [0.3, H - 0.3]) { K.box(W - i(1.5), y - i(0.7), D + i(0.35), W - i(0.7), y + i(0.7), D + i(0.6), SC, "its door's latch", 'box'); }
-  const F = D + i(0.35); K.box(-i(4), H - i(9), F, i(4), H - i(4.4), F + i(0.06), BL, 'its nameplate', 'plate'); text(K, 'FREIGHT', 0, H - i(5.6), i(0.75), i(7), F + i(0.06)); text(K, 'ELEVATOR 5', 0, H - i(6.9), i(0.75), i(7), F + i(0.06)); text(K, '200 A   480 V', 0, H - i(8.4), i(0.55), i(7), F + i(0.06));
-  K.box(-i(1.35), i(7.2), F, i(1.35), i(15.6), F + i(0.1), BK, "its handle's plate, black", 'plate'); text(K, 'ON', 0, i(14.7), i(0.42), i(1.8), F + i(0.1)); text(K, 'OFF', 0, i(7.45), i(0.42), i(1.8), F + i(0.1)); lever(w, K, 0, i(9.6), F + i(0.1), 4.6, "the disconnect switch of Freight Elevator 5's motor, 200 A", 'FE5-DISC', true); feed(w, 'FE5-MOTOR', 'FE5-DISC');
+  const F = D + i(0.35); K.box(-i(4), H - i(9), F, i(4), H - i(4.4), F + i(0.06), BL, 'its nameplate', 'plate'); graved(K, 'FREIGHT', 0, H - i(5.6), i(0.75), i(7), F + i(0.06)); graved(K, 'ELEVATOR 5', 0, H - i(6.9), i(0.75), i(7), F + i(0.06)); graved(K, '200 A   480 V', 0, H - i(8.4), i(0.55), i(7), F + i(0.06));
+  K.box(-i(1.35), i(7.2), F, i(1.35), i(15.6), F + i(0.1), BK, "its handle's plate, black", 'plate'); graved(K, 'ON', 0, i(14.7), i(0.42), i(1.8), F + i(0.1)); graved(K, 'OFF', 0, i(7.45), i(0.42), i(1.8), F + i(0.1)); lever(w, K, 0, i(9.6), F + i(0.1), 4.6, "the disconnect switch of Freight Elevator 5's motor, 200 A", 'FE5-DISC', true); feed(w, 'FE5-MOTOR', 'FE5-DISC');
   K.box(-i(3.4), i(2), F, i(3.4), i(5.4), F + i(0.05), 'enamel', 'a danger sign', 'plate'); K.box(-i(3.1), i(3.8), F + i(0.05), i(3.1), i(5.1), F + i(0.08), 'fa_red', 'a danger sign', 'plate'); text(K, 'DANGER', 0, i(4.05), i(0.8), i(5.4), F + i(0.08)); text(K, '480 VOLTS', 0, i(2.6), i(0.7), i(5.6), F + i(0.05), BL);
 }

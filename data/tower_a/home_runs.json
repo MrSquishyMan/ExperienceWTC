@@ -31,6 +31,22 @@
 5.82,
 271.4,
 2.64
+],
+"LPCSL3A": [
+6.93,
+270.9,
+1.965,
+7.9,
+271.4,
+2.64
+],
+"LPCSL2A": [
+6.93,
+280.9,
+1.965,
+7.9,
+281.4,
+2.64
 ]
 },
 "src": "tools/plans/home_runs.py (the panels: E-A-4 to E-A-6; the ways ASSUMED)",

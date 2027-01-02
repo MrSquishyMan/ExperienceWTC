@@ -38,7 +38,7 @@ export function extinguisher(K: Kit, hose: Kit, nozzle: Kit, side: 1 | -1) {
   const S = 'steel_bright', B = 'black_paint', R = i(3.45), hb = i(17.6); K.fine = true;
   K.turn(O, 'y', [[0, R * 0.97], [i(0.25), R], [i(0.9), R], [i(0.9), R * 0.985], [hb, R * 0.985]], S, 'its shell, stainless steel', 'shell');
   K.turn(O, 'y', [[hb, R * 0.985], [hb + i(0.9), R * 0.93], [hb + i(1.7), R * 0.76], [hb + i(2.25), R * 0.5], [hb + i(2.5), R * 0.3]], S, 'its shoulder', 'shell');
-  K.turn(O, 'y', [[i(7.4), R + i(0.02)], [i(13.6), R + i(0.02)]], 'gauge_face', 'its label', 'label'); K.turn(O, 'y', [[i(12.1), R + i(0.08)], [i(13.2), R + i(0.08)]], 'fa_red', 'its label, the band', 'label');
+  K.turn(O, 'y', [[i(7.4), R + i(0.06)], [i(13.6), R + i(0.06)]], 'gauge_face', 'its label', 'label'); K.turn(O, 'y', [[i(12.1), R + i(0.12)], [i(13.2), R + i(0.12)]], 'fa_red', 'its label, the band', 'label');
   const y0 = hb + i(2.5); K.turn(O, 'y', [[y0, i(1.15)], [y0 + i(0.8), i(1.15)], [y0 + i(0.8), i(0.75)], [y0 + i(2), i(0.75)]], 'satin_chrome', 'its valve', 'valve'); K.fine = false;
   K.turn([0, y0 + i(1.35), 0], 'd', [[i(0.7), i(0.62)], [i(1), i(0.72)], [i(1.12), i(0.62)]], 'gauge_face', 'its gauge', 'valve');
   K.box(-i(0.35), y0 + i(1.9), -i(1.2), i(0.35), y0 + i(2.15), i(3.1), B, 'its carrying handle', 'handle'); K.box(-i(0.35), y0 + i(3), -i(1.3), i(0.35), y0 + i(3.25), i(2.9), B, 'its lever', 'handle'); K.box(-i(0.3), y0 + i(1.9), -i(1.35), i(0.3), y0 + i(3.25), -i(1.1), B, 'the lever\'s pivot', 'handle');

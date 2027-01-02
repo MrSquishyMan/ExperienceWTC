@@ -327,7 +327,7 @@ const lines = [...(DUCTS.ducts as unknown as { name: string; pts: V3[]; size: nu
   ...(NET.lines as unknown as [number, string, number, string, V3[]][]).map(([node, kind, size, name, pts]) => ({ kind, unit: name, layer: nameOf(`mech:pipe:${name.replace(/["' ,.]+/g, '_')}`), size, node, pts: pts.map(q => toUE([q[0], q[1] - 302, q[2]])) /* (theirs are elevations) */ }))];   // (v2.19.13: stretch by stretch of the pipes' net)
 const zones = ZONES.zones.map(z => ({ kind: z.kind, min: toUE([z.x0, z.y0 - 302, z.z0]), max: toUE([z.x1, z.y1 - 302, z.z1]) }));
 // (v2.19.8, the user's 13a: the dust at a grille, the water at a bibb are shown and hidden with their own unit)
-const vents = w.vents.map(v => ({ unit: v.unit, layer: nameOf(/^HB-/.test(v.unit) ? 'plumb:b6:hb' : /-JAN$/.test(v.unit) ? 'plumb:b4:faucet' : /^SV-/.test(v.unit) ? 'mech:pipe:3_vent' : `mech:duct:${v.unit}`), at: toUE(v.at), out: [v.out[0], v.out[2], v.out[1]], side: [v.side[0], v.side[2], v.side[1]], half: v.half.map(h => h * 30.48), speed: v.v * 30.48, drain: v.drain ? toUE(v.drain) : [0, 0, 0] }));
+const vents = w.vents.map(v => ({ unit: v.unit, layer: nameOf(/^HB-/.test(v.unit) ? 'plumb:b6:hb' : /-(JAN|TAP|FLUSH)$/.test(v.unit) ? 'plumb:b4:faucet' : /^SV-/.test(v.unit) ? 'mech:pipe:3_vent' : `mech:duct:${v.unit}`), at: toUE(v.at), out: [v.out[0], v.out[2], v.out[1]], side: [v.side[0], v.side[2], v.side[1]], half: v.half.map(h => h * 30.48), speed: v.v * 30.48, drain: v.drain ? toUE(v.drain) : [0, 0, 0] }));
 /** pieces that move as one about a point: a mesh for each material of each of them */
 const pieces = (name: string, home: V3, parts: { s: Solid; o: V3; role: string }[]) => {
   const by = new Map<string, Grow>(), roles: string[] = [];
@@ -335,8 +335,8 @@ const pieces = (name: string, home: V3, parts: { s: Solid; o: V3; role: string }
   return { meshes: [...by.keys()], roles };
 };
 // v2.22.11: a panel whose buttons ride on its leaves ("Big Blue", WTCBoard): its controls' places on the leaf, and one of each part, unseen deep under the building, that the game copies
-const ue3 = (v: V3): V3 => [v[0], v[2], v[1]], boards = w.boards.map((b, i) => ({ name: b.name, feed: b.feed, layer: nameOf(b.tag), right: ue3(b.right), out: ue3(b.out), up: b.up * 30.48, leaves: b.leaves.map(d => w.doors.indexOf(d)), items: b.items.map(q => ({ ...q, at: toUE(q.at) })),
-  parts: b.parts.map(q => ({ role: q.role, off: toUE(q.off), half: q.half.map(h => h * 30.48), meshes: pieces(`board_${i}_${q.role}`, [0, -150, 0], q.solids.map(o => ({ s: o, o: o.c, role: q.role }))).meshes })) }));
+const ue3 = (v: V3): V3 => [v[0], v[2], v[1]], boards = w.boards.map((b, i) => ({ name: b.name, feed: b.feed, layer: nameOf(b.tag), right: ue3(b.right), out: ue3(b.out), up: b.up * 30.48, leaves: b.leaves.map(d => w.doors.indexOf(d)), kinds: b.kinds, items: b.items.map(q => ({ ...q, at: toUE(q.at) })),
+  parts: b.parts.map(q => ({ kind: q.kind, role: q.role, off: toUE(q.off), half: q.half.map(h => h * 30.48), meshes: pieces(`board_${i}_${q.kind < 0 ? 'key' : q.kind}_${q.role}`, [0, -150, 0], q.solids.map(o => ({ s: o, o: o.c, role: q.role }))).meshes })) }));
 const heads = w.heads.map((h, i) => ({ at: toUE(h.at), out: [h.dir[0], h.dir[2], h.dir[1]], land: toUE(h.land), needs: h.needs, label: h.label, layer: nameOf(h.tag), ...(h.parts ? pieces(`head_${String(i).padStart(3, '0')}`, h.home!, h.parts) : { meshes: [], roles: [] }) }));   // v2.20.15: the sprinklers (WTCWater); v2.20.18: a concealed one's cover, link and deflector
 // v2.20.18: the flashlight, about the hand that holds it, its light toward Unreal's +X; its pieces stand unseen, deep under the building: each person's own is made after them (WTCCharacter)
 const torch = pieces('torch', [0, -150, 0], flashlight().solids.map(q => ({ s: q, o: q.c, role: 'torch' })));

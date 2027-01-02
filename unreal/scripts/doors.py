@@ -10,10 +10,18 @@ SHOTS = os.path.join(IMPORT, 'shots', 'doors'); os.makedirs(SHOTS, exist_ok=True
 LOG = open(os.path.join(IMPORT, 'doors_log.txt'), 'w', encoding='utf-8'); T0 = time.time(); R, shots = [], []
 def log(*a):
     s = f'[{time.time() - T0:7.1f}s] ' + ' '.join(str(x) for x in a); unreal.log(s); LOG.write(s + '\n'); LOG.flush()
-def check(what, ok, detail=''): R.append(bool(ok)); log('ok  ' if ok else 'FAIL', what, detail)
+def check(what, ok, detail=''):
+    R.append(bool(ok)); log('ok  ' if ok else 'FAIL', what, detail)
+    if not ok: BAD.update(CUR)
 info = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8'))['doors']
 WAYS = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8'))['ways']
 ONLY = os.environ.get('WTC_ONLY', '')
+# v2.22.12 (the user: "why do you test EVERY door so many times?"): what has passed is remembered: door_memory.py
+import sys; sys.path.insert(0, HERE); import door_memory
+PASSED = os.path.join(IMPORT, 'doors_passed.json'); CUR, BAD, TRIED = set(), set(), set()
+DUE, SOME = door_memory.due(info, PASSED, re.search(r'ProjectVersion=(\S+)', open(os.path.join(HERE, '..', 'WTC1', 'Config', 'DefaultGame.ini'), encoding='utf-8').read()).group(1), ONLY, bool(os.environ.get('WTC_ALL')))
+log(f'{len(DUE)} of {sum(map(door_memory.mine, info))} doors, locks and valves to try' + ('' if ONLY else f': {len(DUE) - SOME} new or changed, {SOME} as samples of their kinds'))
+def now(i): CUR.clear(); CUR.add(i); TRIED.add(i)
 world = unreal.find_object(None, '/Game/Maps/Site.Site'); pc = unreal.GameplayStatics.get_player_controller(world, 0); pawn = pc.get_controlled_pawn()
 con = lambda c: unreal.SystemLibrary.execute_console_command(world, c)
 def shot(n): con('HighResShot 1'); shots.append(n)
@@ -31,7 +39,8 @@ def steps():
     check('every door is in the game', sorted(D) == list(range(len(info))), f'{len(D)} of {len(info)}')
     for i, d in enumerate(info):
         if d.get('lift') or d.get('valve'): continue
-        if ONLY and not re.search(ONLY, d['label']): continue   # (WTC_ONLY=<words of the label>: those alone, to try a mended one; the full run counts)
+        if i not in DUE: continue   # (WTC_ONLY=<words of the label>: those alone, to try a mended one; WTC_ALL=1: every one)
+        now(i)
         a, m = D[i], d['movers'][0]; name = f"door {i:02d}, {d['label']}"; y0, y1 = (math.radians(y) for y in (m['yaw'][0], m['yaw'][-1])); lead_ = 'panel door' if ' door of ' in d['label'] and d['label'].endswith("'s controller") else 'access door A-28' if d['label'] == 'the kitchen exhaust shaft' else d['label']   # (v2.21.11: a controller's cabinet opens toward the body as a panel does; v2.22.9: A-28, 2'-0" square, has PATH's steam riser before it: reached from beside the pipe)
         along, out, piv = (-math.sin(y0), math.cos(y0)), (-math.sin(y1), math.cos(y1)), m['at'][0]   # the leaf from its hinge, shut and open
         mid = [piv[0] + along[0] * d['reach'] / 2, piv[1] + along[1] * d['reach'] / 2, piv[2] + 2.6 * FT]; eye = [mid[0] - out[0] * 2.9 * FT, mid[1] - out[1] * 2.9 * FT, piv[2] + 5.3 * FT]
@@ -56,7 +65,7 @@ def steps():
         if panel: out = (-out[0], -out[1])
         if stall: mid = [piv[0] + along[0] * d['reach'] / 2, piv[1] + along[1] * d['reach'] / 2, piv[2] + 2.6 * FT]; eye = [mid[0] - out[0] * 2.4 * FT, mid[1] - out[1] * 2.4 * FT, piv[2] + 4.4 * FT]; stand(eye, mid); yield 0.6
         # (v2.20.16: a small cabinet's door, on a wall at the height of a chest: from before it, at the eyes' own height, on whichever side that is)
-        small = any(k in d['label'] for k in ('hose cabinet', 'break-glass', "extinguishers' cabinet"))
+        small = any(k in d['label'] for k in ('hose cabinet', 'break-glass', "extinguishers' cabinet", 'access door to the pipes'))   # (the last since v2.22.12: 1'-0 3/4" square, near the floor: looked down at)
         if small:      # (where a body can stand and see it: a floor under the feet, room for the body, nothing between; the nearest to straight before it)
             T_ = unreal.TraceTypeQuery.TRACE_TYPE_QUERY1; ray = lambda e, q: unreal.SystemLibrary.line_trace_single(world, e, q, T_, False, [pawn], unreal.DrawDebugTrace.NONE, True); own = {p.get_name() for k in a.get_editor_property('movers') for p in k.get_editor_property('pieces')}; found = []
             for h in range(0, 360, 15):
@@ -101,7 +110,8 @@ def steps():
     if ONLY and os.environ.get('WTC_FIRST'): return
     # v2.15.23: the locks: E on the key cylinder locks; then it opens from neither side (v2.18.4, the user), by hand or by a script's Toggle; E on the cylinder again unlocks it
     for i, d in enumerate(info):
-        if not d.get('lock') or ONLY and not re.search(ONLY, d['label']): continue
+        if not d.get('lock') or i not in DUE: continue
+        now(i)
         a = D[i]; k, o, piv = d['lock']['at'], d['lock']['out'], d['movers'][0]['at'][0]; z = piv[2] + 5.3 * FT if d['reach'] > 2 * FT else k[2]; name = f"door {i:02d}, {d['label']}"
         bent = i in BENT; at = lambda s, low_=False: [k[0] + o[0] * s * 2.6 * FT, k[1] + o[1] * s * 2.6 * FT, z - (1.9 * FT if low_ else 0)]; low = [k[0], k[1], k[2] - 1.2 * FT]
         look = lambda p, q: (stand(p, q, bent), pawn.set_god(True)); aim = lambda p: pawn.set_eye_at(unreal.Vector(*p), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(*p), unreal.Vector(*k)))
@@ -129,12 +139,14 @@ def steps():
         if first: pawn.use(); yield 0.2; check(f'{name}: locked again, as it began', a.is_keyed())
     # the standpipes' valves: the wheel turns, and turns back
     for i, d in enumerate(info):
-        if not d.get('valve') or d.get('start') or (d.get('plant') or {}).get('kind', 'valve') != 'valve' or ONLY and not re.search(ONLY, d['label']): continue   # (the plant's, open to begin with: scripts/plant.py)
-        a, p, x = D[i], d['movers'][0]['at'][0], d['valve']['axis']; w = a.get_editor_property('movers')[0].get_editor_property('pieces')[0]; q = [p[0] + x[0] * 2.5 * FT, p[1] + x[1] * 2.5 * FT, p[2]]; r0 = w.get_actor_rotation()
+        if not d.get('valve') or d.get('start') or (d.get('plant') or {}).get('kind', 'valve') != 'valve' or i not in DUE: continue   # (the plant's, open to begin with: scripts/plant.py)
+        now(i); a, p, x = D[i], d['movers'][0]['at'][0], d['valve']['axis']; w = a.get_editor_property('movers')[0].get_editor_property('pieces')[0]; q = [p[0] + x[0] * 2.5 * FT, p[1] + x[1] * 2.5 * FT, p[2]]; r0 = w.get_actor_rotation()
         if (d.get('plant') or {}).get('id', '').endswith('-TAP'): pawn.set_god(True); q[2] += 2.5 * FT   # (v2.22.9: a tap's axis stands upright: from over it; from the tap itself it looked along the wall and turned the next basin's)
         pawn.set_eye_at(unreal.Vector(*q), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(*q), unreal.Vector(*p))); yield 0.3
         lever = 'test lever' in d['label']
         box = next((D[k] for k, q in enumerate(info) if d['label'].startswith('the hose valve by column') and q['label'] == 'the hose cabinet by column ' + d['label'].split('column ')[1].split(',')[0] and abs(q['movers'][0]['at'][0][2] - p[2]) < 5 * FT), None)      # (the valve stands in the hose cabinet: its door first)
+        # (v2.22.12: a drain valve behind a little access door near the floor: that one first)
+        box = box or next((D[k] for k, q in enumerate(info) if 'access door to the pipes' in q['label'] and math.dist(q['movers'][0]['at'][0], p) < 2.5 * FT), None)
         if box and not box.is_opening(): box.toggle(); yield 1.2
         def seek():   # (v2.19.10: a safety valve's lever stands beside its pipe: along the axis its flange is in the way; from wherever it is seen)
             c = w.get_actor_bounds(False)[0]; own = w.static_mesh_component.static_mesh.get_name()
@@ -148,7 +160,8 @@ def steps():
         yield 0.4; mid = a.get_open(); turned = w.get_actor_rotation() != r0; yield 1.6; full = a.get_open()
         if lever or sought: yield from seek()   # (lifted, it stands elsewhere)
         pawn.use(); yield 2.0
-        check(f"{d['label']}: its wheel turns open and shut", 0.1 < mid < (1.01 if lever or (d.get('plant') or {}).get('id', '').endswith(('-TAP', '-FLUSH')) else 0.6) and turned and full > 0.999 and a.get_open() < 0.001, f'{mid:.2f}, {full:.2f}, {a.get_open():.2f}')
+        check(f"{d['label']}: its wheel turns open and shut", 0.1 < mid < (1.01 if lever or abs(d['valve']['turns']) < 1 or (d.get('plant') or {}).get('id', '').endswith(('-TAP', '-FLUSH')) else 0.6) and turned and full > 0.999 and a.get_open() < 0.001, f'{mid:.2f}, {full:.2f}, {a.get_open():.2f}')
+    CUR.clear()
     if ONLY: return
     # (v2.16.0: F.E. 50's doors are opened by its controls, no hand: scripts/lift.py)
     # from the other side it opens by its knob: the bar stays out
@@ -177,11 +190,12 @@ def tick(dt):
     if time.time() < W['until']: return
     try: W['until'] = time.time() + next(G)
     except StopIteration: unreal.unregister_slate_post_tick_callback(H); end()
-    except Exception as e: log('FAIL', repr(e)); R.append(False); unreal.unregister_slate_post_tick_callback(H); end()
+    except Exception as e: BAD.update(CUR); CUR.add(-1); log('FAIL', repr(e)); R.append(False); unreal.unregister_slate_post_tick_callback(H); end()
 def end():
     d = unreal.Paths.convert_relative_path_to_full(unreal.Paths.screen_shot_dir()); time.sleep(1)
     got = sorted((f for f in glob.glob(os.path.join(d, '**', '*.png'), recursive=True) if os.path.getmtime(f) >= T0), key=os.path.getmtime)
     for f, n in zip(got, shots): shutil.move(f, os.path.join(SHOTS, n + '.png'))
+    if not any(c == -1 for c in CUR): n, same = door_memory.keep(info, PASSED, TRIED, BAD); log(f'{same} of {sum(map(door_memory.mine, info))} have passed as they stand now')
     log(f"{'ALL OK' if all(R) else 'SOME FAILED'}: {sum(R)} of {len(R)}"); LOG.close(); con('quit')
 con('t.MaxFPS 60')
 H = unreal.register_slate_post_tick_callback(tick)

@@ -29,11 +29,11 @@ export interface Ask {
   from: End[]; to: End[]; /** or: into a wall: its plane (axis, where), the way into it, from .. to along the other axis */ into?: { k: 0 | 2; at: number; d: number; lo: number; hi: number }[];
   r: number; own: (t: string) => boolean; /** heights it may run at: the plane it keeps to, and those for getting over or under something */ plane: number[]; others: number[];
   /** up and down too, along the walls (a pit, a closet) */ free?: boolean; /** lines of the plan (and heights) worth a bend */ xs?: number[]; ys?: number[]; zs?: number[]; step?: number; margin?: number; limit?: number;
-  /** a run's dearness by the foot, beyond its length */ dear?: (p: P3, q: P3, d: number) => number; /** what a quarter bend and a 45 degree bend take off a run (3/4": .38, .16) */ room?: [number, number]; bend?: number;
+  /** a run's dearness by the foot, beyond its length */ dear?: (p: P3, q: P3, d: number) => number; /** what a quarter bend and a 45 degree bend take off a run (3/4": .38, .16) */ room?: [number, number]; bend?: number; /** how eagerly it goes for the end (1.25) */ eager?: number; /** whether a quarter bend fits here: coming along one way, going on along another */ turn?: (p: P3, from: number, to: number) => boolean;
 }
-const W = 1.25 /* (how eagerly it goes for the end: a little dearer ways, found much sooner) */, T0 = 0.05; let B = 0.38, S = 0.16;      // (what a quarter bend, a 45 degree bend, a locknut takes off a run)
+const T0 = 0.05; let W = 1.25 /* (how eagerly it goes for the end: a little dearer ways, found much sooner) */, B = 0.38, S = 0.16;      // (what a quarter bend, a 45 degree bend, a locknut takes off a run)
 interface St { p: P3; d: number; /** 0 the way out, 1 a quarter bend here, 2 behind an offset */ m: 0 | 1 | 2; g: number; f: number; up: St | null; via?: P3[]; done?: boolean }
-export function route(s: Space, o: Ask): { pts: P3[]; cost: number } | null { [B, S] = o.room ?? [0.38, 0.16];
+export function route(s: Space, o: Ask): { pts: P3[]; cost: number } | null { [B, S] = o.room ?? [0.38, 0.16]; W = o.eager ?? 1.25;
   const step = o.step ?? 0.5, all = [...o.from.map(e => e.p), ...o.to.map(e => e.p), ...(o.into ?? []).map(w => (w.k ? [(w.lo + w.hi) / 2, o.plane[0], w.at] : [w.at, o.plane[0], (w.lo + w.hi) / 2]) as P3)], M = o.margin ?? 8, lo = [0, 1, 2].map(k => Math.min(...all.map(p => p[k])) - M), hi = [0, 1, 2].map(k => Math.max(...all.map(p => p[k])) + M);
   const lines = (k: 0 | 2, more: number[] = []) => { const v = [...more, ...all.map(p => p[k]), ...(o.into ?? []).filter(w => w.k === k).map(w => w.at)]; for (let t = Math.ceil(lo[k] / step) * step; t <= hi[k]; t += step) v.push(t); v.sort((a, b) => a - b); return v.filter((a, i) => (i === 0 || a - v[i - 1] > 1e-4) && a >= lo[k] - 1e-6 && a <= hi[k] + 1e-6); };
   const X = lines(0, o.xs), Z = lines(2, o.zs), YS = [...new Set([...o.plane, ...o.others, ...(o.ys ?? []), ...(o.free ? o.to.map(e => e.p[1]) : [])])].sort((a, b) => a - b), inPlane = (y: number) => o.plane.some(v => Math.abs(v - y) < 1e-4), bend = o.bend ?? 2.5;
@@ -48,7 +48,7 @@ export function route(s: Space, o: Ask): { pts: P3[]; cost: number } | null { [B
     const q = pop(); if (q.done) { const pts: P3[] = []; for (let c: St | null = q; c; c = c.up) { pts.push(c.p); if (c.via) for (const v of [...c.via].reverse()) pts.push(v); } return { pts: clean(pts.reverse()), cost: q.g }; }
     if (best.get(key(q))! < q.g - 1e-9) continue;
     const ds = q.m === 1 ? DIR.map((_, i) => i).filter(i => (i >> 1) !== (q.d >> 1) && (o.free || i < 4)) : [q.d], a = q.m === 0 ? T0 : q.m === 1 ? B : S;
-    for (const d of ds) {
+    for (const d of ds) { if (q.m === 1 && o.turn && !o.turn(q.p, q.d, d)) continue;
       const k = d >> 1 === 0 ? 0 : d >> 1 === 1 ? 2 : 1, sg = d & 1 ? -1 : 1, V = k === 0 ? X : k === 2 ? Z : YS, at = (t: number): P3 => { const p = [...q.p] as P3; p[k] = t; return p; };
       let i = sg > 0 ? V.findIndex(v => v > q.p[k] + 1e-4) : V.length - 1 - [...V].reverse().findIndex(v => v < q.p[k] - 1e-4); if (i < 0 || i >= V.length || sg * (V[i] - q.p[k]) <= 0) continue;
       let from = q.p[k], cost = q.g + (q.m === 1 ? bend : 0), wall = -1e9, need = 1e9 /* (where the next bend may be; where the first wall begins) */; const stops: [number, number][] = []; let blocked = false;

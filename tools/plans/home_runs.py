@@ -24,7 +24,7 @@ for t, b in zip(T, B):
     if n: q = PANELS.setdefault(n, [b[:3].copy(), b[3:].copy()]); q[0] = np.minimum(q[0], b[:3]); q[1] = np.maximum(q[1], b[3:])
 OUT, bad, taken, GUT, T0, THRU = {}, [], [], {}, time.time(), {}
 # the panels along the closet's north wall stand under a beam's concrete: a wireway on the wall over each (its form ASSUMED, the trade's "auxiliary gutter"), deeper than the concrete; the conduits drop into its lid before the beam, two nipples go down to the panel; beside the panel's feeder
-GUTTER = {'LPCSL1A': (4.72, 5.80), 'RPCSL1A': (7.28, 8.28), 'RPCSL2A': (5.02, 5.82), 'RPCSL3A': (5.02, 5.82)}
+GUTTER = {'LPCSL1A': (4.72, 5.80), 'RPCSL1A': (7.28, 8.28), 'RPCSL2A': (5.02, 5.82), 'RPCSL3A': (5.02, 5.82), 'LPCSL2A': (6.93, 7.9), 'LPCSL3A': (6.93, 7.9)}
 for n, (x0, x1) in GUTTER.items():
     lo, hi = PANELS[n]; GUT[n] = [x0, float(hi[1]) + .3, float(lo[2]), x1, float(hi[1]) + .8, 2.64]
 def slots(name, y_to, skip):

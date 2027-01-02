@@ -212,7 +212,8 @@ door('Men\'s Toilets', 'z', E(139, 11), E(139, 5), DMT, 3, 7, 1, 1, 'C-2 / P, 10
 k0, k1 = N(38, 2), N(37, 10)
 W('Men\'s toilets, west chase wall', 'z', E(169, 4), E(169), q1, k1, 0, s=T4); W('Men\'s toilets, west chase\'s end', 'x', k0, k1, E(170, 1), E(169, 4), 0, s=T4)
 W('Men\'s toilets, middle chase, west wall', 'z', E(154, 2), E(153, 10), q1, k1, 0, s=T4); W('Men\'s toilets, middle chase, east wall', 'z', E(152, 10), E(152, 6), q1, k1, 0, s=T4); W('Men\'s toilets, middle chase\'s end', 'x', k0, k1, E(153, 10), E(152, 10), 0, s=T4)
-W('Men\'s toilets, east chase wall', 'z', E(140, 7), E(140, 3), q1, k1, 0, s=T4); W('Men\'s toilets, east chase\'s end', 'x', k0, k1, E(140, 3), E(139, 11), 0, s=T4); W('Men\'s toilets, south chase wall', 'x', N(29, 10), N(29, 6), E(170, 1), E(139, 11), 0, s=T4)
+T4A = T4 + '; P-A-7 detail 2 draws this chase 1\'-0" deep as the others'      # (v2.22.12: till then 8", too thin for its pipes)
+W('Men\'s toilets, east chase wall', 'z', E(140, 11), E(140, 7), q1, k1, 0, s=T4A); W('Men\'s toilets, east chase\'s end', 'x', k0, k1, E(140, 7), E(139, 11), 0, s=T4A); W('Men\'s toilets, south chase wall', 'x', N(30, 2), N(29, 10), E(170, 1), E(139, 11), 0, s=T4A)
 
 # ------------------------------------------------------------------------------------------------ 10. the plenums: 6" on the plenum's side, 2" insulation, 4", 1" parging
 P1 = f'{A14}: 1\'-0" double wall of the A.C. transfer plenum'; DN = by(E(174, 2), -1)      # the plenum's door: 6" clear of its east wall
@@ -269,3 +270,13 @@ for d in L.doors:
 L.under = 293.62                                       # B1's underside (RULES 227)
 TILED = ('Corridor, ', 'Corridor 2', 'Corridor 3, north wall of', 'Lobby', 'Passage', 'F.E. 50 shaft, south')
 L.finish('data/tower_a/b2_walls.json', 'tools/plans/b2_walls.py (docs/readings/b2_architecture.md)', lambda n: n.startswith(TILED), ('A-A-14 / A-A-15: column', 'A-A-14: column'))
+def tips(path):
+    """v2.22.12: where a seat's stiffener of B1's steel comes down into the block just under a hung ceiling (columns 801, 805, 807: 3/8" under corridors no. 3's and 4's), the block goes up to its foot and the grout beside it is flush with the block: a notch with holes stood in the wall's edge"""
+    import json
+    D = json.load(open(path, encoding='utf-8')); n = 0
+    for b in D['boxes']:
+        if abs(b[2] - 6.964) > .01 or b[5] > 7.126 or min(abs((b[0] + b[3]) / 2 - x) for x in (-66.5, 14.5417, 66.5)) > .08: continue
+        if b[4] == 291.25: b[4] = 291.3; n += 1
+        elif b[6] == 'grout' and b[1] == 291.251: b[1], b[2], b[5] = 291.3005, 6.95827, 7.12467; n += 1
+    open(path, 'w', encoding='utf-8', newline='\n').write(json.dumps(D, separators=(',', ':'), ensure_ascii=True).replace('],[', '],\n[')); print('beside stiffeners\' feet:', n)
+tips('data/tower_a/b2_walls.json')

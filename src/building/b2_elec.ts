@@ -10,7 +10,7 @@ import { yOf } from '../core/units';
 import { hangLater } from '../gen/mep';
 import { Kit } from '../gen/kit';
 import type { World } from '../world/world';
-import { conduitRun, feed, front, handle, lever, panel, stand, text, type Circuit } from './b6_elec';
+import { conduitRun, feed, front, graved, handle, lever, panel, stand, text, type Circuit } from './b6_elec';
 import { buildBigBlue } from './big_blue';
 import { breakGlass } from './break_glass';
 import { at, levelElec, speaker, type ElecData, type WireData } from './level_elec';
@@ -81,13 +81,13 @@ const BREAKS: Record<number, [string, string, string][]> = Object.fromEntries(([
 const JAN = which("the janitor's closet's light");
 
 /** a safety switch, "disconnect switch, 3 P, 250 V, unfused": its foot's middle on the wall facing `d`; `up`: how high its conduit goes before it turns into the wall (its form and height ASSUMED) */
-function safetySwitch(w: World, p: number[], d: V3, amp: number, what: string, id: string, from: string, up: number, errors: string[]) {
+function safetySwitch(w: World, p: number[], d: V3, amp: number, what: string, id: string, from: string, up: number, errors: string[], deep = 1 / 3, way?: number[][]) {
   const src = `${E6}: "${amp}A, 3P, 250V" disconnect switch, unfused, ${what} (its form ASSUMED)`, K = front(w, at(p), d, src, 'disconnect', LAY), hw = i(amp > 60 ? 4.6 : 3.5), H = i(amp > 60 ? 19 : 13.5), dep = i(amp > 60 ? 6 : 5), G = 'panel_grey', t = i(0.3), F = dep + t;
   K.collide = true; K.box(-hw, 0, 0.004, hw, H, dep, G, 'its box', 'box'); K.collide = false; K.box(-hw - i(0.12), -i(0.12), dep, hw + i(0.12), H + i(0.12), F, G, 'its door', 'box'); for (const y of [H * 0.2, H * 0.8]) K.turn([-hw - i(0.29), y, dep + i(0.1)], 'y', [[-i(0.9), i(0.16)], [i(0.9), i(0.16)]], CHROME, "its door's hinge", 'box');
   for (const y of [H * 0.25, H * 0.75]) K.box(hw - i(0.9), y - i(0.5), F, hw - i(0.3), y + i(0.5), F + i(0.22), CHROME, "its door's latch", 'box');
-  K.box(-hw + i(0.9), H - i(3.3), F, hw - i(0.9), H - i(1), F + i(0.05), 'breaker', 'its nameplate', 'plate'); text(K, `${amp} A   250 V`, 0, H - i(1.85), i(0.5), 2 * hw - i(2.4), F + i(0.05)); text(K, from, 0, H - i(2.85), i(0.5), 2 * hw - i(2.4), F + i(0.05));
-  K.box(-i(1.2), i(1.6), F, i(1.2), H - i(4), F + i(0.08), 'breaker', "its handle's plate, black", 'plate'); text(K, 'ON', 0, H - i(4.75), i(0.36), i(1.6), F + i(0.08)); text(K, 'OFF', 0, i(1.8), i(0.36), i(1.6), F + i(0.08)); lever(w, K, 0, i(amp > 60 ? 6 : 4.2), F + i(0.08), amp > 60 ? 4 : 3, `the disconnect switch ${what}, ${amp} A`, id, true); feed(w, id, from); feed(w, `${id}/load`, id);   // (what it fed is not on the sheets)
-  const c = [p[0] + d[0] * i(2.4), p[2] + d[2] * i(2.4)], y = p[1] + H; conduitRun(w, { name: `the feeder ${from} of the disconnect switch ${what}`, size: amp > 60 ? '1.25' : '1', pts: [[c[0], y, c[1]], [c[0], y + up, c[1]], [p[0] - d[0] * 0.2, y + up, p[2] - d[2] * 0.2]] }, `${E6}: "to load center LCAL in 294 substation SS-PA" (its size and way ASSUMED)`, `${LAY}:conduit:${from}`, `${LAY}:conduit`, { clip: true, tight: true }, errors);
+  K.box(-hw + i(0.9), H - i(3.3), F, hw - i(0.9), H - i(1), F + i(0.05), 'breaker', 'its nameplate', 'plate'); graved(K, `${amp} A   250 V`, 0, H - i(1.85), i(0.5), 2 * hw - i(2.4), F + i(0.05)); graved(K, from, 0, H - i(2.85), i(0.5), 2 * hw - i(2.4), F + i(0.05));
+  K.box(-i(1.2), i(1.6), F, i(1.2), H - i(4), F + i(0.08), 'breaker', "its handle's plate, black", 'plate'); graved(K, 'ON', 0, H - i(4.75), i(0.36), i(1.6), F + i(0.08)); graved(K, 'OFF', 0, i(1.8), i(0.36), i(1.6), F + i(0.08)); lever(w, K, 0, i(amp > 60 ? 6 : 4.2), F + i(0.08), amp > 60 ? 4 : 3, `the disconnect switch ${what}, ${amp} A`, id, true); feed(w, id, from); feed(w, `${id}/load`, id);   // (what it fed is not on the sheets)
+  /* (v2.22.12: on up in the block, `deep` in it, into B1's slab, where SS-PA stands: it had ended in the wall) */ const c = [p[0] + d[0] * i(way ? 3 : 2.4), p[2] + d[2] * i(way ? 3 : 2.4)], y = p[1] + H; conduitRun(w, { name: `the feeder ${from} of the disconnect switch ${what}`, size: amp > 60 ? '1.25' : '1', pts: [[c[0], y, c[1]], ...way ?? [[c[0], y + up, c[1]], [p[0] - d[0] * deep, y + up, p[2] - d[2] * deep], [p[0] - d[0] * deep, 293.8, p[2] - d[2] * deep]]] }, `${E6}: "to load center LCAL in 294 substation SS-PA" (its size and way ASSUMED)`, `${LAY}:conduit:${from}`, `${LAY}:conduit`, { clip: true, tight: true }, errors);
 }
 
 export function buildB2Elec(w: World): string {
@@ -114,7 +114,7 @@ export function buildB2Elec(w: World): string {
   up('the emergency feeder of closet C', '4', 5.85, 5.9, `E-A-86 rev 1: "4-500 MCM & 1 #2 (grd.) 4" C." through ${where}`, false);
   // ---------------------------------------------------------------- the disconnect switches
   safetySwitch(w, P(99.9167, 156, 288), [1, 0, 0], 60, "in the electrical shop, on the corridor's wall", 'B2-DISC-9', 'F-LCAL-9', 1.6, errors); safetySwitch(w, P(99.9167, 86.25, 287.8), [1, 0, 0], 100, 'in corridor no. 4, by column 805', 'B2-DISC-12', 'F-LCAL-12', 1.4, errors);
-  safetySwitch(w, P(125, 86.5417, 287.8), [0, 0, -1], 100, "on the janitor's closet's north wall", 'B2-DISC-11', 'F-LCAL-11', 1.4, errors); safetySwitch(w, P(32, 65.5, 287), [1, 0, 0], 60, 'by column 1008, for the compressor of the air lock doors', 'B2-DISC-1008', 'F-LCAL', 1.2, errors);
+  safetySwitch(w, P(125, 86.5417, 287.8), [0, 0, -1], 100, "on the janitor's closet's north wall", 'B2-DISC-11', 'F-LCAL-11', 1.4, errors); safetySwitch(w, P(32, 65.5, 287), [1, 0, 0], 60, 'by column 1008, for the compressor of the air lock doors', 'B2-DISC-1008', 'F-LCAL', 1.2, errors, 0.25, [[71.833, 289.2, 38.083], [71.833, 289.2, 39.1], [71.833, 293.8, 39.1]] /* (beside the toilets' exhaust, that goes through the wall over it) */);
   // ---------------------------------------------------------------- the transfer fan's lock-out station
   const bow = (Q: number[][]): number[][] => Array.from({ length: 11 }, (_, k) => { const t = k / 10, u = 1 - t; return [0, 1, 2].map(j => u ** 3 * Q[0][j] + 3 * u * u * t * Q[1][j] + 3 * u * t * t * Q[2][j] + t ** 3 * Q[3][j]); });
   stand(w, { unit: 'T-S1-1', src: `${E6} (by its motor)`, at: [-54.593, 284, -95.2], face: [0, 0, 1], jbox: 290.1, side: [1, 0, 0], flex: bow([[-54.433, 290.1, -95.2], [-54.04, 290.1, -95.2], [-54.39, 290.45, -95.75], [-53.983, 290.45, -95.75]]), into: [-1, 0, 0], size: '0.75', feeder: 'F-MNS5-7A' });
