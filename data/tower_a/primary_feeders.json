@@ -364,7 +364,7 @@
 ]
 },
 {
-"name": "PF-P1",
+"name": "PF-P9, a spare",
 "to": "substation SS-PA's pull and splice cabinet",
 "pts": [
 [
@@ -460,7 +460,7 @@
 ]
 },
 {
-"name": "PF-P2",
+"name": "PF-P4",
 "to": "substation SS-PA's pull and splice cabinet",
 "pts": [
 [
@@ -652,7 +652,7 @@
 ]
 },
 {
-"name": "PF-P4",
+"name": "PF-P2",
 "to": "substation SS-PA's pull and splice cabinet",
 "pts": [
 [
@@ -748,7 +748,7 @@
 ]
 },
 {
-"name": "PF-P9, a spare",
+"name": "PF-P1",
 "to": "substation SS-PA's pull and splice cabinet",
 "pts": [
 [

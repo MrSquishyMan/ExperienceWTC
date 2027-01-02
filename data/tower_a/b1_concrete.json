@@ -15552,13 +15552,35 @@
 {
 "x0": -51.0003,
 "x1": -50.5003,
-"z0": -78.7503,
-"z1": -75.917,
+"z0": -79.667,
+"z1": -76.667,
 "bot": 294.0,
 "top": 294.3333,
 "tag": "curb",
 "mat": "concrete",
-"src": "A-A-16: \"4\" high conc. curb\" in the electric sub-station's west doorway by 1103, 6\" wide, the doorway's length (scaled)"
+"src": "A-A-16: \"4\" high conc. curb\" in the electric sub-station's west doorway by 1103, 6\" wide, as long as the doorway (its place by E-A-72, which lies on the columns to 1/2\"; scaled)"
+},
+{
+"x0": 11.083,
+"x1": 11.583,
+"z0": -79.667,
+"z1": -76.667,
+"bot": 294.0,
+"top": 294.3333,
+"tag": "curb",
+"mat": "concrete",
+"src": "A-A-16: \"4\" high conc. curb\" in the electric sub-station's east doorway, 6\" wide, as long as the doorway (E-A-72; scaled)"
+},
+{
+"x0": 11.083,
+"x1": 11.4163,
+"z0": 1.958,
+"z1": 6.958,
+"bot": 294.0,
+"top": 294.3333,
+"tag": "curb",
+"mat": "concrete",
+"src": "A-A-17: conc. curb, 4\" high and 4\" wide, before the shaft in electric closet C"
 }
 ],
 "polys": [
@@ -15725,50 +15747,50 @@
 {
 "pts": [
 [
-40.6771,
-49.8333
-],
-[
-49.3229,
-49.8333
-],
-[
-49.3229,
-50.2994
-],
-[
-40.6771,
-49.8672
-]
-],
-"bot": 292.7917,
-"top": 293.625,
-"tag": "bank",
-"src": "the bank widened round the southernmost conduit at 7270, whose sleeve cuts SCA-10's \"53'-9\"\" (ASSUMED), 14 1/2\" (8-AB4-13.4 K-K)"
-},
-{
-"pts": [
-[
 20.6771,
--54.5298
+-54.5301
 ],
 [
 29.3229,
--53.8453
+-53.8456
 ],
 [
 29.3229,
--53.7917
+-53.792
 ],
 [
 20.6771,
--53.7917
+-53.792
 ]
 ],
 "bot": 292.7917,
 "top": 293.625,
 "tag": "bank",
 "src": "the bank widened round the northernmost conduit at 5786, whose sleeve lies 5\" beyond SCA-10's \"157'-4 1/2\"\" (ASSUMED), 14 1/2\" (8-AB4-13.4 K-K)"
+},
+{
+"pts": [
+[
+40.6771,
+49.833
+],
+[
+49.3229,
+49.833
+],
+[
+49.3229,
+50.2991
+],
+[
+40.6771,
+49.8669
+]
+],
+"bot": 292.7917,
+"top": 293.625,
+"tag": "bank",
+"src": "the bank widened round the southernmost conduit at 7270, whose sleeve cuts SCA-10's \"53'-9\"\" (ASSUMED), 14 1/2\" (8-AB4-13.4 K-K)"
 },
 {
 "pts": [

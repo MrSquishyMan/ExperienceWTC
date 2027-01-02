@@ -4,12 +4,13 @@
 // usage: npx esbuild tools/plans/bare_check.ts --bundle --platform=node --format=esm --outfile=/tmp/bare_check.mjs --loader:.json=json
 //        STEEL='^str:b5:(beam|conn|chan|19a926)' CONC='^arch:b5:' EL='[242,257]' OUT=/tmp/bare.json node /tmp/bare_check.mjs
 import { buildSite } from '../../src/scenes/site';
+import { lightWorld } from './light_world';
 import { solidAABB, type Solid } from '../../src/world/world';
 import { solidFaces } from '../../src/world/cutgeom';
 import { yOf } from '../../src/core/units';
 import fs from 'node:fs';
 type V3 = [number, number, number];
-const w = buildSite().world;
+const w = process.env.ONLY ? lightWorld(process.env.ONLY, true) : buildSite().world;      // (v2.23.0: ONLY=B1: the columns and that level alone, seconds)
 const SR = new RegExp(process.env.STEEL ?? '^str:b5:(beam|conn|chan)'), CR = new RegExp(process.env.CONC ?? '^arch:b5:(slab|casing|wall|band|poly|box)');
 const EL = JSON.parse(process.env.EL ?? '[242,257]') as number[];
 const y0 = yOf(EL[0]), y1 = yOf(EL[1]);

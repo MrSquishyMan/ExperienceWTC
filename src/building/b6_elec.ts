@@ -359,7 +359,7 @@ export function tsc(w: World, o: V3, W: number, where: string, d: V3 = [0, 0, 1]
 }
 function closet(w: World) {
   const C = P.closet, s = "closet C, sub-level 5 (E-A-86 rev 1, E-A-115 rev 1)", mid = (a: number[]) => (a[0] + a[1]) / 2;
-  panel(w, 'LPCSL5A', 'LPC', [mid(C.lpc), yOf(245), C.z[0]], [0, 0, 1], C.lpc[1] - C.lpc[0], C.z[1] - C.z[0], LPC, '480/277 V, 225 A mains, a 200 A fused switch', 'its main switch, 200 A', 'F-LCAL-5', s);
+  panel(w, 'LPCSL5A', 'LPC', [mid(C.lpc), yOf(245), C.z[0]], [0, 0, 1], C.lpc[1] - C.lpc[0], C.z[1] - C.z[0], LPC, '480/277 V, 225 A mains, a 200 A fused switch', 'its main switch, 200 A', 'F-LCAL-6', s);
   panel(w, 'RPCSL5A', 'RPC', [mid(C.rpc), yOf(245), C.z[0]], [0, 0, 1], C.rpc[1] - C.rpc[0], C.z[1] - C.z[0], RPC, '120/208 V, 100 A mains, a 100 A switch with 70 A fuses', 'its main switch, 100 A', 'F-LCAL-15', s);
   panel(w, 'ERPCSL5A', 'ERPCSL5A', [C.erpc.x[0], yOf(245), mid(C.erpc.z)], [1, 0, 0], C.erpc.z[1] - C.erpc.z[0], C.erpc.x[1] - C.erpc.x[0], ERPC, '120/208 V, 100 A mains, a 70 A main breaker', 'its main breaker, 70 A', 'EMERGENCY', s);
   tsc(w, [mid(C.tsc), yOf(245), C.z[0]], C.tsc[1] - C.tsc[0], s);

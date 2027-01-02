@@ -2,7 +2,8 @@
 on B1 and to SS-PA").  E-A-6 rev 1: fifteen 4" conduits in the "reinforced concrete envelope", "center line of conduits at 10 1/2" below ref. fl. 294'", "routed thru sleeves provided in beams"; the envelope is
 SCA-10's 14 1/2" bank (b1_concrete.py), the sleeves are the steel book's 6" holes (5-AB2-23 types 415, 416, 417 and 470, b1_framing.json): each conduit goes from hole to hole, so nothing here is traced.
   * which is which: E-X-1 and E-A-7 rev 1 (PF-P1 - P4, P9 spare up into SS-PA; PF-A1 - A4, A9 spare up at column 505; PF-A5 - A8, A10 spare up at column 1004).  E-A-6's leaders name the north side's two
-    groups the other way round: E-A-7 names the risers at 505 "PF-A1 - A4, A9" and has the substation on the other.
+    groups the other way round: E-A-7 names the risers at 505 "PF-A1 - A4, A9" and has the substation on the other.  (v2.23.0) Into SS-PA's cabinet from west to east: the spare PF-P9, then P4, P3, P2, P1: E-A-72 rev 1, each
+    conduit followed out of its bay to its transformer's switch; till then named the other way round.
   * the east wall: 8-AB4-13.7 R-R, the bank drops 1'-1 1/2" under the struts; the north ten between columns 215 and 218 at E-A-6's 7", the south five between 245 and 242 at 10"
   * up: E-A-127 rev 1 ("7" slot", 6" off the column's wall), E-A-128 section A-A (leaning 23 deg. toward the risers, 10" on centres, ends square to them) and B-B (a 3 ft sweep); SS-PA's through SCA-10's opening
     "99'-0"" to "95'-0"" by column 1105
@@ -35,7 +36,7 @@ for k in range(10):
     zw = -42.25 - 7 / 12 * k; body = [(x, EL, N[x][k], 8) for x in range(20, 100, 10)]
     if k < 5: name = ('PF-A1', 'PF-A2', 'PF-A3', 'PF-A4', 'PF-A9, a spare')[k]; head = up(6.17, ROUND[k], 1, k) + [(10, EL, ROUND[k], 8)]; to = "the pull and splice chamber at column 505"
     else:
-        j = k - 5; name = ('PF-P1', 'PF-P2', 'PF-P3', 'PF-P4', 'PF-P9, a spare')[j]; xs, zs, zl = X5820[j], SLOT[j], N[20][k]; x1 = 59 / 12 + j * 10 / 12; to = "substation SS-PA's pull and splice cabinet"
+        j = k - 5; name = ('PF-P9, a spare', 'PF-P4', 'PF-P3', 'PF-P2', 'PF-P1')[j]; xs, zs, zl = X5820[j], SLOT[j], N[20][k]; x1 = 59 / 12 + j * 10 / 12; to = "substation SS-PA's pull and splice cabinet"
         g = 1 / math.tan(math.radians(61.9))      # (the slant of the bank's edge, SCA-10: "98'-11"" at "167'-2"" to "157'-2"" at 5782)
         za = zs - (10 - xs) / g; xb = 10 + (zl - zs) * g
         # (the slots are 2 1/2" lower than the holes, an angle over them: down to El 293'-0" there, in the casing)
