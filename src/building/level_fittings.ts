@@ -21,8 +21,8 @@ export function louver(w: World, o: { x: number; z0: number; len: number; foot: 
   return 2 * (n + 1);
 }
 /** a mop receptor, 24" east - west by 36", in the northwest corner of its closet: x the west wall's face, z the north wall's, el the floor */
-export function mopBasin(w: World, o: { x: number; z: number; el: number; src: string; tag: string }): void {
-  const M = new Kit(w, { o: [o.x, yOf(o.el), o.z], z: [1, 0, 0], y: UP, d: [0, 0, 1] }, o.src, o.tag), T = 'mop basin, white fiberglass', F = 'enamel', q = Math.SQRT1_2; M.collide = true;      // (each side a molding along its edge, a inward, b up, in inches, mitred with its neighbours)
+export function mopBasin(w: World, o: { x: number; z: number; el: number; src: string; tag: string; /** v2.23.1: 36" east - west, 24" north - south */ turned?: boolean }): void {
+  const M = new Kit(w, { o: [o.x, yOf(o.el), o.z], z: o.turned ? [0, 0, 1] : [1, 0, 0], y: UP, d: o.turned ? [1, 0, 0] : [0, 0, 1] }, o.src, o.tag), T = 'mop basin, white fiberglass', F = 'enamel', q = Math.SQRT1_2; M.collide = true;      // (each side a molding along its edge, a inward, b up, in inches, mitred with its neighbours)
   const inch = (P: P2[]): P2[] => P.map(([a, h]) => [i(a), i(h)]);
   for (const [O, A, Lx, len] of [[[0, 0, 0], [1, 0, 0], [0, 0, 1], 36], [[2, 0, 0], [-1, 0, 0], [0, 0, 1], 36], [[0, 0, 0], [0, 0, 1], [1, 0, 0], 24], [[0, 0, 3], [0, 0, -1], [1, 0, 0], 24]] as [V3, V3, V3, number][]) {
     const side = (P: P2[], what: string) => M.prism(O, A, UP, Lx, inch(P), 0, i(len), F, `${T}: ${what}`, 'receptor', [[q, 0, -q, 0], [q, 0, q, i(len) * q]]);

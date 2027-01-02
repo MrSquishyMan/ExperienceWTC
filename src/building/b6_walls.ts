@@ -6,6 +6,7 @@ import SIGNS from '../../data/tower_a/b6_signs.json';
 import SIGNS4 from '../../data/tower_a/b4_signs.json';
 import SIGNS3 from '../../data/tower_a/b3_signs.json';
 import SIGNS2 from '../../data/tower_a/b2_signs.json';
+import SIGNS1 from '../../data/tower_a/b1_signs.json';
 import { exitSign, reentryHere, reentrySign, RE_W } from './exit_sign';
 import { roomSign } from './b6_lights';
 import { yOf } from '../core/units';
@@ -17,7 +18,7 @@ import { doorSet } from './door_set';
 import data from '../../data/tower_a/b6_walls.json';
 import PAINT from '../../data/tower_a/b6_paint.json';
 
-interface DoorDef { name: string; axis: string; n: number[]; m: number; w: number; h: number; base: number; curb: number; sill: number; hinge: number; swing: number; leaves: number; louvre: number; push: number; lip: number; /** the side its lock's key is on, where the plan's swing alone does not say it (v2.20.1) */ key?: 'pull' | 'push'; src: string }
+interface DoorDef { name: string; axis: string; n: number[]; m: number; w: number; h: number; base: number; curb: number; cast?: number; sill: number; hinge: number; swing: number; leaves: number; louvre: number; push: number; lip: number; /** the side its lock's key is on, where the plan's swing alone does not say it (v2.20.1) */ key?: 'pull' | 'push'; src: string }
 /** a level's walls as its generator writes them */
 export type WallData = { srcs: string[]; boxes: [number, number, number, number, number, number, string, number][]; prisms: { axis: string; n: number[]; pts: P2[]; kind: string; src: number }[]; polys: { pts: P2[]; bot: number; top: number; kind: string; src: number }[]; doors: DoorDef[] };
 /** the faces' paint (tools/plans/b6_paint.ts): two letters for each piece */
@@ -55,7 +56,7 @@ export function buildWalls(w: World, D: WallData, T: string, name: string, P?: P
   // (v2.21.7: only the corner's own inch is cut: a long piece with a cut at its end had all its lines drawn, though block runs on beside it)
   const inch = all.flatMap(o => {
     const b = o.b as unknown as number[], c = Q?.at.find(c => b[0] < Math.max(c[0], c[0] - c[2] * Q.r) - 1e-5 && b[3] > Math.min(c[0], c[0] - c[2] * Q.r) + 1e-5 && b[2] < Math.max(c[1], c[1] - c[3] * Q.r) - 1e-5 && b[5] > Math.min(c[1], c[1] - c[3] * Q.r) + 1e-5); if (!c || !Q) return [o];
-    const out: typeof all = [], cut = (p: number[], ax: 0 | 2, v: number): number[][] => (v > p[ax] + 1e-4 && v < p[ax + 3] - 1e-4 ? [p.map((q, i) => (i === ax + 3 ? v : q)), p.map((q, i) => (i === ax ? v : q))] : [p]);
+    const out: typeof all = [], cut = (p: number[], ax: 0 | 2, v: number): number[][] => (v > p[ax] + 2e-3 && v < p[ax + 3] - 2e-3 /* (v2.23.4: no slice thinner than a hair) */ ? [p.map((q, i) => (i === ax + 3 ? v : q)), p.map((q, i) => (i === ax ? v : q))] : [p]);
     for (const p of cut(b, 0, c[0] - c[2] * Q.r)) for (const r of cut(p, 2, c[1] - c[3] * Q.r)) out.push({ ...o, b: r as unknown as typeof o.b });
     return out;
   });
@@ -86,15 +87,15 @@ const FP_ONLY = new Set(['A-4', 'A-9', 'A-11', 'A-18', 'A-22', 'A-25', 'A-28', '
 function door(w: World, q: DoorDef, T: string) {
   const X = q.axis === 'x', s = q.swing, access = /door A-28 /.test(q.src), face = (s > 0 ? q.n[1] : q.n[0]) + s * 0.5 * IN, deep = q.n[1] - q.n[0] + (access ? 0.5 : 1) * IN, y0 = yOf(q.base + q.curb), W = q.w / 2 + 0.5 * IN;
   const at = (u: number, y: number, d: number): V3 => X ? [q.m + u, y, face - s * d] : [face - s * d, y, q.m + u];
-  if (q.curb) {
+  if (q.curb && !q.cast) {   // (cast: with the floor: b1_concrete.json)
     const a = at(-W, yOf(q.base), 0.5 * IN), b = at(W, y0, deep - 0.5 * IN);
     w.solid({ c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], h: [Math.abs(a[0] - b[0]) / 2, Math.abs(a[1] - b[1]) / 2, Math.abs(a[2] - b[2]) / 2], mat: 'concrete', src: `${q.src}: the concrete curb under it, ${Math.round(q.curb * 12)}" high`, tag: `${T}:curb` });
   }
   // (v2.15.22: the emergency plate, the re-entry sign inside the stairs, the rooms' names: the last in the leaf's upper third, in the middle)
-  const signs = ([...SIGNS.signs, ...SIGNS4.signs, ...SIGNS3.signs, ...SIGNS2.signs] as OnDoor[]).filter(g => g.on === 'door' && g.door === q.name && g.base === q.base && Math.abs((g.m ?? q.m) - q.m) < 0.02).map(g => ({ side: (g.side === s ? 'pull' : 'push') as 'pull' | 'push', y: g.kind === 'room' ? 5.55 : g.kind === 'reentry' ? 5.25 : 5.1, w: g.kind === 'reentry' ? RE_W : undefined,
+  const signs = ([...SIGNS.signs, ...SIGNS4.signs, ...SIGNS3.signs, ...SIGNS2.signs, ...SIGNS1.signs] as OnDoor[]).filter(g => g.on === 'door' && g.door === q.name && g.base === q.base && Math.abs((g.m ?? q.m) - q.m) < 0.02).map(g => ({ side: (g.side === s ? 'pull' : 'push') as 'pull' | 'push', y: g.kind === 'room' ? 5.55 : g.kind === 'reentry' ? 5.25 : 5.1, w: g.kind === 'reentry' ? RE_W : undefined,
     put: (b: World, o: V3, z: V3, into: V3) => (g.kind === 'room' ? roomSign : g.kind === 'reentry' ? reentrySign : exitSign)(b, o, z, into, g.lines, q.name) }));
   // (v2.20.8, the user: "stair doors should be locked on non re-entry floors": by the plate on the stair's side of the leaf)
-  const plate = ([...SIGNS.signs, ...SIGNS4.signs, ...SIGNS3.signs, ...SIGNS2.signs] as OnDoor[]).find(g => g.on === 'door' && g.kind === 'reentry' && g.door === q.name && g.base === q.base && Math.abs((g.m ?? q.m) - q.m) < 0.02), shutIn = !!plate && !reentryHere(plate.lines);
+  const plate = ([...SIGNS.signs, ...SIGNS4.signs, ...SIGNS3.signs, ...SIGNS2.signs, ...SIGNS1.signs] as OnDoor[]).find(g => g.on === 'door' && g.kind === 'reentry' && g.door === q.name && g.base === q.base && Math.abs((g.m ?? q.m) - q.m) < 0.02), shutIn = !!plate && !reentryHere(plate.lines);
   const [, type, buck] = /door (\S+) \/ (\w+)/.exec(q.src)!, plenum = buck.startsWith('Z');
   // (v2.22.11, the user: "If the plans say to add or not add a closer to a door then that supersedes my recommendation": A-A-6 rev 33's columns F.P.S.C. (fireproof, self-closing: a closer) and F.P. (none), type by type; v2.21.10 had gone by the doors' places)
   const shuts = !FP_ONLY.has(type);
@@ -106,5 +107,5 @@ function door(w: World, q: DoorDef, T: string) {
     louvre: q.louvre === 2 ? 'toilet' : !!q.louvre, exit: !!q.push, closer: !shuts ? '' : plenum || q.name === 'Tenant Storage' && Math.abs(q.m - 63.583) < 0.1 /* (v2.20.8: B4's by Stair J-4: the return duct ACR-S5-2 runs right over its head on the other side) */ ? 'push' : 'pull',
     // (v2.15.23, the user: "make sure the locks are on the right side of the door": the plenum's and the electric closets' doors open inward; their keyholes had been on the inside)
     key: q.push ? 'pull' : q.key ?? (plenum || type[0] === 'C' ? 'push' : 'pull'), // (v2.20.6: from inside a room, a closet, a plenum or a pit a thumbturn; where both sides are open to many, stairs, vestibules, lobbies, the way to the plant, a second cylinder: ASSUMED; v2.20.8, the user: with an exit device one cylinder alone, on the knob's side)
-    back: q.push || access ? undefined : /closet|storage|plenum|the pit|fan room|machine room|shaft/i.test(q.name) ? 'turn' : 'key', keyed: shutIn || shut0, tight: q.name === 'Stair K-1', label: q.name, src: q.src });
+    back: q.push || access ? undefined : /closet|storage|plenum|the pit|fan room|machine room|shaft/i.test(q.name) ? 'turn' : 'key', keyed: shutIn || shut0, tight: q.name === 'Stair K-1' || q.name === 'the Office', label: q.name, src: q.src });
 }

@@ -2,7 +2,7 @@
 P-A-7 rev 7 (10-16-67 to 1-9-74), laid on the tower's columns, with its part plan of the wet columns and details 2, 3 and 4 (the restrooms); every line E, N as drawn, moved some inches or a foot where a duct of M-A-11's, a beam or another line stands.
 Heights: "in sub-level #1 fl. clg.", "drop tight under telephone ducts", "over duct", "set down under duct": else ASSUMED, right under B1's steel (El 292.4), under the ducts where those lie as high.  Not built: what revision 6 marks "HOLD"; the showers, the
 kitchen unit and the janitor's closet by 1204 with their lines (details 1 and 5: tenants' rooms), so neither the 2" indirect waste that spills into that closet's sink (revision 7: "4" sleeves, c.l. el. +9'-2"", through the webs of B1's beams)."""
-import json, math, os
+import json, math, os, re
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'tower_a')); OUT = []; RISERS = []; C = 103.583; FROM, UP = 285.2, 295.2; PITCH = 1 / 192; A7 = 'P-A-7 rev 7'
 def pipe(name, sys, size, pts, ins=0, valves=(), src='', **k):
     """points: E, N, El (None: as before)"""
@@ -26,17 +26,17 @@ def on(P, e, m):
     assert best[0] < .01, (e, m, best); return best[1]
 # ================================================================ up from B3: the wet columns, the mains, the standpipes ("up & dn")
 CONT = json.load(open(f'{ROOT}/b3_plumb.json'))['pipes']; n = 0; RISERS = [(round(C - q['pts'][-1][0], 5), round(C - q['pts'][-1][2], 5)) for q in CONT if q['pts'][-1][1] > 283.8]
-BIG = {'1" cold water from SL-2, B3': 2, '1" cold water from SL-4, B3': 2, '1" hot water SL-3, B3': 1.25}      # (the size B2's own lines need from there up)
+BIG = {'1" cold water from SL-2, B3': 2, '1" cold water from SL-4, B3': 2, '1" hot water SL-3, B3': 1.25, '3/4" cold water from SL-1, B3': 2, '3/4" cold water from SL-3, B3': 2, '1" hot water SL-1, B3': 1.25, '1" hot water SL-2, B3': 1.25, '1" hot water SL-4, B3': 1.25}      # (the size B2's own lines need from there up; v2.23.3: and P-A-75 rev 11's, 2" cold and 1 1/4" hot water down from B1)
 for q in CONT:
     p = q['pts'][-1]
     if p[1] < 283.8 or p[1] in (284.85, 284.55, 283.86, 283.93) or 'basins' in q['name']: continue
     if q['sys'] in ('S', 'V', 'W') and not any(s in q['name'] for s in ('stack', 'column 903', 'floor drain')): continue
     n += 1; nm = q['name'].replace(', B3', '') + ', B2'; k = {}
-    if q['name'] in BIG: nm = nm.replace('1"', {2: '2"', 1.25: '1 1/4"'}[BIG[q['name']]], 1); k = dict(joins=q['name'])
+    if q['name'] in BIG: nm = nm.replace(nm.split(' cold')[0].split(' hot')[0], {2: '2"', 1.25: '1 1/4"'}[BIG[q['name']]], 1); k = dict(joins=q['name'])
     if q['sys'] == 'FSP': continue
     jan = "janitor's closet" in q['name'] or 'column 903' in q['name'] or 'mop' in q['name']
     if jan: continue
-    pipe(nm, q['sys'], BIG.get(q['name'], q['size']), [(C - p[0], C - p[2], p[1] + (.3 if k else 0)), (None, None, UP)], ins=1 if q['sys'] in ('CW', 'HW', 'HWC') else 0, src=A7 + ': "up & dn"', end='blind', **k)
+    pipe(nm, q['sys'], BIG.get(q['name'], q['size']), [(C - p[0], C - p[2], p[1] + (.3 if k else 0)), (None, None, UP if q['name'] != '2 1/2" cold water to SL-3, B3' else 291.5)], ins=1 if q['sys'] in ('CW', 'HW', 'HWC') else 0, src=A7 + ': "up & dn"', end='blind', **k)
 # ================================================================ the standpipes: over the hose cabinets' tees and Stair J-4's station
 HF = 291.86
 pipe('4" fire standpipe SL-1, over to Stairway B', 'FSP', 4, [(107.9, 126.27, 290.25), (None, None, HF), (101.08, None, None), (None, 109.75, None), (98.2, None, None), (None, None, 292.92), (91.3, None, None), (None, None, UP)], src=A7 + ': "4" F.S.P. dn.", "4" F", "4" F.S.P. up"', end='blind', r=1.0)
@@ -48,13 +48,13 @@ H = 292.12; D4 = A7 + ', part plan SL-2, detail 4'; CH = 284.85      # (what lie
 #   urinals waste 2", vent 1 1/2", cold water 1"; lavatories waste 1 1/2", vent 1 1/2", cold and hot water 1/2".  So the soils lie as high as the closets' outlets, 5 1/2" over the floor (CS), the cold water by the closets as high as their flush valves (HV); each chase has its planes: the drains' and vents', the cold water's, the hot water's
 FF = 284 + .125 / 12; CS, HV, HU, BW, BS = (round(FF + v / 12, 4) for v in (5.5, 39, 55.1, 19.4, 18.4))      # (closet's outlet, its valve's supply, the urinal's, the basin's waste, its stops)
 pipe('3/4" hot water to the security toilet', 'HW', .75, [(40.72, 144.65, H), (41.15, 145.08, None), (None, 150.95, None), (30.75, None, None), (None, 121.75, None), (34.4, None, None), (None, None, 286.6), (None, 113.2, None)], ins=.5, src=D4, end='plug', valves=[gate(1, 4.4, [-1, 0, 0], 'HW-B2-SEC', 'hot water to the security toilet')])
-pipe('2" cold water to the security toilet', 'CW', 2, [(40.71, 145.28, H - .025), (None, 150.55, None), (31.2, None, None), (None, 122.2, None), (34.0, None, None), (None, None, HV)], ins=1, src=D4, valves=[gate(2, 12.4, U_, 'CW-B2-SEC', 'cold water to the security toilet')])
+pipe('2" cold water to the security toilet', 'CW', 2, [(40.71, 145.28, H - .025), (None, 150.55, None), (31.2, None, None), (None, 122.2, None), (34.03, None, None), (None, None, HV)], ins=1, src=D4, valves=[gate(2, 12.4, U_, 'CW-B2-SEC', 'cold water to the security toilet')])
 pipe('3/4" hot water circulation from the security toilet', 'HWC', .75, [(30.75, 129.0, H), (None, None, H + .35), (31.6, None, None), (None, None, H), (None, 150.15, None), (40.2, None, None), (None, 144.0, None), (40.78, 143.42, None)], ins=.5, src=D4, fits=[[3, 1.6, 'check']], valves=[gate(3, 2.9, U_, 'HWC-B2-SEC', "the security toilet's circulation")])
-pipe('2" cold water along the security toilet\'s chase', 'CW', 2, [(34.0, 126.8, HV), (None, 112.9, None)], ins=1, src=D4, begin='plug', end='plug'); pipe('4" soil of the security toilet', 'S', 4, [(33.65, 126.5, CS), (None, 113.0, None)], src=D4, begin='plug', end='plug')
+pipe('2" cold water along the security toilet\'s chase', 'CW', 2, [(34.03, 126.8, HV), (None, 112.9, None)], ins=1, src=D4, begin='plug', end='plug'); pipe('4" soil of the security toilet', 'S', 4, [(33.65, 126.5, CS), (None, 113.0, None)], src=D4, begin='plug', end='plug')
 pipe('2 1/2" vent to the security toilet', 'V', 2.5, [(39.41, 143.88, H), (39.84, 144.31, None), (None, 149.8, None), (31.97, None, None), (None, 122.75, None), (33.65, None, None), (None, None, 288.6), (None, 113.5, None), (None, None, CS)], src=D4, r=1.0)
 # the west chase, behind the urinals: across the room under the ducts
 pipe('2 1/2" waste of the urinals of the security toilet', 'W', 2.5, [(45.95, 126.4, CH), (None, 121.0, None)], src=D4, begin='plug', end='plug')
-pipe('1 1/4" cold water to the urinals of the security toilet', 'CW', 1.25, [(34.0, 122.2, 291.2), (45.74, None, None), (None, None, 287.0)], src=D4); pipe('1 1/4" cold water along the urinals of the security toilet', 'CW', 1.25, [(45.74, 126.0, 287.0), (None, 121.0, None)], src=D4, begin='plug', end='plug')
+pipe('1 1/4" cold water to the urinals of the security toilet', 'CW', 1.25, [(34.03, 122.2, 291.2), (45.74, None, None), (None, None, 287.0)], src=D4); pipe('1 1/4" cold water along the urinals of the security toilet', 'CW', 1.25, [(45.74, 126.0, 287.0), (None, 121.0, None)], src=D4, begin='plug', end='plug')
 pipe('2" vent to the urinals of the security toilet', 'V', 2, [(33.65, 122.75, 291.2), (45.95, None, None), (None, None, CH)], src=D4)
 pipe('2" vent of B3\'s basins, on', 'V', 2, [(45.95, 115.42, 285.2), (None, None, 288.6), (None, 122.75, None)], src=D4 + ': the vent of B3\'s toilet by column 608, on up in this chase to the urinals\' (ASSUMED)')
 # ================================================================ SL-3's lines to the men's toilets (detail 2): out of the wet column southward over corridor no. 5, the regulating station of the cold water in it, along the toilets' north wall to the three chases,
@@ -103,7 +103,7 @@ def rough(D, ax, face, s, a, b, main, vent, cw, hw, closets=(), urinals=(), basi
         pipe(f'1 1/2" waste, {nm}', 'W', 1.5, [at(face, n, BW), *([at(s, n, BW)] if abs(w - n) > 1e-3 else []), at(s, w, BW)], src=src, r=1.0)
         pipe(f'1/2" cold water, {nm}', 'CW', .5, [at(a, c, cw), at(a, c, BS), at(face, c, BS)], src=src, r=1.0); pipe(f'1/2" hot water, {nm}', 'HW', .5, [at(b, h, hw), at(b, h, BS), at(face, h, BS)], src=src, r=1.0)
 n_ = lambda T, what, k: f'{what} {k} of {T}'
-T = "B2's security toilet"; rough(D4, 'n', 34 + 11 / 12, 33.65, 34.0, 34.4, CS, 288.6, HV, 286.6, [(n_(T, 'closet', 1), 125.9, 1, None), (n_(T, 'closet', 2), 123.2, 1, 122.3), (n_(T, 'closet', 3), 120.6, 1, 120.15)], (), [(n_(T, 'basin', k + 1), n, -1, False if k == 2 else None) for k, n in enumerate((117.75, 115.75, 113.5))])
+T = "B2's security toilet"; rough(D4, 'n', 34 + 11 / 12, 33.65, 34.03, 34.4, CS, 288.6, HV, 286.6, [(n_(T, 'closet', 1), 125.9, 1, None), (n_(T, 'closet', 2), 123.2, 1, 122.3), (n_(T, 'closet', 3), 120.6, 1, 120.15)], (), [(n_(T, 'basin', k + 1), n, -1, False if k == 2 else None) for k, n in enumerate((117.75, 115.75, 113.5))])
 pipe(f'1 1/2" vent, {n_(T, "closet", 1)}', 'V', 1.5, [(33.65, 125.45, CS), (None, None, 289.2), (None, 122.75, None)], src=D4, r=1.0)
 rough(D4, 'n', 45 + 2 / 12, 45.95, 45.74, None, CH, 289.2, 287.0, None, (), [(n_(T, 'urinal', 1), 125.9, -1, None), (n_(T, 'urinal', 2), 123.85, -1, 124.25), (n_(T, 'urinal', 3), 121.7, -1, None)], waste=(CH,))
 pipe(f'1 1/2" vent, {n_(T, "urinal", 1)}', 'V', 1.5, [(45.95, 125.5, CH), (None, None, 289.2), (None, 122.75, None)], src=D4, r=1.0); pipe(f'1 1/2" vent, {n_(T, "urinal", 3)}', 'V', 1.5, [(45.95, 121.3, CH), (None, None, 288.6)], src=D4)
@@ -117,14 +117,14 @@ rough(D2, 'n', 152.5, 153.055, 153.66, 152.905, CS, 288.6, HV, 286.6, (), (), [(
 rough(D2, 'n', 140 + 11 / 12, 140.055, 140.255, 140.46, CH, 288.6, 286.6, 287.2, (), (), [(n_(T, 'basin', k + 7), n, -1, 52.3 if k == 0 else None) for k, n in enumerate(NB)])
 rough(D2, 'e', 30 + 2 / 12, SS, SC, SH, CH + .25, 289.0, 286.6, 287.2, (), [(n_(T, 'urinal', 5 + k), 166.7 if k == 1 else round(168.75 - 2.07 * k, 4), -1, None if k == 0 else 167.05 if k == 1 else round(169.05 - 2.07 * k, 4)) for k in range(7)], [(n_(T, 'basin', 13 + k), e, 1, False if k == 4 else None) for k, e in enumerate((151.1, 148.8, 146.5, 144.3, 142.1))], waste=(CH + .25,))
 # the water hammer arrestors at the heads of the branches ("see schedule on dwg. no. P-A-1": Zurn Shoktrol, by the branch's size): a shut cylinder on the line, 9" high (ASSUMED)
-for nm, e, m, el, z in (("the security toilet", 34.0, 125.1, HV, 2), ("the security toilet's urinals", 45.74, 124.9, 287.0, 1.25), ("the restrooms of corridor no. 4", 60.083, 80.94, HV, 2), ("the men's toilets, west", 169.479, 53.1, HV, 2), ("the men's toilets, middle", 153.66, 52.6, HV, 2), ("the men's toilets, east", 140.255, 53.2, 286.6, 1.25), ("the men's toilets, south", 162.8, SC, 286.6, 1.5)):
+for nm, e, m, el, z in (("the security toilet", 34.03, 125.1, HV, 2), ("the security toilet's urinals", 45.74, 124.9, 287.0, 1.25), ("the restrooms of corridor no. 4", 60.083, 80.94, HV, 2), ("the men's toilets, west", 169.479, 53.1, HV, 2), ("the men's toilets, middle", 153.66, 52.6, HV, 2), ("the men's toilets, east", 140.255, 53.2, 286.6, 1.25), ("the men's toilets, south", 162.8, SC, 286.6, 1.5)):
     pipe(f'water hammer arrestor of {nm}', 'CW', z, [(e, m, el), (None, None, el + .9)], src='P-A-7 rev 7: "water hammer arrestor, see schedule on dwg. no. P-A-1"', end='plug')
 # ================================================================ the pump room's mains: from column 1109 west over the rooms to the rack by the corridor, with the 4" vent and the 3/4" circulation "up" by the duct space, north along the storage's wall and out
 RK = A7 + ': "rack piping", "for cont. see below grade dwgs."'; D, TOP = 291.58, 292.165; W0, W1 = 38.0, 47.0      # (under B1's 3" waste between W0 and W1, over the ducts else)
 def rack(name, sys, size, start, m, e, ins, el, step=False, n=210.4):      # el: what it lies at on the wall; step: down to it before the wall's strut, else where it turns north
-    a, b = TOP - D, HI - D; P = [*start, *([(W0 - b, m, None), (W0, None, D)] if step else []), (W1, m, None), (W1 + a, None, TOP), (e, None, None), *([(None, 200, None), (None, 200 + TOP - el, el)] if step else [(None, None, el)]), (None, n, None)]; pipe(name, sys, size, P, ins=ins, src=RK, end='blind', r=1.0)
+    a, b = TOP - D, HI - D; P = [*start, *([(W0 - b, m, None), (W0, None, D)] if step else []), (W1, start[-1][1] if size in (4, .75) else m, None), (W1 + a, m, TOP), (e, None, None), *([(None, 200, None), (None, 200 + TOP - el, el)] if step else [(None, None, el)]), (None, n, None)]; pipe(name, sys, size, P, ins=ins, src=RK, end='blind', r=1.0)
 HI = 292.03; rack('2" cold water of the rack', 'CW', 2, [(14.83, 177.63, HI), (15.75, None, None), (None, 165.1, None)], 165.1, 107.56, 1, 291.95, True); rack('1 1/4" hot water of the rack', 'HW', 1.25, [(12.23, 177.63, HI), (None, 164.4, None)], 164.4, 107.96, .5, 291.95, True)
-rack('4" vent of the rack', 'V', 4, [(30.8, 157.9, UP), (None, None, D), (None, 163.1, None)], 163.1, 107.66, 0, 291.4); rack('3/4" hot water circulation of the rack', 'HWC', .75, [(31.7, 157.9, UP), (None, None, D), (None, 162.35, None)], 162.35, 108.02, .5, 291.4, n=209.9)
+rack('4" vent of the rack', 'V', 4, [(30.8, 157.9, UP), (None, None, D), (None, 163.25, None)], 163.1, 107.66, 0, 291.4); rack('3/4" hot water circulation of the rack', 'HWC', .75, [(31.7, 157.9, UP), (None, None, D), (None, 162.9, None)], 162.35, 108.02, .5, 291.4, n=209.9)
 # ================================================================ the drains of B1's rooms, under its slab: on to SL-2's stack
 D1 = A7 + ': "3" W. up to F.D."'
 S0 = 291.915; W = [(39.41, 152.3), (39.41, 168.8), (38.41, 169.8), (23.4, 169.8), (22.4, 170.8), (22.4, 188.0), (21.4, 189.0), (11.6, 189.0)]; P = [(39.41, 145.18, S0 - .33), (None, 151.9, S0 - .30)]; el = S0
@@ -141,13 +141,13 @@ B0 = fd(0, M, (39.41, 167.9), [(49.0, 167.9), (49.9, 168.8), (49.9, 172.0)], (2,
 B2 = fd(2, M, (28.4, 169.8), [(28.4, 178.5), (27.5, 179.4)], (0, 7.7), 'floor drain in the pump room, west'); B3 = fd(3, M, (22.4, 173.5), [(16.5, 173.5)], (0, 5.15), 'floor drain in the pump room, east')
 # their vents: up between B1's beams where the sheet takes them on over the other pipes (the last one's line to its neighbour would lie in the waste main: up by itself, ASSUMED)
 y = on(B0, 49.9, 171.0); pipe('1 1/2" vent of B1, the first drain', 'V', 1.5, [(49.9, 171.0, y), (52.2, None, None), (None, 173.9, None), (None, None, UP)], src=D1 + ', "1 1/2" V. up"', end='blind')
-y = on(B1, 37.5, 166.71); pipe('1 1/2" vent of B1, the second drain', 'V', 1.5, [(37.5, 166.71, y), (None, None, 292.95), (None, 160.7, None), (40.5, None, None), (None, None, UP)], src=D1 + ', "1 1/2" V. up"', end='blind')
+y = on(B1, 37.5, 166.71); pipe('1 1/2" vent of B1, the second drain', 'V', 1.5, [(37.5, 166.71, y), (None, None, 292.95), (None, 161.0, None), (40.5, None, None), (None, None, UP)], src=D1 + ', "1 1/2" V. up"', end='blind')
 y = on(B2, 28.4, 174.9); pipe('1 1/2" vent of B1, the third drain', 'V', 1.5, [(28.4, 174.9, y), (35.1, None, None), (None, None, UP)], src=D1 + ', "1 1/2" V. up"', end='blind', r=1.0)
 y = on(B3, 18.6, 173.5); pipe('1 1/2" vent of B1, the fourth drain', 'V', 1.5, [(18.6, 173.5, y), (None, None, 292.9), (None, 174.1, None), (18.0, None, None), (None, None, UP)], src=D1 + ', "1 1/2" V. up"', end='blind', r=1.0)
 y = on(M, 12.6, 189.0); pipe('2" vent of B1, the last drain', 'V', 2, [(12.6, 189.0, y), (None, 195.8, None), (27.3, None, None), (None, 196.7, None), (None, None, UP)], src=D1 + ', "2" V. up"', end='blind', r=1.0)
 # ================================================================ column 903: the janitor's closet as B3's, one floor up; its lines go no higher here, but north under the ducts to column 603 ("set down under duct"), the waste from a trap under B1
 JA = A7 + ' (its details, P-A-17, not at hand: ASSUMED as B3\'s)'; FZ = C - 20.77; LL, LH = 290.55, 290.82; A6R = A7 + ': "3" V., 3/4" C.W., H.W., H.W.C. up"'; W9 = lambda n: round(291.596 + (n - 95.133) / 96, 4)      # (v2.22.11: over corridor #3's ceiling, under the telephone company's conduits, west of TX S7-1A, whose duct fills the room over the ceiling east of there; before it they hung under the duct, below the ceiling's tile)
-pipe('3" waste by column 903, B2', 'W', 3, [(128.08, 80.88, 283.9), (None, None, 291.452), (128.483, 81.283, None), (None, 88.53, W9(88.53)), (134.083, None, None), (None, 98.6, W9(98.6)), (132.3, 100.383, W9(100.9)), (None, 126.0, W9(126)), (None, None, UP)], src=A7 + ': "3" W. dn."', end='blind', r=1.0, fits=[[6, 24.5, 'trap']])
+pipe('3" waste by column 903, B2', 'W', 3, [(128.08, 80.88, 283.9), (None, None, 291.452), (128.483, 81.283, None), (None, 88.53, W9(88.53)), (134.083, None, None), (None, 98.6, W9(98.6)), (132.0, 100.683, W9(100.9)), (None, 126.125, W9(126)), (None, None, UP)], src=A7 + ': "3" W. dn."', end='blind', r=1.0, fits=[[6, 24.5, 'trap']])
 pipe('3" vent by column 903, B2', 'V', 3, [(128.143, 81.53, 283.9), (None, None, 291.6), (None, 88.95, None), (133.633, None, None), (None, 97.9, None), (None, 98.5, 291.935), (None, 98.95, None), (135.5, None, None), (None, 121.1, None), (None, None, UP)], src=A6R, end='blind', r=1.0, close=True)
 pipe('1" cold water, the janitor\'s closet, B2', 'CW', 1, [(128.0, 81.9, 283.9), (None, None, 288.0)], src=A7); pipe('1" hot water, the janitor\'s closet, B2', 'HW', 1, [(128.38, 81.78, 283.9), (None, None, 288.0)], src=A7)
 pipe('3/4" cold water to column 603', 'CW', .75, [(128.0, 81.9, 288.35), (None, None, 288.8), (127.873, 82.1, None), (None, None, LL), (None, 85.463, None), (None, None, 291.9), (134.533, None, None), (None, None, 291.56), (None, 123.2, None), (133.5, None, None), (None, None, UP)], ins=.5, src=A6R, end='blind', joins='1" cold water, the janitor\'s closet, B2', r=1.0, valves=[gate(7, 21.1, U_, 'CW-B2-603', 'cold water to column 603')])
@@ -155,6 +155,13 @@ pipe('3/4" hot water to column 603', 'HW', .75, [(128.38, 81.78, 288.35), (None,
 pipe('3/4" hot water circulation from column 603', 'HWC', .75, [(134.833, 99.5, 291.56), (None, None, 291.89), (135.15, None, None), (None, 101.5, None), (None, 101.9, 291.56), (None, 119.0, None), (None, 119.4, 291.89), (None, 119.9, None), (None, None, UP)], ins=.5, src=A6R, end='blind', r=1.0, fits=[[4, 3.6, 'check']], valves=[gate(4, 4.9, U_, 'HWC-B2-603', "column 603's circulation")])
 pipe('1" cold water, the mop basin of B2', 'CW', 1, [(128.0, 81.9, 287), (None, FZ, None)], src=JA, r=1); pipe('1" hot water, the mop basin of B2', 'HW', 1, [(128.38, 81.78, 286.74), (None, 82.12, None), (C + 23.7467, None, None), (None, None, 287), (None, FZ, None)], src=JA, r=1)
 pipe('3" waste of the mop basin, B2', 'W', 3, [(C + 24.083, C - 19.208, 284.07), (None, None, 282.36), (127.765, 83.4, None), (None, None, 282.96), (None, C - 22.7 + .318, None), (128.08, 80.88, None)], src=JA, r=1)
+# ---- the 4" soil of 1974 (bulletin A-372: "4" S. up, offset & dn"): from B1's slab over to column 1004, 45 degrees, down onto B3's
+pipe('4" soil of 1974, B2', 'S', 4, [(111.95, 53.6, 283.93), (None, None, 291.76), (110.215, 55.335, 291.77), (107.95, None, 291.78), (None, None, UP)], src=A7 + ' (1-9-74, bulletin A-372): "4" S. up, offset & dn"', r=1.0, end='blind')
 # ================================================================ the hose bibb at the cold water by 1109 (P-A-7: "3/4" H.B.")
 pipe('3/4" cold water to the hose bibb by column 1109, B2', 'CW', .75, [(14.83, 177.63, 287.5), (None, 178.5, None), (None, None, 287.075)], src=A7 + ': "3/4" H.B."', r=1.0)
+for q in OUT:   # (v2.23.4: B1's go on from there)
+    if q['pts'][-1][1] > 293.9 and q.get('end') == 'blind': q.pop('end')
+    if re.match(r'.*vent of (B1, the (third|fourth|last) drain|floor drain [12])|3/4" hot water circulation of the rack', q['name']): q['close'] = True      # (up through the pump room's floor in a hole alone)
+    if q['name'].startswith('3" waste of B1') and q['pts'][-1][1] > 295: q['pts'][-1][1] = 293.862      # (into the body of B1's floor drain)
+    if q['name'] == '3" waste by column 903, B2': q['pts'][-1][1] = 293.75      # (into the drain of the mop receptor)
 json.dump(dict(src='tools/plans/b2_plumb.py', pipes=OUT, bibbs=[dict(n='by column 1109, B2', at=[C - 14.83, 287.0, C - 178.5], way=[0, 0, -1], id='HB-1109-B2', sheet=A7, lv='b2')]), open(f'{ROOT}/b2_plumb.json', 'w', newline='\n'), indent=1); print(len(OUT), 'pipes,', n, "of them B3's risers on up")

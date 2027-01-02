@@ -46,7 +46,7 @@ export function buildB2Sanitary(w: World): { notes: string[] } {
   for (const [e, n, src, on, el] of D) { const o: V3 = [C - e, yOf(el), C - n]; w.drains.push(o); floorDrain(w, new Kit(w, { o, z: [0, 0, 1], y: [0, 1, 0], d: [1, 0, 0] }, `${src} (its form ASSUMED)`, 'plumb:b2:drain'), 3, on);
     openLater(w, { k: 1, c: o, from: yOf(283.8), to: yOf(283.88), round: { n: 16, r: 1.75 / 12 + 0.012 }, on: q => /^arch:b2c:finish/.test(q.tag) }); }
   // ---- "P.O.", "C.O.": the plugged outlets of the lines whose rooms are not built, flush in the floor: a brass plate, its slot
-  for (const [e, n, size] of [[111.95, 53.6, 4], [111.2, 49.5, 3], [204.4, 72.5, 2], [127.1, 41, 2], [112.4, 48.4, 1.5]] as const) { const K = new Kit(w, { o: [C - e, yOf(284), C - n], z: [0, 0, 1], y: [0, 1, 0], d: [1, 0, 0] }, `P-A-7 rev 7: ${size}" line, plugged at the floor for a tenant's room that is not built ("P.O.")`, 'plumb:b2:plug'), R = (size / 2 + 1) / 12;
+  for (const [e, n, size] of [[111.2, 49.5, 3], [204.4, 72.5, 2], [127.1, 41, 2], [112.4, 48.4, 1.5]] as const) { const K = new Kit(w, { o: [C - e, yOf(284), C - n], z: [0, 0, 1], y: [0, 1, 0], d: [1, 0, 0] }, `P-A-7 rev 7: ${size}" line, plugged at the floor for a tenant's room that is not built ("P.O.")`, 'plumb:b2:plug'), R = (size / 2 + 1) / 12;
     K.turn([0, 0, 0], 'y', [[0.0004, R], [0.12 / 12, R], [0.2 / 12, R - 0.12 / 12]], 'brass', 'its plate, flush on the floor', 'plug'); K.box(-R * 0.55, 0.2 / 12, -0.08 / 12, R * 0.55, 0.215 / 12, 0.08 / 12, 'black_paint', "its plate's slot", 'plug'); }
   return { notes: [`B2's restrooms: ${c} closets, ${u} urinals, 25 basins; five floor drains`] };
 }

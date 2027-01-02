@@ -20,8 +20,9 @@ for q in json.load(open(f'{ROOT}/b4_pipes.json'))['pipes']:
     for p in (q['pts'][0], q['pts'][-1]):
         if p[1] < 273.8: continue
         nm = q['name'].replace(', B4', ''); close = nm.startswith(('6" LPS riser LPS-1', '3" LPR riser LPR-1')); n += 1
-        if nm.startswith('12" low pressure condensate'): nm = '12" LPR riser LPR-1 of the steam shaft'
-        pipe(nm + ', B3', q['sys'], q['size'], [(C - p[0], C - p[2], p[1]), (None, None, UP - .3 * nm.startswith('12" LPR'))], ins=1 if nm.startswith('6" LPS') else q['ins'], src=M + ': up', end='blind')
+        if nm.startswith('12" low pressure condensate'):      # (v2.23.3, M-A-117 rev 6, M-A-148 rev 7: 12" under the anchor at El 274, 10" over it)
+            pipe('10" LPR riser LPR-1 of the steam shaft, B3', 'LPR', 10, [(C - p[0], C - p[2], p[1] + .3), (None, None, UP)], ins=1.5, src='M-A-117 rev 6, M-A-148 rev 7: "10"" over the anchor at El 274', end='blind', joins=q['name']); continue
+        pipe(nm + ', B3', q['sys'], q['size'], [(C - p[0], C - p[2], p[1]), (None, None, UP)], ins=1 if nm.startswith('6" LPS') else q['ins'], src=M + ': up', end='blind')
 # ---- the 16" chilled water lines to the Northeast Plaza Building ("DN": from it down to the machine rooms): each turns east over its riser, the return over the supply (the sheet breaks it off over the other), north by 142 and out (heights ASSUMED)
 b4 = {q['name']: q for q in json.load(open(f'{ROOT}/b4_pipes.json'))['pipes']}
 for s, el in (('CHWR-L', 281.2), ('CHWS-L', 279.2)):

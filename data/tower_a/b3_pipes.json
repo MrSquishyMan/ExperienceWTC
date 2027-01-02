@@ -254,25 +254,26 @@
    "src": "M-A-10 rev 9: up"
   },
   {
-   "name": "12\" LPR riser LPR-1 of the steam shaft, B3",
+   "name": "10\" LPR riser LPR-1 of the steam shaft, B3",
    "sys": "LPR",
-   "size": 12,
+   "size": 10,
    "ins": 1.5,
    "pts": [
     [
      -20.3,
-     275.2,
+     275.5,
      -40.8
     ],
     [
      -20.3,
-     284.9,
+     285.2,
      -40.8
     ]
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-10 rev 9: up"
+   "src": "M-A-117 rev 6, M-A-148 rev 7: \"10\"\" over the anchor at El 274",
+   "joins": "12\" low pressure condensate return main"
   },
   {
    "name": "4\" ACWS-3, B3",

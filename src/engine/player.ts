@@ -14,7 +14,7 @@ const HEIGHT_CROUCH = 3.85;
 /** v2.1.15: the body narrows crouched (shoulders drawn in): 1'-6" across, so a 2'-0" opening is passed with room */
 const R_CROUCH = 0.75;
 /** what a wall, a slab, a door is made of (Player.walls; WTCAudio.cpp WALLS) */
-export const WALLS = new Set(['concrete', 'slab', 'slab_trowel', 'concrete_rough', 'cmu', 'cmu_yellow', 'cmu_cream', 'spray_glaze', 'glazed_blue', 'glazed_orange', 'glazed_yellow', 'glazed_slate', 'rock', 'fill', 'paint', 'hm_door', 'wall_tile']);
+export const WALLS = new Set(['concrete', 'slab', 'slab_trowel', 'concrete_rough', 'cmu', 'cmu_yellow', 'cmu_cream', 'spray_glaze', 'glazed_blue', 'glazed_orange', 'glazed_yellow', 'glazed_slate', 'glazed_white', 'face_brick', 'rock', 'fill', 'paint', 'hm_door', 'wall_tile']);
 /** v2.6.9, on a ladder: climbing speeds (ft/s) and how near the body must be to take hold (ft, level; from the line of the rungs) */
 const CLIMB = 5.2, CLIMB_FAST = 8.5, REACH = 4.5;
 /** the feet: the centre and two rings of 8 (0.4 and 0.8 ft out) */

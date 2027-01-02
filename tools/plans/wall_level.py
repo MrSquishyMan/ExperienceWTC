@@ -1,6 +1,6 @@
 """v2.21.1: what a level's walls script needs round its strings (B3, and the levels above it): the bodies read from the dump, the columns' 3" block, openings and doors, the shafts, the skins, the slanting corner, and
 all that is done when the last wall is laid.  Taken over from b4_walls.py (its history is told there), with the floor's height, the slab over it and the levels' tags as arguments; b4_walls.py itself is left as it is."""
-import collections, json, os, re, sys
+import bisect, collections, json, os, re, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import block_cut
@@ -91,7 +91,7 @@ class Level:
             return out
         FL, TOP, R2 = self.FL, self.TOP, 2 ** .5; s0 = (K + IF) / R2      # (measured outward across the wall: its inner face at s0, its outer at s0 + 6")
         near = lambda b: all(-sg * (b.lo[t] + b.hi[t]) / 2 > K - 1 for t in (0, 2))
-        CONC_ = lambda t: re.match(r'arch:b\d:(slab|corner|band|casing)', t)
+        CONC_ = lambda t: re.match(r'arch:[bf]\d:(slab|corner|band|casing)', t)
         strut, ends = {}, K                            # (ends: how far the strut's flanges stand out of the columns' block where they turn along the columns)
         # the strut between the two corner columns, if one runs over the wall: across it, its web's and its flanges' extent, and their heights
         for b in self.B:
@@ -144,10 +144,10 @@ class Level:
             for i, _t in thin: boxes[i][6:] = ['edge', src(FILLED)]
             if not thin: break
         # what steps by an inch or two beside a column's block (to be made flush, or drawn so)
-        faces = [(v, k) for v in boxes if v[6] == 'cmu' and not srcs[v[7]].startswith(col_src) for k in (0, 2)]; steps = collections.Counter()
+        faces = [(v, k) for v in boxes if v[6] == 'cmu' and not srcs[v[7]].startswith(col_src) for k in (0, 2)]; steps = collections.Counter(); FA = {k: [q for q, k_ in faces if k_ == k and not (q[k + 3] - q[k] > 1.05 or q[5 - k] - q[2 - k] < .9 or q[1] > FL + 2 or q[4] < FL + 2)] for k in (0, 2)}; FN = {k: np.array([q[:6] for q in FA[k]]).reshape(-1, 6) for k in FA}
         for c, v in wraps.items():
             b = v[0]
-            for q, k in faces:
+            for q, k in [(FA[k][i], k) for k in (0, 2) for i in np.where(np.minimum(abs(FN[k][:, 2 - k] - b.hi[2 - k]), abs(FN[k][:, 5 - k] - b.lo[2 - k])) <= .03)[0]]:
                 u = 2 - k
                 if q[k + 3] - q[k] > 1.05 or q[u + 3] - q[u] < .9 or q[1] > FL + 2 or q[4] < FL + 2 or min(abs(q[u] - b.hi[u]), abs(q[u + 3] - b.lo[u])) > .03: continue
                 for i, f in ((0, b.lo[k]), (3, b.hi[k])):
@@ -160,21 +160,22 @@ class Level:
                 for m0, m1, o in ((z[0], z[0] + T3, -1), (z[1] - T3, z[1], 1)): kit.walls.append([f'column {c} {o}', 'x', m0, m1, *x, FL, TOP, []])
                 for m0, m1, o in ((x[0], x[0] + T3, -1), (x[1] - T3, x[1], 1)): kit.walls.append([f'column {c} {o}', 'z', m0, m1, *z, FL, TOP, []])
         kit.seal(tiled)
-        CASTS = [b for b in B if b6_skins.CAST.match(b.tag)]; made = 0       # (strips of grout before a casing, a quarter inch behind the wall's face: concrete, flush)
-        for g in boxes:
-            if g[6] != 'grout': continue
+        CASTS = [b for b in B if b6_skins.CAST.match(b.tag)]; made = 0; CL, CH = np.array([b.lo for b in CASTS]), np.array([b.hi for b in CASTS]); ED = [(i, e) for i, e in enumerate(boxes) if e[6] == 'edge' and min(e[3] - e[0], e[5] - e[2]) < .03]       # (strips of grout before a casing, a quarter inch behind the wall's face: concrete, flush)
+        for ig, g in enumerate(boxes):
+            if g[6] != 'grout' or min(g[3] - g[0], g[5] - g[2]) > .0215: continue
+            NC = [CASTS[i] for i in np.where(((CL < np.array(g[3:6]) + .01) & (CH > np.array(g[:3]) - .01)).all(1))[0]]
             for ax in (0, 2):
                 if g[ax + 3] - g[ax] > .0215: continue
                 o = 2 - ax; on = lambda a, b, k: a[k] < b[k + 3] - 1e-4 and b[k] < a[k + 3] - 1e-4
-                side = next((1 if abs(c.hi[ax] - g[ax]) < .004 else -1 for c in CASTS if (abs(c.hi[ax] - g[ax]) < .004 or abs(c.lo[ax] - g[ax + 3]) < .004) and c.lo[o] < g[o + 3] and c.hi[o] > g[o] and c.lo[1] < g[4] and c.hi[1] > g[1]), 0)
+                side = next((1 if abs(c.hi[ax] - g[ax]) < .004 else -1 for c in NC if (abs(c.hi[ax] - g[ax]) < .004 or abs(c.lo[ax] - g[ax + 3]) < .004) and c.lo[o] < g[o + 3] and c.hi[o] > g[o] and c.lo[1] < g[4] and c.hi[1] > g[1]), 0)
                 if not side: continue
-                e = next((e for e in boxes if e[6] == 'edge' and e[ax + 3] - e[ax] < .03 and on(e, g, o) and min(abs(e[1] - g[4]), abs(e[4] - g[1])) < .02 and abs((e[ax + 3] - g[ax + 3]) if side > 0 else (e[ax] - g[ax])) < .014), None)
+                e = next((e for _, e in ED if e[ax + 3] - e[ax] < .03 and on(e, g, o) and min(abs(e[1] - g[4]), abs(e[4] - g[1])) < .02 and abs((e[ax + 3] - g[ax + 3]) if side > 0 else (e[ax] - g[ax])) < .014), None)
                 if e is None: continue
-                g[ax + 3 if side > 0 else ax] = e[ax + 3 if side > 0 else ax]; g[1], g[4] = round(g[1] - .0016, 5), round(g[4] + .0016, 5); g[6:] = ['edge', src(FILLED)]; made += 1; break
+                g[ax + 3 if side > 0 else ax] = e[ax + 3 if side > 0 else ax]; g[1], g[4] = round(g[1] - .0016, 5), round(g[4] + .0016, 5); g[6:] = ['edge', src(FILLED)]; made += 1; bisect.insort(ED, (ig, g), key=lambda q: q[0]); break
         print('strips of grout before a casing made its concrete:', made)
         PL = collections.defaultdict(dict)             # (a course that would run on under a flange's edge: grout, no block (RULES 177))
         for b in B:
-            m = re.match(r'str:(b\d:beam:\w+):(tf|bf|web)$', b.tag)
+            m = re.match(r'str:([bf]\d:beam:\w+):(tf|bf|web)$', b.tag)
             if m: PL[m[1]].setdefault(m[2], []).append((b.lo, b.hi))
         def carve(g, I):
             out, rest = [], [float(v) for v in g[:6]]
@@ -186,27 +187,29 @@ class Level:
                     if q[i + 3] - q[i] > 1e-3: out.append([round(v, 5) for v in q] + g[6:])
                 rest[i], rest[i + 3] = I[i], I[i + 3]
             return out
-        nweb = 0
+        nweb = 0; CM = [b for b in boxes if b[6] == 'cmu']; CA = np.array([b[:6] for b in CM]); more = []      # (v2.23.1: the block, and what is cut of it on the way)
         for v in PL.values():
             for lo, hi in v.get('web', []):
                 k = 0 if hi[0] - lo[0] > hi[2] - lo[2] else 2; o = 2 - k; fl = [f for f in v.get('bf', []) + v.get('tf', []) if f[0][o] < (lo[o] + hi[o]) / 2 < f[1][o] and f[0][k] < hi[k] and f[1][k] > lo[k]]
                 if not fl: continue
                 R = [0.] * 6; R[k], R[k + 3], R[1], R[4], R[o], R[o + 3] = lo[k], hi[k], lo[1], hi[1], min(f[0][o] for f in fl), max(f[1][o] for f in fl)
-                for g in list(boxes):
-                    if g[6] != 'cmu' or any(g[i] >= R[i + 3] - 1e-3 or g[i + 3] <= R[i] + 1e-3 for i in range(3)): continue
+                R_ = np.array(R); hit = np.where(((CA[:, :3] < R_[3:] - 1e-3) & (CA[:, 3:] > R_[:3] + 1e-3)).all(1))[0]
+                for g, im in [(CM[i], i) for i in hit]:
+                    if any(g[i] >= R[i + 3] - 1e-3 or g[i + 3] <= R[i] + 1e-3 for i in range(3)): continue
                     I = [max(g[i], R[i]) for i in range(3)] + [min(g[i + 3], R[i + 3]) for i in range(3)]
                     if min(I[i + 3] - I[i] for i in range(3)) > .25: continue   # (a true course between flanges is not hidden here: web_block.py lists it)
-                    boxes.remove(g); boxes.extend(carve(g, I)); boxes.append([round(float(x), 5) for x in I] + ['grout', src(GROUT)]); nweb += 1
+                    boxes.remove(g); cv = carve(g, I); boxes.extend(cv); boxes.append([round(float(x), 5) for x in I] + ['grout', src(GROUT)]); nweb += 1; CA[im] = 1e9; CM += cv; more += [b[:6] for b in cv]
+                if more: CA = np.vstack([CA, more]); more = []
         print('bits of block under a flange\'s edge, now grout:', nweb)
         for c in [b for b in boxes if b[6] == 'edge' and 'band run out' in srcs[b[7]]]:      # (where the band over it runs out to the outer wall, a wall that comes to it stops under it)
             for g in list(boxes):
                 if g[6] not in ('cmu', 'parge', 'insul', 'grout') or any(g[i] >= c[i + 3] - 1e-3 or g[i + 3] <= c[i] + 1e-3 for i in range(3)): continue
                 boxes.remove(g); boxes.extend(carve(g, [max(g[i], c[i]) for i in range(3)] + [min(g[i + 3], c[i + 3]) for i in range(3)]))
         kit.tile_over(tiled); kit.cast_skins(CASTS, tiled, src(FILLED)); boxes.extend([*[float(v) for v in q[:6]], q[6], src(FILLED)] for q in getattr(self, 'NOTCHES', []))
-        thin_, cm = 0, [b for b in boxes if b[6] == 'cmu']      # (v2.22.1: a hair of grout that lies in a course: the course)
+        thin_, cm = 0, [b for b in boxes if b[6] == 'cmu']; MA = np.array([b[:6] for b in cm])      # (v2.22.1: a hair of grout that lies in a course: the course)
         for g in [b for b in boxes if b[6] == 'grout' and min(b[3] - b[0], b[5] - b[2]) < .0125]:
             todo = [g]
-            for c in cm:
+            for c in [cm[i] for i in np.where(((MA[:, :3] > np.array(g[3:6]) - 1e-3) | (MA[:, 3:] < np.array(g[:3]) + 1e-3)).any(1) == False)[0]]:
                 if any(g[i] >= c[i + 3] - 1e-3 or g[i + 3] <= c[i] + 1e-3 for i in range(3)): continue
                 nx = []
                 for q in todo:

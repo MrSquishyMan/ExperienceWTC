@@ -16,6 +16,7 @@ import N from '../../data/tower_a/b6_signs.json';
 import B4 from '../../data/tower_a/b4_signs.json';
 import B3 from '../../data/tower_a/b3_signs.json';
 import B2 from '../../data/tower_a/b2_signs.json';
+import B1 from '../../data/tower_a/b1_signs.json';
 import LP from '../../data/tower_a/b6_lightpower.json';
 /** where the lights' conduits end (v2.19.8): a housing's knockout there is open, the conduit in it */
 const PIPED = LP.runs.flatMap(r => [r.pts[0], r.pts[r.pts.length - 1]]).map(p => [p[0], p[1] - 302, p[2]]);
@@ -100,8 +101,8 @@ export function buildB6Lights(w: World): { notes: string[] } {
     B.box(-t, 0, -c - i(6), t, i(7.5), -c + i(6), WHITE, 'exit light: its box, 12" x 7 1/2", on a bracket', 'exit');
     for (const sg of [-1, 1]) { const d: V3 = k === 0 ? [sg, 0, 0] : [0, 0, sg], m = B.at(0, 0, -c), K = new Kit(w, { o: [m[0] + d[0] * (i(3.2) - t), m[1], m[2] + d[2] * (i(3.2) - t)], z: k === 0 ? [0, 0, 1] : [1, 0, 0], y: UP, d }, src, 'arch:light'); exitFace(K, k, sg, n0, circuit, src); }
   };
-  for (const f of [...L.fixtures, ...B4.fixtures, ...B3.fixtures, ...B2.fixtures] as Fx[]) {
-    const src = `E-A-${{ B6: 2, B5: 3, B4: 4, B3: 5, B2: 6 }[f.level]} rev 1: ${f.type}, circuit ${f.circuit}`, X = f.along === 'x', z: V3 = X ? [1, 0, 0] : [0, 0, 1], d: V3 = X ? [0, 0, 1] : [1, 0, 0], n0 = shown();
+  for (const f of [...L.fixtures, ...B4.fixtures, ...B3.fixtures, ...B2.fixtures, ...B1.fixtures] as Fx[]) {
+    const src = `E-A-${{ B6: 2, B5: 3, B4: 4, B3: 5, B2: 6, B1: 7 }[f.level]} rev 1: ${f.type}, circuit ${f.circuit}`, X = f.along === 'x', z: V3 = X ? [1, 0, 0] : [0, 0, 1], d: V3 = X ? [0, 0, 1] : [1, 0, 0], n0 = shown();
     if (f.type[0] === 'F' && f.wall) {
       const k = f.wall[1] === 'x' ? 0 : 2, sg = f.wall[0] === '+' ? 1 : -1, into: V3 = k === 0 ? [sg, 0, 0] : [0, 0, sg], out: V3 = [-into[0], 0, -into[2]], v = f.face! - sg * STRIP;
       const K = new Kit(w, { o: k === 0 ? [v, yOf(f.y), f.z] : [f.x, yOf(f.y), v], z, y: into, d: UP }, src, 'arch:light'); strip(K);

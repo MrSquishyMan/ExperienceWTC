@@ -20,8 +20,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind"
+   "src": "P-A-7 rev 7: \"up & dn\""
   },
   {
    "name": "2 1/2\" cold water to SL-3, B2",
@@ -36,7 +35,7 @@
     ],
     [
      -62.2,
-     295.2,
+     291.5,
      39.2
     ]
    ],
@@ -65,18 +64,17 @@
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind",
    "joins": "1\" cold water from SL-2, B3"
   },
   {
-   "name": "3/4\" cold water from SL-1, B2",
+   "name": "2\" cold water from SL-1, B2",
    "sys": "CW",
-   "size": 0.75,
+   "size": 2,
    "ins": 1,
    "pts": [
     [
      -62.4,
-     285.2,
+     285.5,
      -41.8
     ],
     [
@@ -88,17 +86,17 @@
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind"
+   "joins": "3/4\" cold water from SL-1, B3"
   },
   {
-   "name": "3/4\" cold water from SL-3, B2",
+   "name": "2\" cold water from SL-3, B2",
    "sys": "CW",
-   "size": 0.75,
+   "size": 2,
    "ins": 1,
    "pts": [
     [
      -62.2,
-     285.2,
+     285.5,
      41.7
     ],
     [
@@ -110,7 +108,7 @@
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind"
+   "joins": "3/4\" cold water from SL-3, B3"
   },
   {
    "name": "2\" cold water from SL-4, B2",
@@ -132,7 +130,6 @@
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind",
    "joins": "1\" cold water from SL-4, B3"
   },
   {
@@ -154,8 +151,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind"
+   "src": "P-A-7 rev 7: \"up & dn\""
   },
   {
    "name": "3\" vent stack SL-1, B2",
@@ -176,8 +172,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind"
+   "src": "P-A-7 rev 7: \"up & dn\""
   },
   {
    "name": "4\" soil stack SL-2, B2",
@@ -198,8 +193,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind"
+   "src": "P-A-7 rev 7: \"up & dn\""
   },
   {
    "name": "3\" vent stack SL-2, B2",
@@ -220,8 +214,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind"
+   "src": "P-A-7 rev 7: \"up & dn\""
   },
   {
    "name": "4\" soil stack SL-3, B2",
@@ -242,8 +235,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind"
+   "src": "P-A-7 rev 7: \"up & dn\""
   },
   {
    "name": "3\" vent stack SL-3, B2",
@@ -264,8 +256,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind"
+   "src": "P-A-7 rev 7: \"up & dn\""
   },
   {
    "name": "4\" soil stack SL-4, B2",
@@ -286,8 +277,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind"
+   "src": "P-A-7 rev 7: \"up & dn\""
   },
   {
    "name": "3\" vent stack SL-4, B2",
@@ -308,8 +298,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind"
+   "src": "P-A-7 rev 7: \"up & dn\""
   },
   {
    "name": "4\" cold water by column 1109, B2",
@@ -330,8 +319,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind"
+   "src": "P-A-7 rev 7: \"up & dn\""
   },
   {
    "name": "2\" hot water by column 1109, B2",
@@ -352,18 +340,17 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind"
+   "src": "P-A-7 rev 7: \"up & dn\""
   },
   {
-   "name": "1\" hot water SL-1, B2",
+   "name": "1 1/4\" hot water SL-1, B2",
    "sys": "HW",
-   "size": 1,
+   "size": 1.25,
    "ins": 1,
    "pts": [
     [
      -62.35,
-     285.2,
+     285.5,
      -40.85
     ],
     [
@@ -375,7 +362,7 @@
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind"
+   "joins": "1\" hot water SL-1, B3"
   },
   {
    "name": "3/4\" hot water circulation SL-1, B2",
@@ -396,18 +383,17 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind"
+   "src": "P-A-7 rev 7: \"up & dn\""
   },
   {
-   "name": "1\" hot water SL-2, B2",
+   "name": "1 1/4\" hot water SL-2, B2",
    "sys": "HW",
-   "size": 1,
+   "size": 1.25,
    "ins": 1,
    "pts": [
     [
      62.86,
-     285.2,
+     285.5,
      -41.07
     ],
     [
@@ -419,7 +405,7 @@
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind"
+   "joins": "1\" hot water SL-2, B3"
   },
   {
    "name": "3/4\" hot water circulation SL-2, B2",
@@ -440,8 +426,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind"
+   "src": "P-A-7 rev 7: \"up & dn\""
   },
   {
    "name": "1 1/4\" hot water SL-3, B2",
@@ -463,7 +448,6 @@
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind",
    "joins": "1\" hot water SL-3, B3"
   },
   {
@@ -485,18 +469,17 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind"
+   "src": "P-A-7 rev 7: \"up & dn\""
   },
   {
-   "name": "1\" hot water SL-4, B2",
+   "name": "1 1/4\" hot water SL-4, B2",
    "sys": "HW",
-   "size": 1,
+   "size": 1.25,
    "ins": 1,
    "pts": [
     [
      62.7,
-     285.2,
+     285.5,
      40.15
     ],
     [
@@ -508,7 +491,7 @@
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind"
+   "joins": "1\" hot water SL-4, B3"
   },
   {
    "name": "3/4\" hot water circulation SL-4, B2",
@@ -529,8 +512,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind"
+   "src": "P-A-7 rev 7: \"up & dn\""
   },
   {
    "name": "1 1/2\" vent of floor drain 1, B2",
@@ -552,7 +534,7 @@
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind"
+   "close": true
   },
   {
    "name": "1 1/2\" vent of floor drain 2, B2",
@@ -574,7 +556,7 @@
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7: \"up & dn\"",
-   "end": "blind"
+   "close": true
   },
   {
    "name": "4\" fire standpipe SL-1, over to Stairway B",
@@ -626,7 +608,6 @@
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7: \"4\" F.S.P. dn.\", \"4\" F\", \"4\" F.S.P. up\"",
-   "end": "blind",
    "r": 1.0
   },
   {
@@ -684,7 +665,6 @@
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7: \"4\" F.S.P. dn.\", \"4\" F\", \"4\" F.S.P. up\"",
-   "end": "blind",
    "r": 1.0
   },
   {
@@ -706,8 +686,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-7 rev 7: \"4\" F.S.P. up & dn. w/ 125' of 1 1/2\" hose on rack\"",
-   "end": "blind"
+   "src": "P-A-7 rev 7: \"4\" F.S.P. up & dn. w/ 125' of 1 1/2\" hose on rack\""
   },
   {
    "name": "3/4\" hot water to the security toilet",
@@ -801,12 +780,12 @@
      -18.617
     ],
     [
-     69.583,
+     69.553,
      292.095,
      -18.617
     ],
     [
-     69.583,
+     69.553,
      287.2604,
      -18.617
     ]
@@ -906,12 +885,12 @@
    "ins": 1,
    "pts": [
     [
-     69.583,
+     69.553,
      287.2604,
      -23.217
     ],
     [
-     69.583,
+     69.553,
      287.2604,
      -9.317
     ]
@@ -1032,7 +1011,7 @@
    "ins": 0,
    "pts": [
     [
-     69.583,
+     69.553,
      291.2,
      -18.617
     ],
@@ -2332,7 +2311,7 @@
    "ins": 0,
    "pts": [
     [
-     69.583,
+     69.553,
      287.2604,
      -22.71283
     ],
@@ -2374,7 +2353,7 @@
    "ins": 0,
    "pts": [
     [
-     69.583,
+     69.553,
      287.2604,
      -20.01283
     ],
@@ -2437,7 +2416,7 @@
    "ins": 0,
    "pts": [
     [
-     69.583,
+     69.553,
      287.2604,
      -17.41283
     ],
@@ -2522,12 +2501,12 @@
    "ins": 0,
    "pts": [
     [
-     69.583,
+     69.553,
      287.2604,
      -13.83367
     ],
     [
-     69.583,
+     69.553,
      285.5438,
      -13.83367
     ],
@@ -2619,12 +2598,12 @@
    "ins": 0,
    "pts": [
     [
-     69.583,
+     69.553,
      287.2604,
      -11.83367
     ],
     [
-     69.583,
+     69.553,
      285.5438,
      -11.83367
     ],
@@ -2695,12 +2674,12 @@
    "ins": 0,
    "pts": [
     [
-     69.583,
+     69.553,
      287.2604,
      -9.58367
     ],
     [
-     69.583,
+     69.553,
      285.5438,
      -9.58367
     ],
@@ -6546,12 +6525,12 @@
    "ins": 0,
    "pts": [
     [
-     69.583,
+     69.553,
      287.2604,
      -21.517
     ],
     [
-     69.583,
+     69.553,
      288.1604,
      -21.517
     ]
@@ -6843,12 +6822,12 @@
     [
      72.783,
      291.58,
-     -59.517
+     -59.667
     ],
     [
      56.583,
      291.58,
-     -59.517
+     -59.667
     ],
     [
      55.998,
@@ -6896,12 +6875,12 @@
     [
      71.883,
      291.58,
-     -58.767
+     -59.317
     ],
     [
      56.583,
      291.58,
-     -58.767
+     -59.317
     ],
     [
      55.998,
@@ -6928,7 +6907,8 @@
    "red": [],
    "src": "P-A-7 rev 7: \"rack piping\", \"for cont. see below grade dwgs.\"",
    "end": "blind",
-   "r": 1.0
+   "r": 1.0,
+   "close": true
   },
   {
    "name": "3\" waste of B1 to SL-2",
@@ -6998,14 +6978,13 @@
     ],
     [
      92.583,
-     295.2,
+     293.862,
      -85.417
     ]
    ],
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7: \"3\" W. up to F.D.\"",
-   "end": "blind",
    "r": 1.0
   },
   {
@@ -7036,14 +7015,13 @@
     ],
     [
      53.683,
-     295.2,
+     293.862,
      -68.417
     ]
    ],
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7: \"3\" W. up to F.D.\"",
-   "end": "blind",
    "r": 1.0,
    "fits": [
     [
@@ -7081,14 +7059,13 @@
     ],
     [
      67.883,
-     295.2,
+     293.862,
      -64.817
     ]
    ],
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7: \"3\" W. up to F.D.\"",
-   "end": "blind",
    "r": 1.0,
    "fits": [
     [
@@ -7121,14 +7098,13 @@
     ],
     [
      76.083,
-     295.2,
+     293.862,
      -75.817
     ]
    ],
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7: \"3\" W. up to F.D.\"",
-   "end": "blind",
    "r": 1.0,
    "fits": [
     [
@@ -7156,14 +7132,13 @@
     ],
     [
      87.083,
-     295.2,
+     293.862,
      -69.917
     ]
    ],
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7: \"3\" W. up to F.D.\"",
-   "end": "blind",
    "r": 1.0,
    "fits": [
     [
@@ -7202,8 +7177,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-7 rev 7: \"3\" W. up to F.D.\", \"1 1/2\" V. up\"",
-   "end": "blind"
+   "src": "P-A-7 rev 7: \"3\" W. up to F.D.\", \"1 1/2\" V. up\""
   },
   {
    "name": "1 1/2\" vent of B1, the second drain",
@@ -7224,23 +7198,22 @@
     [
      66.083,
      292.95,
-     -57.117
+     -57.417
     ],
     [
      63.083,
      292.95,
-     -57.117
+     -57.417
     ],
     [
      63.083,
      295.2,
-     -57.117
+     -57.417
     ]
    ],
    "valves": [],
    "red": [],
-   "src": "P-A-7 rev 7: \"3\" W. up to F.D.\", \"1 1/2\" V. up\"",
-   "end": "blind"
+   "src": "P-A-7 rev 7: \"3\" W. up to F.D.\", \"1 1/2\" V. up\""
   },
   {
    "name": "1 1/2\" vent of B1, the third drain",
@@ -7267,8 +7240,8 @@
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7: \"3\" W. up to F.D.\", \"1 1/2\" V. up\"",
-   "end": "blind",
-   "r": 1.0
+   "r": 1.0,
+   "close": true
   },
   {
    "name": "1 1/2\" vent of B1, the fourth drain",
@@ -7305,8 +7278,8 @@
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7: \"3\" W. up to F.D.\", \"1 1/2\" V. up\"",
-   "end": "blind",
-   "r": 1.0
+   "r": 1.0,
+   "close": true
   },
   {
    "name": "2\" vent of B1, the last drain",
@@ -7343,8 +7316,8 @@
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7: \"3\" W. up to F.D.\", \"2\" V. up\"",
-   "end": "blind",
-   "r": 1.0
+   "r": 1.0,
+   "close": true
   },
   {
    "name": "3\" waste by column 903, B2",
@@ -7383,25 +7356,24 @@
      4.983
     ],
     [
-     -28.717,
+     -28.417,
      291.6561,
-     3.2
+     2.9
     ],
     [
-     -28.717,
+     -28.417,
      291.9175,
-     -22.417
+     -22.542
     ],
     [
-     -28.717,
-     295.2,
-     -22.417
+     -28.417,
+     293.75,
+     -22.542
     ]
    ],
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7: \"3\" W. dn.\"",
-   "end": "blind",
    "r": 1.0,
    "fits": [
     [
@@ -7471,7 +7443,6 @@
    "valves": [],
    "red": [],
    "src": "P-A-7 rev 7: \"3\" V., 3/4\" C.W., H.W., H.W.C. up\"",
-   "end": "blind",
    "r": 1.0,
    "close": true
   },
@@ -7595,7 +7566,6 @@
    ],
    "red": [],
    "src": "P-A-7 rev 7: \"3\" V., 3/4\" C.W., H.W., H.W.C. up\"",
-   "end": "blind",
    "joins": "1\" cold water, the janitor's closet, B2",
    "r": 1.0
   },
@@ -7677,7 +7647,6 @@
    ],
    "red": [],
    "src": "P-A-7 rev 7: \"3\" V., 3/4\" C.W., H.W., H.W.C. up\"",
-   "end": "blind",
    "joins": "1\" hot water, the janitor's closet, B2",
    "r": 1.0
   },
@@ -7749,7 +7718,6 @@
    ],
    "red": [],
    "src": "P-A-7 rev 7: \"3\" V., 3/4\" C.W., H.W., H.W.C. up\"",
-   "end": "blind",
    "r": 1.0,
    "fits": [
     [
@@ -7859,6 +7827,43 @@
    "red": [],
    "src": "P-A-7 rev 7 (its details, P-A-17, not at hand: ASSUMED as B3's)",
    "r": 1
+  },
+  {
+   "name": "4\" soil of 1974, B2",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -8.367,
+     283.93,
+     49.983
+    ],
+    [
+     -8.367,
+     291.76,
+     49.983
+    ],
+    [
+     -6.632,
+     291.77,
+     48.248
+    ],
+    [
+     -4.367,
+     291.78,
+     48.248
+    ],
+    [
+     -4.367,
+     295.2,
+     48.248
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-7 rev 7 (1-9-74, bulletin A-372): \"4\" S. up, offset & dn\"",
+   "r": 1.0
   },
   {
    "name": "3/4\" cold water to the hose bibb by column 1109, B2",

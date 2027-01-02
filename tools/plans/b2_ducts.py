@@ -262,4 +262,6 @@ CEIL = []; TOILET = [(64.4167, 82.4375, 12, 8, 200, "the women's toilet"), (73.4
 for e_, n_, w_, h_, el, cfm, at in ((103.5833, 189.0417, 24, 12, 291.993, 350, 'the north - south corridor, north'), (103.5833, 148.9583, 24, 12, 291.326, 350, 'the north - south corridor by 504'), (55.0833, 202.5417, 12, 24, 291.326, 350, "corridor no. 1"), (46.0833, 177.0417, 12, 12, 291.326, 150, "the passage's leg"), (103.5833, 104.9583, 30, 30, 291.326, 1520, 'the north - south corridor by 604')):
     CEIL.append(dict(at=[round(C - e_, 4), round(el - 302, 4), round(C - n_, 4)], w=w_, h=h_, cfm=cfm, where=at))
 for e_, n_, w_, h_, cfm, at in TOILET: CEIL.append(dict(at=[round(C - e_, 4), round(290.843 - 302, 4), round(C - n_, 4)], w=w_, h=h_, cfm=cfm, where=at, up=round(292.07 - 10 * IN - 302, 4), into=T1 + ', west'))
+for d in L.out:   # (v2.23.3: B1's own ducts go on from their ends (b1_ducts.py): no blanks over its floor any more)
+    if d['pts'][-1][1] > UP - 302 - .01 and d.get('end') == 'cap': d.pop('end')
 L.write(sys.argv[1] if len(sys.argv) > 1 else 'data/tower_a/b2_ducts.json', "M-A-11 rev 7 by tools/plans/b2_ducts.py; heights by its words, else ASSUMED under B1's steel", diffusers=DCA, ceilings=CEIL)

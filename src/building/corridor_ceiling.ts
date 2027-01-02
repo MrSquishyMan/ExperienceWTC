@@ -9,8 +9,10 @@ import { Kit } from '../gen/kit';
 import { openLater } from '../gen/openings';
 
 const i = (v: number) => v / 12, WHITE = 'enamel', AGED: V3 = [1.0, 1.0, 0.84];   // (v2.20.7: old cool white tubes behind lenses gone yellow; the other levels' are [0.98, 1, 1.06])
-export interface CeilingData { zones: { name: string; h: number; src: string; tiles: number[][]; edge: number[][]; carriers: number[][]; hangers: number[][]; run: number[][]; web: number[][]; cross: number[][]; /** v2.22.12: the plates round the pipes that go up through it: x, z, the pipe's radius, the plate's */ plates?: number[][] }[]; fixtures: number[][]; floor: number[][]; ramps: unknown[]; steps: unknown[]; saddles: unknown[] }
-export interface CeilingOf { /** its solids' tag */ T: string; name: string; FL: number; /** the sheets of its steps, of its lights */ step: string; light: string; /** the circuit of the light at x, z */ lamps: (x: number, z: number) => string; /** v2.21.2: another floor than vinyl asbestos tile: its material, its source */ floor?: [mat: string, src: string]; /** the glazed block's rounded corners (b6_walls.ts, Paint.round): the tile goes in to them */ round?: { r: number; at: [number, number, number, number][] } }
+export interface CeilingData { zones: { name: string; h: number; src: string; tiles: number[][]; edge: number[][]; carriers: number[][]; hangers: number[][]; run: number[][]; web: number[][]; cross: number[][]; /** v2.22.12: the plates round the pipes that go up through it: x, z, the pipe's radius, the plate's */ plates?: number[][]; /** v2.23.1: another make than acoustic tile: its material (a name; 'white' the edges' white), what it is */ mat?: string; what?: string }[]; fixtures: number[][]; floor: number[][]; ramps: unknown[]; steps: unknown[]; saddles: unknown[] }
+export interface CeilingOf { /** its solids' tag */ T: string; name: string; FL: number; /** the sheets of its steps, of its lights */ step: string; light: string; /** v2.23.1: why a light hangs on the ceiling's face */ face?: string; /** the circuit of the light at x, z */ lamps: (x: number, z: number) => string; /** v2.21.2: another floor than vinyl asbestos tile: its material, its source */ floor?: [mat: string, src: string]; /** the glazed block's rounded corners (b6_walls.ts, Paint.round): the tile goes in to them */ round?: { r: number; at: [number, number, number, number][] } }
+/** v2.23.4: the edge channel stops where a light stands over it */
+const lessLights = ([x0, z0, x1, z1]: number[], h: number, lights: number[][]): number[][] => { let P = [[x0, z0, x1, z1]]; for (const [a, b, c, d, y] of lights) if (Math.abs(y - h) < 0.01) P = P.flatMap(([p, q, r, s]) => { const A = Math.max(p, a), B = Math.max(q, b), R = Math.min(r, c), S = Math.min(s, d); if (R - A < 1e-4 || S - B < 1e-4) return [[p, q, r, s]]; return [[p, q, A, s], [R, q, r, s], [A, q, R, B], [A, S, R, s]].filter(v => v[2] - v[0] > 1e-3 && v[3] - v[1] > 1e-3); }); return P; };
 export function buildCorridorCeiling(w: World, D: CeilingData, O: CeilingOf): { notes: string[] } {
   const T = O.T;
   const box = (x0: number, e0: number, z0: number, x1: number, e1: number, z1: number, mat: string, src: string, tag: string, collide = false, seams?: number) =>
@@ -18,8 +20,8 @@ export function buildCorridorCeiling(w: World, D: CeilingData, O: CeilingOf): { 
   let n = 0;
   for (const Z of D.zones) {
     const h = Z.h, AB = `${Z.src}; A-AB-218 rev 5`;
-    for (const [x0, z0, x1, z1, thick] of Z.tiles as number[][]) { box(x0, h, z0, x1, h + (thick ?? i(0.75)) /* (v2.22.12: thinner where a pipe or a duct's joint lies on it) */, z1, 'acoustic_tile', `${AB}: 12" x 12" acoustic tile`, `${T}:tile`, true); n++; }
-    for (const [x0, z0, x1, z1] of Z.edge as number[][]) box(x0, h - i(0.0625), z0, x1, h, z1, WHITE, `${AB}: the metal edge channel at the wall, 1" wide`, `${T}:edge`);
+    for (const [x0, z0, x1, z1, thick] of Z.tiles as number[][]) { box(x0, h, z0, x1, h + (thick ?? i(0.75)) /* (v2.22.12: thinner where a pipe or a duct's joint lies on it) */, z1, Z.mat === 'white' ? WHITE : Z.mat ?? 'acoustic_tile', Z.what ? `${Z.src}: ${Z.what}` : `${AB}: 12" x 12" acoustic tile`, `${T}:tile`, true); n++; }
+    for (const [x0, z0, x1, z1] of (Z.edge as number[][]).flatMap(q => lessLights(q, h, D.fixtures))) box(x0, h - i(0.0625), z0, x1, h, z1, WHITE, `${AB}: the metal edge channel at the wall, 1" wide`, `${T}:edge`);
     const TEE = `${AB}; the metal tees between the tiles, 9/16" wide (the user, 2026-12-28: "the separators ... the little metal grids"; size ASSUMED)`;
     for (const [x0, z0, x1, z1] of [...Z.run, ...Z.cross] as number[][]) box(x0, h - i(0.0625), z0, x1, h, z1, WHITE, TEE, `${T}:tee`);
     for (const [x0, z0, x1, z1] of Z.web as number[][]) box(x0, h, z0, x1, h + i(0.75), z1, WHITE, `${TEE}: a runner's web`, `${T}:tee`);
@@ -42,7 +44,7 @@ export function buildCorridorCeiling(w: World, D: CeilingData, O: CeilingOf): { 
   // the fixtures: 1'-0" x 4'-0", recessed, a lamp behind a white lens
   for (const [x0, z0, x1, z1, h, d] of D.fixtures as number[][]) {
     if (d < 2.5) {      // (v2.22.11: conduits lie right over the tile: a fixture on the ceiling's face, as the user's picture of B1 shows one: 3 1/2" deep, its lens round its lower edge)
-      const src = `${O.light}, on the ceiling's face, for there is no room over it (the telephone company's conduits)`, D_ = i(3.5), X = x1 - x0 > z1 - z0, e = i(0.5), at = w.solids.length, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, g = i(0.09);
+      const src = `${O.light}, on the ceiling's face, ${O.face ?? "for there is no room over it (the telephone company's conduits)"}`, D_ = i(3.5), X = x1 - x0 > z1 - z0, e = i(0.5), at = w.solids.length, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, g = i(0.09);
       box(x0 + e, h - g - i(1.1), z0 + e, x1 - e, h - g, z1 - e, WHITE, `${src}: its housing`, 'arch:light:housing');
       for (const s of [-1, 1]) box(X ? (s < 0 ? x0 + e : x1 - e - i(0.5)) : x0 + e, h - D_ - i(0.06), X ? z0 + e : (s < 0 ? z0 + e : z1 - e - i(0.5)), X ? (s < 0 ? x0 + e + i(0.5) : x1 - e) : x1 - e, h - g - i(1.1), X ? z1 - e : (s < 0 ? z0 + e + i(0.5) : z1 - e), WHITE, `${src}: its end`, 'arch:light:frame');
       box(X ? x0 + e + i(0.5) : x0 + e + i(0.3), h - D_, X ? z0 + e + i(0.3) : z0 + e + i(0.5), X ? x1 - e - i(0.5) : x1 - e - i(0.3), h - g - i(1.1), X ? z1 - e - i(0.3) : z1 - e - i(0.5), 'lamp_lens', `${src}: its lens`, 'arch:light:lens', false, 63);

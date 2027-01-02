@@ -42,6 +42,13 @@ if sys.argv[1:] == ['tile']:
         a = face * f[..., None] + grout * (1 + .06 * np.clip(g2, -2, 2) + .05 * g1)[..., None] * np.array([1, .98, .94]) * (1 - f[..., None]); save(name, 'a', srgb(np.clip(a, 0, 1)), 98)
         tilt = .0015 * each * np.sin(np.arange(N) * 2 * np.pi * k / N)[None]; save(name, 'n', normal(blur(deep * (1 - (1 - e) ** 2) + tilt + .0006 * nz(18), .7), size / N, size / N), 92); save(name, 'd', np.stack([.75 + .25 * f, ro * f + .85 * (1 - f) + .02 * np.clip(g2, -2, 2), np.zeros((N, N))], 2), 92)
     sys.exit()
+if sys.argv[1:] == ['brick']:
+    # v2.23.1: the loading platform's face brick (A-A-4 rev 19, A-AB-238 A - D): modular brick 7 5/8" x 2 1/4" in running bond, 3/8" joints, three courses to the block's 8"; 8 bricks by 24 courses a repeat of 64".  Colour and make: on no sheet, ASSUMED red-brown
+    r = np.random.default_rng(23); nz = lambda q: (lambda k: k / k.std())(blur(r.standard_normal((N, N)), q)); S = 64 / N; y, x = np.mgrid[0:N, 0:N] * S; row = (y // (8 / 3)).astype(int); u = x + 4 * (row % 2); col = (u // 8).astype(int) % 8
+    dx, dy = u % 8, y % (8 / 3); dx, dy = np.minimum(dx, 8 - dx), np.minimum(dy, 8 / 3 - dy); m = np.minimum(dx, dy) - .1875 + .02 * nz(3); f = np.clip(m / .09 + .5, 0, 1); e = np.clip(m / .12, 0, 1)
+    each, hue = r.normal(0, 1, (24, 8))[row, col], r.normal(0, 1, (24, 8))[row, col]; g1, g2 = nz(.8), nz(9); face = np.array([.205, .082, .052]) * (1 + .13 * np.clip(each, -2, 2) + .07 * np.clip(g1, -2, 2) + .05 * np.clip(g2, -2, 2))[..., None] * (1 + np.stack([0 * hue, .10 * hue, .14 * hue], 2))
+    a = face * f[..., None] + .30 * (1 + .06 * g1 + .05 * g2)[..., None] * np.array([1, .96, .89]) * (1 - f[..., None]); save('brick', 'a', srgb(np.clip(a, 0, 1)), 88); save('brick', 'n', normal(blur(.16 * (1 - (1 - e) ** 2) + .006 * g1 + .01 * nz(4), .7), S, S), 90)
+    save('brick', 'd', np.stack([.6 + .4 * f, .86 + .05 * np.clip(g1, -2, 2) * f, np.zeros((N, N))], 2), 90); print('brick, mean linear', a.reshape(-1, 3).mean(0).round(3)); sys.exit()
 lum = lin(load('assets/scans/cmu_a.webp')).mean(2); lum /= lum.mean()
 # the joints, where the scan has them: its courses every 128 rows from row 67, its upright joints found course by course along the scan's own dark lines
 dark = blur(lum, 2.5) - blur(lum, 25); R0 = 67

@@ -32,6 +32,9 @@ import { buildB4Walls } from '../building/b4_walls';
 import { buildB3Walls } from '../building/b3_walls';
 import { buildLobbyReveals } from '../building/lobby_reveal';
 import { buildB2Walls } from '../building/b2_walls';
+import { buildB1Walls } from '../building/b1_walls';
+import { buildB1Ceiling } from '../building/b1_ceiling';
+import { buildB1Fittings } from '../building/b1_fittings';
 import { buildMemorial } from '../building/b2_memorial';
 import { buildPitRails } from '../building/b2_rails';
 import { buildB2Ceiling } from '../building/b2_ceiling';
@@ -46,6 +49,7 @@ import { buildB4Fittings } from '../building/b4_fittings';
 import { buildB3Fittings } from '../building/b3_fittings';
 import { buildB3Sanitary } from '../building/b3_sanitary';
 import { buildB2Sanitary } from '../building/b2_sanitary';
+import { buildB1Sanitary } from '../building/b1_sanitary';
 import { buildB6Lights } from '../building/b6_lights';
 import { buildDampers } from '../building/dampers';
 import { buildFe50 } from '../building/fe50';
@@ -139,17 +143,19 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   report.notes.push(...buildFoundationsArch(w).notes, ...buildFoundationsArch(w, 'B').notes);
   report.notes.push(...buildB6Pads(w).notes);   // v2.14.9: the mechanical rooms' concrete pads at B6 (A-A-8, A-B-8)
   report.notes.push(...buildB6Walls(w).notes);   // v2.15.1: the masonry and the doors of B6 and of B5's rooms (A-A-8, 9, 11, 18)
-  report.notes.push(...cutTabs(w, 'B4').notes, ...cutTabs(w, 'B3').notes, ...cutTabs(w, 'B2').notes);   // v2.20.3 (B3: v2.21.1): the beam seats' stiffeners back into the columns' block
+  report.notes.push(...cutTabs(w, 'B4').notes, ...cutTabs(w, 'B3').notes, ...cutTabs(w, 'B2').notes, ...cutTabs(w, 'B1').notes);   // v2.20.3 (B3: v2.21.1): the beam seats' stiffeners back into the columns' block
   report.notes.push(...buildB4Walls(w).notes);   // v2.20.1: B4's masonry and doors (A-A-10, 11, 18)
   buildLobbyReveals(w);   // v2.22.11: the lobbies' raised floors out through their doorways
   report.notes.push(...buildB3Walls(w).notes);   // v2.21.1: B3's masonry and doors (A-A-12, 13, 18)
   report.notes.push(...buildB2Walls(w).notes);   // v2.22.1: B2's masonry and doors (A-A-14, 15, 18, T-A-A-284)
+  report.notes.push(...buildB1Walls(w).notes);   // v2.23.1: B1's masonry and doors (A-A-16, 17, 18, A-AB-238)
   report.notes.push(...buildShaftFill(w).notes);   // v2.20.3: the floors' concrete in shafts and stairs flush with the block
   report.notes.push(...buildB4Fittings(w).notes);   // v2.20.5: the fan room's louver, the mop receptor
   report.notes.push(...buildB4Ceiling(w).notes);   // v2.20.2: its corridor's ceiling, fixtures and floor
   report.notes.push(...buildB3Fittings(w).notes, ...buildB3Toilets(w).notes, ...buildB3Sanitary(w).notes);   // v2.21.2: its louvers, its mop receptor; the toilets east of Stairway B
   report.notes.push(...buildB3Ceiling(w).notes);   // v2.21.1: B3's
   report.notes.push(...buildB2Fittings(w).notes, ...buildB2Sanitary(w).notes, ...buildB2Ceiling(w).notes, ...buildPitRails(w).notes, ...buildMemorial(w).notes);   // v2.22.1: B2's pump room floor, mop receptor; its corridors' ceiling, fixtures and floors
+  report.notes.push(...buildB1Fittings(w).notes, ...buildB1Ceiling(w).notes, ...buildB1Sanitary(w).notes);   // v2.23.1: B1's boards, roll-up and revolving doors, letter box; its ceilings and light fixtures
   report.notes.push(...buildDampers(w).notes);   // v2.15.26: the dampers in the plenum's openings (M-A-2, M-A-158)
   report.notes.push(...buildB6Lights(w).notes);   // v2.15.7: their lights and signs (E-A-2, E-A-3)
   report.notes.push(...buildFe50(w).notes);   // v2.15.8: F.E. 50's entrance and pit (A-AB-240, A-A-11, L-A-14)

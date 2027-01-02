@@ -20,8 +20,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-11 rev 7: up",
-   "end": "blind"
+   "src": "M-A-11 rev 7: up"
   },
   {
    "name": "12\" CHWS-L, B2",
@@ -42,8 +41,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-11 rev 7: up",
-   "end": "blind"
+   "src": "M-A-11 rev 7: up"
   },
   {
    "name": "24\" CHWR-L to the 7th floor, B2",
@@ -64,8 +62,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-11 rev 7: up",
-   "end": "blind"
+   "src": "M-A-11 rev 7: up"
   },
   {
    "name": "24\" CHWS-L to the 7th floor, B2",
@@ -86,8 +83,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-11 rev 7: up",
-   "end": "blind"
+   "src": "M-A-11 rev 7: up"
   },
   {
    "name": "24\" CHWR-H, B2",
@@ -108,8 +104,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-11 rev 7: up",
-   "end": "blind"
+   "src": "M-A-11 rev 7: up"
   },
   {
    "name": "24\" CHWS-H, B2",
@@ -130,8 +125,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-11 rev 7: up",
-   "end": "blind"
+   "src": "M-A-11 rev 7: up"
   },
   {
    "name": "12\" HPS riser 1, B2",
@@ -152,14 +146,20 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-11 rev 7: up",
-   "end": "blind"
+   "src": "M-A-11 rev 7: up; M-A-117 rev 6, M-A-148 rev 7: EJ-15, a 12\" slip joint (ADSCO type P, without base), 1\" each way",
+   "fits": [
+    [
+     0,
+     5.9,
+     "slip"
+    ]
+   ]
   },
   {
    "name": "12\" HPS riser 2, B2",
    "sys": "HPS",
    "size": 12,
-   "ins": 2.5,
+   "ins": 2.06,
    "pts": [
     [
      -16.7,
@@ -174,8 +174,14 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-11 rev 7: up",
-   "end": "blind"
+   "src": "M-A-11 rev 7: up; M-A-117 rev 6, M-A-148 rev 7: EJ-21, a 12\" slip joint (ADSCO type P, without base), 1\" each way",
+   "fits": [
+    [
+     0,
+     5.9,
+     "slip"
+    ]
+   ]
   },
   {
    "name": "4\" LPS riser LPS-2, B2",
@@ -196,30 +202,35 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-11 rev 7: up",
-   "end": "blind"
+   "src": "M-A-11 rev 7: up"
   },
   {
-   "name": "12\" LPR riser LPR-1 of the steam shaft, B2",
+   "name": "10\" LPR riser LPR-1 of the steam shaft, B2",
    "sys": "LPR",
-   "size": 12,
-   "ins": 1.1,
+   "size": 10,
+   "ins": 1.5,
    "pts": [
     [
      -20.3,
-     284.9,
+     285.2,
      -40.8
     ],
     [
      -20.3,
-     294.9,
+     295.2,
      -40.8
     ]
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-11 rev 7: up",
-   "end": "blind"
+   "src": "M-A-11 rev 7: up; M-A-117 rev 6, M-A-148 rev 7: EJ-35, a 10\" bellows joint",
+   "fits": [
+    [
+     0,
+     4.9,
+     "bellows"
+    ]
+   ]
   },
   {
    "name": "10\" ACWS-1, B2",
@@ -240,8 +251,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-11 rev 7: up",
-   "end": "blind"
+   "src": "M-A-11 rev 7: up"
   },
   {
    "name": "10\" ACWR-1, B2",
@@ -262,8 +272,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-11 rev 7: up",
-   "end": "blind"
+   "src": "M-A-11 rev 7: up"
   },
   {
    "name": "2\" expansion line of the auxiliary cooling water, B2",
@@ -284,8 +293,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-11 rev 7: up",
-   "end": "blind"
+   "src": "M-A-11 rev 7: up"
   },
   {
    "name": "2 1/2\" LPR riser LPR-2, B2",
@@ -295,7 +303,7 @@
    "pts": [
     [
      -72.917,
-     295.2,
+     294.55,
      -73.667
     ],
     [
@@ -336,8 +344,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-11 rev 7: \"2 1/2\" LPR up\"",
-   "begin": "blind"
+   "src": "M-A-11 rev 7: \"2 1/2\" LPR up\""
   },
   {
    "name": "6\" LPS riser LPS-1, B2",
@@ -363,25 +370,24 @@
     [
      59.583,
      291.55,
-     -57.767
+     -58.827
     ],
     [
      61.383,
      291.55,
-     -57.767
+     -58.827
     ],
     [
      61.383,
      294.8,
-     -57.767
+     -58.827
     ]
    ],
    "valves": [],
    "red": [],
    "src": "M-A-11 rev 7: \"6\"\", up",
    "r": 1.0,
-   "close": true,
-   "end": "blind"
+   "close": true
   },
   {
    "name": "2 1/2\" LPR riser LPR-1, B2",
@@ -417,18 +423,17 @@
     [
      62.683,
      292.14,
-     -57.767
+     -58.767
     ],
     [
      62.683,
      294.8,
-     -57.767
+     -58.767
     ]
    ],
    "valves": [],
    "red": [],
    "src": "M-A-11 rev 7: \"2 1/2\"\", up",
-   "end": "blind",
    "r": 1.0,
    "joins": "3\" LPR riser LPR-1, B3"
   },
@@ -436,7 +441,7 @@
    "name": "4\" ACWS-3, B2",
    "sys": "ACWS",
    "size": 4,
-   "ins": 1,
+   "ins": 0,
    "pts": [
     [
      52.0,
@@ -454,12 +459,12 @@
      90.033
     ],
     [
-     78.783,
+     79.293,
      291.72,
      90.033
     ],
     [
-     78.783,
+     79.293,
      295.2,
      90.033
     ]
@@ -467,13 +472,13 @@
    "valves": [],
    "red": [],
    "src": "M-A-11 rev 7: \"4\" ACWS-3 & 4\" ACWR-3 up\"",
-   "end": "blind"
+   "close": true
   },
   {
    "name": "4\" ACWR-3, B2",
    "sys": "ACWR",
    "size": 4,
-   "ins": 1,
+   "ins": 0,
    "pts": [
     [
      52.0,
@@ -496,12 +501,12 @@
      90.983
     ],
     [
-     78.783,
+     79.293,
      291.72,
      90.983
     ],
     [
-     78.783,
+     79.293,
      295.2,
      90.983
     ]
@@ -509,7 +514,7 @@
    "valves": [],
    "red": [],
    "src": "M-A-11 rev 7: \"4\" ACWS-3 & 4\" ACWR-3 up\"",
-   "end": "blind"
+   "close": true
   },
   {
    "name": "10\" ACWS-1A, B2",
@@ -556,7 +561,6 @@
    "valves": [],
    "red": [],
    "src": "WTC-581.00 (6-20-88) M-7: \"\u2104 7'-10\" AFF\", \"\u2104 6'-8\" AFF\", risers 2'-2\" and 1'-6\" apart (its elbows of the short radius: ASSUMED)",
-   "end": "blind",
    "r": 1.0
   },
   {
@@ -604,7 +608,6 @@
    "valves": [],
    "red": [],
    "src": "WTC-581.00 (6-20-88) M-7: \"\u2104 7'-10\" AFF\", \"\u2104 6'-8\" AFF\", risers 2'-2\" and 1'-6\" apart (its elbows of the short radius: ASSUMED)",
-   "end": "blind",
    "r": 1.0
   },
   {

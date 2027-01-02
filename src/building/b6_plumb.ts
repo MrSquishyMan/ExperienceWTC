@@ -9,13 +9,14 @@ import { mover } from '../gen/door';
 import { inch as i } from '../gen/mep';
 import D from '../../data/tower_a/b6_plumb.json';
 import B2P from '../../data/tower_a/b2_plumb.json';
+import B1P from '../../data/tower_a/b1_plumb.json';
 
 const O: V3 = [0, 0, 0];
 interface Sump { n: string; at: [number, number]; el: number; gpm: number; hp: string; unit: string }
 interface Bibb { n: string; at: V3; way: V3; id: string; /** B6's: P-A-2 rev 4 */ sheet?: string; lv?: string }
 
 export function buildPlumb(w: World): string {
-  for (const s of D.sumps as unknown as Sump[]) sump(w, s); for (const b of [...D.bibbs, ...B2P.bibbs] as unknown as Bibb[]) bibb(w, b);
+  for (const s of D.sumps as unknown as Sump[]) sump(w, s); for (const b of [...D.bibbs, ...B2P.bibbs, ...B1P.bibbs] as unknown as Bibb[]) bibb(w, b);
   // v2.20.16: all of P-J-2 rev 3's floor drains; a hole in the slab under each, its body in it, the pipe up into that (tools/plans/p_j_2.py)
   for (const s of D.sumps as unknown as Sump[]) w.sumps.push({ unit: `RUN-SUMP-${/^F/.test(s.n) ? 'FE50' : /^n/.test(s.n) ? 'north' : 'south'}`, at: [s.at[0], yOf(s.el), s.at[1]], gpm: s.gpm });
   for (const [x, el, z, kind, size] of D.drains as unknown as [number, number, number, string, number][]) {

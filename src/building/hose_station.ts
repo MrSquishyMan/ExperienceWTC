@@ -13,7 +13,7 @@ import { World } from '../world/world';
 import { mover } from '../gen/door';
 import { printed } from '../gen/lettering';
 
-const i = (v: number) => v / 12, RED = 'fsp_red', BRASS = 'brass', HOSE = 'hose', UP: V3 = [0, 1, 0];
+const C = 103.583, i = (v: number) => v / 12, RED = 'fsp_red', BRASS = 'brass', HOSE = 'hose', UP: V3 = [0, 1, 0];
 /** a station: the pipe's axis (x, z), the floor (El), z: along the rack, d: out from the wall; from / to: the pipe's ends over the floor (ft; 'cap': 8" under the tee) */
 interface Station { name: string; x: number; z: number; el: number; along: V3; out: V3; bottom: 'cap' | 'floor'; top: number; main?: V3; clamp: number[]; arm: (K: Kit, y: number) => void; /** v2.20.6: how many folds of hose there is room for (56), how far they hang under the valve (30.5"), the riser from where it stands (ft over the floor) */ folds?: number; hang?: number; from?: number;
   /** the rack stands in a cabinet, the riser outside it: the valve's place from the riser along the rack, how far out from it the cabinet's back and the valve's middle are (inches) */ cabinet?: { at: number; back: number; valve: number } }
@@ -56,17 +56,26 @@ export function buildHoseStations(w: World): { notes: string[] } {
     { ...C3[0], name: 'by column 604, B2', el: 284 }, { ...C3[1], name: 'by column 905, B2', el: 284 },
     { ...C3[2], name: 'Stair J-4, B2', el: 284, along: W, top: 293.4583 - 284 },
   ];
-  for (const s of [...L, ...C4, ...C3, ...C2]) station(w, s);
+  // v2.23.4: B1's (P-A-8 rev 12, P-A-75 rev 11; A-A-17 rev 20: two cabinets 2'-2" wide in the N - S corridor's west wall, N 149'-7" and 59'-8"): by 504 and by 1004, in Stairway B's vestibule and Stair J-4's; the pipes down to them: tools/plans/b1_plumb.py.
+  //   P-A-75 gives Stair J-4's 2 1/2" hose: built with the 1 1/2" one of the floors below (ASSUMED: one kind of rack).  The riser by 1004 .3 ft north of its place, so its valve clears the cabinet's middle
+  const C1: Station[] = [
+    { ...C3[0], name: 'by column 504, B1', z: C - 147.5, el: 294, along: N, folds: 40, cabinet: { at: 6.5, ...by(-4.317, -3.0003) }, arm: (K, y) => { bar(K, -0.125, 0.125, -10.95, -2.55, y); footD(K, -1.5, 1.5, -11.2, y); } },
+    { ...C3[0], name: 'by column 1004, B1', z: C - 59.1, el: 294, along: S, folds: 42, cabinet: { at: 0, ...by(-4.317, -3.0003) }, arm: (K, y) => { bar(K, -0.125, 0.125, -8.95, -2.55, y); footD(K, -1.5, 1.5, -9.2, y); } },
+    { ...C3[2], name: 'Stair J-4, B1', el: 294, main: N, from: 1.2, top: 6.25, clamp: [2.2] },
+    { ...C3[2], name: 'Stairway B, B1', x: C - 91.3, z: C - 109.75, el: 294, main: N, from: 1.2, top: 6.25, clamp: [2.2], along: N, out: W, arm: (K, y) => { bar(K, -0.125, 0.125, -15.35, -2.55, y); footD(K, -1.5, 1.5, -15.6, y); } },
+  ];
+  for (const s of [...L, ...C4, ...C3, ...C2, ...C1]) station(w, s);
   openLater(w, { k: 1, c: [72.05, yOf(284), -94.5], from: yOf(283.9), to: yOf(284.2), round: { n: 16, r: i(3.75) }, on: s => s.tag === 'arch:stair:J4:coat' });   // (the stair's paint stops at the floor plate)
   for (const [el, x] of [[264, -4.9], [274, -4.317], [284, -4.317]]) { hoseCabinet(w, { el, face: -3.0003, mid: -(22.7920 + 20.3753) / 2, into: W, hinge: 1, name: 'by column 604', deep: DEEP, pipe: (x < -4.5 ? -22.69 : -22.687) + i(6.5) }); hoseCabinet(w, { el, face: 2.9997, mid: (20.5 + 22.9166) / 2, into: E, hinge: 1, name: 'by column 905', deep: DEEP, pipe: 22.67 }); }
-  return { notes: [`B6 - B2 standpipes: ${L.length + C4.length + C3.length + C2.length} hose stations, six of them in cabinets`] };
+  for (const [mid, pipe, name] of [[148.5, 147.5 + 6.5 / 12, 'by column 504'], [(57.5 + 59.6667) / 2, 59.1, 'by column 1004']] as [number, number, string][]) hoseCabinet(w, { el: 294, face: -3.0003, mid: C - mid, into: W, hinge: 1, name, deep: DEEP, pipe: C - pipe, half: 13 });
+  return { notes: [`B6 - B1 standpipes: ${L.length + C4.length + C3.length + C2.length + C1.length} hose stations, eight of them in cabinets`] };
 }
 
 /** A hose cabinet in the corridor's wall: a closed steel box (back, sides, head and bottom) through the 8" block and into the chase behind it, a 2" frame on the wall's face, one door of steel and glass
  *  (A-AB-238 rev 9, detail Q); in its back a hole for the branch from the standpipe, a plate round it.  mid: its middle along the wall; into: the way into the wall; deep: inches; pipe: the branch's place along
  *  the wall.  Its make, the pull and the lettering ASSUMED */
-function hoseCabinet(w: World, q: { el: number; face: number; mid: number; into: V3; hinge: 1 | -1; name: string; deep: number; pipe: number }) {
-  const W2 = i(14.5), y0 = 3, y1 = 6, K = new Kit(w, { o: [q.face, yOf(q.el), q.mid], z: [0, 0, q.into[0]], y: UP, d: q.into }, `${q.el === 264 ? 'A-A-11 rev 9' : q.el === 274 ? 'A-A-13 rev 9' : 'A-A-15 rev 12'}, A-AB-238 rev 9 detail Q, A-AB-269 rev 4: the hose cabinet ${q.name}`, 'plumb:fsp:cabinet'), M = 'satin_chrome', T = i(0.1), D = i(q.deep), F = i(2), P = i(0.35);
+function hoseCabinet(w: World, q: { el: number; face: number; mid: number; into: V3; hinge: 1 | -1; name: string; deep: number; pipe: number; /** v2.23.4: half its width, in */ half?: number }) {
+  const W2 = i(q.half ?? 14.5), y0 = 3, y1 = 6, K = new Kit(w, { o: [q.face, yOf(q.el), q.mid], z: [0, 0, q.into[0]], y: UP, d: q.into }, `${q.el === 264 ? 'A-A-11 rev 9' : q.el === 274 ? 'A-A-13 rev 9' : q.el === 284 ? 'A-A-15 rev 12' : 'A-A-17 rev 20'}, A-AB-238 rev 9 detail Q, A-AB-269 rev 4: the hose cabinet ${q.name}`, 'plumb:fsp:cabinet'), M = 'satin_chrome', T = i(0.1), D = i(q.deep), F = i(2), P = i(0.35);
   for (const s of [-1, 1]) K.box(s < 0 ? -W2 : W2 - T, y0, 0, s < 0 ? -W2 + T : W2, y1, D, M, 'its side', 'lining'); K.box(-W2 + T, y0, 0, W2 - T, y0 + T, D, M, 'its bottom', 'lining'); K.box(-W2 + T, y1 - T, 0, W2 - T, y1, D, M, 'its head', 'lining');
   { const z = (q.pipe - q.mid) * q.into[0], g = i(1.6), a = -W2 + T, b = W2 - T, lo = y0 + T, hi = y1 - T, B = (z0: number, l: number, z1: number, h: number) => K.box(z0, l, D - T, z1, h, D, M, 'its back', 'back'); B(a, lo, z - g, hi); B(z + g, lo, b, hi); B(z - g, lo, z + g, 5.5 - g); B(z - g, 5.5 + g, z + g, hi);
     for (let k = 0; k < 16; k++) { const u = k * Math.PI / 8, v = u + Math.PI / 8, p = (r: number, a: number): P2 => [i(r * Math.cos(a)), i(r * Math.sin(a))]; K.prism([z, 5.5, 0], [1, 0, 0], UP, [0, 0, 1], [p(1.47, u), p(2.6, u), p(2.6, v), p(1.47, v)], D - T - i(0.09), D - T, M, 'the plate round the branch where it comes in', 'back'); } }

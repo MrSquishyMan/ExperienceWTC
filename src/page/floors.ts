@@ -11,7 +11,7 @@ export const WHOLE = 'all';
 /** what stands outside Tower A: in the whole site alone */
 export const OUTSIDE = 'outside';
 /** the floor looked at first: the newest (the user's checks begin there) */
-export const NEWEST = 'B2';
+export const NEWEST = 'B1';
 export const floorOf = (id: string) => PAGE_FLOORS.find(f => f.has.includes(id.toUpperCase()));
 /** the floor a body with its feet (or, flying, its eyes) at this elevation is on */
 export const floorAt = (el: number): PageFloor => { let f = PAGE_FLOORS[0]; for (const q of PAGE_FLOORS) if (q.el <= el + 0.3) f = q; return f; };

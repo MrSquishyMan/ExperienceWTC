@@ -6,7 +6,7 @@ import { buildSite } from '../../src/scenes/site';
 import { solidFaces } from '../../src/world/cutgeom';
 import { solidAABB } from '../../src/world/world';
 import type { V3 } from '../../src/core/math';
-const BAND: Record<string, [number, number]> = { b2: [290.5, 293.9], b3: [280.5, 283.9], b4: [270.5, 273.9] }, want = (process.argv.slice(3).length ? process.argv.slice(3) : ['b2', 'b3', 'b4']).map(k => BAND[k].map(v => v - 302)), w = buildSite({ faces: false }).world, T: string[] = [];
+const BAND: Record<string, [number, number]> = { b1: [301.5, 309.05], b2: [290.5, 293.9], b3: [280.5, 283.9], b4: [270.5, 273.9] }, want = (process.argv.slice(3).length ? process.argv.slice(3) : ['b2', 'b3', 'b4']).map(k => BAND[k].map(v => v - 302)), w = buildSite({ faces: false }).world, T: string[] = [];
 const row = (t: string, m: number[], M: number[]) => T.push([t, m[0].toFixed(4), (m[1] + 302).toFixed(4), m[2].toFixed(4), M[0].toFixed(4), (M[1] + 302).toFixed(4), M[2].toFixed(4)].join('\t'));
 const clip = (P: V3[], k: number, v: number, s: number): V3[] => { const o: V3[] = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], da = s * (v - a[k]), db = s * (v - b[k]); if (da >= 0) o.push(a); if ((da > 0 && db < 0) || (da < 0 && db > 0)) { const t = da / (da - db); o.push([0, 1, 2].map(q => a[q] + (b[q] - a[q]) * t) as V3); } } return o; };
 for (const s of w.solids) {

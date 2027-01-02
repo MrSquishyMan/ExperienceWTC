@@ -15552,8 +15552,8 @@
 {
 "x0": -51.0003,
 "x1": -50.5003,
-"z0": -79.667,
-"z1": -76.667,
+"z0": -79.7087,
+"z1": -76.6253,
 "bot": 294.0,
 "top": 294.3333,
 "tag": "curb",
@@ -15562,14 +15562,14 @@
 },
 {
 "x0": 11.083,
-"x1": 11.583,
-"z0": -79.667,
-"z1": -76.667,
+"x1": 11.7497,
+"z0": -79.7087,
+"z1": -76.6253,
 "bot": 294.0,
 "top": 294.3333,
 "tag": "curb",
 "mat": "concrete",
-"src": "A-A-16: \"4\" high conc. curb\" in the electric sub-station's east doorway, 6\" wide, as long as the doorway (E-A-72; scaled)"
+"src": "A-A-16: \"4\" high conc. curb\" in the electric sub-station's east doorway, as wide as the 8\" wall, for the door's frame stands on it (drawn 6\", scaled), as long as the doorway (E-A-72; scaled)"
 },
 {
 "x0": 11.083,
@@ -15885,48 +15885,7 @@
 "src": "8-AB4-13.7 R-R: the conduit bank into the east wall, its underside dropping 1'-1 1/2\" over 2'-8\" and on level, 2'-4\" under El 294, below the struts"
 }
 ],
-"guards": [
-{
-"pts": [
-[
--96.9917,
--102.2291
-],
-[
--70.2503,
--102.2291
-],
-[
--70.2503,
--89.8021
-]
-],
-"base": 294.6667,
-"h": 3.0,
-"mat": "steel",
-"src": "A-A-16: \"3'-0\" high guard rail over\" the curb (1 1/2\" std pipe, ASSUMED make; unpainted inside the plenums, the user, v2.6.7)"
-},
-{
-"pts": [
-[
--96.9917,
-102.2291
-],
-[
--70.3438,
-102.2291
-],
-[
--70.3438,
-89.8747
-]
-],
-"base": 294.6667,
-"h": 3.0,
-"mat": "steel",
-"src": "A-A-16: \"3'-0\" high guard rail over\" the curb (1 1/2\" std pipe, ASSUMED make; unpainted inside the plenums, the user, v2.6.7)"
-}
-],
+"guards": [{"pts": [[-95.3027, -102.2291], [-91.9163, -102.2291]], "base": 294.6667, "h": 3.0, "mat": "steel", "src": "A-A-16: \"3'-0\" high guard rail over\" the curb (1 1/2\" std pipe, ASSUMED make; unpainted inside the plenums, the user, v2.6.7)"}, {"pts": [[-88.0837, -102.2291], [-81.9163, -102.2291]], "base": 294.6667, "h": 3.0, "mat": "steel", "src": "A-A-16: \"3'-0\" high guard rail over\" the curb (1 1/2\" std pipe, ASSUMED make; unpainted inside the plenums, the user, v2.6.7)"}, {"pts": [[-78.0837, -102.2291], [-71.9163, -102.2291]], "base": 294.6667, "h": 3.0, "mat": "steel", "src": "A-A-16: \"3'-0\" high guard rail over\" the curb (1 1/2\" std pipe, ASSUMED make; unpainted inside the plenums, the user, v2.6.7)"}, {"pts": [[-95.3027, 102.2291], [-91.9163, 102.2291]], "base": 294.6667, "h": 3.0, "mat": "steel", "src": "A-A-16: \"3'-0\" high guard rail over\" the curb (1 1/2\" std pipe, ASSUMED make; unpainted inside the plenums, the user, v2.6.7)"}, {"pts": [[-88.0837, 102.2291], [-81.9163, 102.2291]], "base": 294.6667, "h": 3.0, "mat": "steel", "src": "A-A-16: \"3'-0\" high guard rail over\" the curb (1 1/2\" std pipe, ASSUMED make; unpainted inside the plenums, the user, v2.6.7)"}, {"pts": [[-78.0837, 102.2291], [-71.9163, 102.2291]], "base": 294.6667, "h": 3.0, "mat": "steel", "src": "A-A-16: \"3'-0\" high guard rail over\" the curb (1 1/2\" std pipe, ASSUMED make; unpainted inside the plenums, the user, v2.6.7)"}, {"pts": [[-70.2503, -101.6667], [-70.2503, -90.5]], "base": 294.6667, "h": 3.0, "mat": "steel", "src": "A-A-16: \"3'-0\" high guard rail over\" the curb (1 1/2\" std pipe, ASSUMED make; unpainted inside the plenums, the user, v2.6.7)"}, {"pts": [[-70.3438, 101.6667], [-70.3438, 90.1]], "base": 294.6667, "h": 3.0, "mat": "steel", "src": "A-A-16: \"3'-0\" high guard rail over\" the curb (1 1/2\" std pipe, ASSUMED make; unpainted inside the plenums, the user, v2.6.7)"}],
 "walls": [],
 "stairs": [],
 "steps": [],

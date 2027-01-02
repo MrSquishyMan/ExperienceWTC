@@ -49,7 +49,7 @@ def lies_over(tsv, lo=290.7, hi=293.7):
     out = []
     for l in open(tsv, encoding='utf-8'):
         q = l.rstrip('\n').split('\t')
-        if len(q) < 7 or not re.match(f'{MEP}|{WIRE}' + r'|(brace|str|strut|col|elev):|arch:(door:buck|b\d:|b\dw:|stair:|pit\d)', q[0]) or re.search(r':(hanger|grille|neck|baffle|cone)(:|$)|sprinkler:head|:hanger:|speaker|station|light:|ceiling_transfer|exhaust_register|:mark', q[0]): continue
+        if len(q) < 7 or not re.match(f'{MEP}|{WIRE}' + r'|(brace|str|strut|col|elev):|arch:(door:buck|b\d:|b\dw:|stair:|pit\d)', q[0]) or re.search(r':(hanger|grille|neck|baffle|cone)(:|$)|sprinkler:head|:hanger:|speaker|station|light:|ceiling_transfer|exhaust_register', q[0]): continue
         b = [float(v) for v in q[1:7]]
         if b[4] < lo or b[1] > hi or b[4] - b[1] < 1e-3: continue
         out.append([*b, q[0]])
@@ -197,15 +197,16 @@ def ceiling(dump, walls, out_, FL, mid, z00, zones, fixtures, own, steps, floors
                 for p in under:                                   # (v2.21.5: a pipe run along over it: the carrier beside it)
                     if p[0] < x < p[2] and min(p[3], r[3]) - max(p[1], r[1]) > .6 * (r[3] - r[1]): x = min((v for v in (p[0] - .08, p[2] + .08) if r[0] + .1 < v < r[2] - .1), key=lambda v: abs(v - x), default=x)
                 if not r[0] + .1 < x < r[2] - .1: continue
+                AX = [s for s in A if s[0] < x + .15 and s[3] > x - .15]      # (v2.23.4: what lies by this carrier alone)
                 for q in less([(x - w_, r[1] + .1, x + w_, r[3] - .1)], [(s[0] - CL, s[2] - CL, s[3] + CL, s[5] + CL) for s in A if s[4] > y0 and s[1] < y1 + .01] + [(f[0] - .02, f[1] - .02, f[2] + .02, f[3] + .02) for f in fx]):
                     if q[2] - q[0] < 2 * w_ - 1e-3 or q[3] - q[1] < .5: continue
                     car.append([*R4(q), round(y0, 4), round(y1, 4)]); n = max(2, round((q[3] - q[1]) / 4) + 1)
                     for i in range(n):
                         z = q[1] + .15 + (q[3] - q[1] - .3) * i / (n - 1); z = next((min((v for v in (p[1] - .08, p[3] + .08) if q[1] < v < q[3]), key=lambda v: abs(v - z), default=z) for p in under if p[0] < x < p[2] and p[1] < z < p[3]), z); P = (x - .5 * IN, z - .5 * IN, x + .5 * IN, z + .5 * IN)
                         def free(z_):      # (v2.22.11: a strap beside what runs over the carrier)
-                            P_ = (x - .6 * IN, z_ - .2 * IN, x + .6 * IN, z_ + .2 * IN); return q[1] + .05 < z_ < q[3] - .05 and not any(abs(h[0] - x) < .15 and abs(h[1] - z_) < .1 for Z_ in out['zones'] for h in Z_['hangers']) and not any(abs(h[0] - x) < .15 and abs(h[1] - z_) < .1 for h in hang) and not any(s[6] == 'over' and s[4] > y1 and s[0] < P_[2] and s[3] > P_[0] and s[2] < P_[3] and s[5] > P_[1] for s in A)
+                            P_ = (x - .6 * IN, z_ - .2 * IN, x + .6 * IN, z_ + .2 * IN); return q[1] + .05 < z_ < q[3] - .05 and not any(abs(h[0] - x) < .15 and abs(h[1] - z_) < .1 for Z_ in out['zones'] for h in Z_['hangers']) and not any(abs(h[0] - x) < .15 and abs(h[1] - z_) < .1 for h in hang) and not any(s[6] == 'over' and s[4] > y1 and s[0] < P_[2] and s[3] > P_[0] and s[2] < P_[3] and s[5] > P_[1] for s in AX)
                         z = next((z + d for d in (v * s for v in (0, .15, .3, .45, .6, .8, 1., 1.25, 1.5, 1.8) for s in (1, -1)) if free(z + d)), z); P = (x - .5 * IN, z - .2 * IN, x + .5 * IN, z + .2 * IN)
-                        up = [s for s in A if s[4] > y1 + .01 and s[0] < P[2] + .01 and s[3] > P[0] - .01 and s[2] < P[3] + .01 and s[5] > P[1] - .01]
+                        up = [s for s in AX if s[4] > y1 + .01 and s[0] < P[2] + .01 and s[3] > P[0] - .01 and s[2] < P[3] + .01 and s[5] > P[1] - .01]
                         if not up or any(r[0] < x < r[2] and r[1] < z < r[3] for r in noh) or any(abs(h[0] - x) < .1 and abs(h[1] - z) < .1 for h in hang): continue
                         b = min(up, key=lambda s: s[1])
                         if b[1] > y1 + .05 and ('slab' in b[6] or 'casing' in b[6]) and b[0] <= P[0] and b[3] >= P[2] and b[2] <= P[1] and b[5] >= P[3]: hang.append([round(x, 4), round(z, 4), round(y1, 4), round(b[1], 4)])

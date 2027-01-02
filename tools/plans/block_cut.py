@@ -6,6 +6,7 @@ import itertools, re
 import numpy as np
 IN = 1 / 12
 JOINT, KEEP, KEEP_BEAM, EPS = .5 * IN, .9 * IN, 2.9 * IN, 2e-4
+TOUCH = 1e-3          # (v2.23.1: steel that reaches less than this into a layer only touches it: 0.0003 ft of a column's plate, with the bolts over it, had hollowed the wall before it from floor to ceiling)
 
 CONC = re.compile(r'^arch:b5:(slab|casing|hh|band|collar|edge)|^edge$')        # the cast floors, roofs and the concrete round their beams
 FILL = 2.9 * IN       # less than this left in front of them is no block
@@ -42,7 +43,7 @@ def flat(b, axis, n0, n1):
     """the part of a body between the layer's faces -> (polygon on the wall, nearest and farthest depth), or None"""
     k, u = (2, 0) if axis == 'x' else (0, 2)
     a0, a1 = max(b.lo[k], n0), min(b.hi[k], n1)
-    if a1 - a0 < (EPS if b.soft else 1e-5): return None
+    if a1 - a0 < (TOUCH if b.soft or b.tag in ('here', 'column') else 1e-5): return None
     if b.planes is None: return [(b.lo[u], b.lo[1]), (b.hi[u], b.lo[1]), (b.hi[u], b.hi[1]), (b.lo[u], b.hi[1])], a0, a1
     N, d = b.planes; e = np.zeros(3); e[k] = 1
     p = corners(np.vstack([N, e, -e]), np.r_[d, n1 - EPS / 2, -(n0 + EPS / 2)])
@@ -180,7 +181,7 @@ def layer(near, axis, n0, n1, u0, u1, y0, y1, lid=False, beside=True, grout=Fals
         if u0 < m0 < u0 + s: p = [(u0 if q[0] == m0 else q[0], q[1]) for q in p]
         if u1 - s < m1 < u1: p = [(u1 if q[0] == m1 else q[0], q[1]) for q in p]
         x = [q[0] for q in p]; y = [q[1] for q in p]
-        if max(x) <= u0 + 1e-6 or min(x) >= u1 - 1e-6 or max(y) <= y0 + 1e-6 or min(y) >= y1 - 1e-6: continue
+        if max(x) <= u0 + 1e-6 or min(x) >= u1 - 1e-6 or max(y) <= y0 + 1e-4 or min(y) >= y1 - 1e-4: continue      # (v2.23.1: 1e-4, not 1e-6: the slab a wall stands on ends within its rounding of the wall's foot: taken for an obstacle, it had hollowed the wall where a joint of the slab ran under it)
         L.append((p, r[1], r[2], b, r[0]))
         if lid and not b.soft and b.tag != 'hole' and min(y) > y0 + 1: lids.append(p)      # (v2.15.26: an opening is no lid: from v2.15.3 on the block over the plenum's openings had been left out)
     P = [l[0] for l in L]

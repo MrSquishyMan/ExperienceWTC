@@ -48,7 +48,7 @@ export function levelElec(w: World, lvl: LevelElec, errors: string[]): number {
   }
   // ---------------------------------------------------------------- on the walls
   for (const [n, s] of D.wall.entries()) {
-    const src = `${lvl.sheet}: ${s.what}${s.circuit ? `, circuit ${s.circuit}` : ''} (its height ASSUMED)`, bare = lvl.bare(n, s.kind), a0 = at(s.at), K = front(w, bare ? [a0[0] + s.out[0] * i(2), a0[1], a0[2] + s.out[2] * i(2)] : a0, s.out as V3, src, s.kind === 'lamp' ? 'light' : /switch|key|pilot|swrec/.test(s.kind) ? 'switch' : 'receptacle', LAY), id = `${lvl.lv}-SW-${n}`;
+    const src = `${lvl.sheet}: ${s.what}${s.circuit ? `, circuit ${s.circuit}` : ''} (its height ASSUMED)`, bare = lvl.bare(n, s.kind), a0 = at(s.at), K = front(w, bare ? [a0[0] + s.out[0] * i(2), a0[1], a0[2] + s.out[2] * i(2)] : a0, s.out as V3, src, /^(lamp|vt)$/.test(s.kind) ? 'light' : /switch|key|pilot|swrec/.test(s.kind) ? 'switch' : 'receptacle', LAY), id = `${lvl.lv}-SW-${n}`;
     const wide = (hw: number, what: string) => facePlate(K, 0, 0, hw, i(2.2), 0.002, CHROME, what, 'switch');
     if (bare) { const hw = i(/2|swrec|pilot/.test(s.kind) ? 2.25 : 1.4); K.box(-hw, -i(2.3), -i(2) + 0.002, hw, i(2.3), 0.002, 'conduit_paint', 'its box, on the wall', 'box'); }
     if (s.kind === 'duplex') duplex(K, 0, 0, 0.002);
@@ -64,6 +64,12 @@ export function levelElec(w: World, lvl: LevelElec, errors: string[]): number {
         handle(w, K, Z, 0, f + i(0.18), H => { H.turn(O, 'd', [[0, i(0.34)], [i(0.06), i(0.34)]], CHROME, "a key switch's plug", 'switch'); keyIn(H, i(0.06), 'brass', 'its key', 'switch'); }, 'd', 0.25 * e, one ? s.what : `${s.what}: ${e < 0 ? 'the south part' : 'the north part'}`, `${id}${one ? '' : e < 0 ? 'a' : 'b'}`, 'switch', true); }
       for (const e of [-1, 1]) K.slotted([0, e * i(1.72), f], 1, i(0.27), CHROME, "its plate's screw", 'switch'); }
     else if (s.kind === 'lamp') { K.box(-i(2.04), -i(2.04), 0.002, i(2.04), i(2.04), i(1.7), 'conduit_paint', 'its outlet box, 4"', 'box'); const L = new Kit(w, { ...K.f, o: K.at(0, 0, i(1.7)), d: [-K.f.d[0], 0, -K.f.d[2]] }, src, `${LAY}:light`); lampholder(L, 'd'); bulb(w, K.at(0, 0, i(1.7 + 7.2)), K.f.d, i(1.3), lvl.lamps(s.circuit, s.at[0], s.at[2]), src); }
+    else if (s.kind === 'vt') {   // (v2.23.5: a vaportight light on a wall: its box on the wall, collar, globe and guard looking out of it)
+      const V = new Kit(w, K.f, src, `${LAY}:light`), T = (z0: number, r0: number, z1: number, r1: number, mat: string, what: string, part: string) => V.turn(O, 'd', [[i(z0), i(r0)], [i(z1), i(r1)]], mat, what, part), W = i(0.09);
+      T(0.03, 2.3, 2.3, 2.3, 'cast_iron', 'its box, on the wall', 'box'); T(2.3, 1.9, 3.2, 1.9, 'cast_iron', 'its collar', 'box'); V.turn(O, 'd', [[i(3.2), i(1.6)], [i(6), i(1.55)], [i(6.8), i(1.1)]], 'lamp', 'its glass globe', 'lamp');
+      for (const e of [-1, 1]) { V.box(e * i(1.85) - W, -W, i(3.2), e * i(1.85) + W, W, i(7.2), 'galv_deck', "its guard's wire", 'guard'); V.box(-W, e * i(1.85) - W, i(3.2), W, e * i(1.85) + W, i(7.2), 'galv_deck', "its guard's wire", 'guard'); }
+      V.box(-i(1.94), -W, i(7.2), i(1.94), W, i(7.38), 'galv_deck', "its guard's wire", 'guard'); V.box(-W, W, i(7.2), W, i(1.94), i(7.38), 'galv_deck', "its guard's wire", 'guard'); V.box(-W, -i(1.94), i(7.2), W, -W, i(7.38), 'galv_deck', "its guard's wire", 'guard');
+      bulb(w, K.at(0, 0, i(7)), K.f.d, i(1.2), lvl.lamps(s.circuit, s.at[0], s.at[2]), src); }
     for (const [lampsOf, pole, breaker] of lvl.breaks[n] ?? []) { feed(w, lampsOf, `${id}${pole}`); feed(w, `${id}${pole}`, breaker); }
     if (/switch|key|pilot|swrec/.test(s.kind) && !lvl.breaks[n]) errors.push(`${id}, ${s.what}: nothing hangs on it`);
   }

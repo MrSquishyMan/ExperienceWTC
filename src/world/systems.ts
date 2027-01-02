@@ -9,6 +9,7 @@ const unit = (t: string): string | null => { const m = /(?:^|[:_ ])((?:VS|ACS|AC
 const PIPES: [RegExp, string][] = [[/CHW[SR]-H/, 'High Zone Cooling Water'], [/CHW/, 'Low Zone Cooling Water'], [/HP[SR]|medium_pressure/, 'High Pressure Steam'], [/coil_pump/, 'Coil Pumps'], [/ACW[SR]|auxiliary_cooling/, 'Auxiliary Cooling Water'], [/LP[SR]|PRV|PD_of|steam|supply|return|trap|flash|drain|condensate|vent/i, 'Low Pressure Steam']];
 /** which fan is on a riser of M-A-116 / M-A-117 (supply, return and ventilation "S7-n") */
 const RISER: Record<string, string> = { 'IS 1': 'ACS-S5-2', 'IS 2': 'ACS-S5-2', 'IS 3': 'ACS-S5-5', 'IS 7': 'ACS-S5-5', 'IS 8': 'ACS-S5-1', 'IS 9': 'ACS-S5-1', 'IS 10': 'ACS-S5-1', 'IS 11': 'ACS-S5-5', 'IS 12': 'ACS-S5-5', 'IS 13': 'ACS-S5-3', 'IS 14': 'ACS-S5-5', 'IS 15': 'ACS-S5-5', 'IS 16': 'ACS-S5-1',
+  /* (v2.23.4: down from the 7th floor's machine room: M-A-12, M-A-117) */ 'IS 20': 'Concourse West Windows (Floor 7)', 'IS 25': 'Concourse West Windows (Floor 7)',
   'RA 1': 'ACR-S5-2', 'RA 2': 'ACR-S5-2', 'RA 6': 'ACR-S5-5', 'RA 7': 'ACR-S5-1', 'RA 8': 'ACR-S5-5', 'RA 9': 'ACR-S5-5', 'RA 10': 'ACR-S5-3', 'RA 11': 'ACR-S5-1', 'VS 3': 'VS-S5-4', 'VS 5': 'VS-S5-4', 'VS 23': 'VS-S5-4', 'VS 24': 'VS-S5-4', 'VS 4': 'ACR-S5-2', 'VS 8': 'VS-S5-6', 'VS 9': 'VS-S5-6', 'VS 10': 'VS-S5-8' };
 function mechanical(t: string): string {
   const kind = t.split(':')[1];
@@ -16,6 +17,7 @@ function mechanical(t: string): string {
   if (kind === 'tank' || kind === 'condensate') return `${A}/${WET}/Low Pressure Steam`;
   // (v2.19.0, the user: PATH's units, S5-S#, under Subgrade; VS-S5-9's casing by itself, beside its three fans)
   if (/^mech:ahu:VS-S5-9A:/.test(t)) return `${A}/${VAC}/VS-S5-9/Casing`;
+  if (/VS[-_ ]SL-1/.test(t)) return `${A}/${VAC}/VS-SL-1`;   // (v2.23.4: the garage's fresh air unit in B1's fan room)
   const u = unit(t); if (u) return `${/-S5-S\d/.test(u) ? SUB : A}/${VAC}/${u}`;
   // v2.22.11 (the user: "Find out what the Toilet Exhaust ducts and Other Equipment ducts connect to and properly label those labels. It's okay if the units themselves are not present yet, but they should be prepared for them"):
   //   M-A-117 rev 6, the riser diagram: TX S7-1 (shaft S7-27) and TX S7-1A (S7-28) come together over the concourse and go up shaft S7-51 to floor 7; M-A-20 rev 5, M-A-141 rev 12: there fan E-7-16, "toilet exhaust below 1st fl.", 10,195 cfm

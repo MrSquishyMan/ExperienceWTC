@@ -689,16 +689,18 @@ curb(s_(12, 3), s_(11, 7), s_(162, 6), ZP, 'SCA-10 "Curb to El (+8")", A-A-16: t
 curb(s_(11, 7), s_(6, 7), s_(162, 6), s_(161, 10), 'SCA-10 "Curb to El (+8")", A-A-16: the 8" curb round the pump room\'s door by 215, north side', LOW)
 curb(s_(8, 9), s_(8, 3), 80.5, 90.0, 'A-A-16: the 6" conc. curb round the A.C. shaft between 254 and 257, west side (its height smudged: 8" as the others, ASSUMED)')
 curb(s_(8, 3), BANDE, 89.5, 90.0, 'A-A-16: the 6" conc. curb round the A.C. shaft between 254 and 257, south side (its height smudged: 8" as the others, ASSUMED)')
-pb(s_(154, 7), s_(154, 1), s_(183, 3), s_(180, 3), TOP, TOP + 4 * IN, 'curb', 'A-A-16: "4" high conc. curb" in the electric sub-station\'s west doorway by 1103, 6" wide, as long as the doorway (its place by E-A-72, which lies on the columns to 1/2"; scaled)')
+pb(s_(154, 7), s_(154, 1), s_(183, 3.5), s_(180, 2.5), TOP, TOP + 4 * IN, 'curb', 'A-A-16: "4" high conc. curb" in the electric sub-station\'s west doorway by 1103, 6" wide, as long as the doorway (its place by E-A-72, which lies on the columns to 1/2"; scaled)')
 
-pb(s_(92, 6), s_(92, 0), s_(183, 3), s_(180, 3), TOP, TOP + 4 * IN, 'curb', 'A-A-16: "4" high conc. curb" in the electric sub-station\'s east doorway, 6" wide, as long as the doorway (E-A-72; scaled)')      # (v2.23.0: left out till then)
+pb(s_(92, 6), s_(91, 10), s_(183, 3.5), s_(180, 2.5), TOP, TOP + 4 * IN, 'curb', 'A-A-16: "4" high conc. curb" in the electric sub-station\'s east doorway, as wide as the 8" wall, for the door\'s frame stands on it (drawn 6", scaled), as long as the doorway (E-A-72; scaled)')      # (v2.23.0: left out till then)
 pb(s_(92, 6), s_(92, 2), s_(101, 7.5), s_(96, 7.5), TOP, TOP + 4 * IN, 'curb', 'A-A-17: conc. curb, 4" high and 4" wide, before the shaft in electric closet C')
 
 # the rails over the plenum shafts' curbs (v2.8.4), on the curbs' middle, as B2's: "3'-0" high guard rail over"
 gs = 'A-A-16: "3\'-0" high guard rail over" the curb (1 1/2" std pipe, ASSUMED make; unpainted inside the plenums, the user, v2.6.7)'
 _g = lambda *pts: dict(pts=[[round(x, 4), round(z, 4)] for x, z in pts], base=round(TOP + 8 * IN, 4), h=3.0, mat='steel', src=gs)
-_zc, _xn, _xs = (BANDE + FACE_IN) / 2, s_(173, 10), XS + 4 * IN; _e = 2.5 * IN
-GUARDS = [_g((XW + _e, -_zc), (_xn, -_zc), (_xn, side(5332, -75, -90, True) - _e)), _g((XW + _e, _zc), (_xs, _zc), (_xs, side(5332, -75, 90, False) + _e))]
+_zc, _xn, _xs = (BANDE + FACE_IN) / 2, s_(173, 10), XS + 4 * IN
+# (v2.23.1: between the columns' 3" of block (b1_walls.json) and the plenums' walls, the posts 4" clear of them: until then one line from corner to corner, before the columns had their block)
+_bays = [(-95.636, -91.583), (-88.417, -81.583), (-78.417, -71.583)]; _c = 4 * IN
+GUARDS = [_g((a + _c, z), (b - _c, z)) for z in (-_zc, _zc) for a, b in _bays] + [_g((_xn, -102. + _c), (_xn, -90.5)), _g((_xs, 102. - _c), (_xs, 90.1))]
 
 bays = []
 for k in range(1, nb + 1):

@@ -2,6 +2,7 @@
 // its BVH and kernel physics on the engine test lab, went with the lit renderer: they are at the tag v2.7.2.)
 import { buildSite } from '../src/scenes/site';
 import { World, solidAABB } from '../src/world/world';
+import { nameOf } from '../src/world/systems';
 import { decodeBaked } from '../src/world/cull_baked';
 import { solidFace, clipPoly, polyArea, type Plane } from '../src/world/cutgeom';
 import { worldFaces, polyDepth, obbDepth } from '../src/world/overlap';
@@ -55,6 +56,7 @@ function pairsNear(bb: BB[], tol: number, f: (i: number, j: number) => void) {
 const proc = (globalThis as unknown as { process?: { env: Record<string, string | undefined>; getBuiltinModule?(m: string): { readFileSync(f: string, e: string): string } } }).process;
 const baked = proc?.env.CULL && proc.getBuiltinModule ? await decodeBaked(proc.getBuiltinModule('fs').readFileSync(proc.env.CULL, 'utf8')) : null;
 for (const [name, w] of [['site', buildSite(on('faces') || on('zfight') ? { baked } : { faces: false }).world]] as [string, World][]) {
+  if (on('data')) { const lost = new Set<string>(); for (const t of new Set(w.solids.map(s => s.tag))) try { nameOf(t); } catch (e) { lost.add((e as Error).message); } check(`${name}: every piece has its place in the page's and the game's list of systems`, lost.size === 0, [...lost].slice(0, 5).join('; ')); }   // (v2.23.4: B1 could not be entered on the page)
   if (on('data')) check(`${name}: every solid and emitter names its source`, w.solids.every(s => s.src.length > 0) && w.emitters.every(e => e.src.length > 0 && e.circuit.length > 0));
   // v2.22.12 (the user: "you still have all the bathrooms ... not wired to anything"): every fixture's waste, cold and hot water has a pipe's end at its plate
   if (on('data')) { const u = unplumbed(w); check(`${name}: every fixture of the restrooms has its drain and its water (${jointsOf(w).length} joints)`, !u.length, u.slice(0, 4).join('; ')); }

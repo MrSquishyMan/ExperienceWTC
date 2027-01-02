@@ -15,6 +15,12 @@ class Walls:
         self.B = B; self.LO, self.HI = np.array([b.lo for b in B]), np.array([b.hi for b in B])
         self.boxes, self.prisms, self.polys, self.doors, self.srcs, self.done, self.INSIDE, self.EDGE = [], [], [], [], [], [], [], []; self.openings = []; self.walls = []
         self.SOLID = [b for b in B if not cast_in.match(b.tag)]
+    def reach(self, L, lo, hi):
+        """v2.23.1: the bodies of the list L (it only grows) whose boxes come into lo .. hi, in their order; their corners are kept in arrays"""
+        C = self.__dict__.setdefault('_reach', {}).setdefault(id(L), [L, 0, np.zeros((256, 3)), np.zeros((256, 3))]); n = len(L)
+        if n > len(C[2]): m = 2 * n; C[2:] = [np.vstack([A[:C[1]], np.zeros((m - C[1], 3))]) for A in C[2:]]
+        for i in range(C[1], n): C[2][i], C[3][i] = L[i].lo, L[i].hi
+        C[1] = n; return [L[i] for i in np.where(((C[2][:n] < hi) & (C[3][:n] > lo)).all(1))[0]]
     def src(self, s):
         if s not in self.srcs: self.srcs.append(s)
         return self.srcs.index(s)
@@ -22,7 +28,7 @@ class Walls:
         """one layer, cut round all that is in its way"""
         if min(n1 - n0, u1 - u0, y1 - y0) < .02: return
         lo, hi = np.array((u0, y0, n0) if axis == 'x' else (n0, y0, u0)), np.array((u1, y1, n1) if axis == 'x' else (n1, y1, u1))
-        near = [self.B[i] for i in np.where(((self.LO < hi + .05) & (self.HI > lo - .05)).all(1))[0]] + [b for b in list(self.done) + list(extra) if (b.lo < hi - 1e-5).all() and (b.hi > lo + 1e-5).all()]
+        near = [self.B[i] for i in np.where(((self.LO < hi + .05) & (self.HI > lo - .05)).all(1))[0]] + self.reach(self.done, lo + 1e-5, hi - 1e-5) + [b for b in extra if (b.lo < hi - 1e-5).all() and (b.hi > lo + 1e-5).all()]
         k = self.src(s)
         k0, kind0 = k, kind
         for a, b, q, what in layer(near, axis, n0, n1, u0, u1, y0, y1, lid, beside, kind == 'cmu'):
@@ -98,7 +104,7 @@ class Walls:
         print()
     def cast(self, lo, hi, s):
         """a box of concrete less what stands in it"""
-        lo, hi = np.array(lo, float), np.array(hi, float); obs = [b for b in self.SOLID + self.INSIDE + self.EDGE if (b.lo < hi - 2e-3).all() and (b.hi > lo + 2e-3).all()]; ax = []
+        lo, hi = np.array(lo, float), np.array(hi, float); obs = self.reach(self.SOLID, lo + 2e-3, hi - 2e-3) + [b for b in self.INSIDE + self.EDGE if (b.lo < hi - 2e-3).all() and (b.hi > lo + 2e-3).all()]; ax = []
         for k in range(3):
             v = sorted({float(lo[k]), float(hi[k])} | {float(q) for b in obs for q in (b.lo[k], b.hi[k]) if lo[k] < q < hi[k]}); c = [v[0]]
             for q in v[1:]:
@@ -185,24 +191,26 @@ class Walls:
         self.prisms[:] = out; print('slant-cut pieces parted at a cross wall:', n)
     def tile_over(self, tiled, deep=2 * IN):
         """v2.21.7: in a wall of glazed block the grout beside steel stops 2" behind the face and the block runs over it (the user, v2.20.3: "and then let the facing tile cover it"); where the steel comes nearer, right before it"""
-        STEEL = [b for b in self.B if b.tag.startswith(('str:', 'col:', 'brace', 'strut'))]; n = 0
+        STEEL = [b for b in self.B if b.tag.startswith(('str:', 'col:', 'brace', 'strut', 'spandrel'))]; n = 0; SL, SH = np.array([b.lo for b in STEEL]), np.array([b.hi for b in STEEL])
+        GR = [g for g in self.boxes if g[6] == 'grout']; GA = np.array([g[:6] for g in GR]); SK = [s for s in self.boxes if s[6] == 'cmu' and min(s[3] - s[0], s[5] - s[2]) < .02]      # (v2.23.1: the grout, the skins of block: kept beside the list)
         for name, axis, n0, n1, u0, u1, bot, top, holes in self.walls:
             if name.startswith('column ') or not tiled(name): continue
             k, u = (2, 0) if axis == 'x' else (0, 2)
-            for g in [g for g in self.boxes if g[6] == 'grout' and g[k] > n0 - .02 and g[k + 3] < n1 + .02 and g[u] > u0 - .02 and g[u + 3] < u1 + .02 and g[1] > bot - .02 and g[4] < top + .02]:
+            for ig in np.where((GA[:, k] > n0 - .02) & (GA[:, k + 3] < n1 + .02) & (GA[:, u] > u0 - .02) & (GA[:, u + 3] < u1 + .02) & (GA[:, 1] > bot - .02) & (GA[:, 4] < top + .02))[0]:
+                g = GR[ig]; NS = [STEEL[i] for i in np.where(((SL < np.array(g[3:6]) + .01) & (SH > np.array(g[:3]) - .01)).all(1))[0]]
                 for way in (-1, 1):
                     f = n0 if way < 0 else n1; m = g[k] if way < 0 else g[k + 3]
                     if abs(m - f) > .013: continue
-                    d = min([deep, g[k + 3] - g[k] - .02] + [abs(f - float(b.hi[k] if way > 0 else b.lo[k])) - .01 for b in STEEL if b.lo[u] < g[u + 3] - 1e-3 and b.hi[u] > g[u] + 1e-3 and b.lo[1] < g[4] - 1e-3 and b.hi[1] > g[1] + 1e-3 and b.lo[k] < g[k + 3] and b.hi[k] > g[k]])
+                    d = min([deep, g[k + 3] - g[k] - .02] + [abs(f - float(b.hi[k] if way > 0 else b.lo[k])) - .01 for b in NS if b.lo[u] < g[u + 3] - 1e-3 and b.hi[u] > g[u] + 1e-3 and b.lo[1] < g[4] - 1e-3 and b.hi[1] > g[1] + 1e-3 and b.lo[k] < g[k + 3] and b.hi[k] > g[k]])
                     if d < .04: continue
                     c = list(g); c[6] = 'cmu'
                     if way < 0: c[k], c[k + 3] = round(float(f), 5), round(float(f + d), 5); g[k] = c[k + 3]
                     else: c[k], c[k + 3] = round(float(f - d), 5), round(float(f), 5); g[k + 3] = c[k]
-                    self.boxes.append(c); n += 1
-                    for s in [s for s in self.boxes[:-1] if s[6] == 'cmu' and s[k + 3] - s[k] < .02 and s[k] > c[k] - .002 and s[k + 3] < c[k + 3] + .002 and all(s[i] < c[i + 3] - 1e-4 and s[i + 3] > c[i] + 1e-4 for i in (1, u))]:      # (the skin of block that had stood before the grout)
-                        self.boxes.remove(s); lo, hi = max(s[1], c[1]), min(s[4], c[4])
+                    self.boxes.append(c); n += 1; GA[ig] = g[:6]
+                    for s in [s for s in SK if s[k + 3] - s[k] < .02 and s[k] > c[k] - .002 and s[k + 3] < c[k + 3] + .002 and all(s[i] < c[i + 3] - 1e-4 and s[i + 3] > c[i] + 1e-4 for i in (1, u))]:      # (the skin of block that had stood before the grout)
+                        self.boxes.remove(s); SK.remove(s); lo, hi = max(s[1], c[1]), min(s[4], c[4])
                         for y0, y1, v0, v1 in ((s[1], lo, s[u], s[u + 3]), (hi, s[4], s[u], s[u + 3]), (lo, hi, s[u], c[u]), (lo, hi, c[u + 3], s[u + 3])):
-                            if y1 - y0 > 1e-3 and v1 - v0 > 1e-3: t = list(s); t[1], t[4], t[u], t[u + 3] = y0, y1, v0, v1; self.boxes.append(t)
+                            if y1 - y0 > 1e-3 and v1 - v0 > 1e-3: t = list(s); t[1], t[4], t[u], t[u + 3] = y0, y1, v0, v1; self.boxes.append(t); SK.append(t)
         print('facing tile over the grout:', n)
     def cast_skins(self, casts, tiled, src):
         """v2.21.8: a skin of block under 3/8" right before a beam's or a slab's concrete is that concrete (the user, v2.15.4: not "a sliver of a texture"): what of it has concrete behind it, flush with the wall's face; not where glazed block runs"""
